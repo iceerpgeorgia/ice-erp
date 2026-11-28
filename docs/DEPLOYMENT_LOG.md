@@ -5629,3 +5629,14 @@
 - Commits: d37b177
 - Production: https://ice-7sjo5ncyz-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed.
+
+## 2026-11-28
+- Summary: Mailing lists, Payments Report "Send report" and the send log.
+- Changes:
+  - Migration 20261128120000_mailing_lists (applied before deploy): mailing_lists, mailing_list_members, email_type_lists, payment_report_sends (RLS on); starting lists "Payment notifications" (old Notifications switch users) and "Admins" assigned to the automatic emails.
+  - /admin/mailing-lists: lists and members, list per automatic email, Sent reports log.
+  - Payments Report: Send report (selected payments → mailing lists; table + .xlsx per member; logged with rows and delivery status); POST /api/payments-report/send, GET /api/payments-report/sends.
+  - Automatic emails (document attached, AI chat request, RS unit mapping) use their assigned list; Notifications column removed from Users; duplicate list names return 409.
+- Commit: 0e9972f
+- Production: https://ice-rhyeemytp-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; admin page, list editing, send dialog and a logged test send (figures matched the report) checked locally; real email delivery from production not yet confirmed.
