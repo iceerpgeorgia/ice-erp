@@ -54,7 +54,8 @@ import {
   Upload,
   User,
   Link2,
-  LayoutGrid
+  LayoutGrid,
+  Mail
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -79,6 +80,7 @@ import { AddProjectDialog } from './add-project-dialog';
 import { PaymentAttachments } from './payment-attachments';
 import { BundleDistributionGrid, type BundleDistributionRow } from './bundle-distribution-grid';
 import { WaybillDetailDialog } from './waybill-detail-dialog';
+import { SendPaymentReportDialog } from './send-payment-report-dialog';
 
 
 type PaymentReport = {
@@ -202,6 +204,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const [customDate, setCustomDate] = useState<string>('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedPaymentIds, setSelectedPaymentIds] = useState<Set<string>>(new Set());
+  // "Send report" to mailing lists for the selected payments (logged; see lib/payment-report-send.ts).
+  const [sendReportOpen, setSendReportOpen] = useState(false);
   const [isBaseInfoOpen, setIsBaseInfoOpen] = useState(false);
   const [baseInfoLoading, setBaseInfoLoading] = useState(false);
   const [baseInfoError, setBaseInfoError] = useState<string | null>(null);
@@ -2865,6 +2869,18 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 Copy for Batch ({selectedPaymentIds.size})
               </Button>
             )}
+            {selectedPaymentIds.size > 0 && (
+              <Button variant="outline" onClick={() => setSendReportOpen(true)}>
+                <Mail className="mr-2 h-4 w-4" />
+                Send report ({selectedPaymentIds.size})
+              </Button>
+            )}
+            <SendPaymentReportDialog
+              open={sendReportOpen}
+              onOpenChange={setSendReportOpen}
+              paymentIds={Array.from(selectedPaymentIds)}
+              maxDate={getMaxDateFilter()}
+            />
             {selectedPaymentIds.size >= 2 && (
               <Button
                 variant="outline"

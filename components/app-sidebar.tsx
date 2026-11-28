@@ -31,6 +31,7 @@ import {
   ClipboardList,
   Users,
   Inbox,
+  Mail,
   Building2,
   Globe,
   Banknote,
@@ -115,6 +116,7 @@ const NAV: NavGroup[] = [
     title: 'Admin',
     items: [
       { label: 'Requests', href: '/admin/ai-requests', icon: Inbox },
+      { label: 'Mailing Lists', href: '/admin/mailing-lists', icon: Mail },
       { label: 'Users', href: '/admin/users', icon: Users },
       { label: 'Financial Codes', href: '/admin/financial-codes', icon: BookOpen },
       { label: 'Templates', href: '/admin/templates', icon: Layout },

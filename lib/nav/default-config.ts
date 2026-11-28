@@ -80,4 +80,5 @@ export const DEFAULT_ITEMS: DefaultItem[] = [
   { routeKey: '/admin/users',       folderIndex: 7, sortOrder: 0, icon: null },
   { routeKey: '/admin/permissions', folderIndex: 7, sortOrder: 1, icon: null },
   { routeKey: '/admin/ai-requests', folderIndex: 7, sortOrder: 2, icon: null },
+  { routeKey: '/admin/mailing-lists', folderIndex: 7, sortOrder: 3, icon: null },
 ];

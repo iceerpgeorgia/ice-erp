@@ -90,7 +90,6 @@ const defaultUserColumns: UserColumnConfig[] = [
   { key: 'counteragent', label: 'Counteragent', width: 200, visible: true },
   { key: 'role', label: 'Role', width: 160, visible: true },
   { key: 'isAuthorized', label: 'Authorized', width: 160, visible: true },
-  { key: 'paymentNotifications', label: 'Notifications', width: 200, visible: true },
   { key: 'authorizedBy', label: 'Authorized By', width: 150, visible: true },
   { key: 'authorizedAt', label: 'Authorized At', width: 140, visible: true },
 ];
@@ -112,7 +111,10 @@ export default function UsersManagementTable() {
       try {
         const saved = localStorage.getItem(USER_STORAGE_KEY);
         const version = localStorage.getItem(`${USER_STORAGE_KEY}-v`);
-        if (saved && version === USER_STORAGE_VERSION) return JSON.parse(saved);
+        // The Notifications column was replaced by mailing lists (/admin/mailing-lists).
+        if (saved && version === USER_STORAGE_VERSION) {
+          return (JSON.parse(saved) as UserColumnConfig[]).filter((col) => col.key !== 'paymentNotifications');
+        }
       } catch {}
     }
     return defaultUserColumns;

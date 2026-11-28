@@ -1,5 +1,6 @@
 import { prisma, withRetry } from '@/lib/prisma';
 import { sendEmail } from '@/lib/payment-notifications';
+import { getEmailTypeRecipients } from '@/lib/mailing-lists';
 
 // Finished requests from the in-app AI chat (table ai_change_requests). The chat saves one when the
 // user submits the final plain-language prompt; admins (role admin or system_admin) get an email and
@@ -76,11 +77,8 @@ const escapeHtml = (value: string) =>
 const TYPE_LABEL: Record<RequestType, string> = { bug: 'Bug', improvement: 'Improvement', upgrade: 'Upgrade' };
 
 async function emailAdmins(request: ChangeRequest): Promise<boolean> {
-  const admins = await prisma.user.findMany({
-    where: { role: { in: REQUEST_ADMIN_ROLES }, isAuthorized: true, email: { not: null } },
-    select: { email: true },
-  });
-  const recipients = [...new Set(admins.map((admin) => admin.email!).filter(Boolean))];
+  // Recipients: the mailing list assigned to this email on /admin/mailing-lists.
+  const recipients = (await getEmailTypeRecipients('ai_chat_request')).map((r) => r.email);
   if (recipients.length === 0) return false;
 
   const appUrl = (process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/+$/, '');

@@ -4,6 +4,7 @@ import { z } from 'zod/v4';
 import { prisma, withRetry } from '@/lib/prisma';
 import { sendEmail } from '@/lib/payment-notifications';
 import { LLM_MATCH_MODEL } from '@/lib/waybills/llm-inventory-match';
+import { getEmailTypeRecipients } from '@/lib/mailing-lists';
 
 // New RS unit texts that the items trigger added to rs_unit_dimension_map without a dimension are
 // classified by Claude. Confident answers map the unit (the map trigger then moves its items and
@@ -93,11 +94,8 @@ const escapeHtml = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 async function notifyAdmins(outcomes: UnitMappingOutcome[]): Promise<number> {
-  const admins = await prisma.user.findMany({
-    where: { role: { in: ['admin', 'system_admin'] }, isAuthorized: true, email: { not: null } },
-    select: { email: true },
-  });
-  const recipients = [...new Set(admins.map((admin) => admin.email!).filter(Boolean))];
+  // Recipients: the mailing list assigned to this email on /admin/mailing-lists.
+  const recipients = (await getEmailTypeRecipients('unit_mapping')).map((r) => r.email);
   if (recipients.length === 0) return 0;
 
   const mapped = outcomes.filter((outcome) => outcome.mapped);

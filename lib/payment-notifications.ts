@@ -1,6 +1,7 @@
 import { getAttachmentDownloadUrl } from '@/lib/attachments';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
+import { getEmailTypeRecipients } from '@/lib/mailing-lists';
 
 interface PaymentNotificationData {
   paymentId: string;
@@ -75,10 +76,8 @@ export async function sendPaymentNotifications(
 
   try {
     // ── 1. Collect recipients ─────────────────────────────────────────────────
-    const notifUsers = await prisma.user.findMany({
-      where: { paymentNotifications: true, isAuthorized: true, email: { not: null } },
-      select: { id: true, email: true, name: true, counteragentUuid: true },
-    });
+    // Recipients: the mailing list assigned to this email on /admin/mailing-lists (plus the uploader).
+    const notifUsers = await getEmailTypeRecipients('payment_attachment');
 
     // Fetch uploader separately (may or may not have notifications enabled)
     let uploaderUser: { id: string; email: string | null; name: string | null; counteragentUuid: string | null } | null = null;
@@ -92,7 +91,7 @@ export async function sendPaymentNotifications(
     // Deduplicate: start with notification users, then add uploader if not already there
     const recipientMap = new Map<string, { id: string; email: string; name: string | null; counteragentUuid: string | null }>();
     for (const u of notifUsers) {
-      if (u.email) recipientMap.set(u.id, { id: u.id, email: u.email, name: u.name, counteragentUuid: u.counteragentUuid ?? null });
+      if (u.email) recipientMap.set(u.id, { id: u.id, email: u.email, name: u.name, counteragentUuid: null });
     }
     if (uploaderUser?.email && !recipientMap.has(uploaderUser.id)) {
       recipientMap.set(uploaderUser.id, {
@@ -474,6 +473,7 @@ export async function sendEmail(emailData: {
   text: string;
   html: string;
   fromName?: string;
+  attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
 }) {
   console.log('[Email Service] ============================================');
   console.log('[Email Service] Starting email send process');
@@ -539,6 +539,7 @@ export async function sendEmail(emailData: {
           subject: emailData.subject,
           text: emailData.text,
           html: emailData.html,
+          attachments: emailData.attachments,
         });
 
         console.log('[Email Service] ✓ Email sent via Service Account successfully!');
@@ -588,6 +589,7 @@ export async function sendEmail(emailData: {
           subject: emailData.subject,
           text: emailData.text,
           html: emailData.html,
+          attachments: emailData.attachments,
         });
 
         console.log('[Email Service] ✓ Email sent via SMTP successfully!');
