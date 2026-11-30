@@ -5667,3 +5667,11 @@
 - Commit: 3a49269
 - Production: https://ice-6wy09id9e-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; statements zip (Due matched the report) and bank-file email (two insiders, validation, no-list refusal) tested locally with test data removed. The confirm-and-ask step was not run (would confirm real payments).
+
+## 2026-11-30 (4)
+- Summary: Payments Report layout fix (horizontal scrolling and header buttons).
+- Changes:
+  - components/figma/payments-report-table.tsx: header toolbar wraps right-aligned; page root min-w-0 so only the table box scrolls sideways (the ~1950px toolbar made the whole page scroll under the fixed menu and hid buttons).
+- Commit: 5cf93e1
+- Production: https://ice-namou9for-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; checked locally at 1577 px and 1280 px (page within the screen, table scrolls inside its box, menu no longer covers it).
