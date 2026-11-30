@@ -5657,3 +5657,13 @@
 - Commit: 1798d3e
 - Production: https://ice-iza6qxqxh-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; address choice checked per environment. Not yet confirmed with a real production email that Vercel exposes VERCEL_PROJECT_PRODUCTION_URL at runtime.
+
+## 2026-11-30 (3)
+- Summary: Payment statements zip in report emails; BOG bank files emailed after confirming a sent report.
+- Changes:
+  - Migration 20261130120000_bank_export_sends (applied before deploy): email type bank_export (no list assigned yet), bank_export_sends log (RLS on).
+  - lib/payment-statement-export.ts: server copy of the Payment Statement export; report emails attach payment-statements-report-N.zip (one .xlsx per payment) instead of the report table.
+  - Payments Report: confirming while a sent report is open offers the BOG file for newly confirmed payments with Due > 0 (same IBAN / sender account questions as Export BOG format); POST /api/payments-report/bank-export emails one file per insider to the "Bank export after confirmation" list and logs it; the confirm API returns confirmedPaymentIds; Sent reports shows bank files under each report.
+- Commit: 3a49269
+- Production: https://ice-6wy09id9e-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; statements zip (Due matched the report) and bank-file email (two insiders, validation, no-list refusal) tested locally with test data removed. The confirm-and-ask step was not run (would confirm real payments).
