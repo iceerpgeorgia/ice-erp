@@ -5683,3 +5683,12 @@
 - Commit: 0e7b28b
 - Production: https://ice-6mytg5vat-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; menus, a dialog opened from the menu (cancelled) and the saved totals toggle checked locally.
+
+## 2026-11-30 (6)
+- Summary: Payments Report "+ Add" menu and edit pencils for projects and counteragents.
+- Changes:
+  - + Add menu (Project…, Counteragent…); AddProjectDialog controlled mode; CounteragentEditDialog (components/figma/counteragent-edit-dialog.tsx, mapping in lib/counteragents/form-mapping.ts).
+  - Counteragent column pencil edits the counteragent in place; Project column pencil opens /dictionaries/projects?edit=<uuid>, which opens that project's edit form (projects-table reads ?edit).
+- Commit: d0b3f36
+- Production: https://ice-i88v13ie3-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; menu, add/edit counteragent forms and the project edit link checked locally (closed without saving).
