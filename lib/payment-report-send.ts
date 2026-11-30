@@ -24,18 +24,15 @@ export type ReportRow = {
 
 export const MAX_REPORT_PAYMENTS = 500;
 
+// Columns of the email table and the .xlsx, in Georgian (decided 2026-11-30). The log keeps every
+// figure of the row (accrual, order, payment, balance too).
 const COLUMNS: Array<{ key: keyof ReportRow; label: string; numeric?: boolean }> = [
-  { key: 'paymentId', label: 'Payment ID' },
-  { key: 'label', label: 'Label' },
-  { key: 'counteragent', label: 'Counteragent' },
-  { key: 'project', label: 'Project' },
-  { key: 'financialCode', label: 'Financial Code' },
-  { key: 'currency', label: 'Currency' },
-  { key: 'accrual', label: 'Accrual', numeric: true },
-  { key: 'order', label: 'Order', numeric: true },
-  { key: 'payment', label: 'Payment', numeric: true },
-  { key: 'due', label: 'Due', numeric: true },
-  { key: 'balance', label: 'Balance', numeric: true },
+  { key: 'paymentId', label: 'ID' },
+  { key: 'counteragent', label: 'კონტრაგენტი' },
+  { key: 'project', label: 'პროექტი' },
+  { key: 'financialCode', label: 'ფინ. კოდი' },
+  { key: 'currency', label: 'ვალუტა' },
+  { key: 'due', label: 'გადასახდელი', numeric: true },
 ];
 
 /** The selected payments' rows, computed by the Payments Report itself (same figures as on screen). */
@@ -68,30 +65,37 @@ const money = (value: number) =>
 const escapeHtml = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function totalsByCurrency(rows: ReportRow[]) {
-  const totals = new Map<string, { accrual: number; order: number; payment: number; due: number; balance: number }>();
+// Sum of the due amounts per currency.
+function dueByCurrency(rows: ReportRow[]) {
+  const totals = new Map<string, number>();
   for (const row of rows) {
     const key = row.currency || '—';
-    const t = totals.get(key) ?? { accrual: 0, order: 0, payment: 0, due: 0, balance: 0 };
-    t.accrual += row.accrual;
-    t.order += row.order;
-    t.payment += row.payment;
-    t.due += row.due;
-    t.balance += row.balance;
-    totals.set(key, t);
+    totals.set(key, (totals.get(key) ?? 0) + row.due);
   }
   return totals;
 }
 
+const cellText = (row: ReportRow, c: (typeof COLUMNS)[number]) =>
+  c.numeric ? money(row[c.key] as number) : String(row[c.key] ?? '');
+
+// yyyy-mm-dd -> dd.mm.yyyy
+const formatDay = (iso: string) => iso.split('-').reverse().join('.');
+
 export function buildReportXlsx(rows: ReportRow[]): Buffer {
   const sheet = XLSX.utils.json_to_sheet(
-    rows.map((row) => Object.fromEntries(COLUMNS.map((c) => [c.label, row[c.key] ?? '']))),
-    { header: COLUMNS.map((c) => c.label) }
+    rows.map((row, index) => ({ '№': index + 1, ...Object.fromEntries(COLUMNS.map((c) => [c.label, row[c.key] ?? ''])) })),
+    { header: ['№', ...COLUMNS.map((c) => c.label)] }
   );
-  sheet['!cols'] = COLUMNS.map((c) => ({ wch: c.numeric ? 14 : c.key === 'counteragent' || c.key === 'label' ? 36 : 18 }));
+  sheet['!cols'] = [{ wch: 5 }, ...COLUMNS.map((c) => ({ wch: c.key === 'counteragent' ? 40 : c.numeric ? 16 : 20 }))];
   const book = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(book, sheet, 'Payments');
+  XLSX.utils.book_append_sheet(book, sheet, 'გადახდები');
   return XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+}
+
+/** Link that opens exactly this report's payments in the Payments Report (filtered and selected). */
+export function sentReportLink(reportNo: number): string {
+  const base = (process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  return `${base}/dictionaries/payments-report?sentReport=${reportNo}`;
 }
 
 export function buildReportEmail(input: {
@@ -99,42 +103,54 @@ export function buildReportEmail(input: {
   senderName: string;
   message: string | null;
   maxDate: string | null;
+  // The send's number in the log (payment_report_sends.id), shown as №.
+  reportNo: number;
+  link: string;
 }): { subject: string; text: string; html: string } {
-  const { rows, senderName, message, maxDate } = input;
-  const subject = `ICE ERP payments report: ${rows.length} payment${rows.length === 1 ? '' : 's'}${maxDate ? ` (up to ${maxDate})` : ''}`;
-  const totals = totalsByCurrency(rows);
-  const intro = `${senderName} sent you a payments report with ${rows.length} payment${rows.length === 1 ? '' : 's'}${maxDate ? `, figures up to ${maxDate}` : ''}. The same rows are attached as an Excel file.`;
+  const { rows, senderName, message, maxDate, reportNo, link } = input;
+  const upTo = maxDate ? ` (${formatDay(maxDate)}-ის მდგომარეობით)` : '';
+  const subject = `ICE ERP: გადახდების რეპორტი №${reportNo} — ${rows.length} გადახდა${upTo}`;
+  const totals = dueByCurrency(rows);
+  const intro = `გადახდების რეპორტი №${reportNo}. გამომგზავნი: ${senderName}. გადახდების რაოდენობა: ${rows.length}${upTo}. ცხრილი თან ერთვის Excel ფაილადაც.`;
+  const linkText = 'ამ გადახდების გახსნა Payments Report-ში';
 
   const text = [
     intro,
-    message ? `\nMessage: ${message}` : '',
+    message ? `\nშეტყობინება: ${message}` : '',
     '',
-    COLUMNS.map((c) => c.label).join('\t'),
-    ...rows.map((row) => COLUMNS.map((c) => (c.numeric ? money(row[c.key] as number) : String(row[c.key] ?? ''))).join('\t')),
+    ['№', ...COLUMNS.map((c) => c.label)].join('\t'),
+    ...rows.map((row, index) => [String(index + 1), ...COLUMNS.map((c) => cellText(row, c))].join('\t')),
     '',
-    ...[...totals.entries()].map(([cur, t]) => `Total ${cur}: accrual ${money(t.accrual)}, order ${money(t.order)}, payment ${money(t.payment)}, due ${money(t.due)}, balance ${money(t.balance)}`),
+    ...[...totals.entries()].map(([cur, due]) => `სულ გადასახდელი ${cur}: ${money(due)}`),
+    '',
+    `${linkText}: ${link}`,
   ].join('\n');
 
   const cell = 'padding:4px 8px;border:1px solid #ddd;font-size:12px';
-  const head = COLUMNS.map((c) => `<th style="${cell};background:#f3f4f6;text-align:${c.numeric ? 'right' : 'left'}">${c.label}</th>`).join('');
+  const head =
+    `<th style="${cell};background:#f3f4f6;text-align:right">№</th>` +
+    COLUMNS.map((c) => `<th style="${cell};background:#f3f4f6;text-align:${c.numeric ? 'right' : 'left'}">${c.label}</th>`).join('');
   const body = rows
-    .map((row) =>
-      `<tr>${COLUMNS.map((c) =>
-        `<td style="${cell};text-align:${c.numeric ? 'right' : 'left'}">${escapeHtml(c.numeric ? money(row[c.key] as number) : String(row[c.key] ?? ''))}</td>`
-      ).join('')}</tr>`
-    )
-    .join('');
-  const totalRows = [...totals.entries()]
-    .map(([cur, t]) =>
-      `<tr><td style="${cell};font-weight:600" colspan="5">Total</td><td style="${cell};font-weight:600">${escapeHtml(cur)}</td>` +
-      [t.accrual, t.order, t.payment, t.due, t.balance].map((v) => `<td style="${cell};font-weight:600;text-align:right">${money(v)}</td>`).join('') +
+    .map((row, index) =>
+      `<tr><td style="${cell};text-align:right;color:#6b7280">${index + 1}</td>` +
+      COLUMNS.map((c) => `<td style="${cell};text-align:${c.numeric ? 'right' : 'left'}">${escapeHtml(cellText(row, c))}</td>`).join('') +
       '</tr>'
     )
     .join('');
+  const totalRows = [...totals.entries()]
+    .map(([cur, due]) =>
+      `<tr><td style="${cell};font-weight:600" colspan="${COLUMNS.length - 1}">სულ</td>` +
+      `<td style="${cell};font-weight:600">${escapeHtml(cur)}</td>` +
+      `<td style="${cell};font-weight:600;text-align:right">${money(due)}</td></tr>`
+    )
+    .join('');
+  const button =
+    `<p style="margin-top:16px"><a href="${escapeHtml(link)}" style="display:inline-block;padding:8px 14px;background:#2563eb;color:#ffffff;border-radius:6px;text-decoration:none">${linkText}</a></p>`;
   const html =
     `<p>${escapeHtml(intro)}</p>` +
     (message ? `<p style="white-space:pre-wrap;border-left:3px solid #ccc;padding-left:12px">${escapeHtml(message)}</p>` : '') +
-    `<table style="border-collapse:collapse"><thead><tr>${head}</tr></thead><tbody>${body}${totalRows}</tbody></table>`;
+    `<table style="border-collapse:collapse"><thead><tr>${head}</tr></thead><tbody>${body}${totalRows}</tbody></table>` +
+    button;
   return { subject, text, html };
 }
 
@@ -160,11 +176,18 @@ export async function sendPaymentReport(input: {
     )
   );
   const people = await resolveListRecipients(lists.map((l) => l.uuid));
+  // The log number is taken first so the email can show it (№) and link to it.
+  const [{ id: reservedId }] = await withRetry(() =>
+    prisma.$queryRawUnsafe<Array<{ id: bigint }>>(`SELECT nextval(pg_get_serial_sequence('payment_report_sends', 'id')) AS id`)
+  );
+  const reportNo = Number(reservedId);
   const email = buildReportEmail({
     rows: input.rows,
     senderName: input.sender.name || input.sender.email || 'A user',
     message: input.message,
     maxDate: input.maxDate,
+    reportNo,
+    link: sentReportLink(reportNo),
   });
   const attachment = {
     filename: `payments-report-${new Date().toISOString().slice(0, 10)}.xlsx`,
@@ -193,8 +216,8 @@ export async function sendPaymentReport(input: {
   const [row] = await withRetry(() =>
     prisma.$queryRawUnsafe<Array<{ id: bigint }>>(
       `INSERT INTO payment_report_sends
-         (sent_by_id, sent_by_email, sent_by_name, lists, recipients, payment_ids, rows, max_date, subject, message, status)
-       VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6::text[], $7::jsonb, $8::date, $9, $10, $11)
+         (id, sent_by_id, sent_by_email, sent_by_name, lists, recipients, payment_ids, rows, max_date, subject, message, status)
+       VALUES ($12, $1, $2, $3, $4::jsonb, $5::jsonb, $6::text[], $7::jsonb, $8::date, $9, $10, $11)
        RETURNING id`,
       input.sender.id,
       input.sender.email,
@@ -206,7 +229,8 @@ export async function sendPaymentReport(input: {
       input.maxDate,
       email.subject,
       input.message,
-      status
+      status,
+      reportNo
     )
   );
   return { id: Number(row.id), status, recipients };
@@ -216,6 +240,8 @@ export type SendLogEntry = {
   id: number;
   sentAt: string;
   sentBy: string | null;
+  sentById: string | null;
+  sentByEmail: string | null;
   lists: Array<{ uuid: string; name: string }>;
   recipients: SendResult['recipients'];
   paymentIds: string[];
@@ -226,19 +252,34 @@ export type SendLogEntry = {
   status: SendResult['status'];
 };
 
+export async function getReportSendForUser(
+  id: number,
+  user: { id?: string | null; email?: string | null; role?: string | null },
+  adminRoles: string[]
+): Promise<SendLogEntry | null> {
+  const [send] = await listReportSendsWhere(`WHERE id = $1`, [id]);
+  if (!send) return null;
+  const isAdmin = adminRoles.includes(String(user.role));
+  const email = (user.email || '').toLowerCase();
+  const isSender = Boolean(user.id && send.sentById === user.id) || Boolean(email && send.sentByEmail?.toLowerCase() === email);
+  const isRecipient = send.recipients.some((r) => (user.id && r.userId === user.id) || (email && r.email.toLowerCase() === email));
+  return isAdmin || isSender || isRecipient ? send : null;
+}
+
 export async function listReportSends(paymentId?: string | null): Promise<SendLogEntry[]> {
+  return paymentId ? listReportSendsWhere(`WHERE $1 = ANY(payment_ids)`, [paymentId]) : listReportSendsWhere('', []);
+}
+
+async function listReportSendsWhere(where: string, params: unknown[]): Promise<SendLogEntry[]> {
   const rows = await withRetry(() =>
-    paymentId
-      ? prisma.$queryRawUnsafe<any[]>(
-          `SELECT * FROM payment_report_sends WHERE $1 = ANY(payment_ids) ORDER BY sent_at DESC LIMIT 200`,
-          paymentId
-        )
-      : prisma.$queryRawUnsafe<any[]>(`SELECT * FROM payment_report_sends ORDER BY sent_at DESC LIMIT 200`)
+    prisma.$queryRawUnsafe<any[]>(`SELECT * FROM payment_report_sends ${where} ORDER BY sent_at DESC LIMIT 200`, ...params)
   );
   return rows.map((r) => ({
     id: Number(r.id),
     sentAt: new Date(r.sent_at).toISOString(),
     sentBy: r.sent_by_name || r.sent_by_email,
+    sentById: r.sent_by_id ?? null,
+    sentByEmail: r.sent_by_email ?? null,
     lists: r.lists ?? [],
     recipients: r.recipients ?? [],
     paymentIds: r.payment_ids ?? [],

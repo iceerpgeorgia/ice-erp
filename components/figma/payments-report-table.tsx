@@ -206,6 +206,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const [selectedPaymentIds, setSelectedPaymentIds] = useState<Set<string>>(new Set());
   // "Send report" to mailing lists for the selected payments (logged; see lib/payment-report-send.ts).
   const [sendReportOpen, setSendReportOpen] = useState(false);
+  // Opened from a sent report's email link (?sentReport=N): its payments are filtered and selected.
+  const [sentReportView, setSentReportView] = useState<{ id: number; count: number; maxDate: string | null } | null>(null);
   const [isBaseInfoOpen, setIsBaseInfoOpen] = useState(false);
   const [baseInfoLoading, setBaseInfoLoading] = useState(false);
   const [baseInfoError, setBaseInfoError] = useState<string | null>(null);
@@ -1608,6 +1610,35 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preFilterPaymentIds, preFilterIsIncome]);
+
+  // Email link of a sent payments report (?sentReport=N): show exactly its payments, selected, with
+  // the date limit the report was sent with, so they can be worked on further.
+  useEffect(() => {
+    const reportParam = new URLSearchParams(window.location.search).get('sentReport');
+    if (!reportParam) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    void (async () => {
+      try {
+        const res = await fetch(`/api/payments-report/sends?id=${encodeURIComponent(reportParam)}`);
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body?.error || 'Could not open the report');
+        const send = body.data as { id: number; paymentIds: string[]; maxDate: string | null };
+        clearFilters();
+        setSearchTerm('');
+        handleFilterChange('paymentId' as ColumnKey, { mode: 'facet', values: new Set(send.paymentIds) });
+        setSelectedPaymentIds(new Set(send.paymentIds));
+        if (send.maxDate) {
+          const [y, m, d] = send.maxDate.split('-');
+          setDateFilterMode('custom');
+          setCustomDate(`${d}.${m}.${y}`);
+        }
+        setSentReportView({ id: send.id, count: send.paymentIds.length, maxDate: send.maxDate });
+      } catch (error) {
+        alert(error instanceof Error ? error.message : 'Could not open the report');
+      }
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Wrap getColumnValues to split user emails for the 'users' facet
   const getUniqueValues = useCallback((columnKey: ColumnKey): any[] => {
@@ -3426,8 +3457,33 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
             
             <ClearFiltersButton
               activeCount={activeFilterCount + (searchTerm.length > 0 ? 1 : 0)}
-              onClear={resetAllFilters}
+              onClear={() => {
+                resetAllFilters();
+                setSentReportView(null);
+              }}
             />
+
+            {sentReportView && (
+              <span
+                className="inline-flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-sm text-blue-900"
+                title="Opened from a sent report's email: only its payments are shown and selected"
+              >
+                Report №{sentReportView.id}: {sentReportView.count} payments
+                {sentReportView.maxDate ? ` (as of ${sentReportView.maxDate.split('-').reverse().join('.')})` : ''}
+                <button
+                  type="button"
+                  aria-label="Show all payments"
+                  className="rounded p-0.5 hover:bg-blue-100"
+                  onClick={() => {
+                    resetAllFilters();
+                    setSelectedPaymentIds(new Set());
+                    setSentReportView(null);
+                  }}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            )}
 
             {/* Pagination Controls */}
             {sortedData.length > 0 && (
