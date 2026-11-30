@@ -4,6 +4,7 @@ import { prisma, withRetry } from '@/lib/prisma';
 import { sendEmail } from '@/lib/payment-notifications';
 import { resolveListRecipients, isUuid } from '@/lib/mailing-lists';
 import { GET as getPaymentsReport } from '@/app/api/payments-report/route';
+import { getAppBaseUrl } from '@/lib/app-url';
 
 // "Send report" from the Payments Report: the selected payments' figures go to whole mailing lists
 // as a table in the email plus an .xlsx, one email per recipient, and every send is logged in
@@ -94,7 +95,7 @@ export function buildReportXlsx(rows: ReportRow[]): Buffer {
 
 /** Link that opens exactly this report's payments in the Payments Report (filtered and selected). */
 export function sentReportLink(reportNo: number): string {
-  const base = (process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const base = getAppBaseUrl();
   return `${base}/dictionaries/payments-report?sentReport=${reportNo}`;
 }
 

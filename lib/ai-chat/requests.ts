@@ -1,6 +1,7 @@
 import { prisma, withRetry } from '@/lib/prisma';
 import { sendEmail } from '@/lib/payment-notifications';
 import { getEmailTypeRecipients } from '@/lib/mailing-lists';
+import { getAppBaseUrl } from '@/lib/app-url';
 
 // Finished requests from the in-app AI chat (table ai_change_requests). The chat saves one when the
 // user submits the final plain-language prompt; admins (role admin or system_admin) get an email and
@@ -81,7 +82,7 @@ async function emailAdmins(request: ChangeRequest): Promise<boolean> {
   const recipients = (await getEmailTypeRecipients('ai_chat_request')).map((r) => r.email);
   if (recipients.length === 0) return false;
 
-  const appUrl = (process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/+$/, '');
+  const appUrl = getAppBaseUrl();
   const link = `${appUrl}/admin/ai-requests?id=${request.id}`;
   const who = request.requesterName || request.requesterEmail || 'A user';
   const subject = `ICE ERP ${TYPE_LABEL[request.type].toLowerCase()} #${request.id}: ${request.title}`;

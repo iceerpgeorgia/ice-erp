@@ -5,6 +5,7 @@ import { prisma, withRetry } from '@/lib/prisma';
 import { sendEmail } from '@/lib/payment-notifications';
 import { LLM_MATCH_MODEL } from '@/lib/waybills/llm-inventory-match';
 import { getEmailTypeRecipients } from '@/lib/mailing-lists';
+import { getAppBaseUrl } from '@/lib/app-url';
 
 // New RS unit texts that the items trigger added to rs_unit_dimension_map without a dimension are
 // classified by Claude. Confident answers map the unit (the map trigger then moves its items and
@@ -100,7 +101,7 @@ async function notifyAdmins(outcomes: UnitMappingOutcome[]): Promise<number> {
 
   const mapped = outcomes.filter((outcome) => outcome.mapped);
   const unmapped = outcomes.filter((outcome) => !outcome.mapped);
-  const appUrl = (process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/+$/, '');
+  const appUrl = getAppBaseUrl();
   const pageUrl = `${appUrl}/dictionaries/dimensions`;
   const subject = unmapped.length > 0
     ? `ICE ERP: ${unmapped.length} RS unit${unmapped.length === 1 ? '' : 's'} need a dimension`

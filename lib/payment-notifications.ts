@@ -2,6 +2,7 @@ import { getAttachmentDownloadUrl } from '@/lib/attachments';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
 import { getEmailTypeRecipients } from '@/lib/mailing-lists';
+import { getAppBaseUrl } from '@/lib/app-url';
 
 interface PaymentNotificationData {
   paymentId: string;
@@ -40,11 +41,8 @@ function normalizeBaseUrl(value?: string): string | null {
 }
 
 function getNotificationAppUrl(): string {
-  return (
-    normalizeBaseUrl(process.env.NEXTAUTH_URL) ||
-    normalizeBaseUrl(process.env.NEXT_PUBLIC_APP_URL) ||
-    'http://localhost:3000'
-  );
+  // See lib/app-url.ts: NEXTAUTH_URL points at a domain that does not exist in production.
+  return getAppBaseUrl();
 }
 
 function formatAttachmentSize(fileSizeBytes: number | null): string {
