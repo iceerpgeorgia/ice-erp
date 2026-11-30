@@ -992,6 +992,27 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
     setIsBundleFC(false);
   };
 
+  // ?edit=<projectUuid> (the pencil in the Payments Report's Project column) opens that project's
+  // edit form once the projects are loaded, then removes the parameter.
+  const editParamHandledRef = useRef(false);
+  useEffect(() => {
+    if (editParamHandledRef.current || typeof window === 'undefined' || projects.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const editUuid = params.get('edit');
+    if (!editUuid) {
+      editParamHandledRef.current = true;
+      return;
+    }
+    const project = projects.find((p) => p.projectUuid === editUuid);
+    if (!project) return;
+    editParamHandledRef.current = true;
+    params.delete('edit');
+    const rest = params.toString();
+    window.history.replaceState({}, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+    startEdit(project);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projects]);
+
   const startEdit = (project: Project) => {
     setEditingProject(project);
     setFormData({

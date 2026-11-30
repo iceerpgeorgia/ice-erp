@@ -27,6 +27,9 @@ type AddProjectDialogProps = {
   onSuccess?: () => void;
   /** Custom trigger button. If not provided, a default "Add Project" button is rendered. */
   trigger?: React.ReactNode;
+  /** Controlled mode (e.g. opened from a menu): no trigger button is rendered. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export function AddProjectDialog({
@@ -34,8 +37,16 @@ export function AddProjectDialog({
   fixedCounteragentName,
   onSuccess,
   trigger,
+  open: controlledOpen,
+  onOpenChange,
 }: AddProjectDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+  const setOpen = (value: boolean) => {
+    if (isControlled) onOpenChange?.(value);
+    else setUncontrolledOpen(value);
+  };
   const [isSaving, setIsSaving] = useState(false);
 
   // Reference data
@@ -93,6 +104,12 @@ export function AddProjectDialog({
     });
     setFormErrors({});
   }, [fixedCounteragentUuid, fixedInsider, insidersList]);
+
+  // Controlled mode is opened from outside, which bypasses the Dialog's own open handler.
+  useEffect(() => {
+    if (isControlled && controlledOpen) resetForm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isControlled, controlledOpen]);
 
   // Load reference data each time dialog opens
   useEffect(() => {
@@ -244,14 +261,16 @@ export function AddProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (v) resetForm(); }}>
-      <DialogTrigger asChild>
-        {trigger || (
-          <Button variant="outline" size="sm">
-            <Plus className="h-4 w-4 mr-2" />
-            Add Project
-          </Button>
-        )}
-      </DialogTrigger>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          {trigger || (
+            <Button variant="outline" size="sm">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Project
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add New Project</DialogTitle>

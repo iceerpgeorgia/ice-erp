@@ -69,7 +69,7 @@ What each page of the app is for, in plain words. Every page in `app/` must have
 **Payments and reports**
 - `/dictionaries/payments` — Payments: payment records (who, which project, financial code, currency); each payment has a payment ID used to match bank transactions.
 - `/dictionaries/payments-ledger` — Payments Ledger: accruals and orders (what is owed) per payment; confirm entries.
-- `/dictionaries/payments-report` — Payments Report: per payment, what was accrued, ordered and paid, and the balance; attach documents to a payment or project; the file actions are under Import / Export; select payments and use Selected (N) → Send report to email them to mailing lists (the same menu has the BOG / TBC bank file, Copy for batch, Create bundle and Deconfirm; Confirm is its own button); the Totals by currency panel can be hidden and the choice is remembered in the browser (the email's link opens exactly those payments here again).
+- `/dictionaries/payments-report` — Payments Report: per payment, what was accrued, ordered and paid, and the balance; attach documents to a payment or project; the file actions are under Import / Export; + Add creates a project or a counteragent; the pencil next to a counteragent edits it in place, the pencil next to a project opens its edit form on the Projects page; select payments and use Selected (N) → Send report to email them to mailing lists (the same menu has the BOG / TBC bank file, Copy for batch, Create bundle and Deconfirm; Confirm is its own button); the Totals by currency panel can be hidden and the choice is remembered in the browser (the email's link opens exactly those payments here again).
 - `/dictionaries/payment-redistribution` — Payment Redistribution: for one counteragent, move paid amounts between accruals.
 - `/payment-statement/[paymentId]` — Payment Statement: every transaction and ledger entry of one payment.
 - `/counteragent-statement/[counteragentUuid]` — Counteragent Statement: all transactions with one counteragent, optionally for one project or job.
@@ -79,7 +79,7 @@ What each page of the app is for, in plain words. Every page in `app/` must have
 - `/calculations` — Calculation Templates: saved calculation templates per financial code.
 
 **Projects and jobs**
-- `/dictionaries/projects` — Projects: projects with value, currency, counteragent and insider; changing a value rescales the project's automatic ledger entries.
+- `/dictionaries/projects` — Projects: projects with value, currency, counteragent and insider; changing a value rescales the project's automatic ledger entries (`/dictionaries/projects?edit=<project id>` opens that project's edit form directly).
 - `/dictionaries/projects-report` — Projects Report: each project's value, payments and balance; hovering over an amount (or a column total) shows the names of the counteragents of the payments in it (first 25, then "+N more"; names only, no amounts).
 - `/dictionaries/jobs` — Jobs: jobs (for example lifts) bound to projects, with selling price.
 - `/handovers` — Handovers: for one project, its jobs, the income payments and how they are distributed across the jobs; emit (lock) a handover; export to Excel.

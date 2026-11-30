@@ -89,6 +89,7 @@ import { PaymentAttachments } from './payment-attachments';
 import { BundleDistributionGrid, type BundleDistributionRow } from './bundle-distribution-grid';
 import { WaybillDetailDialog } from './waybill-detail-dialog';
 import { SendPaymentReportDialog } from './send-payment-report-dialog';
+import { CounteragentEditDialog } from './counteragent-edit-dialog';
 
 
 type PaymentReport = {
@@ -214,6 +215,9 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const [selectedPaymentIds, setSelectedPaymentIds] = useState<Set<string>>(new Set());
   // "Send report" to mailing lists for the selected payments (logged; see lib/payment-report-send.ts).
   const [sendReportOpen, setSendReportOpen] = useState(false);
+  // "+ Add" menu (new project / counteragent) and the pencil in the Counteragent column.
+  const [addProjectOpen, setAddProjectOpen] = useState(false);
+  const [counteragentDialog, setCounteragentDialog] = useState<{ open: boolean; uuid: string | null }>({ open: false, uuid: null });
   // Totals by currency panel: shown or hidden, remembered in this browser.
   const SHOW_TOTALS_KEY = 'payments-report-show-totals';
   const [showTotals, setShowTotals] = useState(true);
@@ -3147,8 +3151,27 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 </DialogContent>
               </Dialog>
             )}
-            {/* Add Project Button */}
-            <AddProjectDialog onSuccess={() => fetchData()} />
+            {/* + Add: new project or counteragent */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add
+                  <ChevronDown className="ml-2 h-4 w-4 opacity-60" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={() => setAddProjectOpen(true)}>Project…</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setCounteragentDialog({ open: true, uuid: null })}>Counteragent…</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <AddProjectDialog open={addProjectOpen} onOpenChange={setAddProjectOpen} onSuccess={() => fetchData()} />
+            <CounteragentEditDialog
+              open={counteragentDialog.open}
+              counteragentUuid={counteragentDialog.uuid}
+              onOpenChange={(open) => setCounteragentDialog((current) => ({ ...current, open }))}
+              onSaved={() => fetchData({ silent: true })}
+            />
             {/* Add Entry Button */}
             <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
               <DialogTrigger asChild>
@@ -4192,6 +4215,17 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                           <span className="truncate">
                             {formatValue(row[col.key], col.format, col.key)}
                           </span>
+                          {row.projectUuid && (
+                            <a
+                              href={`/dictionaries/projects?edit=${encodeURIComponent(row.projectUuid)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex flex-shrink-0 items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
+                              title="Edit project (opens its edit form on the Projects page)"
+                            >
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </a>
+                          )}
                           <a
                             href={row.projectUuid ? `/admin/projects?projectUuid=${encodeURIComponent(row.projectUuid)}` : '#'}
                             target={row.projectUuid ? '_blank' : undefined}
@@ -4236,6 +4270,16 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                           <span className={`truncate ${isFlaggedCounteragent ? 'font-bold text-red-600' : ''}`}>
                             {formatValue(row[col.key], col.format, col.key)}
                           </span>
+                          {row.counteragentUuid && (
+                            <button
+                              type="button"
+                              className="inline-flex flex-shrink-0 items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
+                              title="Edit counteragent"
+                              onClick={() => setCounteragentDialog({ open: true, uuid: row.counteragentUuid ?? null })}
+                            >
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                           <a
                             href={row.counteragent ? `/dictionaries/counteragents?search=${encodeURIComponent(row.counteragent)}` : '#'}
                             target={row.counteragent ? '_blank' : undefined}
