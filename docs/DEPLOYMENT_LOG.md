@@ -5649,3 +5649,11 @@
 - Commit: 595fe5f
 - Production: https://ice-6aednq5zv-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; email output previewed and the report link checked locally (test report removed). Production email delivery confirmed earlier by send №2 (28.11).
+
+## 2026-11-30 (2)
+- Summary: Email links use the real production address.
+- Changes:
+  - lib/app-url.ts getAppBaseUrl(): APP_BASE_URL, else VERCEL_PROJECT_PRODUCTION_URL on Vercel production (ice-erp.vercel.app), else VERCEL_URL, else NEXTAUTH_URL; used by sent report, AI request, unit mapping and payment document emails. vercel.json's NEXTAUTH_URL (https://iceerpgeorgia.com) does not resolve, so earlier email links were broken.
+- Commit: 1798d3e
+- Production: https://ice-iza6qxqxh-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; address choice checked per environment. Not yet confirmed with a real production email that Vercel exposes VERCEL_PROJECT_PRODUCTION_URL at runtime.
