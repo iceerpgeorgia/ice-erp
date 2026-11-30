@@ -5640,3 +5640,12 @@
 - Commit: 0e9972f
 - Production: https://ice-rhyeemytp-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; admin page, list editing, send dialog and a logged test send (figures matched the report) checked locally; real email delivery from production not yet confirmed.
+
+## 2026-11-30
+- Summary: Georgian payments report email with row numbers, report number and a link back to the Payments Report.
+- Changes:
+  - lib/payment-report-send.ts: email and .xlsx limited to ID, კონტრაგენტი, პროექტი, ფინ. კოდი, ვალუტა, გადასახდელი (Georgian wording, due totals per currency); № per row; report number (log id reserved before sending) in subject and text; link /dictionaries/payments-report?sentReport=N.
+  - Payments Report opens ?sentReport=N with exactly that report's payments filtered and selected, its date limit and a "Report №N" chip; GET /api/payments-report/sends?id=N for admins, sender and recipients.
+- Commit: 595fe5f
+- Production: https://ice-6aednq5zv-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; email output previewed and the report link checked locally (test report removed). Production email delivery confirmed earlier by send №2 (28.11).
