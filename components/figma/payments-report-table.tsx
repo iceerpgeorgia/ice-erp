@@ -2868,11 +2868,13 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const confirmMaxDate = getMaxDateFilter();
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    // min-w-0: the page must never grow wider than the space next to the menu; only the table box
+    // scrolls sideways (a wider page slid under the fixed menu and hid the header buttons).
+    <div className="h-screen min-w-0 flex flex-col bg-gray-50">
       {/* Header */}
       <div className="sticky top-0 z-20 flex-shrink-0 bg-white border-b border-gray-200 px-4 py-3 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className="flex shrink-0 items-center gap-3 pt-1.5">
             <h1 className="text-lg font-semibold">Payments Report</h1>
             <Badge variant="secondary">
               {sortedData.length} records
@@ -2883,7 +2885,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
             <Button variant="outline" onClick={handleExportXlsx}>
               Export XLSX
             </Button>
