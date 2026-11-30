@@ -2021,6 +2021,55 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     return resolvedByPaymentId;
   };
 
+  const BOG_EXPORT_HEADERS = [
+    'გამგზავნის ანგარიშის ნომერი',
+    'დოკუმენტის ნომერი',
+    'მიმღები ბანკის კოდი(არასავალდებულო)',
+    'მიმღების ანგარიშის ნომერი',
+    'მიმღების დასახელება',
+    'მიმღების საიდენტიფიკაციო კოდი',
+    'დანიშნულება',
+    'თანხა',
+    'ხელფასი',
+    'გადარიცხვის მეთოდი',
+    'დამატებითი ინფორმაცია',
+  ];
+
+  // BOG export rows for the given payments, grouped by insider. Asks (prompt) for a missing IBAN, the
+  // IBAN when there are several, and the sender account when an insider has several BOG accounts;
+  // throws when the user cancels. Used by "Export BOG format" and by the bank file emailed after
+  // confirming a sent report (one file per insider).
+  const buildBogRowsByInsider = async (records: PaymentReport[]) => {
+    const [resolvedIbans, insiderSenderAccounts] = await Promise.all([
+      resolveIbansForExport(records),
+      resolveInsiderSenderAccountForExport(records, 'BOG'),
+    ]);
+    const groups = new Map<string, { insiderUuid: string | null; insiderName: string; rows: Array<Array<string | number>> }>();
+    for (const record of records) {
+      const description = buildPaymentDescription(record.financialCodeDescription, record);
+      const amount = await calculateExportAmount(record);
+      const senderAccount = record.insiderUuid ? (insiderSenderAccounts.get(record.insiderUuid) || '') : '';
+      const key = record.insiderUuid || 'none';
+      if (!groups.has(key)) {
+        groups.set(key, { insiderUuid: record.insiderUuid || null, insiderName: record.insiderName || 'No insider', rows: [] });
+      }
+      groups.get(key)!.rows.push([
+        senderAccount,
+        '',
+        '',
+        resolvedIbans.get(record.paymentId) || '',
+        sanitizeRecipientName(buildCounteragentExportName(record)),
+        record.counteragentId || '',
+        description || 'გადახდა',
+        amount,
+        '',
+        '',
+        record.paymentId || '',
+      ]);
+    }
+    return Array.from(groups.values());
+  };
+
   const handleDownloadBankXlsx = async () => {
     const selectedRecords = sortedData.filter((row) => selectedPaymentIds.has(row.paymentId));
     if (selectedRecords.length === 0) {
@@ -2038,57 +2087,52 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     }
 
     setIsBankExporting(true);
-
-    const headers = [
-      'გამგზავნის ანგარიშის ნომერი',
-      'დოკუმენტის ნომერი',
-      'მიმღები ბანკის კოდი(არასავალდებულო)',
-      'მიმღების ანგარიშის ნომერი',
-      'მიმღების დასახელება',
-      'მიმღების საიდენტიფიკაციო კოდი',
-      'დანიშნულება',
-      'თანხა',
-      'ხელფასი',
-      'გადარიცხვის მეთოდი',
-      'დამატებითი ინფორმაცია',
-    ];
-
     try {
-      const [resolvedIbans, insiderSenderAccounts] = await Promise.all([
-        resolveIbansForExport(eligible),
-        resolveInsiderSenderAccountForExport(eligible, 'BOG'),
-      ]);
-
-      const rows = await Promise.all(
-        eligible.map(async (record) => {
-          const description = buildPaymentDescription(record.financialCodeDescription, record);
-          const amount = await calculateExportAmount(record);
-          const senderAccount = record.insiderUuid
-            ? (insiderSenderAccounts.get(record.insiderUuid) || '')
-            : '';
-          return [
-            senderAccount,
-            '',
-            '',
-            resolvedIbans.get(record.paymentId) || '',
-            sanitizeRecipientName(buildCounteragentExportName(record)),
-            record.counteragentId || '',
-            description || 'გადახდა',
-            amount,
-            '',
-            '',
-            record.paymentId || '',
-          ];
-        })
-      );
-
-      const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const groups = await buildBogRowsByInsider(eligible);
+      const worksheet = XLSX.utils.aoa_to_sheet([BOG_EXPORT_HEADERS, ...groups.flatMap((g) => g.rows)]);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
       XLSX.writeFile(workbook, 'Bank_of_Georgia.xlsx');
     } catch (error: any) {
       console.error('Failed to generate bank XLSX:', error);
       alert(error.message || 'Failed to generate bank XLSX');
+    } finally {
+      setIsBankExporting(false);
+    }
+  };
+
+  // After payments of a sent report are confirmed (page opened from the report's email link): ask
+  // the same IBAN / sender account questions as "Export BOG format" for the newly confirmed payments
+  // with Due > 0 and email one BOG file per insider to the "Bank export after confirmation" list.
+  const sendBankFilesAfterConfirm = async (reportId: number, newlyConfirmed: PaymentReport[]) => {
+    const payable = newlyConfirmed.filter((row) => Number(row.due || 0) > 0);
+    if (payable.length === 0) return;
+    const insiders = new Set(payable.map((row) => row.insiderUuid || 'none')).size;
+    const ok = window.confirm(
+      `${payable.length} newly confirmed payment${payable.length === 1 ? '' : 's'} of report №${reportId} have Due > 0.\n\n` +
+      `Send the BOG bank file${insiders > 1 ? `s (${insiders} insiders, one file each)` : ''} to the "Bank export after confirmation" mailing list?`
+    );
+    if (!ok) return;
+    setIsBankExporting(true);
+    try {
+      const files = await buildBogRowsByInsider(payable);
+      const res = await fetch('/api/payments-report/bank-export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reportId, files }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || 'Failed to send the bank file');
+      const sent = (body.recipients || []).filter((r: any) => r.status === 'sent').length;
+      const fileLines = (body.files || []).map((f: any) => `- ${f.insiderName}: ${f.payments} payments (${f.fileName})`).join('\n');
+      alert(
+        (body.status === 'failed'
+          ? 'The bank file could not be emailed to anyone (logged).'
+          : `Bank file${(body.files || []).length > 1 ? 's' : ''} sent to ${sent} of ${(body.recipients || []).length} recipients.`) +
+        `\n\n${fileLines}`
+      );
+    } catch (error: any) {
+      alert(`The payments are confirmed, but the bank file was not sent: ${error?.message || error}\nYou can export it with Bank XLSX → Export BOG format.`);
     } finally {
       setIsBankExporting(false);
     }
@@ -2692,6 +2736,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
 
     setIsConfirming(true);
     setConfirmError(null);
+    const recordsBeingConfirmed = sortedData.filter((row) => selectedPaymentIds.has(row.paymentId));
+    const reportForBankFile = sentReportView?.id ?? null;
 
     try {
       const maxDate = getMaxDateFilter();
@@ -2708,11 +2754,20 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
         const errorPayload = await response.json().catch(() => ({}));
         throw new Error(errorPayload.error || 'Failed to confirm ledger entries.');
       }
+      const confirmPayload = await response.json().catch(() => ({}));
 
       setIsConfirmOpen(false);
       setSelectedPaymentIds(new Set());
       broadcastChannel?.postMessage({ type: 'ledger-updated' });
       await fetchData({ silent: true });
+
+      if (reportForBankFile) {
+        const newlyConfirmed = new Set<string>(Array.isArray(confirmPayload?.confirmedPaymentIds) ? confirmPayload.confirmedPaymentIds : []);
+        void sendBankFilesAfterConfirm(
+          reportForBankFile,
+          recordsBeingConfirmed.filter((row) => newlyConfirmed.has(row.paymentId))
+        );
+      }
     } catch (error: any) {
       console.error('Error confirming ledger entries:', error);
       setConfirmError(error.message || 'Failed to confirm ledger entries.');

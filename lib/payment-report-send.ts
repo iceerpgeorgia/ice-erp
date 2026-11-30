@@ -112,7 +112,7 @@ export function buildReportEmail(input: {
   const upTo = maxDate ? ` (${formatDay(maxDate)}-ის მდგომარეობით)` : '';
   const subject = `ICE ERP: გადახდების რეპორტი №${reportNo} — ${rows.length} გადახდა${upTo}`;
   const totals = dueByCurrency(rows);
-  const intro = `გადახდების რეპორტი №${reportNo}. გამომგზავნი: ${senderName}. გადახდების რაოდენობა: ${rows.length}${upTo}. ცხრილი თან ერთვის Excel ფაილადაც.`;
+  const intro = `გადახდების რეპორტი №${reportNo}. გამომგზავნი: ${senderName}. გადახდების რაოდენობა: ${rows.length}${upTo}. თითოეული გადახდის ამონაწერი (Excel) თან ერთვის zip ფაილად.`;
   const linkText = 'ამ გადახდების გახსნა Payments Report-ში';
 
   const text = [
@@ -168,6 +168,8 @@ export async function sendPaymentReport(input: {
   rows: ReportRow[];
   message: string | null;
   maxDate: string | null;
+  // One payment statement .xlsx per payment, zipped (lib/payment-statement-export.ts).
+  statementsZip: Buffer;
 }): Promise<SendResult> {
   const listUuids = [...new Set(input.listUuids.filter(isUuid))];
   const lists = await withRetry(() =>
@@ -190,10 +192,12 @@ export async function sendPaymentReport(input: {
     reportNo,
     link: sentReportLink(reportNo),
   });
+  // The payment statements (one .xlsx per payment) in one zip, instead of the report table as Excel
+  // (decided 2026-11-30). buildReportXlsx stays available for the report table.
   const attachment = {
-    filename: `payments-report-${new Date().toISOString().slice(0, 10)}.xlsx`,
-    content: buildReportXlsx(input.rows),
-    contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    filename: `payment-statements-report-${reportNo}.zip`,
+    content: input.statementsZip,
+    contentType: 'application/zip',
   };
 
   const recipients: SendResult['recipients'] = [];

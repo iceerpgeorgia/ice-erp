@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
 import { LIST_ADMIN_ROLES } from '@/lib/mailing-lists';
 import { getReportSendForUser, listReportSends } from '@/lib/payment-report-send';
+import { listBankExportsByReport } from '@/lib/bank-export-send';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,12 @@ export async function GET(req: NextRequest) {
     if (!paymentId && !LIST_ADMIN_ROLES.includes(String(user.role))) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
-    return NextResponse.json({ data: await listReportSends(paymentId) });
+    const sends = await listReportSends(paymentId);
+    // Bank files sent after confirming each report's payments.
+    const bankExports = await listBankExportsByReport(sends.map((s) => s.id));
+    return NextResponse.json({
+      data: sends.map((s) => ({ ...s, bankExports: bankExports.filter((b) => b.reportId === s.id) })),
+    });
   } catch (err: any) {
     console.error('[payments-report/sends] GET error', err);
     return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });

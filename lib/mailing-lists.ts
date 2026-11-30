@@ -9,6 +9,7 @@ export const EMAIL_TYPES = [
   { type: 'payment_attachment', label: 'Document attached to a payment', note: 'The person who attached the document also gets it.' },
   { type: 'ai_chat_request', label: 'New AI chat request', note: 'Bug reports and ideas sent from the AI chat.' },
   { type: 'unit_mapping', label: 'RS unit mapping', note: 'New RS unit texts Claude mapped, or could not map.' },
+  { type: 'bank_export', label: 'Bank export after confirmation', note: 'BOG bank files (one per insider) when payments of a sent report are confirmed.' },
 ] as const;
 export type EmailType = (typeof EMAIL_TYPES)[number]['type'];
 export const isEmailType = (value: string): value is EmailType => EMAIL_TYPES.some((t) => t.type === value);

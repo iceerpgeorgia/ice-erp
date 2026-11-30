@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
 import { MAX_REPORT_PAYMENTS, loadReportRows, sendPaymentReport } from '@/lib/payment-report-send';
+import { buildStatementsZip } from '@/lib/payment-statement-export';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 120;
+// Building one statement per payment takes about a second each.
+export const maxDuration = 300;
 
 // POST { paymentIds, listUuids, message?, maxDate? }: send the selected payments' report to whole
 // mailing lists (table in the email + .xlsx), one email per member, and log it.
@@ -25,6 +27,10 @@ export async function POST(req: NextRequest) {
   try {
     const rows = await loadReportRows(req, paymentIds, maxDate);
     if (rows.length === 0) return NextResponse.json({ error: 'None of the selected payments were found' }, { status: 404 });
+    const statements = await buildStatementsZip(req, rows.map((r) => r.paymentId));
+    if (statements.included === 0) {
+      return NextResponse.json({ error: 'The payment statements could not be built' }, { status: 500 });
+    }
     const user = auth.user as { id?: string; email?: string | null; name?: string | null };
     const result = await sendPaymentReport({
       sender: { id: user.id ?? null, email: user.email ?? null, name: user.name ?? null },
@@ -32,11 +38,12 @@ export async function POST(req: NextRequest) {
       rows,
       message,
       maxDate,
+      statementsZip: statements.zip,
     });
     if (result.recipients.length === 0) {
       return NextResponse.json({ ...result, error: 'The chosen lists have no members with an email' }, { status: 422 });
     }
-    return NextResponse.json(result, { status: 201 });
+    return NextResponse.json({ ...result, statementsMissing: statements.missing }, { status: 201 });
   } catch (err: any) {
     console.error('[payments-report/send] POST error', err);
     return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });

@@ -21,6 +21,14 @@ type SendRow = {
   subject: string;
   message: string | null;
   status: 'sent' | 'partial' | 'failed';
+  bankExports?: Array<{
+    id: number;
+    sentAt: string;
+    sentBy: string | null;
+    files: Array<{ insiderName: string; fileName: string; payments: number }>;
+    recipients: Array<{ email: string; status: 'sent' | 'failed' }>;
+    status: 'sent' | 'partial' | 'failed';
+  }>;
 };
 
 const formatDateTime = (iso: string) => {
@@ -337,6 +345,9 @@ export default function MailingListsAdmin() {
                   <span>{formatDateTime(send.sentAt)}</span>
                   <span className="font-medium">{send.sentBy ?? 'Unknown'}</span>
                   <span className="text-muted-foreground">{send.paymentIds.length} payments → {send.lists.map((l) => l.name).join(', ')}</span>
+                  {(send.bankExports ?? []).length > 0 && (
+                    <span className="rounded border px-1.5 text-xs text-muted-foreground">bank file sent</span>
+                  )}
                   <span className={`ml-auto rounded border px-1.5 text-xs ${STATUS_STYLE[send.status]}`}>
                     {send.status === 'sent' ? 'Sent' : send.status === 'partial' ? 'Partly sent' : 'Failed'} ·{' '}
                     {send.recipients.filter((r) => r.status === 'sent').length}/{send.recipients.length}
@@ -357,6 +368,26 @@ export default function MailingListsAdmin() {
                         ))}
                       </ul>
                     </div>
+                    {(send.bankExports ?? []).length > 0 && (
+                      <div>
+                        <div className="mb-1 font-medium">Bank files after confirmation</div>
+                        <ul className="space-y-1">
+                          {send.bankExports!.map((b) => (
+                            <li key={b.id}>
+                              {formatDateTime(b.sentAt)} · {b.sentBy ?? 'Unknown'} ·{' '}
+                              <span className={`rounded border px-1 text-xs ${STATUS_STYLE[b.status]}`}>
+                                {b.recipients.filter((r) => r.status === 'sent').length}/{b.recipients.length} sent
+                              </span>
+                              <ul className="ml-4 text-xs text-muted-foreground">
+                                {b.files.map((f) => (
+                                  <li key={f.fileName}>{f.insiderName}: {f.payments} payments ({f.fileName})</li>
+                                ))}
+                              </ul>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                     <div className="overflow-auto">
                       <table className="text-xs">
                         <thead>
