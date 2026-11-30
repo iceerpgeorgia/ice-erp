@@ -5675,3 +5675,11 @@
 - Commit: 5cf93e1
 - Production: https://ice-namou9for-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; checked locally at 1577 px and 1280 px (page within the screen, table scrolls inside its box, menu no longer covers it).
+
+## 2026-11-30 (5)
+- Summary: Payments Report header grouped into menus; hideable totals panel.
+- Changes:
+  - components/figma/payments-report-table.tsx: Import / Export menu (export XLSX, ledger template, upload ledger XLSX, upload bank XML); Selected (N) menu (send report, BOG / TBC bank file, copy for batch, create bundle, deconfirm); Confirm (N) stays a button; Totals by currency collapsible, saved in localStorage (payments-report-show-totals).
+- Commit: 0e7b28b
+- Production: https://ice-6mytg5vat-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; menus, a dialog opened from the menu (cancelled) and the saved totals toggle checked locally.
