@@ -55,7 +55,13 @@ import {
   User,
   Link2,
   LayoutGrid,
-  Mail
+  Mail,
+  ChevronDown,
+  FileSpreadsheet,
+  Download,
+  ListChecks,
+  Landmark,
+  Undo2
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -73,6 +79,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import * as XLSX from 'xlsx-js-style';
@@ -206,6 +214,28 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const [selectedPaymentIds, setSelectedPaymentIds] = useState<Set<string>>(new Set());
   // "Send report" to mailing lists for the selected payments (logged; see lib/payment-report-send.ts).
   const [sendReportOpen, setSendReportOpen] = useState(false);
+  // Totals by currency panel: shown or hidden, remembered in this browser.
+  const SHOW_TOTALS_KEY = 'payments-report-show-totals';
+  const [showTotals, setShowTotals] = useState(true);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SHOW_TOTALS_KEY);
+      if (saved !== null) setShowTotals(saved === '1');
+    } catch {
+      // storage unavailable: keep the default
+    }
+  }, []);
+  const toggleTotals = () => {
+    setShowTotals((current) => {
+      const next = !current;
+      try {
+        localStorage.setItem(SHOW_TOTALS_KEY, next ? '1' : '0');
+      } catch {
+        // storage unavailable: the choice lasts until reload
+      }
+      return next;
+    });
+  };
   // Opened from a sent report's email link (?sentReport=N): its payments are filtered and selected.
   const [sentReportView, setSentReportView] = useState<{ id: number; count: number; maxDate: string | null } | null>(null);
   const [isBaseInfoOpen, setIsBaseInfoOpen] = useState(false);
@@ -2886,12 +2916,33 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
             )}
           </div>
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
-            <Button variant="outline" onClick={handleExportXlsx}>
-              Export XLSX
-            </Button>
-            <Button variant="outline" onClick={handleDownloadLedgerTemplate}>
-              Download Ledger Template
-            </Button>
+            {/* Import / Export: the four file actions in one menu (was four buttons). */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" disabled={isXmlUploading || isLedgerUploading}>
+                  <FileSpreadsheet className="mr-2 h-4 w-4" />
+                  {isXmlUploading ? 'Processing XML...' : isLedgerUploading ? 'Reading ledger...' : 'Import / Export'}
+                  <ChevronDown className="ml-2 h-4 w-4 opacity-60" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuLabel>Export</DropdownMenuLabel>
+                <DropdownMenuItem onClick={handleExportXlsx}>
+                  <Download className="mr-2 h-4 w-4" /> Export table to XLSX
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleDownloadLedgerTemplate}>
+                  <Download className="mr-2 h-4 w-4" /> Download ledger template
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Import</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => ledgerUploadInputRef.current?.click()} disabled={isLedgerUploading}>
+                  <Upload className="mr-2 h-4 w-4" /> Upload ledger XLSX
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => xmlUploadInputRef.current?.click()} disabled={isXmlUploading}>
+                  <Upload className="mr-2 h-4 w-4" /> Upload bank XML
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <input
               ref={ledgerUploadInputRef}
               type="file"
@@ -2911,57 +2962,53 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               onChange={handleXmlFileUpload}
               className="hidden"
             />
-            <Button
-              variant="outline"
-              onClick={() => xmlUploadInputRef.current?.click()}
-              disabled={isXmlUploading}
-            >
-              <Upload className="h-4 w-4 mr-2" />
-              {isXmlUploading ? 'Processing...' : 'Upload XML'}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => ledgerUploadInputRef.current?.click()}
-              disabled={isLedgerUploading}
-            >
-              <Upload className="mr-2 h-4 w-4" />
-              {isLedgerUploading ? 'Reading...' : 'Upload Ledger XLSX'}
-            </Button>
+            {/* Actions on the selected payments in one menu; Confirm stays a separate button. */}
             {selectedPaymentIds.size > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" disabled={isBankExporting}>
-                    {isBankExporting ? 'Preparing...' : 'Bank XLSX'}
+                    <ListChecks className="mr-2 h-4 w-4" />
+                    {isBankExporting ? 'Preparing...' : `Selected (${selectedPaymentIds.size})`}
+                    <ChevronDown className="ml-2 h-4 w-4 opacity-60" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-64">
+                  <DropdownMenuItem onClick={() => setSendReportOpen(true)}>
+                    <Mail className="mr-2 h-4 w-4" /> Send report…
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>Bank file</DropdownMenuLabel>
                   <DropdownMenuItem onClick={handleDownloadBankXlsx} disabled={isBankExporting}>
-                    Export BOG format
+                    <Landmark className="mr-2 h-4 w-4" /> Export BOG format
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleDownloadTbcBankXlsx} disabled={isBankExporting}>
-                    Export TBC format
+                    <Landmark className="mr-2 h-4 w-4" /> Export TBC format
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      const records = sortedData.filter((row) => selectedPaymentIds.has(row.paymentId));
+                      const payload = records.map((r) => ({ paymentId: r.paymentId, amount: Math.abs(r.due) }));
+                      navigator.clipboard.writeText(JSON.stringify(payload));
+                    }}
+                  >
+                    <Copy className="mr-2 h-4 w-4" /> Copy for batch
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    disabled={selectedPaymentIds.size < 2}
+                    onClick={() => {
+                      setBundleError(null);
+                      setBundleLabel('');
+                      setIsBundleDialogOpen(true);
+                    }}
+                  >
+                    <Link2 className="mr-2 h-4 w-4" /> Create bundle{selectedPaymentIds.size < 2 ? ' (select 2+)' : ''}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setIsDeconfirmOpen(true)}>
+                    <Undo2 className="mr-2 h-4 w-4" /> Deconfirm…
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            )}
-            {selectedPaymentIds.size > 0 && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const records = sortedData.filter((row) => selectedPaymentIds.has(row.paymentId));
-                  const payload = records.map((r) => ({ paymentId: r.paymentId, amount: Math.abs(r.due) }));
-                  navigator.clipboard.writeText(JSON.stringify(payload));
-                }}
-              >
-                <Copy className="mr-2 h-4 w-4" />
-                Copy for Batch ({selectedPaymentIds.size})
-              </Button>
-            )}
-            {selectedPaymentIds.size > 0 && (
-              <Button variant="outline" onClick={() => setSendReportOpen(true)}>
-                <Mail className="mr-2 h-4 w-4" />
-                Send report ({selectedPaymentIds.size})
-              </Button>
             )}
             <SendPaymentReportDialog
               open={sendReportOpen}
@@ -2969,19 +3016,6 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               paymentIds={Array.from(selectedPaymentIds)}
               maxDate={getMaxDateFilter()}
             />
-            {selectedPaymentIds.size >= 2 && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setBundleError(null);
-                  setBundleLabel('');
-                  setIsBundleDialogOpen(true);
-                }}
-              >
-                <Link2 className="mr-2 h-4 w-4" />
-                Create Bundle ({selectedPaymentIds.size})
-              </Button>
-            )}
             {selectedPaymentIds.size > 0 && (
               <Dialog open={isConfirmOpen} onOpenChange={(open) => {
                 setIsConfirmOpen(open);
@@ -2991,7 +3025,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               }}>
                 <DialogTrigger asChild>
                   <Button variant="default">
-                    Confirm
+                    Confirm ({selectedPaymentIds.size})
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-3xl">
@@ -3057,11 +3091,6 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                   setDeconfirmError(null);
                 }
               }}>
-                <DialogTrigger asChild>
-                  <Button variant="outline">
-                    Deconfirm
-                  </Button>
-                </DialogTrigger>
                 <DialogContent className="max-w-3xl">
                   <DialogHeader>
                     <DialogTitle>Deconfirm selected payments</DialogTitle>
@@ -3882,9 +3911,19 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
         </DialogContent>
       </Dialog>
 
-      {/* Totals Bar */}
+      {/* Totals Bar (can be hidden; the choice is saved in the browser) */}
       <div className="sticky top-[60px] z-20 flex-shrink-0 bg-blue-50 border-b border-blue-200 px-4 py-2 border-t border-t-gray-200">
-        <div className="flex flex-wrap items-center gap-4 text-sm">
+        <button
+          type="button"
+          onClick={toggleTotals}
+          aria-expanded={showTotals}
+          className="mb-1 flex items-center gap-1 text-xs font-medium text-blue-800 hover:text-blue-950"
+        >
+          {showTotals ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+          Totals by currency ({totalsByCurrency.length})
+          {!showTotals && <span className="ml-1 font-normal text-blue-700/70">hidden, click to show</span>}
+        </button>
+        <div className={`${showTotals ? 'flex' : 'hidden'} flex-wrap items-center gap-4 text-sm`}>
           {totalsByCurrency.length === 0 ? (
             <div className="text-gray-600">No totals available</div>
           ) : (
