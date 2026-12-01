@@ -494,7 +494,17 @@ export async function sendEmail(emailData: {
     console.log('[Email Service] - SERVICE_ACCOUNT_JSON:', serviceAccountJson ? '✓ set' : '✗ not set');
     console.log('[Email Service] - GMAIL_SENDER_EMAIL:', gmailSenderEmail ? `✓ (${gmailSenderEmail})` : '✗ not set');
     
-    if ((googleCredentialsPath || serviceAccountJson) && gmailSenderEmail) {
+    // A service account can only impersonate Google Workspace users; for a personal gmail.com sender
+    // Google always refuses ("Invalid impersonation sub field"), so go straight to the app password
+    // when one is configured instead of failing (and logging errors) on every email (2026-12-01).
+    const isConsumerGmailSender = /@(gmail|googlemail)\.com$/i.test((gmailSenderEmail || '').trim());
+    const hasSmtpFallback = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+    const skipServiceAccount = isConsumerGmailSender && hasSmtpFallback;
+    if (skipServiceAccount) {
+      console.log('[Email Service] Sender is a gmail.com address: skipping Service Account, using SMTP app password');
+    }
+
+    if ((googleCredentialsPath || serviceAccountJson) && gmailSenderEmail && !skipServiceAccount) {
       console.log('[Email Service] Using Service Account method');
       
       try {
