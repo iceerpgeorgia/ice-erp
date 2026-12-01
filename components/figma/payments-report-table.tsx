@@ -1844,6 +1844,38 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     return formatter.format(new Date());
   };
 
+  // Bank files convert other currencies at today's NBG rate. When today's rate is not stored, the
+  // lookup falls back to the latest earlier date; ask NBG for it first (sync), and if it is still
+  // missing, say which date and rate will be used and let the user stop (decided 2026-12-01).
+  const confirmExportRates = async (records: PaymentReport[]) => {
+    const today = getTbilisiToday();
+    const currencies = Array.from(
+      new Set(records.map((r) => (r.currency || 'GEL').toUpperCase()).filter((c) => c !== 'GEL'))
+    );
+    if (currencies.length === 0) return true;
+    const lookup = async () =>
+      Promise.all(
+        currencies.map(async (currency) => {
+          const res = await fetch(`/api/exchange-rates?date=${today}&currency=${currency}`);
+          const body = res.ok ? await res.json().catch(() => null) : null;
+          return { currency, date: (body?.date as string | undefined) ?? null, rate: body?.rate ?? null };
+        })
+      );
+    let found = await lookup();
+    if (found.some((f) => f.date !== today)) {
+      await fetch('/api/exchange-rates/update', { method: 'POST' }).catch(() => null);
+      found = await lookup();
+    }
+    const stale = found.filter((f) => f.date !== today);
+    if (stale.length === 0) return true;
+    const fmt = (d: string | null) => (d ? d.split('-').reverse().join('.') : 'none');
+    return window.confirm(
+      `Today's (${fmt(today)}) NBG rate is not available yet for:\n` +
+        stale.map((s) => `- ${s.currency}: the latest is from ${fmt(s.date)}${s.rate ? ` (${s.rate})` : ''}`).join('\n') +
+        `\n\nContinue and convert with ${stale.length === 1 ? 'that rate' : 'those rates'}?`
+    );
+  };
+
   const calculateExportAmount = async (row: PaymentReport) => {
     const due = Number(row.due || 0);
     const currency = (row.currency || 'GEL').toUpperCase();
@@ -2119,6 +2151,9 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     if (!confirmBankExport(ineligible)) {
       return;
     }
+    if (!(await confirmExportRates(eligible))) {
+      return;
+    }
 
     setIsBankExporting(true);
     try {
@@ -2147,6 +2182,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       `Send the BOG bank file${insiders > 1 ? `s (${insiders} insiders, one file each)` : ''} to the "Bank export after confirmation" mailing list?`
     );
     if (!ok) return;
+    if (!(await confirmExportRates(payable))) return;
     setIsBankExporting(true);
     try {
       const files = await buildBogRowsByInsider(payable);
@@ -2505,6 +2541,9 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       return;
     }
     if (!confirmBankExport(ineligible)) {
+      return;
+    }
+    if (!(await confirmExportRates(eligible))) {
       return;
     }
 

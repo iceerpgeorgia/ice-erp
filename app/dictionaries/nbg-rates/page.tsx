@@ -246,7 +246,14 @@ export default function NBGRatesPage() {
         throw new Error(errorData.error || "Failed to update from NBG");
       }
 
-      alert("Successfully updated rates from NBG API!");
+      const body = await response.json().catch(() => ({}));
+      const stored = (body.stored || []).map((s: any) => `${s.date} (USD ${s.usd ?? '-'})`).join(', ');
+      const failed = (body.errors || []).map((e: any) => `${e.date}: ${e.error}`).join('\n');
+      alert(
+        (stored ? `Stored NBG rates for: ${stored}` : 'All dates of the last two weeks already had their rates.') +
+          (body.notPublished?.length ? `\nNot published by NBG (yet): ${body.notPublished.join(', ')}` : '') +
+          (failed ? `\n\nCould not fetch:\n${failed}` : '')
+      );
       await fetchRates();
     } catch (err: any) {
       alert(err.message);
