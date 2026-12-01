@@ -7,6 +7,31 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Checkbox } from '../ui/checkbox';
+
+// Resizable filter window (AI chat requests №6/7, 2026-12-01): drag the bottom-right grip to make the
+// window wider (longer value texts) and taller (more values). One size for every column filter, kept
+// in this browser; double-click the grip to go back to the default size.
+const FILTER_SIZE_KEY = 'column-filter-popover-size';
+const DEFAULT_FILTER_WIDTH = 320; // w-80
+const DEFAULT_LIST_HEIGHT = 192; // max-h-48
+type FilterSize = { width: number; listHeight: number };
+const clampFilterSize = (size: FilterSize): FilterSize => {
+  const maxWidth = typeof window === 'undefined' ? 1200 : Math.max(DEFAULT_FILTER_WIDTH, window.innerWidth - 32);
+  const maxList = typeof window === 'undefined' ? 800 : Math.max(DEFAULT_LIST_HEIGHT, window.innerHeight - 320);
+  return {
+    width: Math.round(Math.min(maxWidth, Math.max(DEFAULT_FILTER_WIDTH, size.width))),
+    listHeight: Math.round(Math.min(maxList, Math.max(DEFAULT_LIST_HEIGHT, size.listHeight))),
+  };
+};
+const readFilterSize = (): FilterSize | null => {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(FILTER_SIZE_KEY) || 'null');
+    if (raw && Number.isFinite(raw.width) && Number.isFinite(raw.listHeight)) return clampFilterSize(raw);
+  } catch {
+    // storage unavailable or invalid: default size
+  }
+  return null;
+};
 import type {
   ColumnFilter,
   ColumnFormat,
@@ -272,6 +297,48 @@ export function ColumnFilterPopover({
   // the value list stayed empty until a second click or a keystroke re-rendered the popover.
   // initialRect lets the first render already show rows before the list is measured.
   const [facetScrollElement, setFacetScrollElement] = useState<HTMLDivElement | null>(null);
+  const [filterSize, setFilterSize] = useState<FilterSize | null>(null);
+  const startResize = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const start = { x: event.clientX, y: event.clientY };
+    const base = filterSize ?? { width: DEFAULT_FILTER_WIDTH, listHeight: DEFAULT_LIST_HEIGHT };
+    // Keep the window on screen: its right and bottom edges may not pass the viewport (16 px margin).
+    const content = event.currentTarget.parentElement;
+    const rect = content?.getBoundingClientRect();
+    const listEl = facetScrollElement;
+    const chromeHeight = rect ? rect.height - (listEl ? listEl.getBoundingClientRect().height : 0) : 0;
+    const maxWidth = rect ? window.innerWidth - rect.left - 16 : Infinity;
+    const maxList = rect ? window.innerHeight - rect.top - chromeHeight - 16 : Infinity;
+    let latest = base;
+    const onMove = (e: PointerEvent) => {
+      const wanted = clampFilterSize({ width: base.width + (e.clientX - start.x), listHeight: base.listHeight + (e.clientY - start.y) });
+      latest = {
+        width: Math.max(DEFAULT_FILTER_WIDTH, Math.min(wanted.width, maxWidth)),
+        listHeight: Math.max(DEFAULT_LIST_HEIGHT, Math.min(wanted.listHeight, maxList)),
+      };
+      setFilterSize(latest);
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      try {
+        window.localStorage.setItem(FILTER_SIZE_KEY, JSON.stringify(latest));
+      } catch {
+        // not saved: the size still applies until the page is reloaded
+      }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+  const resetSize = () => {
+    setFilterSize(null);
+    try {
+      window.localStorage.removeItem(FILTER_SIZE_KEY);
+    } catch {
+      // ignore
+    }
+  };
   const facetVirtualizer = useVirtualizer({
     count: sortedFilteredValues.length,
     getScrollElement: () => facetScrollElement,
@@ -415,7 +482,13 @@ export function ColumnFilterPopover({
   const dateNeedsValue = dateOp !== 'blank' && dateOp !== 'notBlank';
 
   return (
-    <Popover open={open} onOpenChange={handleOpenChange}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setFilterSize(readFilterSize());
+        handleOpenChange(next);
+      }}
+    >
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -431,7 +504,12 @@ export function ColumnFilterPopover({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80" align="start">
+      <PopoverContent
+        className="relative w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto"
+        align="start"
+        collisionPadding={16}
+        style={filterSize ? { width: filterSize.width } : undefined}
+      >
         <div className="space-y-3">
           {/* Header */}
           <div className="flex items-center justify-between border-b pb-2">
@@ -508,7 +586,11 @@ export function ColumnFilterPopover({
                     className="pl-7 h-8 text-sm"
                   />
                 </div>
-                <div ref={setFacetScrollElement} className="max-h-48 overflow-auto border rounded p-2">
+                <div
+                  ref={setFacetScrollElement}
+                  className="overflow-auto border rounded p-2"
+                  style={{ maxHeight: filterSize?.listHeight ?? DEFAULT_LIST_HEIGHT }}
+                >
                   {optionsLoading ? (
                     <div className="text-xs text-muted-foreground py-6 text-center">Loading options...</div>
                   ) : sortedFilteredValues.length === 0 ? (
@@ -658,6 +740,18 @@ export function ColumnFilterPopover({
               </Button>
             </div>
           </div>
+        </div>
+        <div
+          role="separator"
+          aria-label="Resize the filter window"
+          title="Drag to resize · double-click to reset"
+          onPointerDown={startResize}
+          onDoubleClick={resetSize}
+          className="absolute bottom-0.5 right-0.5 h-4 w-4 cursor-se-resize touch-none text-muted-foreground/60 hover:text-muted-foreground"
+        >
+          <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
+            <path d="M14 6 6 14M14 10l-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          </svg>
         </div>
       </PopoverContent>
     </Popover>

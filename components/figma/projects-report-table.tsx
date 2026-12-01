@@ -122,6 +122,9 @@ const STORAGE_KEY_ORDER = 'projectsReportOrder';
 const STORAGE_KEY_FC_FULL = 'projectsReportFcFull';
 const STORAGE_KEY_DEFAULT_CURRENCY = 'projectsReportDefaultCurrency';
 const STORAGE_KEY_FC_DISPLAY = 'projectsReportFcDisplay';
+// Financial-code columns the user hid (Columns menu). Per user: kept in this browser and in the
+// user's saved report views (AI chat requests №4/5, 2026-12-01). Totals still include them.
+const STORAGE_KEY_HIDDEN_FCS = 'projectsReportHiddenFcs';
 
 const JOB_COL_DEFAULT_WIDTH = 180;
 const FC_COL_DEFAULT_WIDTH = 120;
@@ -213,6 +216,7 @@ export function ProjectsReportTable() {
 
   const [selectedMetrics, setSelectedMetrics] = useState<Set<MetricKey>>(new Set(['accrual']));
   const [projectFcFilters, setProjectFcFilters] = useState<Record<string, FcFilter>>({});
+  const [hiddenFcUuids, setHiddenFcUuids] = useState<Set<string>>(new Set());
   const [collapsedProjects, setCollapsedProjects] = useState<Set<string>>(new Set());
 
   const [colWidths, setColWidths] = useState<Record<string, number>>({});
@@ -474,6 +478,10 @@ export function ProjectsReportTable() {
     if (localStorage.getItem('projectsReportShowNulls') === 'false') setShowNulls(false);
     const savedFcDisplay = localStorage.getItem(STORAGE_KEY_FC_DISPLAY);
     if (savedFcDisplay === 'perProject') setFcDisplayMode('perProject');
+    try {
+      const savedHidden = JSON.parse(localStorage.getItem(STORAGE_KEY_HIDDEN_FCS) || '[]');
+      if (Array.isArray(savedHidden)) setHiddenFcUuids(new Set(savedHidden.map(String)));
+    } catch { /* ignore */ }
     const savedDefaultCurrency = localStorage.getItem(STORAGE_KEY_DEFAULT_CURRENCY);
     if (savedDefaultCurrency === 'USD' || savedDefaultCurrency === 'EUR') setDefaultCurrency(savedDefaultCurrency);
     const savedOrder = localStorage.getItem(STORAGE_KEY_ORDER);
@@ -495,6 +503,7 @@ export function ProjectsReportTable() {
   useEffect(() => { localStorage.setItem(STORAGE_KEY_ORDER, JSON.stringify(projectOrder)); }, [projectOrder]);
   useEffect(() => { localStorage.setItem(STORAGE_KEY_FC_FULL, String(fcFullMode)); }, [fcFullMode]);
   useEffect(() => { localStorage.setItem(STORAGE_KEY_FC_DISPLAY, fcDisplayMode); }, [fcDisplayMode]);
+  useEffect(() => { try { localStorage.setItem(STORAGE_KEY_HIDDEN_FCS, JSON.stringify(Array.from(hiddenFcUuids))); } catch { /* ignore */ } }, [hiddenFcUuids]);
   useEffect(() => { localStorage.setItem('projectsReportShowNulls', String(showNulls)); }, [showNulls]);
   useEffect(() => { localStorage.setItem(STORAGE_KEY_DEFAULT_CURRENCY, defaultCurrency); }, [defaultCurrency]);
 
@@ -512,6 +521,7 @@ export function ProjectsReportTable() {
     fcDisplayMode,
     defaultCurrency,
     selectedInsiderUuids,
+    hiddenFcUuids: Array.from(hiddenFcUuids),
   });
 
   const applyViewConfig = (config: Record<string, unknown>) => {
@@ -531,6 +541,7 @@ export function ProjectsReportTable() {
     if (c.defaultCurrency === 'GEL' || c.defaultCurrency === 'USD' || c.defaultCurrency === 'EUR')
       setDefaultCurrency(c.defaultCurrency as 'GEL' | 'USD' | 'EUR');
     if (Array.isArray(c.selectedInsiderUuids)) setSelectedInsiderUuids(c.selectedInsiderUuids as string[]);
+    setHiddenFcUuids(new Set(Array.isArray(c.hiddenFcUuids) ? (c.hiddenFcUuids as unknown[]).map(String) : []));
     setTimeout(() => { isLoadingViewRef.current = false; }, 300);
   };
 
@@ -577,6 +588,7 @@ export function ProjectsReportTable() {
       fcDisplayMode,
       defaultCurrency,
       selectedInsiderUuids,
+      hiddenFcUuids: Array.from(hiddenFcUuids),
     };
     saveViewTimerRef.current = setTimeout(() => {
       fetch(`/api/project-report-views/${activeViewUuid}`, {
@@ -591,7 +603,7 @@ export function ProjectsReportTable() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProjectUuids, maxDate, selectedMetrics, projectCurrencies, projectFcFilters,
       collapsedProjects, colWidths, projectOrder, fcFullMode, fcDisplayMode, defaultCurrency,
-      selectedInsiderUuids, viewsReady, activeViewUuid]);
+      selectedInsiderUuids, hiddenFcUuids, viewsReady, activeViewUuid]);
 
   // View management handlers
   async function handleCreateView() {
@@ -1235,6 +1247,22 @@ export function ProjectsReportTable() {
 
   // ── Helpers ──
 
+  // The report only shows projects of the companies ticked in Insider View (Home page), while the
+  // picker lists every company's projects. Ticked projects of other companies used to vanish without
+  // a word (AI chat request №3, 2026-12-01); they are now named above the report.
+  const tickedInsiderNames = useMemo(() => {
+    if (selectedInsiderUuids.length === 0) return null;
+    return new Set(selectedInsiderUuids.map((u) => insidersList.find((i) => i.value === u)?.label).filter(Boolean) as string[]);
+  }, [selectedInsiderUuids, insidersList]);
+  const isOutsideInsiderView = useCallback(
+    (p: ProjectOption) => Boolean(tickedInsiderNames && p.insider_name && !tickedInsiderNames.has(p.insider_name)),
+    [tickedInsiderNames]
+  );
+  const hiddenByInsiderView = useMemo(
+    () => allProjects.filter((p) => selectedProjectUuids.has(p.project_uuid) && isOutsideInsiderView(p)),
+    [allProjects, selectedProjectUuids, isOutsideInsiderView]
+  );
+
   const filteredProjects = useMemo(() => {
     const term = projectSearch.trim().toLowerCase();
     if (!term) return allProjects;
@@ -1644,6 +1672,17 @@ export function ProjectsReportTable() {
   };
 
   const metricOptions = useMemo(() => ALL_METRICS.map((m) => ({ value: m, label: METRIC_LABELS[m] })), []);
+  // Columns menu: every financial code in the report, ticked = shown.
+  const fcColumnOptions = useMemo(
+    () => Array.from(globalFcMap.values())
+      .sort((a, b) => a.code.localeCompare(b.code))
+      .map((fc) => ({ value: fc.uuid, label: `${fc.code} ${fc.validation && fc.validation !== fc.code ? fc.validation : ''}`.trim() })),
+    [globalFcMap]
+  );
+  const visibleFcColumns = useMemo(
+    () => new Set(fcColumnOptions.map((o) => o.value).filter((u) => !hiddenFcUuids.has(u))),
+    [fcColumnOptions, hiddenFcUuids]
+  );
 
   return (
     <div className="p-4 space-y-4">
@@ -1836,6 +1875,14 @@ export function ProjectsReportTable() {
                         <span className="font-mono font-semibold text-gray-700">{p.project_index}</span>
                         <span className="text-gray-500 ml-1">{p.project_name}</span>
                         {p.state && <span className="ml-1 text-gray-400">· {p.state}</span>}
+                        {p.insider_name && (
+                          <span
+                            className={`ml-1 ${isOutsideInsiderView(p) ? 'text-amber-600' : 'text-gray-400'}`}
+                            title={isOutsideInsiderView(p) ? 'This company is not ticked in Insider View on the Home page, so the project is not shown in the report' : undefined}
+                          >
+                            · {p.insider_name}{isOutsideInsiderView(p) ? ' (not in Insider View)' : ''}
+                          </span>
+                        )}
                         {checked && <span className="ml-1 text-blue-500">✓</span>}
                       </span>
                     </label>
@@ -1865,6 +1912,29 @@ export function ProjectsReportTable() {
             <button onClick={() => setMaxDate('')} className="text-gray-400 hover:text-gray-600"><X className="h-3.5 w-3.5" /></button>
           )}
         </div>
+
+        {/* Columns: hide / show financial-code columns (per user; totals unchanged) */}
+        {fcColumnOptions.length > 0 && (
+          <div className="flex items-center gap-1">
+            <label className="text-xs text-gray-500 shrink-0">Columns:</label>
+            <MultiSelectDropdown
+              label={hiddenFcUuids.size === 0
+                ? 'All shown'
+                : `${fcColumnOptions.filter((o) => hiddenFcUuids.has(o.value)).length} hidden`}
+              options={fcColumnOptions}
+              selected={visibleFcColumns}
+              onChange={(next) => {
+                const shown = next as Set<string>;
+                // Keep hidden codes that are not in the current report, so they stay hidden later.
+                setHiddenFcUuids((prev) => {
+                  const out = new Set(Array.from(prev).filter((u) => !fcColumnOptions.some((o) => o.value === u)));
+                  for (const o of fcColumnOptions) if (!shown.has(o.value)) out.add(o.value);
+                  return out;
+                });
+              }}
+            />
+          </div>
+        )}
 
         {/* Metrics multi-select */}
         <div className="flex items-center gap-1">
@@ -2202,6 +2272,14 @@ export function ProjectsReportTable() {
 
       {error && <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded p-3">{error}</div>}
 
+      {hiddenByInsiderView.length > 0 && (
+        <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-3">
+          {hiddenByInsiderView.length === 1 ? '1 selected project is' : `${hiddenByInsiderView.length} selected projects are`} not shown
+          because {hiddenByInsiderView.length === 1 ? 'its company is' : 'their companies are'} not ticked in Insider View on the Home page:{' '}
+          {hiddenByInsiderView.map((p) => `${p.project_name} (${p.insider_name})`).join(', ')}.
+        </div>
+      )}
+
       {!loading && selectedProjectUuids.size === 0 && (
         <div className="text-sm text-gray-400 py-12 text-center">Select one or more projects to generate the report.</div>
       )}
@@ -2246,6 +2324,8 @@ export function ProjectsReportTable() {
                 return cell && activeMetrics.some((m) => getCellValue(cell, m) !== 0);
               })
             );
+        // Columns hidden in the Columns menu are not drawn; row and project totals still include them.
+        const shownFcList = fcList.filter((fc) => !hiddenFcUuids.has(fc.uuid));
         const isCollapsed = collapsedProjects.has(proj.projectUuid);
         const jobColKey = 'job';
         const floorsColKey = 'floors';
@@ -2349,7 +2429,7 @@ export function ProjectsReportTable() {
                 {proj.serviceState && proj.serviceState !== '-' && <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded">{proj.serviceState}</span>}
                 {proj.insiderName && proj.insiderName !== '-' && <span>Insider: {proj.insiderName}</span>}
                 {proj.department && proj.department !== '-' && <span>Dept: {proj.department}</span>}
-                <span className="text-gray-400">{fcList.length} FCs · {jobList.filter(j => j.key !== NULL_JOB_KEY).length} / {proj.totalJobsInProject} jobs paid</span>
+                <span className="text-gray-400">{fcList.length} FCs{fcList.length !== shownFcList.length ? ` (${fcList.length - shownFcList.length} hidden)` : ''} · {jobList.filter(j => j.key !== NULL_JOB_KEY).length} / {proj.totalJobsInProject} jobs paid</span>
                 <button
                   type="button"
                   className="flex items-center gap-1 px-2 py-0.5 h-6 text-[11px] rounded border border-gray-200 bg-white text-gray-600 hover:bg-green-50 hover:text-green-700 hover:border-green-300 transition-colors"
@@ -2402,7 +2482,7 @@ export function ProjectsReportTable() {
                           <div className="px-2 py-2 text-center font-semibold text-gray-700 text-xs">Floors</div>
                           <div className="absolute right-0 top-0 h-full w-2 cursor-col-resize hover:bg-blue-300 opacity-0 hover:opacity-60" onMouseDown={(e) => startResize(e, floorsColKey, autoFloorsColW)} />
                         </th>
-                        {fcList.map((fc) => (
+                        {shownFcList.map((fc) => (
                           <th
                             key={fc.uuid}
                             colSpan={activeMetrics.length}
@@ -2470,7 +2550,7 @@ export function ProjectsReportTable() {
                       </tr>
                       {/* Row 2: metric sub-headers */}
                       <tr className="bg-gray-50 border-b border-gray-200">
-                        {fcList.flatMap((fc) => {
+                        {shownFcList.flatMap((fc) => {
                           const metricThs = activeMetrics.map((m, mi) => {
                             const colKey = `${fc.uuid}:${m}`;
                             const autoW = autoColWidthsMap.get(colKey) ?? 38;
@@ -2519,7 +2599,7 @@ export function ProjectsReportTable() {
                             >
                               {job.floors > 0 ? <span className="text-gray-600">{job.floors}</span> : <span className="text-gray-200">—</span>}
                             </td>
-                            {fcList.flatMap((fc) => {
+                            {shownFcList.flatMap((fc) => {
                               const cell = cellMap.get(`${job.key}:${fc.uuid}`);
                               const metricTds = activeMetrics.map((m, mi) => {
                                 const colKey = `${fc.uuid}:${m}`;
@@ -2574,7 +2654,7 @@ export function ProjectsReportTable() {
                         <td className="px-2 py-2 text-center tabular-nums bg-gray-100 border-r border-gray-200 text-gray-700" style={{ width: floorsColW, maxWidth: floorsColW }}>
                           {(() => { const total = jobList.reduce((s, j) => s + j.floors, 0); return total > 0 ? total : <span className="text-gray-300">—</span>; })()}
                         </td>
-                        {fcList.flatMap((fc) => {
+                        {shownFcList.flatMap((fc) => {
                           const totMetricTds = activeMetrics.map((m, mi) => {
                             const colKey = `${fc.uuid}:${m}`;
                             const colW = getColWidth(colKey, autoColWidthsMap.get(colKey) ?? 38);
