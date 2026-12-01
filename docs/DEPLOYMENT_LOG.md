@@ -5722,3 +5722,15 @@
 - Commit: d7842fb
 - Production: https://ice-34ujfnr3d-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed.
+
+## 2026-12-01 (4)
+- Summary: Bank transaction nominal conversion fixes; AI chat requests №3-7 (Projects Report Columns menu and Insider View note, resizable column filter).
+- Changes:
+  - Cross-currency nominal fixed (edit, bulk bind, redistribution FIFO / optimize); bulk bind uses the rate in force and refuses without one; import loads rates in date order, 31-day fallback, error log when unconverted.
+  - Data before deploy: 132 nominal mismatches corrected (AuditLog user audit-fix-2026-12-01); re-audit 0.
+  - Projects Report: picker shows company and "(not in Insider View)"; note for ticked projects hidden by Insider View; Columns menu (per user, browser + saved views; totals unchanged).
+  - Column filter popover resizable from the corner grip (kept on screen, remembered in the browser, double-click resets).
+  - AGENTS.md: GitHub NBG workflow disabled note; Nominal Amount Conversion; Column Filter Window.
+- Commits: 778c9ea, cba2d33
+- Production: https://ice-7zw0arxgc-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; filter resize and Columns menu checked locally.
