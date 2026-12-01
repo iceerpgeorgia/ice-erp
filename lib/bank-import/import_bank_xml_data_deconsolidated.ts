@@ -117,7 +117,8 @@ export function calculateNominalAmount(
   if (!rates) {
     // Fallback: search up to 7 previous days for the nearest available rate
     const d = new Date(dateKey + 'T00:00:00Z');
-    for (let i = 1; i <= 7; i++) {
+    // Up to 31 days back (holidays, a day not stored yet); before 2026-12-01 only 7.
+    for (let i = 1; i <= 31; i++) {
       d.setUTCDate(d.getUTCDate() - 1);
       const fallbackKey = d.toISOString().split('T')[0];
       rates = nbgRatesMap.get(fallbackKey);
@@ -125,6 +126,7 @@ export function calculateNominalAmount(
     }
     if (!rates) {
       if (missingRateDates) missingRateDates.add(dateKey);
+      console.error(`[bank-import] No NBG rate on or up to 31 days before ${dateKey}: nominal left unconverted (${accountCurrencyCode} amount ${accountCurrencyAmount})`);
       return accountCurrencyAmount;
     }
   }

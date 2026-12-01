@@ -210,13 +210,19 @@ export async function PATCH(req: NextRequest) {
           const datePlaceholders = dates
             .map((_, i) => `$${i + 1}::date`)
             .join(",");
+          // The rate for each date: its own row, else the latest earlier one (a day without a row,
+          // e.g. a Sunday not stored yet). Before 2026-12-01 only exact dates were read, and a row
+          // without one was saved with the account amount as nominal (unconverted).
           const rateRows: any[] = await prisma.$queryRawUnsafe(
-            `SELECT * FROM nbg_exchange_rates WHERE date IN (${datePlaceholders})`,
+            `SELECT d.req::text AS req_date, r.*
+               FROM unnest(ARRAY[${datePlaceholders}]) AS d(req)
+               JOIN LATERAL (
+                 SELECT * FROM nbg_exchange_rates n WHERE n.date <= d.req ORDER BY n.date DESC LIMIT 1
+               ) r ON true`,
             ...dates
           );
           for (const r of rateRows) {
-            const ds = new Date(r.date).toISOString().split("T")[0];
-            ratesMap.set(ds, r);
+            ratesMap.set(String(r.req_date).slice(0, 10), r);
           }
         }
 
@@ -270,6 +276,12 @@ export async function PATCH(req: NextRequest) {
             const rateData = effectiveDate
               ? ratesMap.get(effectiveDate)
               : null;
+            if (!rateData) {
+              // Never save an unconverted amount as the nominal: refuse the binding instead.
+              throw new Error(
+                `No NBG ${accountCode}/${nominalCode} rate for ${effectiveDate || 'the transaction date'}; update the NBG rates and try again.`
+              );
+            }
 
             if (rateData) {
               if (accountCode === "GEL") {
@@ -305,7 +317,7 @@ export async function PATCH(req: NextRequest) {
                   nominalAmount = new Decimal(
                     row.account_currency_amount.toString()
                   )
-                    .mul(new Decimal(1).div(exchangeRate))
+                    .mul(exchangeRate) // account x (account->GEL / nominal->GEL); divided before 2026-12-01
                     .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
                 }
               }

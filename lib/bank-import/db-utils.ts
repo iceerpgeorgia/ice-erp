@@ -270,6 +270,9 @@ export async function loadNBGRates(supabase: ReturnType<typeof getSupabaseClient
     await supabase
       .from('nbg_exchange_rates')
       .select('date, usd_rate, eur_rate, cny_rate, gbp_rate, rub_rate, try_rate, aed_rate, kzt_rate')
+      // A fixed order is required for paging: without it pages can overlap and skip dates, and
+      // transactions on a skipped date were saved unconverted (found 2026-12-01: 18-25 Nov 2026).
+      .order('date', { ascending: true })
       .range(from, to)
   );
 

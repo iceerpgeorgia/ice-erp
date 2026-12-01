@@ -325,8 +325,10 @@ async function calculateExchangeRateAndAmount(
 
       // Cross rate: (account to GEL) / (nominal to GEL) = account to nominal
       const exchangeRate = new Decimal(accountRate.toString()).div(new Decimal(nominalRate.toString()));
+      // amount in account currency x (account->GEL / nominal->GEL) = amount in nominal currency.
+      // Before 2026-12-01 this divided by the cross rate (EUR->USD came out inverted).
       const nominalAmount = new Decimal(accountAmount.toString())
-        .mul(new Decimal(1).div(exchangeRate))
+        .mul(exchangeRate)
         .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
       console.log(`[calculateExchangeRateAndAmount] Cross rate: ${accountRate}/${nominalRate} = ${exchangeRate}, Amount: ${nominalAmount}`);

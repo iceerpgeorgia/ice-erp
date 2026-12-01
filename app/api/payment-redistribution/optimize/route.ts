@@ -59,7 +59,8 @@ const computeNominalAmount = (
   }
   const exchangeRate = accountRate / nominalRate;
   if (!Number.isFinite(exchangeRate) || exchangeRate === 0) return null;
-  return accountAmount * (1 / exchangeRate);
+  // account amount x (account->GEL / nominal->GEL); before 2026-12-01 it divided (inverted).
+  return accountAmount * exchangeRate;
 };
 
 type TransactionKey = {
