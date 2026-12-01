@@ -5703,3 +5703,11 @@
 - Commit: 1a52e41
 - Production: https://ice-ehms2wifq-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; Confirm dialog width and the Send report dialog's member list checked locally (nothing confirmed or sent).
+
+## 2026-12-01 (2)
+- Summary: Emails from the gmail.com sender skip the service-account attempt and go straight through the Gmail app password.
+- Changes:
+  - lib/payment-notifications.ts (sendEmail): skip the service account when the sender is gmail.com / googlemail.com and an app password is configured; Google never allows impersonating a personal gmail.com address, so every email logged six error lines ("Invalid impersonation sub field") before the SMTP fallback delivered it.
+- Commit: f9876a2
+- Production: https://ice-5o3aqm1n0-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; not testable locally (app password only on Vercel), verify on the next sent email's logs.
