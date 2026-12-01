@@ -3032,7 +3032,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                     Confirm ({selectedPaymentIds.size})
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-3xl">
+                <DialogContent className="max-w-3xl min-w-0 overflow-hidden">
                   <DialogHeader>
                     <DialogTitle>Confirm selected payments</DialogTitle>
                     <DialogDescription>
@@ -3045,8 +3045,15 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         ? `Only ledger entries with effective date <= ${confirmMaxDate} will be confirmed.`
                         : 'No date filter is applied. All ledger entries for the selected payments will be confirmed.'}
                     </div>
-                    <div className="max-h-64 overflow-y-auto rounded-md border">
-                      <table className="w-full text-sm">
+                    <div className="max-h-64 min-w-0 overflow-auto rounded-md border">
+                      <table className="w-full table-fixed text-sm">
+                        <colgroup>
+                          <col className="w-[22%]" />
+                          <col className="w-[28%]" />
+                          <col className="w-[24%]" />
+                          <col className="w-[13%]" />
+                          <col className="w-[13%]" />
+                        </colgroup>
                         <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                           <tr>
                             <th className="px-3 py-2 text-left">Payment ID</th>
@@ -3058,14 +3065,14 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         </thead>
                         <tbody>
                           {selectedRecords.map((row) => (
-                            <tr key={row.paymentId} className="border-t">
-                              <td className="px-3 py-2">{row.paymentId}</td>
-                              <td className="px-3 py-2">{row.counteragent || '-'}</td>
-                              <td className="px-3 py-2">{row.projectName || row.project || '-'}</td>
-                              <td className="px-3 py-2 text-right">
+                            <tr key={row.paymentId} className="border-t align-top">
+                              <td className="break-all px-3 py-2">{row.paymentId}</td>
+                              <td className="break-words px-3 py-2">{row.counteragent || '-'}</td>
+                              <td className="break-words px-3 py-2">{row.projectName || row.project || '-'}</td>
+                              <td className="whitespace-nowrap px-3 py-2 text-right">
                                 {formatValue(row.due, 'currency', 'due')}
                               </td>
-                              <td className="px-3 py-2 text-right">
+                              <td className="whitespace-nowrap px-3 py-2 text-right">
                                 {formatValue(row.latestDate, 'date', 'latestDate')}
                               </td>
                             </tr>
@@ -3095,7 +3102,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                   setDeconfirmError(null);
                 }
               }}>
-                <DialogContent className="max-w-3xl">
+                <DialogContent className="max-w-3xl min-w-0 overflow-hidden">
                   <DialogHeader>
                     <DialogTitle>Deconfirm selected payments</DialogTitle>
                     <DialogDescription>
@@ -3108,8 +3115,15 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         ? `Only ledger entries with effective date <= ${confirmMaxDate} will be deconfirmed.`
                         : 'No date filter is applied. All ledger entries for the selected payments will be deconfirmed.'}
                     </div>
-                    <div className="max-h-64 overflow-y-auto rounded-md border">
-                      <table className="w-full text-sm">
+                    <div className="max-h-64 min-w-0 overflow-auto rounded-md border">
+                      <table className="w-full table-fixed text-sm">
+                        <colgroup>
+                          <col className="w-[22%]" />
+                          <col className="w-[28%]" />
+                          <col className="w-[24%]" />
+                          <col className="w-[13%]" />
+                          <col className="w-[13%]" />
+                        </colgroup>
                         <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                           <tr>
                             <th className="px-3 py-2 text-left">Payment ID</th>
@@ -3121,14 +3135,14 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         </thead>
                         <tbody>
                           {selectedRecords.map((row) => (
-                            <tr key={row.paymentId} className="border-t">
-                              <td className="px-3 py-2">{row.paymentId}</td>
-                              <td className="px-3 py-2">{row.counteragent || '-'}</td>
-                              <td className="px-3 py-2">{row.projectName || row.project || '-'}</td>
-                              <td className="px-3 py-2 text-right">
+                            <tr key={row.paymentId} className="border-t align-top">
+                              <td className="break-all px-3 py-2">{row.paymentId}</td>
+                              <td className="break-words px-3 py-2">{row.counteragent || '-'}</td>
+                              <td className="break-words px-3 py-2">{row.projectName || row.project || '-'}</td>
+                              <td className="whitespace-nowrap px-3 py-2 text-right">
                                 {formatValue(row.due, 'currency', 'due')}
                               </td>
-                              <td className="px-3 py-2 text-right">
+                              <td className="whitespace-nowrap px-3 py-2 text-right">
                                 {formatValue(row.latestDate, 'date', 'latestDate')}
                               </td>
                             </tr>

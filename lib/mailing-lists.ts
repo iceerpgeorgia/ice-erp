@@ -9,6 +9,7 @@ export const EMAIL_TYPES = [
   { type: 'payment_attachment', label: 'Document attached to a payment', note: 'The person who attached the document also gets it.' },
   { type: 'ai_chat_request', label: 'New AI chat request', note: 'Bug reports and ideas sent from the AI chat.' },
   { type: 'unit_mapping', label: 'RS unit mapping', note: 'New RS unit texts Claude mapped, or could not map.' },
+  { type: 'payments_report', label: 'Payments report', note: 'Reports sent with Selected (N) → Send report on the Payments Report. The sender also gets a copy.' },
   { type: 'bank_export', label: 'Bank export after confirmation', note: 'BOG bank files (one per insider) when payments of a sent report are confirmed.' },
 ] as const;
 export type EmailType = (typeof EMAIL_TYPES)[number]['type'];
@@ -80,6 +81,32 @@ export async function getEmailTypeRecipients(type: EmailType): Promise<Recipient
     )
   );
   return row?.list_uuid ? resolveListRecipients([row.list_uuid]) : [];
+}
+
+/** The active list chosen for "Payments report" (Send report on the Payments Report), with its member count. */
+export async function getReportMailingList(): Promise<{
+  uuid: string;
+  name: string;
+  memberCount: number;
+  members: Array<{ email: string; name: string | null }>;
+} | null> {
+  const [row] = await withRetry(() =>
+    prisma.$queryRawUnsafe<Array<{ uuid: string; name: string }>>(
+      `SELECT l.uuid::text AS uuid, l.name
+         FROM email_type_lists t
+         JOIN mailing_lists l ON l.uuid = t.list_uuid AND l.is_active
+        WHERE t.email_type = 'payments_report'`
+    )
+  );
+  if (!row) return null;
+  // Exactly the people the report will be emailed to (same rule as resolveListRecipients).
+  const members = await resolveListRecipients([row.uuid]);
+  return {
+    uuid: row.uuid,
+    name: row.name,
+    memberCount: members.length,
+    members: members.map((m) => ({ email: m.email, name: m.name })),
+  };
 }
 
 export async function getEmailTypeAssignments(): Promise<Record<string, string | null>> {

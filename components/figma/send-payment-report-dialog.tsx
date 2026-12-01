@@ -4,18 +4,18 @@ import { useEffect, useState } from 'react';
 import { Loader2, Mail } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
-import { Checkbox } from './ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 
-type ListOption = { uuid: string; name: string; description: string | null; memberCount?: number; members?: unknown[]; isActive?: boolean };
+type ReportList = { uuid: string; name: string; memberCount: number; members: Array<{ email: string; name: string | null }> };
 type SendResult = {
   id: number;
   status: 'sent' | 'partial' | 'failed';
   recipients: Array<{ email: string; name: string | null; status: 'sent' | 'failed'; error?: string }>;
 };
 
-// Payments Report "Send report": choose whole mailing lists and an optional message; the server
-// computes the selected payments' figures itself, emails a table + .xlsx to every member and logs it.
+// Payments Report "Send report": goes to the fixed mailing list chosen for "Payments report" on
+// Admin -> Mailing Lists (and to the sender); the user only adds an optional message. The server
+// computes the selected payments' figures itself, emails every member and logs the send.
 export function SendPaymentReportDialog({
   open,
   onOpenChange,
@@ -27,8 +27,9 @@ export function SendPaymentReportDialog({
   paymentIds: string[];
   maxDate: string | null;
 }) {
-  const [lists, setLists] = useState<ListOption[] | null>(null);
-  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [list, setList] = useState<ReportList | null>(null);
+  const [listLoading, setListLoading] = useState(false);
+  const [noListMessage, setNoListMessage] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,21 +37,22 @@ export function SendPaymentReportDialog({
 
   useEffect(() => {
     if (!open) return;
-    setChosen(new Set());
     setMessage('');
     setError(null);
     setResult(null);
-    setLists(null);
-    fetch('/api/mailing-lists')
+    setList(null);
+    setNoListMessage(null);
+    setListLoading(true);
+    fetch('/api/payments-report/send')
       .then(async (res) => {
         const body = await res.json();
-        if (!res.ok) throw new Error(body?.error || 'Failed to load mailing lists');
-        setLists((body.data as ListOption[]).filter((l) => l.isActive !== false));
+        if (!res.ok) throw new Error(body?.error || 'Failed to load the mailing list');
+        setList(body.list ?? null);
+        setNoListMessage(body.list ? null : body.message || 'No mailing list is chosen for payments reports.');
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load mailing lists'));
+      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load the mailing list'))
+      .finally(() => setListLoading(false));
   }, [open]);
-
-  const memberCount = (l: ListOption) => l.memberCount ?? l.members?.length ?? 0;
 
   const send = async () => {
     setSending(true);
@@ -59,7 +61,7 @@ export function SendPaymentReportDialog({
       const res = await fetch('/api/payments-report/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paymentIds, listUuids: [...chosen], message: message.trim() || null, maxDate }),
+        body: JSON.stringify({ paymentIds, message: message.trim() || null, maxDate }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body?.error || 'Failed to send the report');
@@ -75,12 +77,12 @@ export function SendPaymentReportDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !sending && onOpenChange(next)}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg min-w-0 overflow-hidden">
         <DialogHeader>
           <DialogTitle>Send payments report</DialogTitle>
           <DialogDescription>
             {paymentIds.length} selected payment{paymentIds.length === 1 ? '' : 's'}
-            {maxDate ? `, figures up to ${maxDate}` : ''}. Each member gets the table in the email and as an Excel file.
+            {maxDate ? `, figures up to ${maxDate}` : ''}. Every member of the list and you get the table in the email and the payment statements as a zip.
           </DialogDescription>
         </DialogHeader>
 
@@ -106,37 +108,40 @@ export function SendPaymentReportDialog({
           </div>
         ) : (
           <div className="space-y-4">
-            <div>
-              <div className="mb-1 text-sm font-medium">Mailing lists</div>
-              {!lists ? (
-                <div className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
-                  {error ? null : <Loader2 className="h-4 w-4 animate-spin" />} {error ? '' : 'Loading lists…'}
-                </div>
-              ) : lists.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No mailing lists yet. An admin creates them on Admin → Mailing Lists.</p>
+            <div className="rounded border px-3 py-2 text-sm">
+              <span className="font-medium">To: </span>
+              {listLoading ? (
+                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
+                </span>
+              ) : list ? (
+                <>
+                  <span>
+                    mailing list <span className="font-medium">{list.name}</span>{' '}
+                    <span className="text-xs text-muted-foreground">
+                      ({list.memberCount} member{list.memberCount === 1 ? '' : 's'}), and you
+                    </span>
+                  </span>
+                  {list.members.length === 0 ? (
+                    <p className="mt-1 text-xs text-destructive">The list has no members with an email; only you will get the report.</p>
+                  ) : (
+                    <ul className="mt-2 max-h-40 space-y-0.5 overflow-auto">
+                      {list.members.map((m) => (
+                        <li key={m.email} className="break-words">
+                          {m.name ? (
+                            <>
+                              {m.name} <span className="text-xs text-muted-foreground">&lt;{m.email}&gt;</span>
+                            </>
+                          ) : (
+                            m.email
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               ) : (
-                <div className="max-h-56 overflow-auto rounded border">
-                  {lists.map((list) => (
-                    <label key={list.uuid} className="flex cursor-pointer items-start gap-2 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-accent">
-                      <Checkbox
-                        className="mt-0.5"
-                        checked={chosen.has(list.uuid)}
-                        disabled={memberCount(list) === 0}
-                        onCheckedChange={(v) => {
-                          const next = new Set(chosen);
-                          if (v) next.add(list.uuid);
-                          else next.delete(list.uuid);
-                          setChosen(next);
-                        }}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="font-medium">{list.name}</span>{' '}
-                        <span className="text-xs text-muted-foreground">({memberCount(list)} members)</span>
-                        {list.description && <span className="block truncate text-xs text-muted-foreground">{list.description}</span>}
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                <span className="text-destructive">{noListMessage || '—'}</span>
               )}
             </div>
             <label className="block text-sm">
@@ -148,7 +153,7 @@ export function SendPaymentReportDialog({
               <Button variant="outline" disabled={sending} onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button disabled={sending || chosen.size === 0 || paymentIds.length === 0} onClick={() => void send()}>
+              <Button disabled={sending || listLoading || !list || paymentIds.length === 0} onClick={() => void send()}>
                 {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
                 {sending ? 'Sending…' : 'Send'}
               </Button>

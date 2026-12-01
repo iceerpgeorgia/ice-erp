@@ -179,6 +179,11 @@ export async function sendPaymentReport(input: {
     )
   );
   const people = await resolveListRecipients(lists.map((l) => l.uuid));
+  // The sender always gets a copy too (decided 2026-12-01), once, even when not on the chosen lists.
+  const senderEmail = input.sender.email?.trim();
+  if (senderEmail && !people.some((p) => p.email.toLowerCase() === senderEmail.toLowerCase())) {
+    people.push({ id: input.sender.id ?? '', email: senderEmail, name: input.sender.name });
+  }
   // The log number is taken first so the email can show it (№) and link to it.
   const [{ id: reservedId }] = await withRetry(() =>
     prisma.$queryRawUnsafe<Array<{ id: bigint }>>(`SELECT nextval(pg_get_serial_sequence('payment_report_sends', 'id')) AS id`)
