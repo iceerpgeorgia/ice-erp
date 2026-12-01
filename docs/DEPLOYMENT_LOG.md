@@ -5734,3 +5734,12 @@
 - Commits: 778c9ea, cba2d33
 - Production: https://ice-7zw0arxgc-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; filter resize and Columns menu checked locally.
+
+## 2026-12-01 (5)
+- Summary: Projects Report hover tooltip no longer shifts the page (AI chat request №8).
+- Changes:
+  - components/figma/shared/hover-tooltip.tsx (new): cursor tooltip rendered into <body>, own state driven by a ref.
+  - components/figma/projects-report-table.tsx: counteragent and financial-code tooltips use it (the old inline tooltip was a child of the space-y container and pushed the page down 16 px while shown; mouse moves re-rendered the whole report).
+- Commit: dd9d14b
+- Production: https://ice-d4baypv0b-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; tooltip and unchanged layout checked locally.
