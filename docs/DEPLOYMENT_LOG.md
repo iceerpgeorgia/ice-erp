@@ -5692,3 +5692,14 @@
 - Commit: d0b3f36
 - Production: https://ice-i88v13ie3-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; menu, add/edit counteragent forms and the project edit link checked locally (closed without saving).
+
+## 2026-12-01 (1)
+- Summary: Payments Report Send report goes to one fixed mailing list (plus the sender); confirm dialogs fit long names.
+- Changes:
+  - New automatic email "Payments report" (lib/mailing-lists.ts, getReportMailingList); migration 20261201120000_payments_report_email_type (applied before deploy) assigned the "Payments" list.
+  - POST /api/payments-report/send no longer takes listUuids; GET returns the list and its members. Send report dialog shows the list's members instead of a list picker.
+  - The sender always gets a copy of the report email (lib/payment-report-send.ts).
+  - Confirm / Deconfirm dialogs: fixed-layout table, long counteragent and project names wrap.
+- Commit: 1a52e41
+- Production: https://ice-ehms2wifq-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; Confirm dialog width and the Send report dialog's member list checked locally (nothing confirmed or sent).
