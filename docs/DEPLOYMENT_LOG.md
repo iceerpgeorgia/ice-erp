@@ -5711,3 +5711,14 @@
 - Commit: f9876a2
 - Production: https://ice-5o3aqm1n0-iceerp.vercel.app
 - Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed; not testable locally (app password only on Vercel), verify on the next sent email's logs.
+
+## 2026-12-01 (3)
+- Summary: NBG rates job asks NBG by date, fills gaps of the last two weeks, runs twice a day; bank files warn on an old rate.
+- Changes:
+  - lib/nbg-rates.ts (syncNbgRates, fetchNbgRatesForDate): ?date= per day (missing days of the last 14 + today + tomorrow), 3 retries, pause between dates; every day up to today gets NBG's rate in force, tomorrow only when published.
+  - /api/cron/update-nbg-rates, /api/cron/sync-nbg-rates, POST /api/exchange-rates/update use it; vercel.json cron 0 4,18 * * * (was 0 16 * * *).
+  - Payments Report: BOG / TBC exports and the emailed BOG file check today's rate, sync if missing, confirm before using an older date. NBG Rates page "Update from NBG" reports stored / not published / failed dates.
+  - Data before deploy: 2026-11-28 (USD 2.5911) and 2026-12-01 (USD 2.5907) stored by a local run; 2026-11-29 left for the first production run (NBG throttled the local machine).
+- Commit: d7842fb
+- Production: https://ice-34ujfnr3d-iceerp.vercel.app
+- Status: Ready; alias ice-erp.vercel.app points to this deployment. Local tsc, lint and build passed.
