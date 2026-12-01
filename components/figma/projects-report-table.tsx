@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkPlus, Check, ChevronDown, ChevronRight, Download, Filter, LayoutGrid, Pencil, Plus, RefreshCw, Search, Settings, X } from 'lucide-react';
 import { Button } from './ui/button';
+import { HoverTooltip, type HoverTooltipHandle } from './shared/hover-tooltip';
 import { Input } from './ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
@@ -227,13 +228,24 @@ export function ProjectsReportTable() {
   const [showTaxMultiplier, setShowTaxMultiplier] = useState(false);
   const [showNulls, setShowNulls] = useState(true);
   const [defaultCurrency, setDefaultCurrency] = useState<'GEL' | 'USD' | 'EUR'>('GEL');
-  const [fcTooltip, setFcTooltip] = useState<{ text: string; x: number; y: number } | null>(null);
+  // Hover tooltips live outside this component's state (HoverTooltip, driven by refs) so moving the
+  // mouse never re-renders the report, and in <body> so they never shift the layout.
+  const fcTipRef = useRef<HoverTooltipHandle>(null);
   // Hover popup on amounts: the counteragents of the payments summed in that amount (names only).
-  const [caTooltip, setCaTooltip] = useState<{ names: string[]; x: number; y: number } | null>(null);
+  const caTipRef = useRef<HoverTooltipHandle>(null);
+  const renderCounteragentNames = (names: string[]) =>
+    names.length > 0 ? (
+      <>
+        {names.slice(0, 25).map((name) => <div key={name} className="truncate">{name}</div>)}
+        {names.length > 25 && <div className="italic text-gray-300">+{names.length - 25} more</div>}
+      </>
+    ) : (
+      <div className="italic text-gray-300">No counteragent</div>
+    );
   const counteragentHover = (getNames: () => string[]) => ({
-    onMouseEnter: (e: React.MouseEvent) => setCaTooltip({ names: getNames(), x: e.clientX, y: e.clientY }),
-    onMouseMove: (e: React.MouseEvent) => setCaTooltip((t) => (t ? { ...t, x: e.clientX, y: e.clientY } : t)),
-    onMouseLeave: () => setCaTooltip(null),
+    onMouseEnter: (e: React.MouseEvent) => caTipRef.current?.show(renderCounteragentNames(getNames()), e.clientX, e.clientY),
+    onMouseMove: (e: React.MouseEvent) => caTipRef.current?.move(e.clientX, e.clientY),
+    onMouseLeave: () => caTipRef.current?.hide(),
   });
   const [projectCurrencies, setProjectCurrencies] = useState<Record<string, 'USD' | 'GEL' | 'EUR'>>({});
   const [projectOrder, setProjectOrder] = useState<string[]>([]);
@@ -1686,32 +1698,15 @@ export function ProjectsReportTable() {
 
   return (
     <div className="p-4 space-y-4">
-      {/* Fixed FC tooltip — renders above all overflow-hidden/overflow-x-auto containers */}
-      {fcTooltip && (
-        <div
-          className="fixed z-[9999] px-2 py-1 bg-gray-800 text-white text-[11px] rounded shadow-lg whitespace-normal max-w-[240px] text-center leading-snug pointer-events-none"
-          style={{ left: fcTooltip.x, top: fcTooltip.y - 8, transform: 'translate(-50%, -100%)' }}
-        >
-          {fcTooltip.text}
-        </div>
-      )}
-      {caTooltip && (
-        <div
-          className="fixed z-[9999] px-2 py-1.5 bg-gray-800 text-white text-[11px] rounded shadow-lg max-w-[320px] leading-snug pointer-events-none"
-          style={{ left: caTooltip.x, top: caTooltip.y - 10, transform: 'translate(-50%, -100%)' }}
-        >
-          {caTooltip.names.length > 0 ? (
-            <>
-              {caTooltip.names.slice(0, 25).map((name) => <div key={name} className="truncate">{name}</div>)}
-              {caTooltip.names.length > 25 && (
-                <div className="italic text-gray-300">+{caTooltip.names.length - 25} more</div>
-              )}
-            </>
-          ) : (
-            <div className="italic text-gray-300">No counteragent</div>
-          )}
-        </div>
-      )}
+      <HoverTooltip
+        ref={fcTipRef}
+        offsetY={8}
+        className="px-2 py-1 bg-gray-800 text-white text-[11px] rounded shadow-lg whitespace-normal max-w-[240px] text-center leading-snug"
+      />
+      <HoverTooltip
+        ref={caTipRef}
+        className="px-2 py-1.5 bg-gray-800 text-white text-[11px] rounded shadow-lg max-w-[320px] leading-snug"
+      />
       {/* ── Views bar ── */}
       {viewsReady && (
         <div className="flex items-center gap-2">
@@ -2488,9 +2483,9 @@ export function ProjectsReportTable() {
                             colSpan={activeMetrics.length}
                             style={{ minWidth: activeMetrics.reduce((s, m) => s + getColWidth(`${fc.uuid}:${m}`, autoColWidthsMap.get(`${fc.uuid}:${m}`) ?? 38), 0) }}
                             className="px-2 py-1.5 text-center font-semibold text-gray-700 border-r border-gray-200 text-xs bg-gray-100 overflow-visible"
-                            onMouseEnter={!fcFullMode && fc.validation && fc.validation !== fc.code ? (e) => setFcTooltip({ text: fc.validation, x: e.clientX, y: e.clientY }) : undefined}
-                            onMouseMove={!fcFullMode && fc.validation && fc.validation !== fc.code ? (e) => setFcTooltip((t) => t ? { ...t, x: e.clientX, y: e.clientY } : t) : undefined}
-                            onMouseLeave={!fcFullMode && fc.validation && fc.validation !== fc.code ? () => setFcTooltip(null) : undefined}
+                            onMouseEnter={!fcFullMode && fc.validation && fc.validation !== fc.code ? (e) => fcTipRef.current?.show(fc.validation, e.clientX, e.clientY) : undefined}
+                            onMouseMove={!fcFullMode && fc.validation && fc.validation !== fc.code ? (e) => fcTipRef.current?.move(e.clientX, e.clientY) : undefined}
+                            onMouseLeave={!fcFullMode && fc.validation && fc.validation !== fc.code ? () => fcTipRef.current?.hide() : undefined}
                           >
                             <div className="inline-flex items-center justify-center gap-1 w-full group/fchdr">
                               <span className="truncate cursor-default">
@@ -2521,9 +2516,9 @@ export function ProjectsReportTable() {
                             className="px-2 py-1.5 text-center font-semibold text-gray-700 border-r border-gray-200 text-xs bg-gray-100 overflow-visible"
                             style={{ width: 80, minWidth: 80 }}
                             rowSpan={2}
-                            onMouseEnter={!fcFullMode && proj.waybillPairedFcValidation && proj.waybillPairedFcValidation !== proj.waybillPairedFcCode ? (e) => setFcTooltip({ text: proj.waybillPairedFcValidation!, x: e.clientX, y: e.clientY }) : undefined}
-                            onMouseMove={!fcFullMode && proj.waybillPairedFcValidation && proj.waybillPairedFcValidation !== proj.waybillPairedFcCode ? (e) => setFcTooltip((t) => t ? { ...t, x: e.clientX, y: e.clientY } : t) : undefined}
-                            onMouseLeave={!fcFullMode && proj.waybillPairedFcValidation && proj.waybillPairedFcValidation !== proj.waybillPairedFcCode ? () => setFcTooltip(null) : undefined}
+                            onMouseEnter={!fcFullMode && proj.waybillPairedFcValidation && proj.waybillPairedFcValidation !== proj.waybillPairedFcCode ? (e) => fcTipRef.current?.show(proj.waybillPairedFcValidation!, e.clientX, e.clientY) : undefined}
+                            onMouseMove={!fcFullMode && proj.waybillPairedFcValidation && proj.waybillPairedFcValidation !== proj.waybillPairedFcCode ? (e) => fcTipRef.current?.move(e.clientX, e.clientY) : undefined}
+                            onMouseLeave={!fcFullMode && proj.waybillPairedFcValidation && proj.waybillPairedFcValidation !== proj.waybillPairedFcCode ? () => fcTipRef.current?.hide() : undefined}
                           >
                             <div className="inline-flex items-center justify-center gap-1 w-full group/wbhdr">
                               <span className="truncate cursor-default">{fcFullMode && proj.waybillPairedFcValidation ? proj.waybillPairedFcValidation : proj.waybillPairedFcCode}</span>
