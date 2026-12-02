@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-03 (2)
+- Summary: Project Jobs: drop several documents at once (upload only, or read with AI and agree per file) and a factory cost for each job.
+- Changes:
+  - Multi-file document queue on the Project Jobs page.
+  - Factory cost of one lift (from the offer) stored on jobs, shown in the suggestion table and the project jobs list.
+  - Migration 20261203120000_jobs_factory_cost was applied to the shared database before this deploy.
+- Commit: e5138c8a
+- Production: https://ice-erp.vercel.app (deployment ice-q0am9v0jl-iceerp.vercel.app)
+- Status: Build and lint passed. Not yet tested on a real scanned document.
+
 ## 2026-12-03
 - Summary: Forecasts (planned project P&L with markup rows, Jobs and Attachments tabs) and project jobs with document reading (Google Document AI OCR, then Haiku 5.5; Sonnet 5.5 fallback; Word, Excel and CSV read as text).
 - Changes:
