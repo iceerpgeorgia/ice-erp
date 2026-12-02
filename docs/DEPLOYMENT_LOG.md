@@ -1,5 +1,13 @@
 # Deployment Log
 
+## 2026-12-03 (3)
+- Summary: Parser reads FOB and ex-works prices from supplier quotations as factory cost, not selling price.
+- Changes:
+  - Parser prompt: per-unit FOB, EXW or ex-works prices go to factory cost; selling price is only the customer price; freight is left out.
+- Commit: 13ac1065
+- Production: https://ice-erp.vercel.app (deployment ice-dnkm7px5r-iceerp.vercel.app)
+- Status: Build and lint passed. Verified on the Renshin quotation workbook: factory cost 19,300 and 20,900.
+
 ## 2026-12-03 (2)
 - Summary: Project Jobs: drop several documents at once (upload only, or read with AI and agree per file) and a factory cost for each job.
 - Changes:
