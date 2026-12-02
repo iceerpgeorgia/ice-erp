@@ -1,5 +1,18 @@
 # Deployment Log
 
+## 2026-12-03
+- Summary: Forecasts (planned project P&L with markup rows, Jobs and Attachments tabs) and project jobs with document reading (Google Document AI OCR, then Haiku 5.5; Sonnet 5.5 fallback; Word, Excel and CSV read as text).
+- Changes:
+  - Forecasts: financial-code matrix, named templates, bundle payments, % of costs and % of net sales rules, markup rows with their own % and rows marked up.
+  - Project jobs page per project (add, detach) and Jobs tab on the forecast page.
+  - Document upload: AI suggests jobs, saved with the document when the person agrees; Upload only (no AI) saves a file without reading it.
+  - Google Document AI OCR (EU processor) for scans, photos and PDFs; Haiku 5.5 reads the OCR text.
+  - Migrations 20261202120000 through 20261203110000 were applied to the shared database before this deploy; the deploy build does not run migrate deploy.
+  - Vercel production variables added: GOOGLE_CREDENTIALS_JSON, DOCUMENT_AI_PROJECT_ID, DOCUMENT_AI_LOCATION, DOCUMENT_AI_PROCESSOR_ID.
+- Commit: ee7650c8
+- Production: https://ice-erp.vercel.app (deployment ice-19xx48s42-iceerp.vercel.app)
+- Status: Build passed. Document AI OCR tested on a generated English and Georgian PDF; a real scanned quotation has not been tested yet.
+
 ## 2026-11-19
 - Summary: Align Jobs, Waybills, Waybill Items, and Inventories table behavior.
 - Changes:
