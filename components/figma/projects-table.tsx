@@ -18,6 +18,7 @@ import {
   Download,
   User,
   Trash2,
+  Briefcase,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -2149,6 +2150,15 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         disabled={!project.counteragentUuid}
                       >
                         <User className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => window.open(`/dictionaries/projects/${project.projectUuid}/jobs`, '_blank', 'noopener,noreferrer')}
+                        className="h-7 w-7 p-0"
+                        title="Jobs of this project"
+                      >
+                        <Briefcase className="h-3 w-3" />
                       </Button>
                       <Button
                         size="sm"

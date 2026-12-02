@@ -597,6 +597,23 @@ model jobs {
   factory_no    String?
   selling_price Decimal?             @db.Decimal(18, 2)
   service_state job_service_state?   @default(Active)
+  // Lift specification (filled from the Forecast's lift groups, migration 20261202120000_project_pnl)
+  model                  String?
+  speed_ms               Decimal? @db.Decimal(6, 2)
+  stops                  Int?
+  doors                  Int?
+  shaft_width_mm         Int?
+  shaft_depth_mm         Int?
+  travel_mm              Int?
+  overhead_mm            Int?
+  pit_mm                 Int?
+  car_width_mm           Int?
+  car_depth_mm           Int?
+  car_height_mm          Int?
+  door_width_mm          Int?
+  door_height_mm         Int?
+  door_type              String?
+  manufacturing_standard String?
   brands        brands?              @relation(fields: [brand_uuid], references: [uuid], onDelete: NoAction, onUpdate: NoAction, map: "fk_jobs_brand_uuid")
   payments_jobs payments_jobs[]
 
@@ -3241,4 +3258,68 @@ model ai_change_requests {
   updated_at      DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
 
   @@index([status, created_at(sort: Desc)], map: "idx_ai_change_requests_status_created")
+}
+
+// Forecasts: a project's planned P&L (migrations 20261202120000_project_pnl, 20261202130000_rename_pnl_to_forecasts; logic lib/forecasts). Read and written with raw SQL.
+model forecast_template_lines {
+  uuid                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  line_key            String   @unique
+  label               String
+  rule                String
+  value               Decimal  @default(0) @db.Decimal(20, 8)
+  base_keys           String[] @default([])
+  multiplier          Decimal  @default(1) @db.Decimal(12, 6)
+  include_markup      Boolean  @default(false)
+  financial_code_uuid String?  @db.Uuid
+  sort_order          Int      @default(0)
+  parent_key          String?
+  is_active           Boolean  @default(true)
+  updated_at          DateTime @default(now()) @db.Timestamptz(6)
+  updated_by          String?
+}
+
+model project_forecasts {
+  uuid         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_uuid String   @unique @db.Uuid
+  markup_pct   Decimal  @default(9.5) @db.Decimal(8, 4)
+  vat_pct      Decimal  @default(20) @db.Decimal(8, 4)
+  round_to     Decimal  @default(10) @db.Decimal(12, 2)
+  notes        String?
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  created_by   String?
+  updated_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_by   String?
+}
+
+model project_forecast_lines {
+  uuid                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  forecast_uuid            String   @db.Uuid
+  line_key            String
+  label               String
+  rule                String
+  value               Decimal  @default(0) @db.Decimal(20, 8)
+  base_keys           String[] @default([])
+  multiplier          Decimal  @default(1) @db.Decimal(12, 6)
+  include_markup      Boolean  @default(false)
+  financial_code_uuid String?  @db.Uuid
+  sort_order          Int      @default(0)
+  parent_key          String?
+
+  @@unique([forecast_uuid, line_key])
+  @@index([forecast_uuid, sort_order], map: "idx_project_forecast_lines_forecast")
+}
+
+model project_forecast_groups {
+  uuid        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  forecast_uuid    String   @db.Uuid
+  name        String
+  sort_order  Int      @default(0)
+  quantity    Int      @default(1)
+  floors      Int      @default(0)
+  containers  Decimal  @default(0) @db.Decimal(20, 10)
+  line_values Json     @default("{}")
+  spec        Json     @default("{}")
+  job_names   String[] @default([])
+
+  @@index([forecast_uuid, sort_order], map: "idx_project_forecast_groups_forecast")
 }

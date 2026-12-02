@@ -26,6 +26,7 @@ export const MASTER_NAV: MasterNavItem[] = [
   // Reports
   { routeKey: '/dictionaries/payments-report', label: 'Payments Report', defaultIcon: 'FileBarChart2', defaultGroup: 'Reports', desc: 'By project & code' },
   { routeKey: '/dictionaries/projects-report', label: 'Projects Report', defaultIcon: 'BarChart3', defaultGroup: 'Reports', desc: 'Project financials' },
+  { routeKey: '/forecasts', label: 'Forecasts', defaultIcon: 'Calculator', defaultGroup: 'Reports', desc: 'Planned project P&L' },
   { routeKey: '/dictionaries/services-report', label: 'Services Report', defaultIcon: 'FileSpreadsheet', defaultGroup: 'Reports', desc: 'Service breakdown' },
 
   // Dictionaries

@@ -16,7 +16,7 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar';
-import {
+import { Calculator,
   Home,
   Landmark,
   ReceiptText,
@@ -93,6 +93,7 @@ const NAV: NavGroup[] = [
     items: [
       { label: 'Payments Report', href: '/dictionaries/payments-report', icon: FileBarChart2 },
       { label: 'Projects Report', href: '/dictionaries/projects-report', icon: BarChart3 },
+      { label: 'Forecasts', href: '/forecasts', icon: Calculator, matchPrefix: '/forecasts' },
       { label: 'Services Report', href: '/dictionaries/services-report', icon: FileSpreadsheet },
     ],
   },

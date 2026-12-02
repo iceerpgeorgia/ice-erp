@@ -41,6 +41,11 @@ const resolveTitle = (pathname: string) => {
     return 'Payment Statement';
   }
 
+  if (/^\/dictionaries\/projects\/[^/]+\/jobs$/.test(pathname)) return 'Project Jobs';
+  if (pathname === '/forecasts/template') return 'Forecast Template';
+  if (pathname.startsWith('/forecasts/')) return 'Forecast';
+  if (pathname === '/forecasts') return 'Forecasts';
+
   if (pathname.startsWith('/counteragent-statement')) {
     return 'Counteragent Statement';
   }
