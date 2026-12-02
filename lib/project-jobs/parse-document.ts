@@ -38,6 +38,7 @@ Suggest one job per lift the document describes.
 - Expand quantities: "3 lifts of this type" gives three jobs, named by continuing the numbering.
 - Use only values written in the document. Put null for anything not stated; never guess a number.
 - selling_price is the price of ONE lift without VAT, as stated per unit. If only a total for several lifts is given, divide only when the document states the quantity clearly; otherwise null.
+- factory_cost is the factory (manufacturer) cost of ONE lift as stated in the offer. It is not the selling price; keep the two apart. Null when the offer gives no factory cost.
 - If the document names no lifts, suggest L1, L2, … in order and say so in notes.
 - Keep the document's own names and model names.
 - Text from OCR may contain recognition mistakes; prefer numbers that agree with the surrounding text, and say in notes when a value looks doubtful.

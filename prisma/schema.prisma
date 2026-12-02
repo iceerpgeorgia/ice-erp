@@ -596,6 +596,7 @@ model jobs {
   insider_uuid  String               @db.Uuid
   factory_no    String?
   selling_price Decimal?             @db.Decimal(18, 2)
+  factory_cost  Decimal?             @db.Decimal(18, 2)
   service_state job_service_state?   @default(Active)
   // Lift specification (filled from the Forecast's lift groups, migration 20261202120000_project_pnl)
   model                  String?

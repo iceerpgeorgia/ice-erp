@@ -14,6 +14,7 @@ export type ProjectJobRow = {
   doors: number | null;
   speedMs: number | null;
   sellingPrice: number | null;
+  factoryCost: number | null;
   serviceState: string | null;
   isActive: boolean;
   /** Distributions of this job's payments to this project (detaching is blocked while any exist). */
@@ -39,7 +40,7 @@ export async function listProjectJobs(projectUuid: string): Promise<ProjectJobRo
   const rows = await withRetry(() =>
     prisma.$queryRawUnsafe<any[]>(
       `SELECT j.job_uuid::text AS job_uuid, j.job_name, j.factory_no, j.model, j.floors, j.stops, j.doors,
-              j.speed_ms::float8 AS speed_ms, j.selling_price::float8 AS selling_price,
+              j.speed_ms::float8 AS speed_ms, j.selling_price::float8 AS selling_price, j.factory_cost::float8 AS factory_cost,
               j.service_state::text AS service_state, j.is_active,
               (SELECT count(*) FROM payments_jobs pj WHERE pj.job_uuid = j.job_uuid AND pj.project_uuid = jp.project_uuid) AS distribution_count
          FROM job_projects jp
@@ -59,6 +60,7 @@ export async function listProjectJobs(projectUuid: string): Promise<ProjectJobRo
     doors: num(r.doors),
     speedMs: num(r.speed_ms),
     sellingPrice: num(r.selling_price),
+    factoryCost: num(r.factory_cost),
     serviceState: r.service_state ?? null,
     isActive: !!r.is_active,
     distributionCount: Number(r.distribution_count ?? 0),

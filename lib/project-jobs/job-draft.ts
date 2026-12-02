@@ -21,6 +21,7 @@ export const JobDraftSchema = z.object({
   door_type: z.string().nullable().describe('Door type, e.g. "telescopic" or "central opening"'),
   manufacturing_standard: z.string().nullable().describe('Manufacturing standard, e.g. "EN 81-20"'),
   selling_price: z.number().nullable().describe('Price of ONE lift as stated in the document (not a total), without VAT; null when only a total is given'),
+  factory_cost: z.number().nullable().describe('Factory cost of ONE lift as stated in the offer (the manufacturer price, before our margin); null when not stated'),
 });
 
 export type JobDraft = z.infer<typeof JobDraftSchema>;
@@ -44,6 +45,7 @@ export const JOB_DRAFT_COLUMNS = [
   { key: 'door_type', integer: false, text: true },
   { key: 'manufacturing_standard', integer: false, text: true },
   { key: 'selling_price', integer: false, text: false },
+  { key: 'factory_cost', integer: false, text: false },
 ] as const;
 
 // What the model returns. The API allows at most 16 nullable fields in an output schema, so unknown
@@ -70,6 +72,7 @@ export const ParsedJobSchema = z.object({
   door_type: TXT('Door type, e.g. "telescopic" or "central opening"'),
   manufacturing_standard: TXT('Manufacturing standard, e.g. "EN 81-20"'),
   selling_price: NUM('Price of ONE lift as stated in the document (not a total), without VAT; when only a total is given, 0'),
+  factory_cost: NUM('Factory cost of ONE lift as stated in the offer (the manufacturer price, before our margin); 0 when not stated'),
 });
 
 export type ParsedJob = z.infer<typeof ParsedJobSchema>;
@@ -97,5 +100,6 @@ export function toJobDraft(p: ParsedJob): JobDraft {
     door_type: txt(p.door_type),
     manufacturing_standard: txt(p.manufacturing_standard),
     selling_price: num(p.selling_price),
+    factory_cost: num(p.factory_cost),
   };
 }
