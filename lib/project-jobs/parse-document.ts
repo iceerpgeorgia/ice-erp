@@ -38,7 +38,9 @@ Suggest one job per lift the document describes.
 - Expand quantities: "3 lifts of this type" gives three jobs, named by continuing the numbering.
 - Use only values written in the document. Put null for anything not stated; never guess a number.
 - selling_price is the price of ONE lift without VAT, as stated per unit. If only a total for several lifts is given, divide only when the document states the quantity clearly; otherwise null.
-- factory_cost is the factory (manufacturer) cost of ONE lift as stated in the offer. It is not the selling price; keep the two apart. Null when the offer gives no factory cost.
+- factory_cost is the factory (manufacturer) cost of ONE lift. A supplier or factory quotation gives it as FOB, EXW or ex-works price per unit (for example "FOB US$ Price/unit", "FOB price", "EXW", "factory price"), possibly in a separate sheet or column. Copy that per-unit price into factory_cost, even when the sheet is titled quotation.
+- selling_price is only the price charged to the customer, per lift, without VAT. Do not copy a FOB or factory price into selling_price. Use null when the document is a supplier quotation with no customer price.
+- Freight, delivery or transport per unit is neither factory_cost nor selling_price: leave it out.
 - If the document names no lifts, suggest L1, L2, … in order and say so in notes.
 - Keep the document's own names and model names.
 - Text from OCR may contain recognition mistakes; prefer numbers that agree with the surrounding text, and say in notes when a value looks doubtful.
