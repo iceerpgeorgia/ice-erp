@@ -1,5 +1,16 @@
 # Deployment Log
 
+## 2026-12-03 (5)
+- Summary: Project Jobs: brand for each job (picked by the AI from the Brands list) and lift counts with factory cost and selling price totals under the AI suggestions.
+- Changes:
+  - Parser gets the active brand names and picks the maker the document shows; the name is matched to the list (case and spaces ignored), empty when unsure, never N/A.
+  - Suggestion table: Brand dropdown per lift and "Brand for all ticked lifts"; totals row (ticked of all lifts, factory cost and selling price sums, "(N without)" for missing prices) and a summary per brand and model.
+  - Add job dialog: Brand and Factory cost; project jobs list: Brand column; saving refuses an unknown brand.
+  - Deployed from a clean worktree; the uncommitted Georgian/English work in the main checkout was not included.
+- Commit: 136ff84b
+- Production: https://ice-erp.vercel.app (deployment ice-f4lwqja0q-iceerp.vercel.app)
+- Status: Ready. Tests, tsc, lint and build passed. Renshin Orbeli quotation: SMEC on all 30 lifts; totals and brand controls checked in the local app.
+
 ## 2026-12-03 (4)
 - Summary: Document parser reads every sheet of a large workbook, so a small price sheet after many specification sheets is no longer cut off.
 - Changes:
