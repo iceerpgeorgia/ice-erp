@@ -6,6 +6,7 @@ import { ParsedJobSchema, toJobDraft, type JobDraft } from './job-draft';
 import { documentKind, mimeForExtension } from './document-kind';
 import { docxText } from './docx-text';
 import { ocrConfig, ocrText } from './ocr';
+import { fitSheets } from './sheet-text';
 
 export { documentKind };
 
@@ -69,10 +70,13 @@ async function localText(buffer: Buffer, fileName: string): Promise<string> {
     return `Word document ${fileName}:\n${text}`;
   }
   const workbook = ext === 'csv' ? XLSX.read(buffer.toString('utf8'), { type: 'string' }) : XLSX.read(buffer, { type: 'buffer' });
-  const full = workbook.SheetNames.map((name) => `Sheet "${name}":\n${XLSX.utils.sheet_to_csv(workbook.Sheets[name])}`).join('\n\n');
-  // a very large workbook would flood the prompt; the first part is what the model reads
-  const text = full.length > MAX_SHEET_CHARS ? `${full.slice(0, MAX_SHEET_CHARS)}\n[the rest of the workbook was not sent]` : full;
-  return `Spreadsheet ${fileName}:\n${text}`;
+  // blank rows and trailing empty cells dropped; a large workbook is shortened per sheet,
+  // so a small price sheet after many big specification sheets is still sent whole
+  const sheets = workbook.SheetNames.map((name) => ({
+    name,
+    text: XLSX.utils.sheet_to_csv(workbook.Sheets[name], { blankrows: false, strip: true }),
+  }));
+  return `Spreadsheet ${fileName}:\n${fitSheets(sheets, MAX_SHEET_CHARS)}`;
 }
 
 async function askModel(model: string, content: ContentBlock[]): Promise<ParsedProjectJobs> {
