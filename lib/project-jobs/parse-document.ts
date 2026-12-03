@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod/v4';
 import * as XLSX from 'xlsx';
-import { ParsedJobSchema, toJobDraft, type JobDraft } from './job-draft';
+import { ParsedJobSchema, toJobDraft, type BrandOption, type JobDraft } from './job-draft';
 import { documentKind, mimeForExtension } from './document-kind';
 import { docxText } from './docx-text';
 import { ocrConfig, ocrText } from './ocr';
@@ -45,7 +45,14 @@ Suggest one job per lift the document describes.
 - If the document names no lifts, suggest L1, L2, … in order and say so in notes.
 - Keep the document's own names and model names.
 - Text from OCR may contain recognition mistakes; prefer numbers that agree with the surrounding text, and say in notes when a value looks doubtful.
-- In notes, describe the document only; do not mention the output format or how unknown values are written.`;
+- In notes, describe the document only; do not mention the output format or how unknown values are written.
+- brand is the maker of the lift. Choose it only from the brand list given with the document, written exactly as there, when the document shows the maker: its name or logo text, its model series, its quotation or forecast numbers (for example "SMEC-…"). Leave it empty when the maker is not on the list or not clear; never write N/A.`;
+
+/** The brand list the model may pick from, sent with the document. */
+function brandListText(brands: BrandOption[]): string {
+  const names = brands.map((b) => b.name.trim()).filter((n) => n && !/^n\/?a$/i.test(n) && /[a-z0-9]/i.test(n));
+  return names.length ? `Brand list: ${names.join('; ')}` : 'Brand list: (empty, leave brand empty)';
+}
 
 const INSTRUCTION = { type: 'text', text: 'Suggest the lifts (jobs) this document describes.' } as const;
 
@@ -79,33 +86,33 @@ async function localText(buffer: Buffer, fileName: string): Promise<string> {
   return `Spreadsheet ${fileName}:\n${fitSheets(sheets, MAX_SHEET_CHARS)}`;
 }
 
-async function askModel(model: string, content: ContentBlock[]): Promise<ParsedProjectJobs> {
+async function askModel(model: string, content: ContentBlock[], brands: BrandOption[]): Promise<ParsedProjectJobs> {
   const client = new Anthropic();
   const response = await client.messages.parse({
     model,
     max_tokens: 16000,
     system: SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: [...content, INSTRUCTION] }],
+    messages: [{ role: 'user', content: [...content, { type: 'text', text: brandListText(brands) }, INSTRUCTION] }],
     output_config: { effort: 'medium', format: zodOutputFormat(ParseResultSchema) },
   });
   if (!response.parsed_output) throw new Error('The document could not be read into jobs');
-  return { notes: response.parsed_output.notes, jobs: response.parsed_output.jobs.map(toJobDraft) };
+  return { notes: response.parsed_output.notes, jobs: response.parsed_output.jobs.map((job) => toJobDraft(job, brands)) };
 }
 
 /** Reads the document and suggests the jobs it describes. The notes say which route read it. */
-export async function parseProjectDocument(buffer: Buffer, fileName: string): Promise<ParsedProjectJobs> {
+export async function parseProjectDocument(buffer: Buffer, fileName: string, brands: BrandOption[] = []): Promise<ParsedProjectJobs> {
   const kind = documentKind(fileName);
   if (!kind) throw new Error('Use a PDF, an image (PNG, JPG, WEBP), a Word (.docx), an Excel file or a CSV file.');
 
   if (kind === 'sheet' || kind === 'word') {
-    const parsed = await askModel(TEXT_MODEL, [{ type: 'text', text: await localText(buffer, fileName) }]);
+    const parsed = await askModel(TEXT_MODEL, [{ type: 'text', text: await localText(buffer, fileName) }], brands);
     return { ...parsed, notes: `Read as text by ${TEXT_MODEL}. ${parsed.notes}` };
   }
 
   // scan, photo or PDF
   const ocr = ocrConfig();
   if (!ocr) {
-    const parsed = await askModel(DIRECT_MODEL, directBlocks(buffer, fileName));
+    const parsed = await askModel(DIRECT_MODEL, directBlocks(buffer, fileName), brands);
     return { ...parsed, notes: `Read directly by ${DIRECT_MODEL}. ${parsed.notes}` };
   }
   const mimeType = kind === 'pdf' ? 'application/pdf' : (mimeForExtension(fileName.split('.').pop()?.toLowerCase() || '') as string);
@@ -113,13 +120,13 @@ export async function parseProjectDocument(buffer: Buffer, fileName: string): Pr
     const { text, pages } = await ocrText(ocr, buffer, mimeType);
     if (text.trim().length >= MIN_OCR_CHARS) {
       const ocrInput = text.length > MAX_OCR_CHARS ? `${text.slice(0, MAX_OCR_CHARS)}\n[the rest of the document was not sent]` : text;
-      const parsed = await askModel(TEXT_MODEL, [{ type: 'text', text: `OCR text of ${fileName} (${pages} page(s)):\n${ocrInput}` }]);
+      const parsed = await askModel(TEXT_MODEL, [{ type: 'text', text: `OCR text of ${fileName} (${pages} page(s)):\n${ocrInput}` }], brands);
       if (parsed.jobs.length > 0) return { ...parsed, notes: `Read by OCR and ${TEXT_MODEL}. ${parsed.notes}` };
     }
   } catch (error) {
     console.error('Document AI OCR failed, reading the file directly:', error);
   }
   // OCR failed, found too little text, or found no lifts: the model reads the file itself
-  const parsed = await askModel(DIRECT_MODEL, directBlocks(buffer, fileName));
+  const parsed = await askModel(DIRECT_MODEL, directBlocks(buffer, fileName), brands);
   return { ...parsed, notes: `Read directly by ${DIRECT_MODEL} (OCR found too little text or failed). ${parsed.notes}` };
 }

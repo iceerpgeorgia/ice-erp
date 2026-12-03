@@ -22,7 +22,11 @@ export const JobDraftSchema = z.object({
   manufacturing_standard: z.string().nullable().describe('Manufacturing standard, e.g. "EN 81-20"'),
   selling_price: z.number().nullable().describe('Price of ONE lift as stated in the document (not a total), without VAT; null when only a total is given'),
   factory_cost: z.number().nullable().describe('Factory cost of ONE lift as stated in the offer (the manufacturer price, before our margin); null when not stated'),
+  brand_uuid: z.string().nullable().default(null).describe('Brand (brands.uuid) of the lift; null when not chosen'),
 });
+
+/** A brand a job can have (the Brands list). */
+export type BrandOption = { uuid: string; name: string };
 
 export type JobDraft = z.infer<typeof JobDraftSchema>;
 
@@ -73,15 +77,26 @@ export const ParsedJobSchema = z.object({
   manufacturing_standard: TXT('Manufacturing standard, e.g. "EN 81-20"'),
   selling_price: NUM('Price of ONE lift as stated in the document (not a total), without VAT; when only a total is given, 0'),
   factory_cost: NUM('Factory cost of ONE lift as stated in the offer (the manufacturer price, before our margin); 0 when not stated'),
+  brand: TXT('Brand (maker) of the lift, written exactly as one name of the brand list given in the instructions'),
 });
 
 export type ParsedJob = z.infer<typeof ParsedJobSchema>;
 
-/** A model answer as a draft: empty strings and zeros become null. */
-export function toJobDraft(p: ParsedJob): JobDraft {
+const brandKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/** The brand the model named, matched to the brand list by name (case and spaces ignored); null when none matches. */
+export function matchBrand(name: string, brands: BrandOption[]): string | null {
+  const key = brandKey(name);
+  if (!key || key === 'n/a') return null;
+  return brands.find((b) => brandKey(b.name) === key)?.uuid ?? null;
+}
+
+/** A model answer as a draft: empty strings and zeros become null; the brand name becomes its UUID. */
+export function toJobDraft(p: ParsedJob, brands: BrandOption[] = []): JobDraft {
   const txt = (v: string) => (v.trim() ? v.trim() : null);
   const num = (v: number) => (Number.isFinite(v) && v !== 0 ? v : null);
   return {
+    brand_uuid: matchBrand(p.brand ?? '', brands),
     job_name: p.job_name.trim() || 'L?',
     factory_no: txt(p.factory_no),
     model: txt(p.model),

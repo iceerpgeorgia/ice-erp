@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
 import { documentKind, MAX_DOCUMENT_BYTES, parseProjectDocument } from '@/lib/project-jobs/parse-document';
+import { listBrands } from '@/lib/project-jobs/store';
 
 export const maxDuration = 120;
 
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
-    const result = await parseProjectDocument(buffer, file.name);
+    const result = await parseProjectDocument(buffer, file.name, await listBrands());
     return NextResponse.json(result);
   } catch (error) {
     console.error('POST /api/project-jobs/suggest error:', error);

@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ProjectAttachments } from '@/components/figma/project-attachments';
-import type { JobDraft } from '@/lib/project-jobs/job-draft';
+import type { BrandOption, JobDraft } from '@/lib/project-jobs/job-draft';
 import type { ProjectJobRow, ProjectHeader } from '@/lib/project-jobs/store';
+import { BrandSelect } from './brand-select';
 import { ProjectDocumentQueue } from './project-document-queue';
 
 const numText = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v));
@@ -24,12 +25,13 @@ const EMPTY_DRAFT: JobDraft = {
   job_name: '', factory_no: null, model: null, floors: null, stops: null, doors: null, speed_ms: null,
   travel_mm: null, shaft_width_mm: null, shaft_depth_mm: null, car_width_mm: null, car_depth_mm: null,
   car_height_mm: null, door_width_mm: null, door_height_mm: null, door_type: null, manufacturing_standard: null,
-  selling_price: null, factory_cost: null,
+  selling_price: null, factory_cost: null, brand_uuid: null,
 };
 
 export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: string; embedded?: boolean }) {
   const [project, setProject] = useState<ProjectHeader | null>(null);
   const [jobs, setJobs] = useState<ProjectJobRow[]>([]);
+  const [brands, setBrands] = useState<BrandOption[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,6 +47,7 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
       if (!res.ok) throw new Error(body.error || 'Failed to load');
       setProject(body.project);
       setJobs(body.jobs);
+      setBrands(body.brands || []);
       setLoadError(null);
     } catch (e) {
       setLoadError(e instanceof Error ? e.message : 'Failed to load');
@@ -128,6 +131,7 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
                 <TableRow>
                   <TableHead>Job</TableHead>
                   <TableHead>Factory no.</TableHead>
+                  <TableHead>Brand</TableHead>
                   <TableHead>Model</TableHead>
                   <TableHead className="text-right">Floors</TableHead>
                   <TableHead className="text-right">Stops</TableHead>
@@ -143,6 +147,7 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
                   <TableRow key={job.jobUuid}>
                     <TableCell className="font-medium">{job.jobName}</TableCell>
                     <TableCell>{job.factoryNo ?? '—'}</TableCell>
+                    <TableCell>{job.brandName ?? '—'}</TableCell>
                     <TableCell>{job.model ?? '—'}</TableCell>
                     <TableCell className="text-right tabular-nums">{fmt(job.floors)}</TableCell>
                     <TableCell className="text-right tabular-nums">{fmt(job.stops)}</TableCell>
@@ -166,6 +171,7 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
       <section className="space-y-3 rounded-md border p-4">
         <ProjectDocumentQueue
           projectUuid={projectUuid}
+          brands={brands}
           insiderMissing={insiderMissing}
           onJobsAdded={load}
           busy={busy}
@@ -189,6 +195,10 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
               <Input value={draft.factory_no ?? ''} onChange={(e) => setDraft({ ...draft, factory_no: e.target.value || null })} />
             </label>
             <label className="space-y-1">
+              <span className="text-xs text-muted-foreground">Brand</span>
+              <BrandSelect className="h-9 w-full text-sm" brands={brands} value={draft.brand_uuid} onChange={(brand_uuid) => setDraft({ ...draft, brand_uuid })} />
+            </label>
+            <label className="space-y-1">
               <span className="text-xs text-muted-foreground">Model</span>
               <Input value={draft.model ?? ''} onChange={(e) => setDraft({ ...draft, model: e.target.value || null })} />
             </label>
@@ -207,6 +217,10 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
             <label className="space-y-1">
               <span className="text-xs text-muted-foreground">Selling price (one lift)</span>
               <Input value={numText(draft.selling_price)} onChange={(e) => setDraft({ ...draft, selling_price: numOrNull(e.target.value) })} />
+            </label>
+            <label className="space-y-1">
+              <span className="text-xs text-muted-foreground">Factory cost (one lift)</span>
+              <Input value={numText(draft.factory_cost)} onChange={(e) => setDraft({ ...draft, factory_cost: numOrNull(e.target.value) })} />
             </label>
           </div>
           <DialogFooter>

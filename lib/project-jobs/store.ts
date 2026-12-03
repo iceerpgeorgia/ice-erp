@@ -1,5 +1,5 @@
 import { prisma, withRetry } from '@/lib/prisma';
-import { JOB_DRAFT_COLUMNS, type JobDraft } from './job-draft';
+import { JOB_DRAFT_COLUMNS, type BrandOption, type JobDraft } from './job-draft';
 
 // Jobs attached to a project (job_projects). Jobs take the insider of their project (AGENTS.md:
 // Jobs Insider Derivation Rule), so a new job gets the project's insider.
@@ -9,6 +9,8 @@ export type ProjectJobRow = {
   jobName: string;
   factoryNo: string | null;
   model: string | null;
+  brandUuid: string | null;
+  brandName: string | null;
   floors: number | null;
   stops: number | null;
   doors: number | null;
@@ -39,12 +41,13 @@ export async function loadProjectHeader(projectUuid: string): Promise<ProjectHea
 export async function listProjectJobs(projectUuid: string): Promise<ProjectJobRow[]> {
   const rows = await withRetry(() =>
     prisma.$queryRawUnsafe<any[]>(
-      `SELECT j.job_uuid::text AS job_uuid, j.job_name, j.factory_no, j.model, j.floors, j.stops, j.doors,
+      `SELECT j.job_uuid::text AS job_uuid, j.job_name, j.factory_no, j.model, j.brand_uuid::text AS brand_uuid, b.name AS brand_name, j.floors, j.stops, j.doors,
               j.speed_ms::float8 AS speed_ms, j.selling_price::float8 AS selling_price, j.factory_cost::float8 AS factory_cost,
               j.service_state::text AS service_state, j.is_active,
               (SELECT count(*) FROM payments_jobs pj WHERE pj.job_uuid = j.job_uuid AND pj.project_uuid = jp.project_uuid) AS distribution_count
          FROM job_projects jp
          JOIN jobs j ON j.job_uuid = jp.job_uuid
+         LEFT JOIN brands b ON b.uuid = j.brand_uuid
         WHERE jp.project_uuid = $1::uuid
         ORDER BY j.job_name, j.id`,
       projectUuid
@@ -55,6 +58,8 @@ export async function listProjectJobs(projectUuid: string): Promise<ProjectJobRo
     jobName: r.job_name,
     factoryNo: r.factory_no ?? null,
     model: r.model ?? null,
+    brandUuid: r.brand_uuid ?? null,
+    brandName: r.brand_name ?? null,
     floors: num(r.floors),
     stops: num(r.stops),
     doors: num(r.doors),
@@ -67,6 +72,16 @@ export async function listProjectJobs(projectUuid: string): Promise<ProjectJobRo
   }));
 }
 
+/** Active brands, by name (the Brands list), for choosing a job's brand. */
+export async function listBrands(): Promise<BrandOption[]> {
+  const rows = await withRetry(() =>
+    prisma.$queryRawUnsafe<Array<{ uuid: string; name: string }>>(
+      `SELECT uuid::text AS uuid, name FROM brands WHERE is_active = true ORDER BY lower(name)`
+    )
+  );
+  return rows.filter((r) => r.name?.trim());
+}
+
 /** Creates jobs under the project's insider and attaches each to the project. Returns the new job UUIDs. */
 export async function createAndAttachJobs(projectUuid: string, drafts: JobDraft[]): Promise<string[]> {
   return prisma.$transaction(async (tx) => {
@@ -76,6 +91,15 @@ export async function createAndAttachJobs(projectUuid: string, drafts: JobDraft[
     );
     if (!project) throw new Error('Project not found');
     if (!project.insider_uuid) throw new Error('Project insider must be set before adding jobs.');
+
+    const brandUuids = [...new Set(drafts.map((d) => d.brand_uuid).filter((u): u is string => !!u))];
+    if (brandUuids.length) {
+      const found = await tx.$queryRawUnsafe<Array<{ uuid: string }>>(
+        `SELECT uuid::text AS uuid FROM brands WHERE uuid = ANY($1::uuid[])`,
+        brandUuids
+      );
+      if (found.length !== brandUuids.length) throw new Error('Brand not found; choose it again from the list.');
+    }
 
     const uuids: string[] = [];
     for (const draft of drafts) {
@@ -89,7 +113,9 @@ export async function createAndAttachJobs(projectUuid: string, drafts: JobDraft[
         columns.push(c.key);
         values.push(value);
       }
-      const placeholders = values.map((_, i) => (i === 1 ? `$${i + 1}::uuid` : `$${i + 1}`));
+      columns.push('brand_uuid');
+      values.push(draft.brand_uuid || null);
+      const placeholders = values.map((_, i) => (i === 1 || i === values.length - 1 ? `$${i + 1}::uuid` : `$${i + 1}`));
       placeholders[4] = `$5::job_service_state`;
       const [job] = await tx.$queryRawUnsafe<Array<{ job_uuid: string }>>(
         `INSERT INTO jobs (${columns.join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING job_uuid::text AS job_uuid`,

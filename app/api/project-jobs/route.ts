@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
 import { JobDraftSchema } from '@/lib/project-jobs/job-draft';
-import { createAndAttachJobs, detachJob, listProjectJobs, loadProjectHeader } from '@/lib/project-jobs/store';
+import { createAndAttachJobs, detachJob, listBrands, listProjectJobs, loadProjectHeader } from '@/lib/project-jobs/store';
 import { z } from 'zod/v4';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -11,7 +11,7 @@ const CreateBodySchema = z.object({
   jobs: z.array(JobDraftSchema).min(1).max(200),
 });
 
-/** GET ?projectUuid= — the project and the jobs attached to it. */
+/** GET ?projectUuid= — the project, the jobs attached to it and the brands a job can have. */
 export async function GET(req: NextRequest) {
   const auth = await requireAuth();
   if (isAuthError(auth)) return auth;
@@ -21,7 +21,8 @@ export async function GET(req: NextRequest) {
     const project = await loadProjectHeader(projectUuid);
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     const jobs = await listProjectJobs(projectUuid);
-    return NextResponse.json({ project, jobs });
+    const brands = await listBrands();
+    return NextResponse.json({ project, jobs, brands });
   } catch (error) {
     console.error('GET /api/project-jobs error:', error);
     return NextResponse.json({ error: 'Failed to load the project jobs' }, { status: 500 });

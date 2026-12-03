@@ -6,14 +6,55 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { JobDraft } from '@/lib/project-jobs/job-draft';
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import type { BrandOption, JobDraft } from '@/lib/project-jobs/job-draft';
+import { BrandSelect } from './brand-select';
 import { uploadProjectDocument } from './upload-project-document';
 
 // Drop several documents at once, then upload them only (no AI), or read them with AI and agree per
 // file. Nothing is saved to the project until the person uploads or agrees.
 
 type Suggestion = JobDraft & { selected: boolean };
+
+type Totals = { lifts: number; factoryCost: number; sellingPrice: number; noFactoryCost: number; noSellingPrice: number };
+
+const emptyTotals = (): Totals => ({ lifts: 0, factoryCost: 0, sellingPrice: 0, noFactoryCost: 0, noSellingPrice: 0 });
+
+function addLift(t: Totals, s: Suggestion) {
+  t.lifts += 1;
+  if (s.factory_cost == null) t.noFactoryCost += 1;
+  else t.factoryCost += s.factory_cost;
+  if (s.selling_price == null) t.noSellingPrice += 1;
+  else t.sellingPrice += s.selling_price;
+}
+
+/** Lift count and sums of the ticked suggestions, in all and per brand and model. */
+function suggestionTotals(suggestions: Suggestion[], brands: BrandOption[]) {
+  const all = emptyTotals();
+  const byModel = new Map<string, Totals>();
+  for (const s of suggestions) {
+    if (!s.selected) continue;
+    addLift(all, s);
+    const brand = brands.find((b) => b.uuid === s.brand_uuid)?.name ?? 'No brand';
+    const key = `${brand} · ${s.model?.trim() || 'No model'}`;
+    if (!byModel.has(key)) byModel.set(key, emptyTotals());
+    addLift(byModel.get(key)!, s);
+  }
+  return { all, byModel: [...byModel.entries()] };
+}
+
+const money = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+/** A sum, with how many ticked lifts have no value in it. */
+function SumText({ sum, missing, lifts }: { sum: number; missing: number; lifts: number }) {
+  if (missing === lifts) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span>
+      {money(sum)}
+      {missing > 0 && <span className="ml-1 text-amber-700">({missing} without)</span>}
+    </span>
+  );
+}
 
 type QueuedFile = {
   id: string;
@@ -40,6 +81,7 @@ const newId = () => Math.random().toString(36).slice(2);
 
 export function ProjectDocumentQueue({
   projectUuid,
+  brands,
   insiderMissing,
   onJobsAdded,
   busy,
@@ -47,6 +89,7 @@ export function ProjectDocumentQueue({
   setMessage,
 }: {
   projectUuid: string;
+  brands: BrandOption[];
   insiderMissing: boolean;
   onJobsAdded: () => Promise<void>;
   busy: boolean;
@@ -278,6 +321,21 @@ export function ProjectDocumentQueue({
 
                 {q.suggestions.length > 0 && (
                   <div className="space-y-2">
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      Brand for all ticked lifts
+                      <BrandSelect
+                        className="h-7 w-40"
+                        brands={brands}
+                        value={(() => {
+                          const ticked = q.suggestions.filter((s) => s.selected);
+                          const first = ticked[0]?.brand_uuid ?? null;
+                          return ticked.every((s) => s.brand_uuid === first) ? first : null;
+                        })()}
+                        onChange={(brand_uuid) =>
+                          update(q.id, { suggestions: q.suggestions.map((s) => (s.selected ? { ...s, brand_uuid } : s)) })
+                        }
+                      />
+                    </label>
                     <div className="overflow-x-auto">
                       <Table>
                         <TableHeader>
@@ -285,6 +343,7 @@ export function ProjectDocumentQueue({
                             <TableHead className="w-10"></TableHead>
                             <TableHead>Job</TableHead>
                             <TableHead>Factory no.</TableHead>
+                            <TableHead>Brand</TableHead>
                             <TableHead>Model</TableHead>
                             <TableHead>Floors</TableHead>
                             <TableHead>Stops</TableHead>
@@ -302,6 +361,7 @@ export function ProjectDocumentQueue({
                               </TableCell>
                               <TableCell><Input className="h-7 w-28 text-xs" value={s.job_name} onChange={(e) => updateSuggestion(q.id, i, { job_name: e.target.value })} /></TableCell>
                               <TableCell><Input className="h-7 w-28 text-xs" value={s.factory_no ?? ''} onChange={(e) => updateSuggestion(q.id, i, { factory_no: e.target.value || null })} /></TableCell>
+                              <TableCell><BrandSelect className="h-7 w-28" brands={brands} value={s.brand_uuid} onChange={(brand_uuid) => updateSuggestion(q.id, i, { brand_uuid })} /></TableCell>
                               <TableCell><Input className="h-7 w-32 text-xs" value={s.model ?? ''} onChange={(e) => updateSuggestion(q.id, i, { model: e.target.value || null })} /></TableCell>
                               <TableCell><Input className="h-7 w-16 text-xs" value={numText(s.floors)} onChange={(e) => updateSuggestion(q.id, i, { floors: numOrNull(e.target.value) })} /></TableCell>
                               <TableCell><Input className="h-7 w-16 text-xs" value={numText(s.stops)} onChange={(e) => updateSuggestion(q.id, i, { stops: numOrNull(e.target.value) })} /></TableCell>
@@ -312,8 +372,58 @@ export function ProjectDocumentQueue({
                             </TableRow>
                           ))}
                         </TableBody>
+                        {(() => {
+                          const { all } = suggestionTotals(q.suggestions, brands);
+                          return (
+                            <TableFooter>
+                              <TableRow className="text-xs font-semibold">
+                                <TableCell colSpan={9}>
+                                  Total: {all.lifts} of {q.suggestions.length} lift{q.suggestions.length === 1 ? '' : 's'} ticked
+                                </TableCell>
+                                <TableCell><SumText sum={all.factoryCost} missing={all.noFactoryCost} lifts={all.lifts} /></TableCell>
+                                <TableCell><SumText sum={all.sellingPrice} missing={all.noSellingPrice} lifts={all.lifts} /></TableCell>
+                              </TableRow>
+                            </TableFooter>
+                          );
+                        })()}
                       </Table>
                     </div>
+                    {(() => {
+                      const { all, byModel } = suggestionTotals(q.suggestions, brands);
+                      if (all.lifts === 0) return null;
+                      return (
+                        <div className="max-w-xl rounded border">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead className="h-8 text-xs">Brand · model (ticked lifts)</TableHead>
+                                <TableHead className="h-8 text-right text-xs">Lifts</TableHead>
+                                <TableHead className="h-8 text-right text-xs">Factory cost total</TableHead>
+                                <TableHead className="h-8 text-right text-xs">Selling price total</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {byModel.map(([model, t]) => (
+                                <TableRow key={model} className="text-xs">
+                                  <TableCell className="py-1.5">{model}</TableCell>
+                                  <TableCell className="py-1.5 text-right">{t.lifts}</TableCell>
+                                  <TableCell className="py-1.5 text-right"><SumText sum={t.factoryCost} missing={t.noFactoryCost} lifts={t.lifts} /></TableCell>
+                                  <TableCell className="py-1.5 text-right"><SumText sum={t.sellingPrice} missing={t.noSellingPrice} lifts={t.lifts} /></TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                            <TableFooter>
+                              <TableRow className="text-xs font-semibold">
+                                <TableCell className="py-1.5">Total</TableCell>
+                                <TableCell className="py-1.5 text-right">{all.lifts}</TableCell>
+                                <TableCell className="py-1.5 text-right"><SumText sum={all.factoryCost} missing={all.noFactoryCost} lifts={all.lifts} /></TableCell>
+                                <TableCell className="py-1.5 text-right"><SumText sum={all.sellingPrice} missing={all.noSellingPrice} lifts={all.lifts} /></TableCell>
+                              </TableRow>
+                            </TableFooter>
+                          </Table>
+                        </div>
+                      );
+                    })()}
                     <div className="flex items-center justify-between">
                       <p className="text-xs text-muted-foreground">Other specification values (shaft, car, doors, standard) are kept from the document and saved with each job.</p>
                       <div className="flex gap-2">
