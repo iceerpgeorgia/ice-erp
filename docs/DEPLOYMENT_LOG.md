@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-03 (4)
+- Summary: Document parser reads every sheet of a large workbook, so a small price sheet after many specification sheets is no longer cut off.
+- Changes:
+  - lib/project-jobs/sheet-text.ts (new): each sheet gets its share of the 200,000 characters; small sheets go whole, large ones are cut with a notice; blank rows and trailing empty cells dropped.
+  - Found on the Renshin Orbeli quotation (fifteen specification sheets, then Sheet2 with FOB US$ Price/unit): Sheet2 was never sent, so no factory cost was read.
+  - Deployed from a clean worktree; the uncommitted Georgian/English work in the main checkout was not included.
+- Commit: d32f73f4
+- Production: https://ice-erp.vercel.app (deployment ice-1w15seqb0-iceerp.vercel.app)
+- Status: Ready. Tests, tsc, lint and build passed. Verified on the quotation: 30 lifts, factory cost 96,500 / 88,400 / 75,900 USD.
+
 ## 2026-12-03 (3)
 - Summary: Parser reads FOB and ex-works prices from supplier quotations as factory cost, not selling price.
 - Changes:
