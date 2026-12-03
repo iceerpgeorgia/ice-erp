@@ -116,7 +116,6 @@ export async function createAndAttachJobs(projectUuid: string, drafts: JobDraft[
       columns.push('brand_uuid');
       values.push(draft.brand_uuid || null);
       const placeholders = values.map((_, i) => (i === 1 || i === values.length - 1 ? `$${i + 1}::uuid` : `$${i + 1}`));
-      placeholders[4] = `$5::job_service_state`;
       const [job] = await tx.$queryRawUnsafe<Array<{ job_uuid: string }>>(
         `INSERT INTO jobs (${columns.join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING job_uuid::text AS job_uuid`,
         ...values
