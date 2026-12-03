@@ -1,5 +1,14 @@
 # Deployment Log
 
+## 2026-12-03 (6)
+- Summary: Saving jobs from the Project Jobs page works again (every save failed with "type job_service_state does not exist").
+- Changes:
+  - lib/project-jobs/store.ts: no cast to the job_service_state enum; jobs.service_state is plain text in the database (the enum exists only in prisma/schema.prisma). The bug was in every deploy of the page since 2026-12-03 (1).
+  - Deployed from a clean worktree with its own package install; the uncommitted Georgian/English work was not included.
+- Commit: 0dc4b011
+- Production: https://ice-erp.vercel.app (deployment ice-l3ycta5cu-iceerp.vercel.app)
+- Status: Ready. Tests, tsc, lint and build passed. Save tested against the database in a rolled-back transaction (2 jobs with brand, factory cost and project link; none left).
+
 ## 2026-12-03 (5)
 - Summary: Project Jobs: brand for each job (picked by the AI from the Brands list) and lift counts with factory cost and selling price totals under the AI suggestions.
 - Changes:
