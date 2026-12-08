@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-08 (4)
+- Summary: Grid toolbar buttons and the whole Handovers page follow the app language (Georgian / English).
+- Changes:
+  - lib/i18n/client.tsx: `<T k="…" />` for dictionary texts in JSX; lib/i18n/dictionary.ts: `toolbar.*` and `handovers.*` keys.
+  - 35 grids / pages: Columns, Export XLSX, Refresh, Add; shared ClearFiltersButton translated by default.
+  - components/figma/handovers-table.tsx, handover-payments-grid.tsx, handover-job-distributions-grid.tsx: title, intro, project picker, search boxes, Emit Handover, Selected jobs, Export All, More Exports menu, section titles.
+- Commit: b058d07e
+- Production: https://ice-erp.vercel.app (deployment ice-oqjw66nu5-iceerp.vercel.app)
+- Status: Ready. tsc, lint and build passed; Handovers checked in Georgian locally.
+
 ## 2026-12-08 (3)
 - Summary: Grid column headers follow the app language; the handover act asks for blank fields before it is made and its table fits its contents.
 - Changes:
