@@ -24,7 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Pencil, Trash2, Settings, Eye, EyeOff, RefreshCw, Download } from "lucide-react";
 import * as XLSX from "xlsx";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 interface NBGRate {
   id: number;
@@ -376,7 +376,7 @@ export default function NBGRatesPage() {
           </Button>
           <Button onClick={handleExportXlsx} variant="outline" size="sm">
             <Download className="h-4 w-4 mr-2" />
-            Export XLSX
+            <T k="toolbar.exportXlsx" />
           </Button>
           <Button onClick={handleAddNew}>
             <Plus className="h-4 w-4 mr-2" />
@@ -410,7 +410,7 @@ export default function NBGRatesPage() {
           <DialogTrigger asChild>
             <Button variant="outline" size="sm">
               <Settings className="h-4 w-4 mr-2" />
-              Columns
+              <T k="toolbar.columns" />
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-md">

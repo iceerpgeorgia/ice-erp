@@ -5,6 +5,7 @@ import dynamicImport from "next/dynamic";
 import type { Project } from "@/components/figma/projects-table";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
+import { T } from '@/lib/i18n/client';
 
 export const dynamic = "force-dynamic";
 
@@ -94,7 +95,7 @@ export default function ProjectsPage() {
       <div className="flex justify-end mb-4">
         <Button onClick={handleRefresh} variant="outline" size="sm" disabled={isRefreshing}>
           <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-          Refresh
+          <T k="toolbar.refresh" />
         </Button>
       </div>
       <ProjectsTableDynamic data={projects} />

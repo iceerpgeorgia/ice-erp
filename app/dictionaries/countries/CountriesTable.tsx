@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React from "react";
+import { T } from '@/lib/i18n/client';
 
 // Figma SVG icon URLs
 const imgIcon = "https://www.figma.com/api/mcp/asset/6362b316-fa35-43d2-be90-58af09deb783";
@@ -26,7 +27,7 @@ export default function CountriesTable() {
         <div className="flex gap-2 items-center">
           <button className="flex items-center gap-1 bg-white border border-gray-200 rounded-md px-3 py-1 text-xs" type="button">
             <img src={imgIcon} alt="Columns" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
-            Columns
+            <T k="toolbar.columns" />
           </button>
           <button className="flex items-center gap-1 bg-[#030213] rounded-md px-3 py-1 text-xs text-white" type="button">
             <img src={imgIcon1} alt="Add" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />

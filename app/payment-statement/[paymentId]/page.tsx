@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { normalizeToIsoDate, toDisplayDate, toDateSortTimestamp } from '@/lib/date-normalization';
 import * as XLSX from 'xlsx';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 // Lazy-load the heavy (~150 KB) bank transactions table; only fetched when this page mounts.
 const BankTransactionsTable = dynamic(
@@ -1437,7 +1437,7 @@ export default function PaymentStatementPage() {
               <p className="text-gray-600 mt-1">Payment ID: {statementData.payment.paymentId}</p>
             </div>
             <Button variant="outline" size="sm" onClick={handleExportXlsx}>
-              Export XLSX
+              <T k="toolbar.exportXlsx" />
             </Button>
           </div>
 
@@ -1531,7 +1531,7 @@ export default function PaymentStatementPage() {
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" size="sm">
-                      Columns
+                      <T k="toolbar.columns" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-56">

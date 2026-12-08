@@ -46,7 +46,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 // FEATURE FLAG: Set to true to use new form, false to use old form
 const USE_NEW_FORM = true;
@@ -966,7 +966,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Settings className="h-4 w-4 mr-2" />
-          Columns
+          <T k="toolbar.columns" />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">

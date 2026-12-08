@@ -44,7 +44,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 export type BankTransaction = {
   id: number;
@@ -2320,7 +2320,7 @@ export function BankTransactionsTable({
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm">
                 <Settings className="h-4 w-4 mr-2" />
-                Columns
+                <T k="toolbar.columns" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-80 max-h-96 overflow-y-auto">

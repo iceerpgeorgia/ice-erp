@@ -10,6 +10,7 @@ import { Label } from './ui/label';
 import { Checkbox } from './ui/checkbox';
 import { Combobox } from '../ui/combobox';
 import * as XLSX from 'xlsx-js-style';
+import { T } from '@/lib/i18n/client';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1944,12 +1945,12 @@ export function ProjectsReportTable() {
 
         <Button variant="outline" size="sm" onClick={() => fetchReport({ silent: true })} disabled={loading || selectedProjectUuids.size === 0} className="flex items-center gap-1">
           <RefreshCw className={`h-3.5 w-3.5 ${loading || refreshing ? 'animate-spin' : ''}`} />
-          Refresh
+          <T k="toolbar.refresh" />
         </Button>
 
         <Button variant="outline" size="sm" onClick={handleExport} disabled={!report?.projects?.length} className="flex items-center gap-1">
           <Download className="h-3.5 w-3.5" />
-          Export XLSX
+          <T k="toolbar.exportXlsx" />
         </Button>
 
         {/* Settings */}

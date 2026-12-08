@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Download, FileSpreadsheet, Printer } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { T } from '@/lib/i18n/client';
 
 type SalaryRow = {
   id: string;
@@ -274,7 +275,7 @@ export default function SalaryReportPage() {
                 title="Export to XLSX"
               >
                 <FileSpreadsheet className="h-4 w-4" />
-                Export XLSX
+                <T k="toolbar.exportXlsx" />
               </button>
               <button
                 onClick={handleExportPdf}

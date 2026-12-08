@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { AddProjectDialog } from '@/components/figma/add-project-dialog';
 import { CounteragentEditDialog } from '@/components/figma/counteragent-edit-dialog';
 import { money, whole } from './shared';
+import { T } from '@/lib/i18n/client';
 
 type Row = {
   projectUuid: string;
@@ -88,7 +89,7 @@ export function ForecastsList() {
           <DropdownMenuTrigger asChild>
             <Button variant="outline">
               <Plus className="mr-2 h-4 w-4" />
-              Add
+              <T k="toolbar.add" />
               <ChevronDown className="ml-2 h-4 w-4 opacity-60" />
             </Button>
           </DropdownMenuTrigger>

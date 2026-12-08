@@ -39,7 +39,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 type SalaryAccrual = {
   id: string;
@@ -2429,7 +2429,7 @@ export function SalaryAccrualsTable() {
                                     onClick={() => handleCreateSingleCounteragent(item)}
                                     disabled={isSelfGeApplying}
                                   >
-                                    Add
+                                    <T k="toolbar.add" />
                                   </Button>
                                 </div>
                               </div>
@@ -2864,7 +2864,7 @@ export function SalaryAccrualsTable() {
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
                   <Settings className="w-4 h-4" />
-                  Columns
+                  <T k="toolbar.columns" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-56">

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState, useEffect, useRef } from "react";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 export type CountryRow = {
   id: number | string;
@@ -103,7 +103,7 @@ export default function IceTable({ initialRows = [], onAdd }: Props) {
                 aria-haspopup="dialog"
                 aria-expanded={showColumns}
               >
-                Columns
+                <T k="toolbar.columns" />
               </button>
             </div>
 
@@ -307,7 +307,7 @@ export default function IceTable({ initialRows = [], onAdd }: Props) {
                   Cancel
                 </button>
                 <button type="submit" className="px-4 py-2 rounded bg-slate-900 text-white">
-                  Add
+                  <T k="toolbar.add" />
                 </button>
               </div>
             </form>

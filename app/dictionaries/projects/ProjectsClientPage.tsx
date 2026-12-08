@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import type { Project } from "@/components/figma/projects-table";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
+import { T } from '@/lib/i18n/client';
 
 const mapProjectData = (row: any): Project => ({
   id: row.id || 0,
@@ -88,7 +89,7 @@ export default function ProjectsClientPage() {
       <div className="flex justify-end mb-4">
         <Button onClick={handleRefresh} variant="outline" size="sm" disabled={isRefreshing}>
           <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-          Refresh
+          <T k="toolbar.refresh" />
         </Button>
       </div>
       <ProjectsTableDynamic data={projects} />

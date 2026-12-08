@@ -24,7 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Download, Plus, Pencil, Trash2, Settings } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 interface Bank {
   id: number;
@@ -163,7 +163,7 @@ export default function BanksPage() {
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleExportXlsx} disabled={!banks.length}>
             <Download className="mr-2 h-4 w-4" />
-            Export XLSX
+            <T k="toolbar.exportXlsx" />
           </Button>
           <Dialog open={isColumnDialogOpen} onOpenChange={setIsColumnDialogOpen}>
             <DialogTrigger asChild>

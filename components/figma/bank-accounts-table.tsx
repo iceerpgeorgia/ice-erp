@@ -28,7 +28,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Combobox } from '@/components/ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
 import { RequiredInsiderBadge } from './shared/required-insider-badge';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 type BankAccount = {
   id: number;
@@ -948,7 +948,7 @@ export function BankAccountsTable() {
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
                   <Settings className="w-4 h-4" />
-                  Columns
+                  <T k="toolbar.columns" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-56">

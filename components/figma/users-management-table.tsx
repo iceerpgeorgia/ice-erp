@@ -27,7 +27,7 @@ import {
 import { Badge } from '../ui/badge';
 import { Combobox } from '../ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 type User = {
   id: string;
@@ -668,7 +668,7 @@ export default function UsersManagementTable() {
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm">
               <Settings className="h-4 w-4 mr-2" />
-              Columns
+              <T k="toolbar.columns" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-52">

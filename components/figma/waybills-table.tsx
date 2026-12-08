@@ -22,7 +22,7 @@ import type { ColumnFilter, ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
 import * as XLSX from 'xlsx';
 import { CounteragentFormDialog } from './CounteragentFormDialog';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 const NONE_OPTION_VALUE = '__none__';
 const NON_BLANK_FILTER_TOKEN = '__NON_BLANK__';
@@ -1570,7 +1570,7 @@ export function WaybillsTable() {
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm">
                 <Settings className="h-4 w-4 mr-2" />
-                Columns
+                <T k="toolbar.columns" />
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-64">

@@ -49,7 +49,7 @@ import {
   TableRow 
 } from './ui/table';
 import type { BrandType } from '@/types/brand';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 // Brand type alias for brand selection dropdown
 export type Brand = BrandType;
@@ -711,7 +711,7 @@ export function JobsTable() {
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm">
               <Settings className="h-4 w-4 mr-2" />
-              Columns
+              <T k="toolbar.columns" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-64">

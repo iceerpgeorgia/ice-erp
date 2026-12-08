@@ -21,7 +21,7 @@ import {
   PopoverTrigger,
 } from "../../../components/ui/popover";
 import { Settings } from "lucide-react";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 export const dynamic = "force-dynamic";
 
@@ -748,7 +748,7 @@ export default function PaymentRedistributionPage() {
                     <PopoverTrigger asChild>
                       <Button size="sm" variant="outline" className="gap-2">
                         <Settings className="h-4 w-4" />
-                        Columns
+                        <T k="toolbar.columns" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-56">
@@ -906,7 +906,7 @@ export default function PaymentRedistributionPage() {
                     <PopoverTrigger asChild>
                       <Button size="sm" variant="outline" className="gap-2">
                         <Settings className="h-4 w-4" />
-                        Columns
+                        <T k="toolbar.columns" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-56">

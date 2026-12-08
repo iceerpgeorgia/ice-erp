@@ -36,7 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/figma/ui/select';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 type AttachmentLink = {
   link_uuid: string;
@@ -507,7 +507,7 @@ export default function AttachmentsPage() {
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm">
                 <Settings className="h-4 w-4 mr-2" />
-                Columns
+                <T k="toolbar.columns" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-64" align="end">

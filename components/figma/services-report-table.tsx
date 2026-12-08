@@ -16,7 +16,7 @@ import { AddProjectDialog } from './add-project-dialog';
 import { RowAttachments } from './row-attachments';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Combobox } from '../ui/combobox';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 type FinancialCode = {
   uuid: string;
@@ -1569,7 +1569,7 @@ export function ServicesReportTable() {
           <PopoverTrigger asChild>
             <Button variant="outline" className="flex items-center gap-2">
               <Columns3 className="h-4 w-4" />
-              Columns
+              <T k="toolbar.columns" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-[280px] p-2" align="start">

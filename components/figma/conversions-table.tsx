@@ -12,7 +12,7 @@ import { RequiredInsiderBadge } from './shared/required-insider-badge';
 import { useRequiredInsiderName } from './shared/use-required-insider';
 import { useTableFilters } from './shared/use-table-filters';
 import type { ColumnFormat } from './shared/table-filters';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 const columnsStorageKey = 'conversionsTableColumnsV2';
 const filtersStorageKey = 'conversionsTableFiltersV2';
@@ -225,7 +225,7 @@ export function ConversionsTable() {
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1">
               <Settings className="h-4 w-4" />
-              Columns
+              <T k="toolbar.columns" />
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-56">

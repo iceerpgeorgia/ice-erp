@@ -3,18 +3,20 @@
 import { FilterX } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { useT } from '@/lib/i18n/client';
 
 export function ClearFiltersButton({
   onClear,
   activeCount,
   className,
-  label = 'Clear Filters',
+  label,
 }: {
   onClear: () => void;
   activeCount: number;
   className?: string;
   label?: string;
 }) {
+  const t = useT();
   const normalizedActiveCount = Number.isFinite(activeCount) ? Math.max(0, activeCount) : 0;
 
   return (
@@ -26,7 +28,7 @@ export function ClearFiltersButton({
       className={`gap-2 ${className ?? ''}`.trim()}
     >
       <FilterX className="h-4 w-4" />
-      {label}
+      {label ?? t('toolbar.clearFilters')}
       {normalizedActiveCount > 0 && (
         <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
           {normalizedActiveCount}

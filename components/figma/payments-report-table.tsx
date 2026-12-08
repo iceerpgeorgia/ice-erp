@@ -90,7 +90,7 @@ import { BundleDistributionGrid, type BundleDistributionRow } from './bundle-dis
 import { WaybillDetailDialog } from './waybill-detail-dialog';
 import { SendPaymentReportDialog } from './send-payment-report-dialog';
 import { CounteragentEditDialog } from './counteragent-edit-dialog';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 
 type PaymentReport = {
@@ -3210,7 +3210,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">
                   <Plus className="mr-2 h-4 w-4" />
-                  Add
+                  <T k="toolbar.add" />
                   <ChevronDown className="ml-2 h-4 w-4 opacity-60" />
                 </Button>
               </DropdownMenuTrigger>
@@ -3823,7 +3823,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
                   <Settings className="w-4 h-4" />
-                  Columns
+                  <T k="toolbar.columns" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-56">

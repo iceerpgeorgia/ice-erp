@@ -48,7 +48,7 @@ import { HandoverJobDistributionsGrid, type HandoverJobDistributionsGridHandle }
 import { ErrorBoundary } from './error-boundary';
 import { exportMultiSheetsToXlsx, exportRowsToXlsx } from '@/lib/export-xlsx';
 import { toGenitiveCase } from '@/lib/georgian-genitive';
-import { ColumnName, useT } from '@/lib/i18n/client';
+import { ColumnName, useT, T } from '@/lib/i18n/client';
 import type { ActFieldKey } from '@/lib/handovers/act-fields';
 
 type ColumnKey = keyof HandoverJob;
@@ -1628,15 +1628,15 @@ export function HandoversTable() {
     <div className="w-full p-6 space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">Handovers</h1>
+        <h1 className="text-2xl font-bold">{t('nav./handovers')}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Select a project to view and manage its jobs for handover.
+          {t('handovers.intro')}
         </p>
       </div>
 
       {/* Project selector */}
       <div className="space-y-1">
-        <label className="text-sm font-medium">Project</label>
+        <label className="text-sm font-medium">{t('handovers.project')}</label>
         <div className="flex items-center gap-3">
           <div className="max-w-xl flex-1">
             <Combobox
@@ -1649,7 +1649,7 @@ export function HandoversTable() {
                   else localStorage.removeItem('handovers-last-project');
                 }
               }}
-              placeholder={loadingProjects ? 'Loading projects…' : 'Select a project…'}
+              placeholder={loadingProjects ? t('handovers.loadingProjects') : t('handovers.selectProject')}
               searchPlaceholder="Search projects…"
               emptyText="No project found."
             />
@@ -1672,7 +1672,7 @@ export function HandoversTable() {
             <div className="relative flex-1 min-w-[200px] max-w-xs">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search jobs…"
+                placeholder={t('handovers.searchJobs')}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -1691,7 +1691,7 @@ export function HandoversTable() {
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm">
                   <Settings className="h-4 w-4 mr-2" />
-                  Columns
+                  <T k="toolbar.columns" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-52">
@@ -1730,17 +1730,17 @@ export function HandoversTable() {
               disabled={!selectedProjectUuid || selectedJobUuids.size === 0 || emittingHandover}
               title={
                 !selectedProjectUuid
-                  ? 'Select a project first'
+                  ? t('handovers.selectProjectFirst')
                   : selectedJobUuids.size === 0
                   ? 'Select job checkbox(es) first'
                   : 'Lock non-emitted distributions for selected jobs/cert dates'
               }
             >
-              {emittingHandover ? 'Emitting...' : 'Emit Handover'}
+              {emittingHandover ? t('handovers.emitting') : t('handovers.emit')}
             </Button>
 
             <span className="text-sm text-muted-foreground">
-              Selected jobs: {selectedJobUuids.size}
+              {t('handovers.selectedJobs', { n: selectedJobUuids.size })}
             </span>
 
             {/* Export All - Multi-sheet XLSX */}
@@ -1753,7 +1753,7 @@ export function HandoversTable() {
               className="font-semibold"
             >
               <Download className="h-4 w-4 mr-2" />
-              Export All
+              {t('handovers.exportAll')}
             </Button>
 
             {/* Individual exports */}
@@ -1765,7 +1765,7 @@ export function HandoversTable() {
                   title="Export individual grids"
                 >
                   <Download className="h-4 w-4 mr-2" />
-                  More Exports
+                  {t('handovers.moreExports')}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-56 p-3">
@@ -1779,7 +1779,7 @@ export function HandoversTable() {
                     className="w-full justify-start"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Full Template Export
+                    {t('handovers.fullTemplate')}
                   </Button>
 
                   <Button
@@ -1791,7 +1791,7 @@ export function HandoversTable() {
                     className="w-full justify-start"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Printable Form (DOCX/PDF)
+                    {t('handovers.printableForm')}
                   </Button>
 
                   <Button
@@ -1803,7 +1803,7 @@ export function HandoversTable() {
                     className="w-full justify-start"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Print Preview
+                    {t('handovers.printPreview')}
                   </Button>
 
                   <Button
@@ -1815,7 +1815,7 @@ export function HandoversTable() {
                     className="w-full justify-start"
                   >
                     <Download className={`h-4 w-4 mr-2 ${downloadingDocAttachments ? 'animate-pulse' : ''}`} />
-                    {downloadingDocAttachments ? 'Preparing Doc ZIP...' : 'Doc. No Attachments ZIP'}
+                    {downloadingDocAttachments ? t('handovers.docZipPreparing') : t('handovers.docZip')}
                   </Button>
 
                   <div className="h-px bg-gray-200" />
@@ -1829,7 +1829,7 @@ export function HandoversTable() {
                     className="w-full justify-start"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Jobs Table
+                    {t('handovers.jobsTable')}
                   </Button>
 
                   <Button
@@ -1841,7 +1841,7 @@ export function HandoversTable() {
                     className="w-full justify-start"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Income Payments
+                    {t('handovers.incomePayments')}
                   </Button>
 
                   <Button
@@ -1853,7 +1853,7 @@ export function HandoversTable() {
                     className="w-full justify-start"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Job Distributions
+                    {t('handovers.jobDistributions')}
                   </Button>
                 </div>
               </PopoverContent>

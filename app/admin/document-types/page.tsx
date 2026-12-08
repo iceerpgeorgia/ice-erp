@@ -41,7 +41,7 @@ import { ClearFiltersButton } from "@/components/figma/shared/clear-filters-butt
 import { useTableFilters } from "@/components/figma/shared/use-table-filters";
 import type { ColumnFormat } from "@/components/figma/shared/table-filters";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -399,7 +399,7 @@ export default function DocumentTypesPage() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Settings className="h-4 w-4 mr-2" />
-          Columns
+          <T k="toolbar.columns" />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">

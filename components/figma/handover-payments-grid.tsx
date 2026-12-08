@@ -41,7 +41,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T, useT } from '@/lib/i18n/client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -154,6 +154,7 @@ function fmtVal(value: any, format?: ColumnFormat, key?: string): string {
 
 export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, HandoverPaymentsGridProps>(
   ({ projectUuid, onDataChanged }, ref) => {
+    const t = useT();
     // ── Data ──────────────────────────────────────────────────────────────────
     const [incomeRows, setIncomeRows] = useState<IncomePaymentRow[]>([]);
     const [loading, setLoading] = useState(false);
@@ -756,9 +757,9 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
     <div className="space-y-3">
       {/* Section header */}
       <div>
-        <h2 className="text-lg font-semibold">Income Payments</h2>
+        <h2 className="text-lg font-semibold"><T k="handovers.incomePayments" /></h2>
         <p className="text-sm text-muted-foreground">
-          Income payment report records for this project.
+          <T k="handovers.incomePaymentsIntro" />
         </p>
       </div>
 
@@ -767,7 +768,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
         <div className="relative flex-1 min-w-[200px] max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search payments…"
+            placeholder={t('handovers.searchPayments')}
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -786,7 +787,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm">
               <Settings className="h-4 w-4 mr-2" />
-              Columns
+              <T k="toolbar.columns" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-52">

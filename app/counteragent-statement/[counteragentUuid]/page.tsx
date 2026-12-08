@@ -28,7 +28,7 @@ import { ClearFiltersButton } from '../../../components/figma/shared/clear-filte
 import type { FilterState, ColumnFilter, ColumnFormat } from '../../../components/figma/shared/table-filters';
 import { matchesFilter, buildFacetBaseData, buildUniqueValuesCache } from '../../../components/figma/shared/table-filters';
 import { normalizeToIsoDate, toDateInputValue, toDateSortTimestamp, toDisplayDate } from '../../../lib/date-normalization';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 const formatDate = (date: string | Date): string => {
   return toDisplayDate(date);
@@ -1909,14 +1909,14 @@ export default function CounteragentStatementPage() {
             </Dialog>
 
             <Button variant="outline" size="sm" onClick={handleExportXlsx} disabled={!filteredRows.length}>
-              Export XLSX
+              <T k="toolbar.exportXlsx" />
             </Button>
 
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
                   <Settings className="w-4 h-4" />
-                  Columns
+                  <T k="toolbar.columns" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-56">

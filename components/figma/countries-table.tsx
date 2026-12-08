@@ -33,7 +33,7 @@ import { ColumnFilterPopover } from './shared/column-filter-popover';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import type { ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 // Sample data matching your exact database schema
 const initialCountries = [
@@ -602,7 +602,7 @@ export function CountriesTable({ data }: { data?: Country[] }) {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Settings className="h-4 w-4 mr-2" />
-          Columns
+          <T k="toolbar.columns" />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">

@@ -26,7 +26,7 @@ import {
   resolvePaymentInfo,
   type PaymentLookupEntry,
 } from '@/lib/handovers-job-distributions';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T, useT } from '@/lib/i18n/client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -288,6 +288,7 @@ function buildDistributionExportRows(
 }
 
 export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsGridHandle, Props>(function HandoverJobDistributionsGrid({ projectUuid, onDistributionsSaved }, ref) {
+  const t = useT();
   // ── Data ──────────────────────────────────────────────────────────────────
   const [transactions, setTransactions] = useState<BankTransactionRow[]>([]);
   const [paymentMap, setPaymentMap] = useState<Map<string, PaymentMapEntry>>(new Map());
@@ -685,7 +686,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
   if (!projectUuid) {
     return (
       <div className="rounded-lg border bg-white p-8 text-center text-muted-foreground">
-        Select a project to view job distributions
+        <T k="handovers.selectProjectDistributions" />
       </div>
     );
   }
@@ -694,12 +695,12 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex items-center gap-3 flex-wrap">
-        <h3 className="text-lg font-semibold mr-auto">Job Distributions</h3>
+        <h3 className="text-lg font-semibold mr-auto"><T k="handovers.jobDistributions" /></h3>
 
         <div className="relative flex-1 min-w-[200px] max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search transactions…"
+            placeholder={t('handovers.searchTransactions')}
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -718,7 +719,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm">
               <Settings className="h-4 w-4 mr-2" />
-              Columns
+              <T k="toolbar.columns" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-52">

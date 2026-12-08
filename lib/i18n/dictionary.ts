@@ -200,6 +200,37 @@ export const DICTIONARY = {
   'handoverAct.field.director': { ka: 'დირექტორი', en: 'Director' },
   'handoverAct.field.address_line_1': { ka: 'მისამართი', en: 'Address' },
   'handoverAct.field.identification_number': { ka: 'საიდენტიფიკაციო კოდი', en: 'Identification code' },
+  // ── Toolbars (shared by the grids) ────────────────────────────────────
+  'toolbar.columns': { ka: 'სვეტები', en: 'Columns' },
+  'toolbar.clearFilters': { ka: 'ფილტრების გასუფთავება', en: 'Clear Filters' },
+  'toolbar.exportXlsx': { ka: 'XLSX ექსპორტი', en: 'Export XLSX' },
+  'toolbar.refresh': { ka: 'განახლება', en: 'Refresh' },
+  'toolbar.add': { ka: 'დამატება', en: 'Add' },
+
+  // ── Handovers page ────────────────────────────────────────────────────
+  'handovers.intro': { ka: 'აირჩიეთ პროექტი მისი სამუშაოების სანახავად და მისაღება-ჩასაბარებლად.', en: 'Select a project to view and manage its jobs for handover.' },
+  'handovers.project': { ka: 'პროექტი', en: 'Project' },
+  'handovers.loadingProjects': { ka: 'პროექტები იტვირთება…', en: 'Loading projects…' },
+  'handovers.selectProject': { ka: 'აირჩიეთ პროექტი…', en: 'Select a project…' },
+  'handovers.selectProjectFirst': { ka: 'ჯერ აირჩიეთ პროექტი', en: 'Select a project first' },
+  'handovers.searchJobs': { ka: 'სამუშაოების ძებნა…', en: 'Search jobs…' },
+  'handovers.emit': { ka: 'მიღება-ჩაბარების ემისია', en: 'Emit Handover' },
+  'handovers.emitting': { ka: 'ემისია…', en: 'Emitting…' },
+  'handovers.selectedJobs': { ka: 'მონიშნული სამუშაოები: {n}', en: 'Selected jobs: {n}' },
+  'handovers.exportAll': { ka: 'ყველას ექსპორტი', en: 'Export All' },
+  'handovers.moreExports': { ka: 'სხვა ექსპორტი', en: 'More Exports' },
+  'handovers.fullTemplate': { ka: 'სრული შაბლონის ექსპორტი', en: 'Full Template Export' },
+  'handovers.printableForm': { ka: 'საბეჭდი ფორმა (DOCX/PDF)', en: 'Printable Form (DOCX/PDF)' },
+  'handovers.printPreview': { ka: 'ბეჭდვის გადახედვა', en: 'Print Preview' },
+  'handovers.docZip': { ka: 'დოკ. №-ის დანართები (ZIP)', en: 'Doc. No Attachments ZIP' },
+  'handovers.docZipPreparing': { ka: 'ZIP მზადდება…', en: 'Preparing Doc ZIP…' },
+  'handovers.jobsTable': { ka: 'სამუშაოების ცხრილი', en: 'Jobs Table' },
+  'handovers.incomePayments': { ka: 'შემოსავლის გადახდები', en: 'Income Payments' },
+  'handovers.incomePaymentsIntro': { ka: 'ამ პროექტის შემოსავლის გადახდები რეპორტიდან.', en: 'Income payment report records for this project.' },
+  'handovers.searchPayments': { ka: 'გადახდების ძებნა…', en: 'Search payments…' },
+  'handovers.jobDistributions': { ka: 'სამუშაოებზე განაწილება', en: 'Job Distributions' },
+  'handovers.searchTransactions': { ka: 'ტრანზაქციების ძებნა…', en: 'Search transactions…' },
+  'handovers.selectProjectDistributions': { ka: 'აირჩიეთ პროექტი განაწილების სანახავად', en: 'Select a project to view job distributions' },
 } satisfies Record<string, Entry>;
 
 export type MessageKey = keyof typeof DICTIONARY;

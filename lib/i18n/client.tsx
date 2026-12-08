@@ -102,3 +102,8 @@ export function useColumnLabel() {
 export function ColumnName({ label }: { label: string }) {
   return <>{useColumnLabel()(label)}</>;
 }
+
+/** A dictionary text in the user's language, for places without a hook (`<T k="toolbar.columns" />`). */
+export function T({ k, vars }: { k: MessageKey; vars?: Vars }) {
+  return <>{useT()(k, vars)}</>;
+}

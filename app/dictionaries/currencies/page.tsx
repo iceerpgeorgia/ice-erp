@@ -24,7 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Download, Plus, Pencil, Trash2, Settings, Eye, EyeOff } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 interface Currency {
   id: number;
@@ -193,7 +193,7 @@ export default function CurrenciesPage() {
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
                 <Settings className="h-4 w-4 mr-2" />
-                Columns
+                <T k="toolbar.columns" />
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md">

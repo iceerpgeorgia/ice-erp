@@ -25,7 +25,7 @@ import { toDisplayDate } from '@/lib/date-normalization';
 import { ColumnFilterPopover } from './shared/column-filter-popover';
 import type { ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 export type PaymentLedgerEntry = {
   id: number;
@@ -534,7 +534,7 @@ export function PaymentsLedgerTable() {
           <PopoverTrigger asChild>
             <Button variant="outline">
               <Settings className="mr-2 h-4 w-4" />
-              Columns
+              <T k="toolbar.columns" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-64">

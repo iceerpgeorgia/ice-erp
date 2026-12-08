@@ -51,7 +51,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, T } from '@/lib/i18n/client';
 
 
 
@@ -1116,7 +1116,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Settings className="h-4 w-4 mr-2" />
-          Columns
+          <T k="toolbar.columns" />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
