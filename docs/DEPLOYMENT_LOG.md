@@ -1,5 +1,13 @@
 # Deployment Log
 
+## 2026-12-08 (9)
+- Summary: Bank Transactions shows the ICE BOG account GE43BG0000000609494201 (USD and GEL, 17 transactions since May 2026), which was missing from it.
+- Changes:
+  - app/api/bank-transactions (list, [id], parsing-lock, raw-record): GE43BG0000000609494201_BOG_USD at offset 1,070,000,000,000 and _BOG_GEL at 1,080,000,000,000.
+  - AGENTS.md and chat textbook updated.
+- Commit: 707f2ec5
+- Production: https://ice-erp.vercel.app (deployment ice-7yv2jl75i-iceerp.vercel.app)
+
 ## 2026-12-08 (8)
 - Summary: New BOG GEL account GE02BG0000000611652025 of insider MEP gets its raw table and shows on Bank Transactions.
 - Changes:
