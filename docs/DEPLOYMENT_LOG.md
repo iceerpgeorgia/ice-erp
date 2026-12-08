@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-08 (1)
+- Summary: The app speaks Georgian and English (phase 1), and brands can be managed on a new Brands page.
+- Changes:
+  - lib/i18n/ (dictionary, client, server), app/api/i18n (+ /overrides), app/admin/glossary: the ქა / EN switch in the top bar, saved per user (and in a cookie for the first paint); admins correct translations on the Glossary page. Menu, page titles, top bar and the shared notice / question dialogs (components/app-dialogs.tsx) are translated.
+  - app/dictionaries/brands (new), app/api/brands: add, rename, choose supplier counteragents, deactivate / activate brands; duplicate names (ignoring case and end spaces) refused. Added to the menu (Dictionaries).
+  - Migration 20261203150000_i18n_locale_overrides (was already applied to the database).
+- Commit: 61eeee9d
+- Production: https://ice-erp.vercel.app (deployment ice-obojwd8yy-iceerp.vercel.app)
+- Status: Ready. Local tsc, lint and build passed; Brands page, language switch saved per user and Glossary checked locally while signed in.
+
 ## 2026-12-03 (6)
 - Summary: Saving jobs from the Project Jobs page works again (every save failed with "type job_service_state does not exist").
 - Changes:
