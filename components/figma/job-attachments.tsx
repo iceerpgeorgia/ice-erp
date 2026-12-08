@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { lt } from '@/lib/i18n/client';
 
 type Attachment = {
   linkUuid: string;
@@ -227,14 +228,14 @@ export function JobAttachments({
 
   const handleUpload = async () => {
     if (!selectedFile || !jobUuid) return;
-    if (!selectedDocumentType) { alert('Please select a document type'); return; }
+    if (!selectedDocumentType) { alert(lt('Please select a document type')); return; }
 
     const activeDocType = documentTypes.find(d => d.uuid === selectedDocumentType);
-    if (activeDocType?.requireDate && !documentDate) { alert('Document Date is required for this document type'); return; }
-    if (activeDocType?.requireValue && !documentValue) { alert('Value is required for this document type'); return; }
-    if (activeDocType?.requireCurrency && !documentCurrency) { alert('Currency is required for this document type'); return; }
-    if (activeDocType?.requireDocumentNo && !documentNo) { alert('Document Number is required for this document type'); return; }
-    if (activeDocType?.requireProject && !selectedProject) { alert('Project is required for this document type'); return; }
+    if (activeDocType?.requireDate && !documentDate) { alert(lt('Document Date is required for this document type')); return; }
+    if (activeDocType?.requireValue && !documentValue) { alert(lt('Value is required for this document type')); return; }
+    if (activeDocType?.requireCurrency && !documentCurrency) { alert(lt('Currency is required for this document type')); return; }
+    if (activeDocType?.requireDocumentNo && !documentNo) { alert(lt('Document Number is required for this document type')); return; }
+    if (activeDocType?.requireProject && !selectedProject) { alert(lt('Project is required for this document type')); return; }
 
     setUploading(true);
     try {
@@ -296,7 +297,7 @@ export function JobAttachments({
       setShowUploadForm(false);
     } catch (error: any) {
       console.error('Error uploading job attachment:', error);
-      alert(error?.message || 'Failed to upload attachment');
+      alert(error?.message || lt('Failed to upload attachment'));
     } finally {
       setUploading(false);
     }
@@ -323,12 +324,12 @@ export function JobAttachments({
       document.body.removeChild(a);
     } catch (error) {
       console.error('Error downloading attachment:', error);
-      alert('Failed to download attachment');
+      alert(lt('Failed to download attachment'));
     }
   };
 
   const handleDelete = async (attachment: Attachment) => {
-    if (!confirm('Delete this attachment?')) return;
+    if (!confirm(lt('Delete this attachment?'))) return;
     try {
       const response = await fetch(
         `/api/jobs/attachments/delete?linkUuid=${encodeURIComponent(attachment.linkUuid)}&storageBucket=${encodeURIComponent(attachment.storageBucket || '')}&storagePath=${encodeURIComponent(attachment.storagePath)}`,
@@ -338,7 +339,7 @@ export function JobAttachments({
       await loadAttachments();
     } catch (error) {
       console.error('Error deleting attachment:', error);
-      alert('Failed to delete attachment');
+      alert(lt('Failed to delete attachment'));
     }
   };
 
@@ -366,12 +367,12 @@ export function JobAttachments({
 
   const handleUpdateAttachment = async () => {
     if (!editingAttachment) return;
-    if (!selectedDocumentType) { alert('Please select a document type'); return; }
+    if (!selectedDocumentType) { alert(lt('Please select a document type')); return; }
     const activeDocType = documentTypes.find(d => d.uuid === selectedDocumentType);
-    if (activeDocType?.requireDate && !documentDate) { alert('Document Date is required for this document type'); return; }
-    if (activeDocType?.requireValue && !documentValue) { alert('Value is required for this document type'); return; }
-    if (activeDocType?.requireCurrency && !documentCurrency) { alert('Currency is required for this document type'); return; }
-    if (activeDocType?.requireDocumentNo && !documentNo) { alert('Document Number is required for this document type'); return; }
+    if (activeDocType?.requireDate && !documentDate) { alert(lt('Document Date is required for this document type')); return; }
+    if (activeDocType?.requireValue && !documentValue) { alert(lt('Value is required for this document type')); return; }
+    if (activeDocType?.requireCurrency && !documentCurrency) { alert(lt('Currency is required for this document type')); return; }
+    if (activeDocType?.requireDocumentNo && !documentNo) { alert(lt('Document Number is required for this document type')); return; }
     setUploading(true);
     try {
       const response = await fetch('/api/payments/attachments/update', {
@@ -394,7 +395,7 @@ export function JobAttachments({
       handleCancelEdit();
     } catch (error) {
       console.error('Error updating attachment:', error);
-      alert(`Failed to update attachment: ${error}`);
+      alert(lt('Failed to update attachment: {v0}', { v0: error }));
     } finally {
       setUploading(false);
     }
@@ -431,7 +432,7 @@ export function JobAttachments({
           size="sm"
           className="flex items-center gap-1"
           onClick={openDialog}
-          title={triggerTitle || 'Job attachments'}
+          title={triggerTitle || lt('Job attachments')}
         >
           {count > 0 && <span className="text-xs font-medium">{count}</span>}
           <Paperclip className="h-4 w-4" />
@@ -442,13 +443,13 @@ export function JobAttachments({
         <Dialog open={isDialogOpen} onOpenChange={closeDialog}>
           <DialogContent className="!w-[95vw] !max-w-[95vw] max-h-[80vh] overflow-hidden">
             <DialogHeader>
-              <DialogTitle>Attachments for job {jobName ? `"${jobName}"` : jobUuid}</DialogTitle>
-              <DialogDescription>View and manage documents related to this job.</DialogDescription>
+              <DialogTitle>{lt('Attachments for job')}{' '}{jobName ? `"${jobName}"` : jobUuid}</DialogTitle>
+              <DialogDescription>{lt('View and manage documents related to this job.')}</DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 overflow-x-auto overflow-y-auto max-h-[calc(80vh-120px)]">
               {loading ? (
-                <div className="text-sm text-muted-foreground py-8 text-center">Loading...</div>
+                <div className="text-sm text-muted-foreground py-8 text-center">{lt('Loading...')}</div>
               ) : attachments.length === 0 ? (
                 <div className="text-sm text-muted-foreground py-8 text-center">
                   No attachments yet. Click &quot;Add Attachment&quot; to upload a document.
@@ -456,12 +457,12 @@ export function JobAttachments({
               ) : (
                 <div className="space-y-2 min-w-[900px]">
                   <div className="grid grid-cols-[130px_150px_150px_180px_80px_1fr] gap-3 px-3 py-2 text-xs font-medium text-muted-foreground border-b">
-                    <div>Date</div>
-                    <div>Document Type</div>
-                    <div>Document No</div>
-                    <div>Value</div>
-                    <div>Currency</div>
-                    <div className="text-right">Actions</div>
+                    <div>{lt('Date')}</div>
+                    <div>{lt('Document Type')}</div>
+                    <div>{lt('Document No')}</div>
+                    <div>{lt('Value')}</div>
+                    <div>{lt('Currency')}</div>
+                    <div className="text-right">{lt('Actions')}</div>
                   </div>
                   {attachments.map((attachment) => (
                     <div
@@ -476,10 +477,10 @@ export function JobAttachments({
                       </div>
                       <div className="text-sm text-muted-foreground">{getCurrencyCode(attachment.documentCurrencyUuid) || '—'}</div>
                       <div className="flex items-center justify-end gap-3">
-                        <button onClick={() => handleView(attachment)} className="text-sm text-primary hover:underline font-medium">View</button>
-                        <button onClick={() => handleDownload(attachment)} className="text-sm text-primary hover:underline font-medium">Download</button>
-                        <button onClick={() => handleEdit(attachment)} className="text-sm text-primary hover:underline font-medium">Edit</button>
-                        <Button variant="ghost" size="sm" onClick={() => handleDelete(attachment)} title="Delete" className="text-destructive hover:text-destructive h-8 w-8 p-0">
+                        <button onClick={() => handleView(attachment)} className="text-sm text-primary hover:underline font-medium">{lt('View')}</button>
+                        <button onClick={() => handleDownload(attachment)} className="text-sm text-primary hover:underline font-medium">{lt('Download')}</button>
+                        <button onClick={() => handleEdit(attachment)} className="text-sm text-primary hover:underline font-medium">{lt('Edit')}</button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(attachment)} title={lt('Delete')} className="text-destructive hover:text-destructive h-8 w-8 p-0">
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -491,14 +492,14 @@ export function JobAttachments({
               {!showUploadForm && !disableUpload && (
                 <Button onClick={() => setShowUploadForm(true)} variant="outline" className="w-full">
                   <Plus className="h-4 w-4 mr-2" />
-                  Add Attachment
+                  {lt('Add Attachment')}
                 </Button>
               )}
 
               {showUploadForm && (
                 <div className="border rounded-lg p-4 space-y-4 bg-accent/20">
                   <div className="flex items-center justify-between">
-                    <Label className="text-sm font-medium">{editingAttachment ? 'Edit Attachment' : 'New Attachment'}</Label>
+                    <Label className="text-sm font-medium">{editingAttachment ? lt('Edit Attachment') : lt('New Attachment')}</Label>
                     <Button variant="ghost" size="sm" onClick={handleCancelEdit} className="h-6 w-6 p-0">
                       <X className="h-4 w-4" />
                     </Button>
@@ -507,7 +508,7 @@ export function JobAttachments({
                   <div className="space-y-3">
                     {!editingAttachment && (
                       <div className="space-y-2">
-                        <Label htmlFor="job-file-upload" className="text-sm">File <span className="text-destructive">*</span></Label>
+                        <Label htmlFor="job-file-upload" className="text-sm">{lt('File')}{' '}<span className="text-destructive">*</span></Label>
                         <Input id="job-file-upload" type="file" onChange={handleFileSelect} disabled={uploading} />
                         {selectedFile && (
                           <div className="text-xs text-muted-foreground">{selectedFile.name} ({formatFileSize(selectedFile.size)})</div>
@@ -516,16 +517,16 @@ export function JobAttachments({
                     )}
                     {editingAttachment && (
                       <div className="space-y-2">
-                        <Label className="text-sm">File</Label>
+                        <Label className="text-sm">{lt('File')}</Label>
                         <div className="text-sm text-muted-foreground p-2 border rounded bg-muted/30">{editingAttachment.fileName}</div>
                       </div>
                     )}
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label htmlFor="job-document-type" className="text-sm">Document Type <span className="text-destructive">*</span></Label>
+                        <Label htmlFor="job-document-type" className="text-sm">{lt('Document Type')}{' '}<span className="text-destructive">*</span></Label>
                         <Select value={selectedDocumentType} onValueChange={setSelectedDocumentType} disabled={uploading}>
-                          <SelectTrigger id="job-document-type"><SelectValue placeholder="Select type" /></SelectTrigger>
+                          <SelectTrigger id="job-document-type"><SelectValue placeholder={lt('Select type')} /></SelectTrigger>
                           <SelectContent>
                             {documentTypes.map((type) => (
                               <SelectItem key={type.uuid} value={type.uuid}>{type.name}</SelectItem>
@@ -534,10 +535,10 @@ export function JobAttachments({
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="job-document-date" className="text-sm">Document Date{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireDate && <span className="text-destructive"> *</span>}</Label>
+                        <Label htmlFor="job-document-date" className="text-sm">{lt('Document Date')}{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireDate && <span className="text-destructive"> *</span>}</Label>
                         <div className="flex gap-2">
                           <Input id="job-document-date" type="text" value={documentDate} onChange={(e) => { let v = e.target.value.replace(/[^\d.]/g, ''); if (v.length === 2 && !v.includes('.')) v += '.'; else if (v.length === 5 && v.split('.').length === 2) v += '.'; if (v.length <= 10) setDocumentDate(v); }} placeholder="dd.mm.yyyy" maxLength={10} disabled={uploading} className="flex-1" />
-                          <input type="date" onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setDocumentDate(`${d}.${m}.${y}`); } }} disabled={uploading} className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0" title="Pick date from calendar" />
+                          <input type="date" onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setDocumentDate(`${d}.${m}.${y}`); } }} disabled={uploading} className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0" title={lt('Pick date from calendar')} />
                         </div>
                       </div>
                     </div>
@@ -545,9 +546,9 @@ export function JobAttachments({
                     {/* Project selector — shown when document type requires project */}
                     {documentTypes.find(d => d.uuid === selectedDocumentType)?.requireProject && (
                       <div className="space-y-2">
-                        <Label htmlFor="job-document-project" className="text-sm">Project <span className="text-destructive">*</span></Label>
+                        <Label htmlFor="job-document-project" className="text-sm">{lt('Project')}{' '}<span className="text-destructive">*</span></Label>
                         <Select value={selectedProject} onValueChange={setSelectedProject} disabled={uploading}>
-                          <SelectTrigger id="job-document-project"><SelectValue placeholder="Select project" /></SelectTrigger>
+                          <SelectTrigger id="job-document-project"><SelectValue placeholder={lt('Select project')} /></SelectTrigger>
                           <SelectContent>
                             {projects.map((p) => (
                               <SelectItem key={p.project_uuid} value={p.project_uuid}>{p.name}</SelectItem>
@@ -558,19 +559,19 @@ export function JobAttachments({
                     )}
 
                     <div className="space-y-2">
-                      <Label htmlFor="job-document-no" className="text-sm">Document Number{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireDocumentNo && <span className="text-destructive"> *</span>}</Label>
-                      <Input id="job-document-no" type="text" placeholder="e.g., JOB-2026-001" value={documentNo} onChange={(e) => setDocumentNo(e.target.value)} disabled={uploading} />
+                      <Label htmlFor="job-document-no" className="text-sm">{lt('Document Number')}{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireDocumentNo && <span className="text-destructive"> *</span>}</Label>
+                      <Input id="job-document-no" type="text" placeholder={lt('e.g., JOB-2026-001')} value={documentNo} onChange={(e) => setDocumentNo(e.target.value)} disabled={uploading} />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label htmlFor="job-document-value" className="text-sm">Value{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireValue && <span className="text-destructive"> *</span>}</Label>
+                        <Label htmlFor="job-document-value" className="text-sm">{lt('Value')}{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireValue && <span className="text-destructive"> *</span>}</Label>
                         <Input id="job-document-value" type="number" step="0.01" placeholder="0.00" value={documentValue} onChange={(e) => setDocumentValue(e.target.value)} disabled={uploading} />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="job-document-currency" className="text-sm">Currency{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireCurrency && <span className="text-destructive"> *</span>}</Label>
+                        <Label htmlFor="job-document-currency" className="text-sm">{lt('Currency')}{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireCurrency && <span className="text-destructive"> *</span>}</Label>
                         <Select value={documentCurrency} onValueChange={setDocumentCurrency} disabled={uploading}>
-                          <SelectTrigger id="job-document-currency"><SelectValue placeholder="Select currency" /></SelectTrigger>
+                          <SelectTrigger id="job-document-currency"><SelectValue placeholder={lt('Select currency')} /></SelectTrigger>
                           <SelectContent>
                             {currencies.map((c) => (
                               <SelectItem key={c.uuid} value={c.uuid}>{c.code} — {c.name}</SelectItem>
@@ -581,11 +582,11 @@ export function JobAttachments({
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">
-                      <Button variant="outline" onClick={handleCancelEdit} disabled={uploading}>Cancel</Button>
+                      <Button variant="outline" onClick={handleCancelEdit} disabled={uploading}>{lt('Cancel')}</Button>
                       {editingAttachment ? (
-                        <Button onClick={handleUpdateAttachment} disabled={uploading}>{uploading ? 'Saving...' : 'Save Changes'}</Button>
+                        <Button onClick={handleUpdateAttachment} disabled={uploading}>{uploading ? lt('Saving...') : lt('Save Changes')}</Button>
                       ) : (
-                        <Button onClick={handleUpload} disabled={uploading || !selectedFile}>{uploading ? 'Uploading...' : 'Upload'}</Button>
+                        <Button onClick={handleUpload} disabled={uploading || !selectedFile}>{uploading ? lt('Uploading...') : lt('Upload')}</Button>
                       )}
                     </div>
                   </div>

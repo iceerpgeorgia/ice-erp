@@ -2,6 +2,7 @@
 
 import React, { ReactNode } from 'react';
 import { useComponentLogger } from '@/lib/logging/component-logger';
+import { lt } from '@/lib/i18n/client';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -72,7 +73,7 @@ export class ErrorBoundary extends React.Component<
               fontSize: '14px',
             }}
           >
-            <strong>{this.props.componentName} Error:</strong>
+            <strong>{this.props.componentName}{' '}{lt('Error:')}</strong>
             <p>{this.state.error?.message}</p>
           </div>
         )

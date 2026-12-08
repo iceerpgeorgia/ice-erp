@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import type { Counteragent } from "@/components/figma/counteragents-table";
+import { lt } from '@/lib/i18n/client';
 
 // Dynamically import the heavy table component
 const CounteragentsTableDynamic = dynamic(
@@ -95,7 +96,7 @@ export default function CounteragentsTableFigma() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Loading counteragents...</p>
+        <p className="text-muted-foreground">{lt('Loading counteragents...')}</p>
       </div>
     );
   }

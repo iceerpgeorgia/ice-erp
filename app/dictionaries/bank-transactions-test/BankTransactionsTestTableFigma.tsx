@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import type { BankTransaction } from "../../../components/figma/bank-transactions-table";
+import { lt, plS } from '@/lib/i18n/client';
 
 // Dynamically import the heavy table component
 const BankTransactionsTableDynamic = dynamic(
@@ -12,7 +13,7 @@ const BankTransactionsTableDynamic = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Loading table component...</p>
+        <p className="text-muted-foreground">{lt('Loading table component...')}</p>
       </div>
     )
   }
@@ -218,7 +219,7 @@ export default function BankTransactionsTestTableFigma() {
     const toValid = isValidDate(toDateDisplay);
 
     if (!fromValid || !toValid) {
-      alert("Please enter valid dates in dd.mm.yyyy format");
+      alert(lt('Please enter valid dates in dd.mm.yyyy format'));
       return;
     }
 
@@ -227,7 +228,7 @@ export default function BankTransactionsTestTableFigma() {
     if (limitValue !== 'all' && limitValue !== '') {
       const limitNum = parseInt(limitValue, 10);
       if (isNaN(limitNum) || limitNum < 1) {
-        alert("Please enter a valid number or 'all' for record limit");
+        alert(lt('Please enter a valid number or \'all\' for record limit'));
         return;
       }
     }
@@ -393,7 +394,7 @@ export default function BankTransactionsTestTableFigma() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Loading bank transactions...</p>
+        <p className="text-muted-foreground">{lt('Loading bank transactions...')}</p>
       </div>
     );
   }
@@ -402,7 +403,7 @@ export default function BankTransactionsTestTableFigma() {
     return (
       <div className="flex items-center justify-center p-12">
         <div className="text-center">
-          <p className="text-red-600 font-semibold mb-2">Error loading transactions</p>
+          <p className="text-red-600 font-semibold mb-2">{lt('Error loading transactions')}</p>
           <p className="text-sm text-gray-600">{error}</p>
         </div>
       </div>
@@ -417,7 +418,7 @@ export default function BankTransactionsTestTableFigma() {
       <div className="flex gap-4 items-center p-4 bg-gray-50 rounded-lg">
         <div className="flex items-center gap-2">
           <label htmlFor="fromDate" className="text-sm font-medium text-gray-700">
-            From:
+            {lt('From:')}
           </label>
           <input
             id="fromDate"
@@ -436,7 +437,7 @@ export default function BankTransactionsTestTableFigma() {
         </div>
         <div className="flex items-center gap-2">
           <label htmlFor="toDate" className="text-sm font-medium text-gray-700">
-            To:
+            {lt('To:')}
           </label>
           <input
             id="toDate"
@@ -455,7 +456,7 @@ export default function BankTransactionsTestTableFigma() {
         </div>
         <div className="flex items-center gap-2">
           <label htmlFor="recordLimit" className="text-sm font-medium text-gray-700">
-            Records:
+            {lt('Records:')}
           </label>
           <input
             id="recordLimit"
@@ -467,7 +468,7 @@ export default function BankTransactionsTestTableFigma() {
                 handleApplyFilters();
               }
             }}
-            placeholder="Records (optional)"
+            placeholder={lt('Records (optional)')}
             className="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-32"
           />
         </div>
@@ -475,17 +476,17 @@ export default function BankTransactionsTestTableFigma() {
           onClick={handleApplyFilters}
           className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          Apply Filter
+          {lt('Apply Filter')}
         </button>
         <button
           onClick={handleClearFilters}
           disabled={!appliedFromDate && !appliedToDate}
           className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Clear Filters
+          {lt('Clear Filters')}
         </button>
         <div className="ml-auto text-sm text-gray-600">
-          Showing {transactions.length.toLocaleString()} transactions
+          {lt('Showing')}{' '}{transactions.length.toLocaleString()}{' '}{lt('transactions')}
         </div>
       </div>
 
@@ -493,11 +494,11 @@ export default function BankTransactionsTestTableFigma() {
       {selectedIds.size > 0 && (
         <div className="flex gap-3 items-center p-3 bg-blue-50 border border-blue-200 rounded-lg">
           <span className="text-sm font-medium text-blue-800">
-            {selectedIds.size} transaction{selectedIds.size !== 1 ? 's' : ''} selected
+            {selectedIds.size}{' '}{lt('transaction')}{selectedIds.size !== 1 ? plS() : ''}{' '}{lt('selected')}
           </span>
           <input
             type="text"
-            placeholder="Payment ID (leave blank to clear)"
+            placeholder={lt('Payment ID (leave blank to clear)')}
             value={bulkPaymentId}
             onChange={e => { setBulkPaymentId(e.target.value); setBulkResult(null); }}
             className="flex-1 max-w-xs px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -507,13 +508,13 @@ export default function BankTransactionsTestTableFigma() {
             disabled={bulkAssigning}
             className="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
           >
-            {bulkAssigning ? 'Assigning…' : 'Assign Payment ID'}
+            {bulkAssigning ? lt('Assigning…') : lt('Assign Payment ID')}
           </button>
           <button
             onClick={() => { setSelectedIds(new Set()); setBulkResult(null); }}
             className="px-3 py-1.5 text-sm text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
           >
-            Clear selection
+            {lt('Clear selection')}
           </button>
           {bulkResult && (
             <span className="text-sm text-green-700 font-medium">{bulkResult}</span>

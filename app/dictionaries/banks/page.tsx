@@ -24,7 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Download, Plus, Pencil, Trash2, Settings } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 interface Bank {
   id: number;
@@ -111,7 +111,7 @@ export default function BanksPage() {
   };
 
   const handleDelete = async (uuid: string) => {
-    if (!confirm("Are you sure you want to delete this bank?")) return;
+    if (!confirm(lt('Are you sure you want to delete this bank?'))) return;
 
     try {
       const response = await fetch(`/api/banks/${uuid}`, {
@@ -153,13 +153,13 @@ export default function BanksPage() {
   };
 
   if (loading) {
-    return <div className="p-8">Loading...</div>;
+    return <div className="p-8">{lt('Loading...')}</div>;
   }
 
   return (
     <div className="p-8">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Banks</h1>
+        <h1 className="text-3xl font-bold">{lt('Banks')}</h1>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleExportXlsx} disabled={!banks.length}>
             <Download className="mr-2 h-4 w-4" />
@@ -173,9 +173,9 @@ export default function BanksPage() {
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Column Settings</DialogTitle>
+                <DialogTitle>{lt('Column Settings')}</DialogTitle>
                 <DialogDescription>
-                  Show or hide table columns
+                  {lt('Show or hide table columns')}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
@@ -205,31 +205,31 @@ export default function BanksPage() {
             <DialogTrigger asChild>
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Bank
+                {lt('Add Bank')}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <form onSubmit={handleSubmit}>
                 <DialogHeader>
                   <DialogTitle>
-                    {isEditMode ? "Edit Bank" : "Add New Bank"}
+                    {isEditMode ? lt('Edit Bank') : lt('Add New Bank')}
                   </DialogTitle>
                   <DialogDescription>
                     {isEditMode
-                      ? "Update the bank details"
-                      : "Enter the details for the new bank"}
+                      ? lt('Update the bank details')
+                      : lt('Enter the details for the new bank')}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="bankName">Bank Name *</Label>
+                    <Label htmlFor="bankName">{lt('Bank Name *')}</Label>
                     <Input
                       id="bankName"
                       value={formData.bankName}
                       onChange={(e) =>
                         setFormData({ ...formData, bankName: e.target.value })
                       }
-                      placeholder="Enter bank name"
+                      placeholder={lt('Enter bank name')}
                       required
                     />
                   </div>
@@ -243,10 +243,10 @@ export default function BanksPage() {
                       resetForm();
                     }}
                   >
-                    Cancel
+                    {lt('Cancel')}
                   </Button>
                   <Button type="submit">
-                    {isEditMode ? "Update" : "Create"}
+                    {isEditMode ? lt('Update') : lt('Create')}
                   </Button>
                 </DialogFooter>
               </form>
@@ -275,7 +275,7 @@ export default function BanksPage() {
                   colSpan={columns.filter((c) => c.visible).length + 1}
                   className="text-center text-muted-foreground"
                 >
-                  No banks found. Add your first bank to get started.
+                  {lt('No banks found. Add your first bank to get started.')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -299,7 +299,7 @@ export default function BanksPage() {
                                 : "bg-gray-100 text-gray-800"
                             }`}
                           >
-                            {bank.isActive ? "Active" : "Inactive"}
+                            {bank.isActive ? lt('Active') : lt('Inactive')}
                           </span>
                         );
                         break;

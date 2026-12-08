@@ -5,7 +5,7 @@ import dynamicImport from "next/dynamic";
 import type { Project } from "@/components/figma/projects-table";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
-import { T } from '@/lib/i18n/client';
+import { T, lt } from '@/lib/i18n/client';
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +85,7 @@ export default function ProjectsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Loading projects...</p>
+        <p className="text-muted-foreground">{lt('Loading projects...')}</p>
       </div>
     );
   }

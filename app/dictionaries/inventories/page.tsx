@@ -17,7 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/figma/ui/p
 import { ColumnFilterPopover } from "@/components/figma/shared/column-filter-popover";
 import { ClearFiltersButton } from "@/components/figma/shared/clear-filters-button";
 import { useTableFilters } from "@/components/figma/shared/use-table-filters";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, lt, ltx } from '@/lib/i18n/client';
 
 interface Inventory {
   id: number;
@@ -179,7 +179,7 @@ export default function InventoriesPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Deactivate this inventory item?")) return;
+    if (!confirm(lt('Deactivate this inventory item?'))) return;
     try { const res = await fetch(`/api/inventories?id=${id}`, { method: "DELETE" }); if (res.ok) fetchAll(); }
     catch (err) { console.error(err); }
   };
@@ -192,8 +192,8 @@ export default function InventoriesPage() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-semibold">Inventories</h1>
-              <p className="text-sm text-muted-foreground mt-1">Manage inventory dictionary</p>
+              <h1 className="text-2xl font-semibold">{lt('Inventories')}</h1>
+              <p className="text-sm text-muted-foreground mt-1">{lt('Manage inventory dictionary')}</p>
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -207,9 +207,9 @@ export default function InventoriesPage() {
                   sheetName: "Inventories",
                 })}
               >
-                <Download className="h-4 w-4 mr-2" />Export XLSX
+                <Download className="h-4 w-4 mr-2" />{lt('Export XLSX')}
               </Button>
-              <Button onClick={handleAdd}><Plus className="w-4 h-4 mr-2" />Add Inventory</Button>
+              <Button onClick={handleAdd}><Plus className="w-4 h-4 mr-2" />{lt('Add Inventory')}</Button>
             </div>
           </div>
           <div className="flex items-center justify-between gap-4 mt-4">
@@ -217,7 +217,7 @@ export default function InventoriesPage() {
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Search inventories..."
+                  placeholder={lt('Search inventories...')}
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   className="pl-8"
@@ -233,7 +233,7 @@ export default function InventoriesPage() {
             </div>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="sm"><Settings className="h-4 w-4 mr-2" />Columns</Button>
+                <Button variant="outline" size="sm"><Settings className="h-4 w-4 mr-2" />{lt('Columns')}</Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-60">
                 <div className="space-y-2">
@@ -258,9 +258,9 @@ export default function InventoriesPage() {
       </div>
 
       <div className="flex-shrink-0 flex items-center justify-between px-6 py-2 bg-white border-b text-sm">
-        <span>Total records: {sortedData.length}</span>
+        <span>{lt('Total records:')}{' '}{sortedData.length}</span>
         <div className="flex items-center gap-2">
-          <span>Rows per page</span>
+          <span>{lt('Rows per page')}</span>
           <select
             value={pageSize}
             onChange={(event) => setPageSize(Number(event.target.value))}
@@ -308,19 +308,19 @@ export default function InventoriesPage() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={visibleColumns.length + 1} className="text-center py-12">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={visibleColumns.length + 1} className="text-center py-12">{lt('Loading...')}</TableCell></TableRow>
             ) : paginatedData.length === 0 ? (
-              <TableRow><TableCell colSpan={visibleColumns.length + 1} className="text-center py-12 text-muted-foreground">No inventories found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={visibleColumns.length + 1} className="text-center py-12 text-muted-foreground">{lt('No inventories found')}</TableCell></TableRow>
             ) : paginatedData.map((row) => (
               <TableRow key={row.id}>
                 {visibleColumns.map((column) => (
                   <TableCell key={column.key} style={{ width: column.width, minWidth: column.width }}>
                     {column.key === "is_active" ? (
                       <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${row.is_active ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground"}`}>
-                        {row.is_active ? "Active" : "Inactive"}
+                        {row.is_active ? lt('Active') : lt('Inactive')}
                       </span>
                     ) : column.format === "boolean" ? (
-                      row[column.key] ? "Yes" : "No"
+                      row[column.key] ? lt('Yes') : lt('No')
                     ) : (
                       String(row[column.key] ?? "")
                     )}
@@ -328,8 +328,8 @@ export default function InventoriesPage() {
                 ))}
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="sm" onClick={() => handleEdit(row)} title="Edit"><Pencil className="w-4 h-4" /></Button>
-                    <Button variant="ghost" size="sm" onClick={() => handleDelete(row.id)} title="Deactivate"><Trash2 className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleEdit(row)} title={lt('Edit')}><Pencil className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleDelete(row.id)} title={lt('Deactivate')}><Trash2 className="w-4 h-4" /></Button>
                   </div>
                 </TableCell>
               </TableRow>
@@ -339,12 +339,12 @@ export default function InventoriesPage() {
       </div>
 
       <div className="flex-shrink-0 flex items-center justify-between bg-white border-t px-6 py-3 text-sm">
-        <span>Showing {sortedData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length} records</span>
+        <span>{lt('Showing')}{' '}{sortedData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}{' '}{lt('to')}{' '}{Math.min(currentPage * pageSize, sortedData.length)}{' '}{lt('of')}{' '}{sortedData.length}{' '}{lt('records')}</span>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setCurrentPage(currentPage - 1)} disabled={currentPage === 1}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span>Page {currentPage} of {totalPages}</span>
+          <span>{lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}</span>
           <Button variant="outline" size="sm" onClick={() => setCurrentPage(currentPage + 1)} disabled={currentPage >= totalPages}>
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -354,52 +354,52 @@ export default function InventoriesPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editing ? "Edit Inventory" : "Add Inventory"}</DialogTitle>
-            <DialogDescription>{editing ? "Update inventory details" : "Create a new inventory item"}</DialogDescription>
+            <DialogTitle>{editing ? lt('Edit Inventory') : lt('Add Inventory')}</DialogTitle>
+            <DialogDescription>{editing ? lt('Update inventory details') : lt('Create a new inventory item')}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Name *</Label>
-                <Input id="name" placeholder="Inventory item name" value={formData.name}
+                <Label htmlFor="name">{lt('Name *')}</Label>
+                <Input id="name" placeholder={lt('Inventory item name')} value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className={errors.name ? "border-destructive" : ""} />
                 {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="producer_uuid">Producer (Counteragent)</Label>
+                <Label htmlFor="producer_uuid">{lt('Producer (Counteragent)')}</Label>
                 <select id="producer_uuid" value={formData.producer_uuid}
                   onChange={(e) => setFormData({ ...formData, producer_uuid: e.target.value })}
                   className={selectCls}>
-                  <option value="">— None —</option>
-                  {producers.map((p) => <option key={p.uuid} value={p.uuid}>{p.label}</option>)}
+                  <option value="">{lt('— None —')}</option>
+                  {producers.map((p) => <option key={p.uuid} value={p.uuid}>{ltx(p.label)}</option>)}
                 </select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="inventory_group_uuid">Inventory Group</Label>
+                <Label htmlFor="inventory_group_uuid">{lt('Inventory Group')}</Label>
                 <select id="inventory_group_uuid" value={formData.inventory_group_uuid}
                   onChange={(e) => setFormData({ ...formData, inventory_group_uuid: e.target.value })}
                   className={selectCls}>
-                  <option value="">— None —</option>
-                  {groups.map((g) => <option key={g.uuid} value={g.uuid}>{g.label}</option>)}
+                  <option value="">{lt('— None —')}</option>
+                  {groups.map((g) => <option key={g.uuid} value={g.uuid}>{ltx(g.label)}</option>)}
                 </select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="dimension_uuid">Dimension</Label>
+                <Label htmlFor="dimension_uuid">{lt('Dimension')}</Label>
                 <select id="dimension_uuid" value={formData.dimension_uuid}
                   onChange={(e) => setFormData({ ...formData, dimension_uuid: e.target.value })}
                   className={selectCls}>
-                  <option value="">— None —</option>
-                  {dims.map((d) => <option key={d.uuid} value={d.uuid}>{d.label}</option>)}
+                  <option value="">{lt('— None —')}</option>
+                  {dims.map((d) => <option key={d.uuid} value={d.uuid}>{ltx(d.label)}</option>)}
                 </select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="internal_number">Internal Number</Label>
-                <Input id="internal_number" placeholder="e.g., INV-001" value={formData.internal_number}
+                <Label htmlFor="internal_number">{lt('Internal Number')}</Label>
+                <Input id="internal_number" placeholder={lt('e.g., INV-001')} value={formData.internal_number}
                   onChange={(e) => setFormData({ ...formData, internal_number: e.target.value })} />
               </div>
 
@@ -407,20 +407,20 @@ export default function InventoriesPage() {
                 <div className="flex items-center gap-2">
                   <Checkbox id="is_nonbalance" checked={formData.is_nonbalance}
                     onCheckedChange={(v) => setFormData({ ...formData, is_nonbalance: !!v })} />
-                  <Label htmlFor="is_nonbalance">Non-balance</Label>
+                  <Label htmlFor="is_nonbalance">{lt('Non-balance')}</Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Checkbox id="is_capex" checked={formData.is_capex}
                     onCheckedChange={(v) => setFormData({ ...formData, is_capex: !!v })} />
-                  <Label htmlFor="is_capex">CapEx</Label>
+                  <Label htmlFor="is_capex">{lt('CapEx')}</Label>
                 </div>
               </div>
 
               {errors._form && <div className="p-3 bg-destructive/10 text-destructive text-sm rounded">{errors._form}</div>}
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={submitting}>Cancel</Button>
-              <Button type="submit" disabled={submitting}>{submitting ? "Saving…" : editing ? "Update" : "Add"}</Button>
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={submitting}>{lt('Cancel')}</Button>
+              <Button type="submit" disabled={submitting}>{submitting ? lt('Saving…') : editing ? lt('Update') : lt('Add')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

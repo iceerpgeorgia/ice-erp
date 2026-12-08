@@ -41,7 +41,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { ColumnName, T, useT } from '@/lib/i18n/client';
+import { ColumnName, T, useT, lt, plS } from '@/lib/i18n/client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -621,7 +621,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         if (res.status === 409 && err?.code === 'PAYMENT_HAS_LEDGER_ACTIVITY') {
-          alert(err.error || 'This payment cannot be set inactive because it has accrual/order entries in Payments Ledger.');
+          alert(err.error || lt('This payment cannot be set inactive because it has accrual/order entries in Payments Ledger.'));
         }
         setEditError(err.error || 'Failed to update payment.');
         return;
@@ -792,7 +792,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
           </PopoverTrigger>
           <PopoverContent className="w-52">
             <div className="space-y-2">
-              <h4 className="font-medium text-sm">Toggle Columns</h4>
+              <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
               {columns.map(col => (
                 <div key={col.key} className="flex items-center space-x-2">
                   <Checkbox
@@ -814,7 +814,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
           size="sm"
           onClick={() => fetchIncomePayments(projectUuid)}
           disabled={loading}
-          title="Refresh payments"
+          title={lt('Refresh payments')}
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
         </Button>
@@ -823,15 +823,15 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
-                Bulk Actions ({selectedIds.size})
+                {lt('Bulk Actions (')}{selectedIds.size})
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem onClick={() => setIsConfirmOpen(true)}>
-                Confirm
+                {lt('Confirm')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setIsDeconfirmOpen(true)}>
-                De-confirm
+                {lt('De-confirm')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
@@ -840,7 +840,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                   navigator.clipboard.writeText(JSON.stringify(payload)).catch(() => {});
                 }}
               >
-                Copy for Batch
+                {lt('Copy for Batch')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -848,8 +848,8 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
 
         <span className="text-sm text-muted-foreground ml-auto">
           {loading
-            ? 'Loading…'
-            : `${sortedData.length} payment${sortedData.length !== 1 ? 's' : ''}`}
+            ? lt('Loading…')
+            : lt('{v0} payment{v1}', { v0: sortedData.length, v1: sortedData.length !== 1 ? plS() : '' })}
         </span>
       </div>
 
@@ -959,15 +959,15 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
               {loading ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 2} className="text-center py-8 px-4 text-gray-500">
-                    Loading…
+                    {lt('Loading…')}
                   </td>
                 </tr>
               ) : paginatedData.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 2} className="text-center py-8 px-4 text-gray-500">
                     {sortedData.length === 0 && !searchTerm && activeFilterCount === 0
-                      ? 'No income payments for this project.'
-                      : 'No payments match the current filters.'}
+                      ? lt('No income payments for this project.')
+                      : lt('No payments match the current filters.')}
                   </td>
                 </tr>
               ) : (
@@ -1025,7 +1025,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                                 <button
                                   type="button"
                                   className="text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded p-1 shrink-0"
-                                  title="Copy payment ID"
+                                  title={lt('Copy payment ID')}
                                   onClick={async () => {
                                     try { await navigator.clipboard.writeText(row.paymentId); } catch {}
                                   }}
@@ -1049,7 +1049,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                           <button
                             onClick={() => handleOpenBundleDistribution(row.projectUuid!, row.financialCodeUuid!)}
                             className="inline-block text-purple-600 hover:text-purple-800 hover:bg-purple-50 p-1 rounded transition-colors"
-                            title="Bundle distribution"
+                            title={lt('Bundle distribution')}
                           >
                             <LayoutGrid className="w-4 h-4" />
                           </button>
@@ -1063,21 +1063,21 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                           <button
                             onClick={() => openBaseInfo(row.paymentId)}
                             className="inline-block text-gray-600 hover:text-gray-800 hover:bg-gray-50 p-1 rounded transition-colors"
-                            title="View payment info"
+                            title={lt('View payment info')}
                           >
                             <Eye className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => openEditDialog(row)}
                             className="inline-block text-gray-600 hover:text-gray-800 hover:bg-gray-50 p-1 rounded transition-colors"
-                            title="Edit payment"
+                            title={lt('Edit payment')}
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => openAddLedger(row.paymentId)}
                             className="inline-block text-green-600 hover:text-green-800 hover:bg-green-50 p-1 rounded transition-colors"
-                            title="Add ledger entry"
+                            title={lt('Add ledger entry')}
                           >
                             <Plus className="w-4 h-4" />
                           </button>
@@ -1086,7 +1086,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-block text-blue-600 hover:text-blue-800 hover:bg-blue-50 p-1 rounded transition-colors"
-                            title="View statement (opens in new tab)"
+                            title={lt('View statement (opens in new tab)')}
                           >
                             <FileText className="w-4 h-4" />
                           </a>
@@ -1104,8 +1104,8 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                             aria-disabled={!row.counteragentUuid}
                             title={
                               row.hasUnboundCounteragentTransactions
-                                ? 'Counteragent has transactions without payment ID'
-                                : 'View counteragent statement (opens in new tab)'
+                                ? lt('Counteragent has transactions without payment ID')
+                                : lt('View counteragent statement (opens in new tab)')
                             }
                             onClick={e => { if (!row.counteragentUuid) e.preventDefault(); }}
                           >
@@ -1128,7 +1128,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">
             {(currentPage - 1) * pageSize + 1}–
-            {Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length}
+            {Math.min(currentPage * pageSize, sortedData.length)}{' '}{lt('of')}{' '}{sortedData.length}
           </span>
           <div className="flex gap-2">
             <Button
@@ -1137,10 +1137,10 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
-              Previous
+              {lt('Previous')}
             </Button>
             <span className="flex items-center px-2">
-              Page {currentPage} of {totalPages}
+              {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
             </span>
             <Button
               variant="outline"
@@ -1148,7 +1148,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              Next
+              {lt('Next')}
             </Button>
           </div>
         </div>
@@ -1159,18 +1159,18 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
       <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm Payments</DialogTitle>
+            <DialogTitle>{lt('Confirm Payments')}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to confirm {selectedIds.size} selected payment(s)? This action cannot be undone easily.
+              {lt('Are you sure you want to confirm')}{' '}{selectedIds.size}{' '}{lt('selected payment(s)? This action cannot be undone easily.')}
             </DialogDescription>
           </DialogHeader>
           {confirmError && <p className="text-red-500 text-sm">{confirmError}</p>}
           <div className="flex justify-end gap-2 pt-4">
             <Button variant="outline" onClick={() => setIsConfirmOpen(false)} disabled={isConfirming}>
-              Cancel
+              {lt('Cancel')}
             </Button>
             <Button onClick={handleConfirm} disabled={isConfirming}>
-              {isConfirming ? 'Confirming…' : 'Confirm'}
+              {isConfirming ? lt('Confirming…') : lt('Confirm')}
             </Button>
           </div>
         </DialogContent>
@@ -1179,18 +1179,18 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
       <Dialog open={isDeconfirmOpen} onOpenChange={setIsDeconfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>De-confirm Payments</DialogTitle>
+            <DialogTitle>{lt('De-confirm Payments')}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to de-confirm {selectedIds.size} selected payment(s)?
+              {lt('Are you sure you want to de-confirm')}{' '}{selectedIds.size}{' '}{lt('selected payment(s)?')}
             </DialogDescription>
           </DialogHeader>
           {deconfirmError && <p className="text-red-500 text-sm">{deconfirmError}</p>}
           <div className="flex justify-end gap-2 pt-4">
             <Button variant="outline" onClick={() => setIsDeconfirmOpen(false)} disabled={isDeconfirming}>
-              Cancel
+              {lt('Cancel')}
             </Button>
             <Button onClick={handleDeconfirm} disabled={isDeconfirming} variant="destructive">
-              {isDeconfirming ? 'De-confirming…' : 'De-confirm'}
+              {isDeconfirming ? lt('De-confirming…') : lt('De-confirm')}
             </Button>
           </div>
         </DialogContent>
@@ -1199,29 +1199,29 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit Payment</DialogTitle>
-            <DialogDescription>Update payment fields and save changes.</DialogDescription>
+            <DialogTitle>{lt('Edit Payment')}</DialogTitle>
+            <DialogDescription>{lt('Update payment fields and save changes.')}</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div className="col-span-2">
-              <Label>Payment ID</Label>
+              <Label>{lt('Payment ID')}</Label>
               <Input
                 value={editPaymentId}
                 onChange={e => setEditPaymentId(e.target.value)}
-                placeholder="Payment ID"
+                placeholder={lt('Payment ID')}
               />
             </div>
             <div className="col-span-2">
-              <Label>Label</Label>
+              <Label>{lt('Label')}</Label>
               <Input
                 value={editLabel}
                 onChange={e => setEditLabel(e.target.value)}
-                placeholder="Payment label"
+                placeholder={lt('Payment label')}
               />
             </div>
             <div>
               <Label>
-                Counteragent <span className="text-red-500">*</span>
+                {lt('Counteragent')}{' '}<span className="text-red-500">*</span>
               </Label>
               <Combobox
                 value={editCounteragentUuid}
@@ -1234,13 +1234,13 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                       : ''
                   }`,
                 }))}
-                placeholder="Select counteragent..."
-                searchPlaceholder="Search counteragents..."
+                placeholder={lt('Select counteragent...')}
+                searchPlaceholder={lt('Search counteragents...')}
               />
             </div>
             <div>
               <Label>
-                Financial Code <span className="text-red-500">*</span>
+                {lt('Financial Code')}{' '}<span className="text-red-500">*</span>
               </Label>
               <Combobox
                 value={editFinancialCodeUuid}
@@ -1249,24 +1249,24 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                   value: fc.uuid,
                   label: fc.validation || fc.code,
                 }))}
-                placeholder="Select financial code..."
-                searchPlaceholder="Search financial codes..."
+                placeholder={lt('Select financial code...')}
+                searchPlaceholder={lt('Search financial codes...')}
               />
             </div>
             <div>
               <Label>
-                Currency <span className="text-red-500">*</span>
+                {lt('Currency')}{' '}<span className="text-red-500">*</span>
               </Label>
               <Combobox
                 value={editCurrencyUuid}
                 onValueChange={setEditCurrencyUuid}
                 options={currencies.map((c: any) => ({ value: c.uuid, label: c.code }))}
-                placeholder="Select currency..."
-                searchPlaceholder="Search currencies..."
+                placeholder={lt('Select currency...')}
+                searchPlaceholder={lt('Search currencies...')}
               />
             </div>
             <div>
-              <Label>Project (Optional)</Label>
+              <Label>{lt('Project (Optional)')}</Label>
               <Combobox
                 value={editProjectUuid}
                 onValueChange={setEditProjectUuid}
@@ -1275,12 +1275,12 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                   label:
                     p.projectIndex || p.project_index || p.projectName || p.project_name || '',
                 }))}
-                placeholder="Select project..."
-                searchPlaceholder="Search projects..."
+                placeholder={lt('Select project...')}
+                searchPlaceholder={lt('Search projects...')}
               />
             </div>
             <div>
-              <Label>Job (Optional)</Label>
+              <Label>{lt('Job (Optional)')}</Label>
               <Combobox
                 value={editJobUuid}
                 onValueChange={setEditJobUuid}
@@ -1288,8 +1288,8 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                   value: job.jobUuid,
                   label: job.jobDisplay || job.jobName || '',
                 }))}
-                placeholder={editProjectUuid ? 'Select job...' : 'Select project first'}
-                searchPlaceholder="Search jobs..."
+                placeholder={editProjectUuid ? lt('Select job...') : lt('Select project first')}
+                searchPlaceholder={lt('Search jobs...')}
                 disabled={!editProjectUuid}
               />
             </div>
@@ -1300,7 +1300,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                   onCheckedChange={v => setEditIncomeTax(Boolean(v))}
                   id="inc-edit-income-tax"
                 />
-                <Label htmlFor="inc-edit-income-tax">Income Tax</Label>
+                <Label htmlFor="inc-edit-income-tax">{lt('Income Tax')}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox
@@ -1308,7 +1308,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                   onCheckedChange={v => setEditIsRecurring(Boolean(v))}
                   id="inc-edit-recurring"
                 />
-                <Label htmlFor="inc-edit-recurring">Recurring</Label>
+                <Label htmlFor="inc-edit-recurring">{lt('Recurring')}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox
@@ -1316,17 +1316,17 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                   onCheckedChange={v => setEditIsActive(Boolean(v))}
                   id="inc-edit-active"
                 />
-                <Label htmlFor="inc-edit-active">Active</Label>
+                <Label htmlFor="inc-edit-active">{lt('Active')}</Label>
               </div>
             </div>
           </div>
           {editError && <div className="text-sm text-red-600">{editError}</div>}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setIsEditOpen(false)} disabled={editSaving}>
-              Cancel
+              {lt('Cancel')}
             </Button>
             <Button onClick={handleSaveEdit} disabled={editSaving}>
-              {editSaving ? 'Saving...' : 'Save Changes'}
+              {editSaving ? lt('Saving...') : lt('Save Changes')}
             </Button>
           </div>
         </DialogContent>
@@ -1341,15 +1341,15 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Ledger Entry</DialogTitle>
+            <DialogTitle>{lt('Add Ledger Entry')}</DialogTitle>
             <DialogDescription>
-              Add accrual/order entry for payment{' '}
+              {lt('Add accrual/order entry for payment')}{' '}
               <span className="font-mono">{addLedgerPaymentId}</span>.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Date (dd.mm.yyyy)</Label>
+              <Label>{lt('Date (dd.mm.yyyy)')}</Label>
               <Input
                 value={addLedgerDate}
                 onChange={e => setAddLedgerDate(e.target.value)}
@@ -1357,7 +1357,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
               />
             </div>
             <div>
-              <Label>Accrual</Label>
+              <Label>{lt('Accrual')}</Label>
               <Input
                 type="number"
                 value={addLedgerAccrual}
@@ -1366,7 +1366,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
               />
             </div>
             <div>
-              <Label>Order</Label>
+              <Label>{lt('Order')}</Label>
               <Input
                 type="number"
                 value={addLedgerOrder}
@@ -1375,11 +1375,11 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
               />
             </div>
             <div>
-              <Label>Comment (Optional)</Label>
+              <Label>{lt('Comment (Optional)')}</Label>
               <Input
                 value={addLedgerComment}
                 onChange={e => setAddLedgerComment(e.target.value)}
-                placeholder="Comment..."
+                placeholder={lt('Comment...')}
               />
             </div>
           </div>
@@ -1390,10 +1390,10 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
               onClick={() => setIsAddLedgerOpen(false)}
               disabled={addLedgerSubmitting}
             >
-              Cancel
+              {lt('Cancel')}
             </Button>
             <Button onClick={handleAddLedger} disabled={addLedgerSubmitting}>
-              {addLedgerSubmitting ? 'Saving...' : 'Add Entry'}
+              {addLedgerSubmitting ? lt('Saving...') : lt('Add Entry')}
             </Button>
           </div>
         </DialogContent>
@@ -1402,54 +1402,54 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
       <Dialog open={isBaseInfoOpen} onOpenChange={setIsBaseInfoOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Payment Base Info</DialogTitle>
-            <DialogDescription>Base record details for the selected payment.</DialogDescription>
+            <DialogTitle>{lt('Payment Base Info')}</DialogTitle>
+            <DialogDescription>{lt('Base record details for the selected payment.')}</DialogDescription>
           </DialogHeader>
           {baseInfoLoading ? (
-            <div className="py-6">Loading...</div>
+            <div className="py-6">{lt('Loading...')}</div>
           ) : baseInfoError ? (
             <div className="py-6 text-red-600">{baseInfoError}</div>
           ) : baseInfo ? (
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-gray-500 block">Payment ID</span>
+                <span className="text-gray-500 block">{lt('Payment ID')}</span>
                 <span className="font-medium">{baseInfo.paymentId || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Project</span>
+                <span className="text-gray-500 block">{lt('Project')}</span>
                 <span className="font-medium">{baseInfo.project || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Counteragent</span>
+                <span className="text-gray-500 block">{lt('Counteragent')}</span>
                 <span className="font-medium">{baseInfo.counteragent || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Financial Code</span>
+                <span className="text-gray-500 block">{lt('Financial Code')}</span>
                 <span className="font-medium">{baseInfo.financialCode || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Currency</span>
+                <span className="text-gray-500 block">{lt('Currency')}</span>
                 <span className="font-medium">{baseInfo.currency || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Income Tax</span>
-                <span className="font-medium">{baseInfo.incomeTax ? 'Yes' : 'No'}</span>
+                <span className="text-gray-500 block">{lt('Income Tax')}</span>
+                <span className="font-medium">{baseInfo.incomeTax ? lt('Yes') : lt('No')}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Created At</span>
+                <span className="text-gray-500 block">{lt('Created At')}</span>
                 <span className="font-medium">{baseInfo.createdAt || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Updated At</span>
+                <span className="text-gray-500 block">{lt('Updated At')}</span>
                 <span className="font-medium">{baseInfo.updatedAt || '-'}</span>
               </div>
             </div>
           ) : (
-            <div className="py-6 text-gray-500">No data found.</div>
+            <div className="py-6 text-gray-500">{lt('No data found.')}</div>
           )}
           <div className="flex justify-end">
             <Button variant="outline" onClick={() => setIsBaseInfoOpen(false)}>
-              Close
+              {lt('Close')}
             </Button>
           </div>
         </DialogContent>

@@ -22,7 +22,7 @@ import type { ColumnFilter, ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
 import * as XLSX from 'xlsx';
 import { CounteragentFormDialog } from './CounteragentFormDialog';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, plS } from '@/lib/i18n/client';
 
 const NONE_OPTION_VALUE = '__none__';
 const NON_BLANK_FILTER_TOKEN = '__NON_BLANK__';
@@ -705,7 +705,7 @@ export function WaybillsTable() {
         .catch((error) => console.error('Failed to update waybill total:', error));
     } catch (err) {
       console.error('Failed to load waybills', err);
-      alert('Failed to load waybills');
+      alert(lt('Failed to load waybills'));
     } finally {
       setLoading(false);
     }
@@ -857,11 +857,11 @@ export function WaybillsTable() {
       const res = await fetch('/api/waybills/import', { method: 'POST', body: formData });
       const body = await res.json();
       if (!res.ok) throw new Error(body?.error || 'Import failed');
-      alert(`Imported ${body.imported || 0} waybill(s)`);
+      alert(lt('Imported {v0} waybill(s)', { v0: body.imported || 0 }));
       await fetchWaybills();
     } catch (err: any) {
       console.error('Import error', err);
-      alert(err?.message || 'Import failed');
+      alert(err?.message || lt('Import failed'));
     } finally {
       setFileUploading(false);
     }
@@ -889,7 +889,7 @@ export function WaybillsTable() {
       void fetchWaybills();
     } catch (err: any) {
       console.error('Update error', err);
-      alert(err?.message || 'Update failed');
+      alert(err?.message || lt('Update failed'));
     }
   };
 
@@ -1205,7 +1205,7 @@ export function WaybillsTable() {
       return (
         <tr style={{ display: 'table', width: '100%', tableLayout: 'fixed' }}>
           <td className="px-3 py-6 text-center text-muted-foreground" colSpan={visibleColumns.length + 2}>
-            {loading ? 'Loading...' : 'No waybills found'}
+            {loading ? lt('Loading...') : lt('No waybills found')}
           </td>
         </tr>
       );
@@ -1265,7 +1265,7 @@ export function WaybillsTable() {
                 )}
               >
                 {col.key === 'check'
-                  ? (checkPassed ? 'Yes' : 'No')
+                  ? (checkPassed ? lt('Yes') : lt('No'))
                   : col.key === 'waybill_no' ? (
                   <div className="flex items-center gap-1">
                     <button
@@ -1278,7 +1278,7 @@ export function WaybillsTable() {
                     {row.rs_id && (
                       <button
                         type="button"
-                        title="Open PDF in a new tab"
+                        title={lt('Open PDF in a new tab')}
                         className="flex-shrink-0 text-red-500 hover:text-red-700 transition-colors"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1301,7 +1301,7 @@ export function WaybillsTable() {
                 <Button
                   variant="outline"
                   size="sm"
-                  title="Add Counteragent"
+                  title={lt('Add Counteragent')}
                   onClick={() => openAddCaDialog(prefillName, prefillId)}
                 >
                   <UserPlus className="h-4 w-4" />
@@ -1329,7 +1329,7 @@ export function WaybillsTable() {
   const handleBulkEditSave = async () => {
     if (!selectedIds.size) return;
     if (!bulkProjectUuid && !bulkFinancialCodeUuid) {
-      alert('Select at least one field to update');
+      alert(lt('Select at least one field to update'));
       return;
     }
     setIsBulkSaving(true);
@@ -1377,7 +1377,7 @@ export function WaybillsTable() {
       if (bulkFinancialCodeUuid !== '') void fetchWaybills();
     } catch (err: any) {
       console.error('Bulk update error', err);
-      alert(err?.message || 'Bulk update failed');
+      alert(err?.message || lt('Bulk update failed'));
     } finally {
       setIsBulkSaving(false);
     }
@@ -1405,7 +1405,7 @@ export function WaybillsTable() {
 
   const handleExportXlsx = async () => {
     if (total === 0) {
-      alert('No data to export');
+      alert(lt('No data to export'));
       return;
     }
     try {
@@ -1427,7 +1427,7 @@ export function WaybillsTable() {
       if (!response.ok) throw new Error(body?.error || 'Failed to export waybills');
       const exportData: Waybill[] = Array.isArray(body.data) ? body.data : [];
       if (exportData.length === 0) {
-        alert('No data to export');
+        alert(lt('No data to export'));
         return;
       }
 
@@ -1496,7 +1496,7 @@ export function WaybillsTable() {
       const dateStamp = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(workbook, `waybills-${dateStamp}.xlsx`, { bookType: 'xlsx' });
     } catch (error: any) {
-      alert(error?.message || 'Failed to export waybills');
+      alert(error?.message || lt('Failed to export waybills'));
     } finally {
       setIsExporting(false);
     }
@@ -1515,7 +1515,7 @@ export function WaybillsTable() {
                 logFilter('SEARCH_INPUT_CHANGED', { searchTerm: e.target.value, length: e.target.value.length });
                 setSearch(e.target.value);
               }}
-              placeholder="Search waybills..."
+              placeholder={lt('Search waybills...')}
               className="pl-9"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') runSearch();
@@ -1524,7 +1524,7 @@ export function WaybillsTable() {
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-1">
-              <Label htmlFor="waybillPeriodFrom" className="text-xs text-gray-600 whitespace-nowrap">From period</Label>
+              <Label htmlFor="waybillPeriodFrom" className="text-xs text-gray-600 whitespace-nowrap">{lt('From period')}</Label>
               <Input
                 id="waybillPeriodFrom"
                 type="month"
@@ -1538,7 +1538,7 @@ export function WaybillsTable() {
               />
             </div>
             <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-1">
-              <Label htmlFor="waybillPeriodTo" className="text-xs text-gray-600 whitespace-nowrap">To period</Label>
+              <Label htmlFor="waybillPeriodTo" className="text-xs text-gray-600 whitespace-nowrap">{lt('To period')}</Label>
               <Input
                 id="waybillPeriodTo"
                 type="month"
@@ -1558,10 +1558,10 @@ export function WaybillsTable() {
             className="gap-2"
             onClick={handleManualRefresh}
             disabled={isRefreshing}
-            title="Refresh data"
+            title={lt('Refresh data')}
           >
             <span className={isRefreshing ? 'animate-spin' : ''}>🔄</span>
-            {isRefreshing ? 'Refreshing...' : 'Refresh'}
+            {isRefreshing ? lt('Refreshing...') : lt('Refresh')}
           </Button>
         </div>
 
@@ -1575,7 +1575,7 @@ export function WaybillsTable() {
             </PopoverTrigger>
             <PopoverContent align="end" className="w-64">
               <div className="space-y-3">
-                <div className="text-sm font-medium">Show columns</div>
+                <div className="text-sm font-medium">{lt('Show columns')}</div>
                 <div className="space-y-2 max-h-64 overflow-auto">
                   {columns.map((col) => (
                     <label key={col.key} className="flex items-center gap-2 text-sm">
@@ -1616,7 +1616,7 @@ export function WaybillsTable() {
                 setCurrentPage(1);
               }}
             >
-              Missing Counteragents
+              {lt('Missing Counteragents')}
               {missingCounteragentCount > 0 && (
                 <Badge variant={showMissingCounteragents ? 'secondary' : 'outline'} className="ml-2">
                   {missingCounteragentCount}
@@ -1631,43 +1631,43 @@ export function WaybillsTable() {
             }}>
               <DialogTrigger asChild>
                 <Button size="sm">
-                  Bulk Edit ({selectedIds.size})
+                  {lt('Bulk Edit (')}{selectedIds.size})
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Bulk Edit Waybills</DialogTitle>
+                  <DialogTitle>{lt('Bulk Edit Waybills')}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label>Project</Label>
+                    <Label>{lt('Project')}</Label>
                     <Combobox
                       options={projectOptionsWithNone}
                       value={bulkProjectUuid}
                       onValueChange={setBulkProjectUuid}
-                      placeholder="Select project"
-                      searchPlaceholder="Search projects..."
-                      emptyText="No projects found"
+                      placeholder={lt('Select project')}
+                      searchPlaceholder={lt('Search projects...')}
+                      emptyText={lt('No projects found')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Financial Code</Label>
+                    <Label>{lt('Financial Code')}</Label>
                     <Combobox
                       options={financialCodeOptionsWithNone}
                       value={bulkFinancialCodeUuid}
                       onValueChange={setBulkFinancialCodeUuid}
-                      placeholder="Select financial code"
-                      searchPlaceholder="Search financial codes..."
-                      emptyText="No financial codes found"
+                      placeholder={lt('Select financial code')}
+                      searchPlaceholder={lt('Search financial codes...')}
+                      emptyText={lt('No financial codes found')}
                     />
                   </div>
                 </div>
                 <div className="flex justify-end gap-2 pt-4">
                   <Button variant="outline" onClick={() => setIsBulkEditOpen(false)} disabled={isBulkSaving}>
-                    Cancel
+                    {lt('Cancel')}
                   </Button>
                   <Button onClick={handleBulkEditSave} disabled={isBulkSaving}>
-                    {isBulkSaving ? 'Saving...' : 'Apply Updates'}
+                    {isBulkSaving ? lt('Saving...') : lt('Apply Updates')}
                   </Button>
                 </div>
               </DialogContent>
@@ -1691,7 +1691,7 @@ export function WaybillsTable() {
             disabled={fileUploading}
           >
             <Upload className="h-4 w-4 mr-2" />
-            {fileUploading ? 'Importing...' : 'Import CSV'}
+            {fileUploading ? lt('Importing...') : lt('Import CSV')}
           </Button>
           <Button
             variant="outline"
@@ -1699,15 +1699,15 @@ export function WaybillsTable() {
             onClick={handleExportXlsx}
             disabled={isExporting || total === 0}
           >
-            {isExporting ? 'Exporting...' : 'Export XLSX'}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-        <div>Total records: {total}</div>
+        <div>{lt('Total records:')}{' '}{total}</div>
         <div className="flex items-center gap-2">
-          <span>Rows per page</span>
+          <span>{lt('Rows per page')}</span>
           <select
             className="border rounded px-2 py-1 text-sm"
             value={pageSize}
@@ -1856,7 +1856,7 @@ export function WaybillsTable() {
                         element: thElement,
                       });
                     }}
-                    title="Drag to resize"
+                    title={lt('Drag to resize')}
                   >
                     <div className="absolute right-2 top-0 bottom-0 w-1 bg-gray-300 hover:bg-blue-500 transition-colors" />
                   </div>
@@ -1878,7 +1878,7 @@ export function WaybillsTable() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <div>
-          Page {currentPage} of {totalPages}
+          {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -1887,7 +1887,7 @@ export function WaybillsTable() {
             disabled={currentPage <= 1 || loading}
             onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
           >
-            Previous
+            {lt('Previous')}
           </Button>
           <Button
             variant="outline"
@@ -1897,7 +1897,7 @@ export function WaybillsTable() {
               setCurrentPage((prev) => Math.min(totalPages || 1, prev + 1))
             }
           >
-            Next
+            {lt('Next')}
           </Button>
         </div>
       </div>
@@ -1905,7 +1905,7 @@ export function WaybillsTable() {
       <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Waybill Details</DialogTitle>
+            <DialogTitle>{lt('Waybill Details')}</DialogTitle>
           </DialogHeader>
           <pre className="text-xs bg-muted/50 p-3 rounded max-h-[60vh] overflow-auto">
             {selected ? JSON.stringify(selected, null, 2) : ''}
@@ -1916,20 +1916,20 @@ export function WaybillsTable() {
       <Dialog open={!!editing} onOpenChange={() => setEditing(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit Waybill</DialogTitle>
+            <DialogTitle>{lt('Edit Waybill')}</DialogTitle>
           </DialogHeader>
           {editing && (
             <div className="space-y-4">
               {(editing.split_projects || editing.split_financial_codes) && (
                 <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                  This waybill is split across its items ({[
+                  {lt('This waybill is split across its items (')}{[
                     editing.split_projects ? 'projects' : '',
                     editing.split_financial_codes ? 'financial codes' : '',
-                  ].filter(Boolean).join(' and ')}). Changing the project or financial code here gives it to all items and ends the split.
+                  ].filter(Boolean).join(' and ')}{lt('). Changing the project or financial code here gives it to all items and ends the split.')}
                 </div>
               )}
               <div className="space-y-2">
-                <Label>Project</Label>
+                <Label>{lt('Project')}</Label>
                 <Combobox
                   options={projectOptionsWithNone}
                   value={editing.project_uuid ?? NONE_OPTION_VALUE}
@@ -1939,13 +1939,13 @@ export function WaybillsTable() {
                       project_uuid: value === NONE_OPTION_VALUE ? null : value,
                     })
                   }
-                  placeholder="Select project"
-                  searchPlaceholder="Search projects..."
-                  emptyText="No projects found"
+                  placeholder={lt('Select project')}
+                  searchPlaceholder={lt('Search projects...')}
+                  emptyText={lt('No projects found')}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Financial Code</Label>
+                <Label>{lt('Financial Code')}</Label>
                 <Combobox
                   options={financialCodeOptionsWithNone}
                   value={editing.financial_code_uuid ?? NONE_OPTION_VALUE}
@@ -1955,13 +1955,13 @@ export function WaybillsTable() {
                       financial_code_uuid: value === NONE_OPTION_VALUE ? null : value,
                     })
                   }
-                  placeholder="Select financial code"
-                  searchPlaceholder="Search financial codes..."
-                  emptyText="No financial codes found"
+                  placeholder={lt('Select financial code')}
+                  searchPlaceholder={lt('Search financial codes...')}
+                  emptyText={lt('No financial codes found')}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Corresponding Account</Label>
+                <Label>{lt('Corresponding Account')}</Label>
                 <div className="w-full rounded border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
                   {editing.corresponding_account || '—'}
                 </div>
@@ -1970,15 +1970,15 @@ export function WaybillsTable() {
                 </p>
               </div>
               <div className="space-y-2">
-                <Label>Note</Label>
+                <Label>{lt('Note')}</Label>
                 <Input
                   value={editing.note || ''}
                   onChange={(e) => setEditing({ ...editing, note: e.target.value })}
                 />
               </div>
               <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
-                <Button onClick={handleSaveEdit}>Save</Button>
+                <Button variant="outline" onClick={() => setEditing(null)}>{lt('Cancel')}</Button>
+                <Button onClick={handleSaveEdit}>{lt('Save')}</Button>
               </div>
             </div>
           )}
@@ -2041,7 +2041,7 @@ export function WaybillsTable() {
                   type="button"
                   onClick={handleOpenPdf}
                   className="text-white/80 hover:text-white transition-colors flex items-center gap-1"
-                  title="Open PDF in a new tab"
+                  title={lt('Open PDF in a new tab')}
                 >
                   <FileText className="w-4 h-4" />
                   <span className="text-xs">PDF</span>
@@ -2052,24 +2052,24 @@ export function WaybillsTable() {
 
           {/* Project selector row */}
           <div className="px-5 py-2.5 border-b bg-[#f8fafb] flex items-center gap-3 flex-wrap shrink-0">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide shrink-0">Project</span>
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide shrink-0">{lt('Project')}</span>
             <div className="w-64">
               <Combobox
                 options={projectOptionsWithNone}
                 value={dialogProjectUuid ?? NONE_OPTION_VALUE}
                 onValueChange={(val) => itemsWaybill && handleDialogProjectChange(val, itemsWaybill)}
-                placeholder="Select project…"
+                placeholder={lt('Select project…')}
               />
             </div>
             {similarLoading && (
-              <span className="text-xs text-muted-foreground animate-pulse">Finding similar…</span>
+              <span className="text-xs text-muted-foreground animate-pulse">{lt('Finding similar…')}</span>
             )}
             <div className="ml-auto flex items-center gap-2 shrink-0">
               {(dialogProjectDirty || checkedSimilarIds.size > 0) && (
                 <span className="text-xs text-amber-600 font-medium">
                   {checkedSimilarIds.size > 0
-                    ? `${checkedSimilarIds.size} similar selected`
-                    : 'Unsaved changes'}
+                    ? lt('{v0} similar selected', { v0: checkedSimilarIds.size })
+                    : lt('Unsaved changes')}
                 </span>
               )}
               <button
@@ -2078,7 +2078,7 @@ export function WaybillsTable() {
                 disabled={dialogProjectSaving || similarApplying || (!dialogProjectDirty && checkedSimilarIds.size === 0)}
                 className="text-xs bg-[#2e7d7d] hover:bg-[#1d5959] text-white px-3 py-1.5 rounded font-medium disabled:opacity-40 transition-colors"
               >
-                {dialogProjectSaving || similarApplying ? 'Saving…' : 'Save'}
+                {dialogProjectSaving || similarApplying ? lt('Saving…') : lt('Save')}
               </button>
             </div>
           </div>
@@ -2161,7 +2161,7 @@ export function WaybillsTable() {
             <div className="px-5 py-3 border-t bg-[#f0f9f9] shrink-0">
               <div className="flex items-center justify-between mb-2 gap-2">
                 <span className="text-xs font-semibold text-[#2e7d7d] uppercase tracking-wide">
-                  Similar delivery addresses — not yet in this project
+                  {lt('Similar delivery addresses — not yet in this project')}
                 </span>
                 {/* View toggle */}
                 <div className="flex items-center rounded overflow-hidden border border-[#2e7d7d]/30 text-xs shrink-0">
@@ -2170,19 +2170,19 @@ export function WaybillsTable() {
                     onClick={() => setSimilarView('waybills')}
                     className={`px-2.5 py-1 ${similarView === 'waybills' ? 'bg-[#2e7d7d] text-white' : 'bg-white text-[#2e7d7d] hover:bg-[#e0f2f2]'} transition-colors`}
                   >
-                    Waybills
+                    {lt('Waybills')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setSimilarView('addresses')}
                     className={`px-2.5 py-1 border-l border-[#2e7d7d]/30 ${similarView === 'addresses' ? 'bg-[#2e7d7d] text-white' : 'bg-white text-[#2e7d7d] hover:bg-[#e0f2f2]'} transition-colors`}
                   >
-                    Addresses
+                    {lt('Addresses')}
                   </button>
                 </div>
               </div>
               {similarLoading ? (
-                <div className="text-xs text-muted-foreground animate-pulse py-2">Analysing addresses with AI…</div>
+                <div className="text-xs text-muted-foreground animate-pulse py-2">{lt('Analysing addresses with AI…')}</div>
               ) : similarView === 'waybills' ? (
                 <div className="flex flex-col gap-1.5 max-h-52 overflow-y-auto pr-1">
                   {similarMatches.map((match) => {
@@ -2265,7 +2265,7 @@ export function WaybillsTable() {
                           <div className="flex flex-1 items-center gap-2 min-w-0">
                             <span className="font-semibold text-[#2e7d7d] truncate">{group.address || '—'}</span>
                             <span className="shrink-0 text-muted-foreground ml-auto">
-                              {group.waybills.length} waybill{group.waybills.length !== 1 ? 's' : ''}
+                              {group.waybills.length}{' '}{lt('waybill')}{group.waybills.length !== 1 ? plS() : ''}
                             </span>
                             <span className={`shrink-0 font-semibold tabular-nums ${confPct >= 70 ? 'text-emerald-600' : confPct >= 40 ? 'text-amber-500' : 'text-red-400'}`}>
                               {confPct}%

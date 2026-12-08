@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React from "react";
-import { T } from '@/lib/i18n/client';
+import { T, lt } from '@/lib/i18n/client';
 
 // Figma SVG icon URLs
 const imgIcon = "https://www.figma.com/api/mcp/asset/6362b316-fa35-43d2-be90-58af09deb783";
@@ -21,28 +21,28 @@ export default function CountriesTable() {
       {/* Header & Controls */}
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h1 className="text-xl font-semibold text-neutral-950 leading-tight">Countries</h1>
-          <p className="text-xs text-[#717182] mt-1">Manage country data with comprehensive search and filtering</p>
+          <h1 className="text-xl font-semibold text-neutral-950 leading-tight">{lt('Countries')}</h1>
+          <p className="text-xs text-[#717182] mt-1">{lt('Manage country data with comprehensive search and filtering')}</p>
         </div>
         <div className="flex gap-2 items-center">
           <button className="flex items-center gap-1 bg-white border border-gray-200 rounded-md px-3 py-1 text-xs" type="button">
-            <img src={imgIcon} alt="Columns" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
+            <img src={imgIcon} alt={lt('Columns')} className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
             <T k="toolbar.columns" />
           </button>
           <button className="flex items-center gap-1 bg-[#030213] rounded-md px-3 py-1 text-xs text-white" type="button">
-            <img src={imgIcon1} alt="Add" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
-            Add Country
+            <img src={imgIcon1} alt={lt('Add')} className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
+            {lt('Add Country')}
           </button>
         </div>
       </div>
       {/* Search & Info */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1 w-56">
-          <img src={imgIcon2} alt="Search" className="w-4 h-4" style={{ minWidth: 16, minHeight: 16 }} />
-          <input className="bg-[#f3f3f5] rounded-md px-2 py-1 w-full text-xs" placeholder="Search across all fields..." />
+          <img src={imgIcon2} alt={lt('Search')} className="w-4 h-4" style={{ minWidth: 16, minHeight: 16 }} />
+          <input className="bg-[#f3f3f5] rounded-md px-2 py-1 w-full text-xs" placeholder={lt('Search across all fields...')} />
         </div>
         <div className="text-xs text-[#717182]">
-          Showing 6 of 6 countries
+          {lt('Showing 6 of 6 countries')}
         </div>
       </div>
       {/* Table */}
@@ -52,47 +52,47 @@ export default function CountriesTable() {
             <tr className="bg-[rgba(236,236,240,0.3)]">
               <th className="px-2 py-1 text-left font-normal text-neutral-950 whitespace-nowrap">
                 <div className="flex items-center gap-1">
-                  English Name
-                  <img src={imgIcon3} alt="Sort" className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
-                  <img src={imgIcon4} alt="Filter" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
+                  {lt('English Name')}
+                  <img src={imgIcon3} alt={lt('Sort')} className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
+                  <img src={imgIcon4} alt={lt('Filter')} className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
                 </div>
               </th>
               <th className="px-2 py-1 text-left font-normal text-neutral-950 whitespace-nowrap">
                 <div className="flex items-center gap-1">
-                  Georgian Name
-                  <img src={imgIcon3} alt="Sort" className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
-                  <img src={imgIcon4} alt="Filter" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
+                  {lt('Georgian Name')}
+                  <img src={imgIcon3} alt={lt('Sort')} className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
+                  <img src={imgIcon4} alt={lt('Filter')} className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
                 </div>
               </th>
               <th className="px-2 py-1 text-left font-normal text-neutral-950 whitespace-nowrap">
                 <div className="flex items-center gap-1">
                   ISO2
-                  <img src={imgIcon3} alt="Sort" className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
-                  <img src={imgIcon4} alt="Filter" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
+                  <img src={imgIcon3} alt={lt('Sort')} className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
+                  <img src={imgIcon4} alt={lt('Filter')} className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
                 </div>
               </th>
               <th className="px-2 py-1 text-left font-normal text-neutral-950 whitespace-nowrap">
                 <div className="flex items-center gap-1">
                   ISO3
-                  <img src={imgIcon3} alt="Sort" className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
-                  <img src={imgIcon4} alt="Filter" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
+                  <img src={imgIcon3} alt={lt('Sort')} className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
+                  <img src={imgIcon4} alt={lt('Filter')} className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
                 </div>
               </th>
               <th className="px-2 py-1 text-left font-normal text-neutral-950 whitespace-nowrap">
                 <div className="flex items-center gap-1">
-                  UN Code
-                  <img src={imgIcon3} alt="Sort" className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
-                  <img src={imgIcon4} alt="Filter" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
+                  {lt('UN Code')}
+                  <img src={imgIcon3} alt={lt('Sort')} className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
+                  <img src={imgIcon4} alt={lt('Filter')} className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
                 </div>
               </th>
               <th className="px-2 py-1 text-left font-normal text-neutral-950 whitespace-nowrap">
                 <div className="flex items-center gap-1">
-                  Status
-                  <img src={imgIcon3} alt="Sort" className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
-                  <img src={imgIcon4} alt="Filter" className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
+                  {lt('Status')}
+                  <img src={imgIcon3} alt={lt('Sort')} className="w-3 h-3" style={{ minWidth: 12, minHeight: 12 }} />
+                  <img src={imgIcon4} alt={lt('Filter')} className="w-5 h-5" style={{ minWidth: 20, minHeight: 20 }} />
                 </div>
               </th>
-              <th className="px-2 py-1 text-left font-normal text-neutral-950 whitespace-nowrap">Actions</th>
+              <th className="px-2 py-1 text-left font-normal text-neutral-950 whitespace-nowrap">{lt('Actions')}</th>
             </tr>
           </thead>
           <tbody>

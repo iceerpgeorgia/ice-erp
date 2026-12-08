@@ -12,6 +12,7 @@ import type { BrandOption, JobDraft } from '@/lib/project-jobs/job-draft';
 import type { ProjectJobRow, ProjectHeader } from '@/lib/project-jobs/store';
 import { BrandSelect } from './brand-select';
 import { ProjectDocumentQueue } from './project-document-queue';
+import { lt } from '@/lib/i18n/client';
 
 const numText = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v));
 const numOrNull = (s: string): number | null => {
@@ -81,7 +82,7 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
   };
 
   const detach = async (job: ProjectJobRow) => {
-    if (!confirm(`Remove "${job.jobName}" from this project? The job itself stays in the Jobs list.`)) return;
+    if (!confirm(lt('Remove "{v0}" from this project? The job itself stays in the Jobs list.', { v0: job.jobName }))) return;
     setMessage(null);
     const res = await fetch(`/api/project-jobs?projectUuid=${encodeURIComponent(projectUuid)}&jobUuid=${encodeURIComponent(job.jobUuid)}`, { method: 'DELETE' });
     const body = await res.json();
@@ -100,10 +101,10 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
         <div>
           {!embedded && (
             <Link href="/dictionaries/projects" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="h-3 w-3" /> Projects
+              <ArrowLeft className="h-3 w-3" />{' '}{lt('Projects')}
             </Link>
           )}
-          <h1 className="text-xl font-semibold">Jobs of {project?.projectName ?? 'project'}</h1>
+          <h1 className="text-xl font-semibold">{lt('Jobs of')}{' '}{project?.projectName ?? 'project'}</h1>
           <p className="text-xs text-muted-foreground">Lifts (jobs) attached to this project. A job takes the project&apos;s insider.</p>
         </div>
         <ProjectAttachments projectUuid={projectUuid} projectName={project?.projectName} />
@@ -117,28 +118,28 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
 
       <section className="space-y-3 rounded-md border p-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-medium">Attached jobs ({jobs.length})</h2>
+          <h2 className="font-medium">{lt('Attached jobs (')}{jobs.length})</h2>
           <Button size="sm" onClick={() => { setDraft(EMPTY_DRAFT); setAddOpen(true); }} disabled={insiderMissing || busy}>
-            <Plus className="mr-1 h-3.5 w-3.5" /> Add job
+            <Plus className="mr-1 h-3.5 w-3.5" />{' '}{lt('Add job')}
           </Button>
         </div>
         {jobs.length === 0 ? (
-          <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">No jobs yet. Add one, or drop a quotation below.</div>
+          <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">{lt('No jobs yet. Add one, or drop a quotation below.')}</div>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Job</TableHead>
-                  <TableHead>Factory no.</TableHead>
-                  <TableHead>Brand</TableHead>
-                  <TableHead>Model</TableHead>
-                  <TableHead className="text-right">Floors</TableHead>
-                  <TableHead className="text-right">Stops</TableHead>
-                  <TableHead className="text-right">Speed m/s</TableHead>
-                  <TableHead className="text-right">Factory cost</TableHead>
-                  <TableHead className="text-right">Selling price</TableHead>
-                  <TableHead>State</TableHead>
+                  <TableHead>{lt('Job')}</TableHead>
+                  <TableHead>{lt('Factory no.')}</TableHead>
+                  <TableHead>{lt('Brand')}</TableHead>
+                  <TableHead>{lt('Model')}</TableHead>
+                  <TableHead className="text-right">{lt('Floors')}</TableHead>
+                  <TableHead className="text-right">{lt('Stops')}</TableHead>
+                  <TableHead className="text-right">{lt('Speed m/s')}</TableHead>
+                  <TableHead className="text-right">{lt('Factory cost')}</TableHead>
+                  <TableHead className="text-right">{lt('Selling price')}</TableHead>
+                  <TableHead>{lt('State')}</TableHead>
                   <TableHead className="w-12"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -156,7 +157,7 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
                     <TableCell className="text-right tabular-nums">{fmt(job.sellingPrice)}</TableCell>
                     <TableCell>{job.serviceState ?? '—'}{!job.isActive && ' (inactive)'}</TableCell>
                     <TableCell>
-                      <Button size="sm" variant="outline" className="h-7 w-7 p-0" title={job.distributionCount ? 'Has payment distributions (remove them on Handovers first)' : 'Remove from project'} onClick={() => detach(job)} disabled={busy}>
+                      <Button size="sm" variant="outline" className="h-7 w-7 p-0" title={job.distributionCount ? lt('Has payment distributions (remove them on Handovers first)') : lt('Remove from project')} onClick={() => detach(job)} disabled={busy}>
                         <Unlink className="h-3 w-3" />
                       </Button>
                     </TableCell>
@@ -183,55 +184,55 @@ export function ProjectJobs({ projectUuid, embedded = false }: { projectUuid: st
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Add a job</DialogTitle>
+            <DialogTitle>{lt('Add a job')}</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <label className="col-span-2 space-y-1">
-              <span className="text-xs text-muted-foreground">Job name</span>
+              <span className="text-xs text-muted-foreground">{lt('Job name')}</span>
               <Input value={draft.job_name} onChange={(e) => setDraft({ ...draft, job_name: e.target.value })} placeholder="L1" />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-muted-foreground">Factory no.</span>
+              <span className="text-xs text-muted-foreground">{lt('Factory no.')}</span>
               <Input value={draft.factory_no ?? ''} onChange={(e) => setDraft({ ...draft, factory_no: e.target.value || null })} />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-muted-foreground">Brand</span>
+              <span className="text-xs text-muted-foreground">{lt('Brand')}</span>
               <BrandSelect className="h-9 w-full text-sm" brands={brands} value={draft.brand_uuid} onChange={(brand_uuid) => setDraft({ ...draft, brand_uuid })} />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-muted-foreground">Model</span>
+              <span className="text-xs text-muted-foreground">{lt('Model')}</span>
               <Input value={draft.model ?? ''} onChange={(e) => setDraft({ ...draft, model: e.target.value || null })} />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-muted-foreground">Floors</span>
+              <span className="text-xs text-muted-foreground">{lt('Floors')}</span>
               <Input value={numText(draft.floors)} onChange={(e) => setDraft({ ...draft, floors: numOrNull(e.target.value) })} />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-muted-foreground">Stops</span>
+              <span className="text-xs text-muted-foreground">{lt('Stops')}</span>
               <Input value={numText(draft.stops)} onChange={(e) => setDraft({ ...draft, stops: numOrNull(e.target.value) })} />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-muted-foreground">Speed m/s</span>
+              <span className="text-xs text-muted-foreground">{lt('Speed m/s')}</span>
               <Input value={numText(draft.speed_ms)} onChange={(e) => setDraft({ ...draft, speed_ms: numOrNull(e.target.value) })} />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-muted-foreground">Selling price (one lift)</span>
+              <span className="text-xs text-muted-foreground">{lt('Selling price (one lift)')}</span>
               <Input value={numText(draft.selling_price)} onChange={(e) => setDraft({ ...draft, selling_price: numOrNull(e.target.value) })} />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-muted-foreground">Factory cost (one lift)</span>
+              <span className="text-xs text-muted-foreground">{lt('Factory cost (one lift)')}</span>
               <Input value={numText(draft.factory_cost)} onChange={(e) => setDraft({ ...draft, factory_cost: numOrNull(e.target.value) })} />
             </label>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOpen(false)} disabled={busy}>Cancel</Button>
+            <Button variant="outline" onClick={() => setAddOpen(false)} disabled={busy}>{lt('Cancel')}</Button>
             <Button
               disabled={busy || !draft.job_name.trim()}
               onClick={async () => {
                 if (await addJobs([draft])) setAddOpen(false);
               }}
             >
-              Add job
+              {lt('Add job')}
             </Button>
           </DialogFooter>
         </DialogContent>

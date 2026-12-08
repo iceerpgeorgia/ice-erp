@@ -9,6 +9,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Pencil, Check, X, RefreshCw } from "lucide-react";
+import { lt } from '@/lib/i18n/client';
 
 interface UnitMap {
   id: number;
@@ -103,15 +104,14 @@ export default function RsUnitDimensionMapPage() {
     <div className="container mx-auto py-8">
       <div className="mb-6 flex items-start justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Unit Text → Dimension Mapping</h1>
+          <h1 className="text-3xl font-bold">{lt('Unit Text → Dimension Mapping')}</h1>
           <p className="text-muted-foreground mt-1">
-            Maps unique unit text values from RS.ge waybill items to internal dimension records.
-            Bind each text manually using the edit button.
+            {lt('Maps unique unit text values from RS.ge waybill items to internal dimension records. Bind each text manually using the edit button.')}
           </p>
         </div>
         <Button variant="outline" onClick={syncFromItems} disabled={syncing}>
           <RefreshCw className={`w-4 h-4 mr-2 ${syncing ? "animate-spin" : ""}`} />
-          {syncing ? "Syncing…" : "Sync from items"}
+          {syncing ? lt('Syncing…') : lt('Sync from items')}
         </Button>
       </div>
 
@@ -120,17 +120,17 @@ export default function RsUnitDimensionMapPage() {
       )}
 
       {loading ? (
-        <div className="text-center py-12">Loading…</div>
+        <div className="text-center py-12">{lt('Loading…')}</div>
       ) : (
         <div className="border rounded-lg">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Unit Text</TableHead>
-                <TableHead>Mapped Dimension</TableHead>
-                <TableHead className="text-right w-24">Items</TableHead>
-                <TableHead>Updated</TableHead>
-                <TableHead className="text-right w-24">Actions</TableHead>
+                <TableHead>{lt('Unit Text')}</TableHead>
+                <TableHead>{lt('Mapped Dimension')}</TableHead>
+                <TableHead className="text-right w-24">{lt('Items')}</TableHead>
+                <TableHead>{lt('Updated')}</TableHead>
+                <TableHead className="text-right w-24">{lt('Actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -148,10 +148,10 @@ export default function RsUnitDimensionMapPage() {
                       {editingId === row.id ? (
                         <Select value={editValue} onValueChange={setEditValue}>
                           <SelectTrigger className="w-48">
-                            <SelectValue placeholder="— unlinked —" />
+                            <SelectValue placeholder={lt('— unlinked —')} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value={UNLINKED}>— unlinked —</SelectItem>
+                            <SelectItem value={UNLINKED}>{lt('— unlinked —')}</SelectItem>
                             {dimensions.map((d) => (
                               <SelectItem key={d.uuid} value={d.uuid}>
                                 {d.dimension}
@@ -161,7 +161,7 @@ export default function RsUnitDimensionMapPage() {
                         </Select>
                       ) : (
                         <span className={row.dimension_name ? "font-medium" : "text-muted-foreground italic"}>
-                          {row.dimension_name ?? "— unlinked —"}
+                          {row.dimension_name ?? lt('— unlinked —')}
                         </span>
                       )}
                     </TableCell>

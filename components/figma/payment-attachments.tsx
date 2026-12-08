@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { lt, ltx, plS } from '@/lib/i18n/client';
 
 type Attachment = {
   linkUuid: string;
@@ -335,11 +336,11 @@ export function PaymentAttachments({
       if (anyFilled) {
         setOcrFilled(true);
       } else {
-        alert('No invoice fields could be extracted. Please fill in the fields manually.');
+        alert(lt('No invoice fields could be extracted. Please fill in the fields manually.'));
       }
     } catch (error: any) {
       console.error('OCR error:', error);
-      alert(error?.message || 'Document scan failed. Please fill in the fields manually.');
+      alert(error?.message || lt('Document scan failed. Please fill in the fields manually.'));
     } finally {
       setIsScanning(false);
     }
@@ -362,10 +363,10 @@ export function PaymentAttachments({
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        alert(err.error || 'Failed to create ledger entry');
+        alert(err.error || lt('Failed to create ledger entry'));
       }
     } catch (e: any) {
-      alert(e?.message || 'Failed to create ledger entry');
+      alert(e?.message || lt('Failed to create ledger entry'));
     } finally {
       setCreatingLedger(false);
       setLedgerDialogOpen(false);
@@ -378,16 +379,16 @@ export function PaymentAttachments({
 
     // Validate required fields
     if (!selectedDocumentType) {
-      alert('Please select a document type');
+      alert(lt('Please select a document type'));
       return;
     }
 
     const activeDocType = documentTypes.find(d => d.uuid === selectedDocumentType);
-    if (activeDocType?.requireDate && !documentDate) { alert('Document Date is required for this document type'); return; }
-    if (activeDocType?.requireValue && !documentValue) { alert('Value is required for this document type'); return; }
-    if (activeDocType?.requireCurrency && !documentCurrency) { alert('Currency is required for this document type'); return; }
-    if (activeDocType?.requireDocumentNo && !documentNo) { alert('Document Number is required for this document type'); return; }
-    if ((attachTarget === 'project' || activeDocType?.requireProject) && !selectedProject) { alert('Project is required'); return; }
+    if (activeDocType?.requireDate && !documentDate) { alert(lt('Document Date is required for this document type')); return; }
+    if (activeDocType?.requireValue && !documentValue) { alert(lt('Value is required for this document type')); return; }
+    if (activeDocType?.requireCurrency && !documentCurrency) { alert(lt('Currency is required for this document type')); return; }
+    if (activeDocType?.requireDocumentNo && !documentNo) { alert(lt('Document Number is required for this document type')); return; }
+    if ((attachTarget === 'project' || activeDocType?.requireProject) && !selectedProject) { alert(lt('Project is required')); return; }
 
     setUploading(true);
     try {
@@ -492,7 +493,7 @@ export function PaymentAttachments({
       }
     } catch (error: any) {
       console.error('Error uploading attachment:', error);
-      alert(error?.message || 'Failed to upload attachment');
+      alert(error?.message || lt('Failed to upload attachment'));
     } finally {
       setUploading(false);
     }
@@ -525,7 +526,7 @@ export function PaymentAttachments({
       document.body.removeChild(a);
     } catch (error) {
       console.error('Error downloading attachment:', error);
-      alert('Failed to download attachment');
+      alert(lt('Failed to download attachment'));
     }
   };
 
@@ -562,7 +563,7 @@ export function PaymentAttachments({
   };
 
   const handleDelete = async (attachment: Attachment) => {
-    if (!confirm(`Delete this attachment?`)) return;
+    if (!confirm(lt('Delete this attachment?'))) return;
 
     try {
       const response = await fetch(
@@ -577,7 +578,7 @@ export function PaymentAttachments({
       await loadAttachments();
     } catch (error) {
       console.error('Error deleting attachment:', error);
-      alert('Failed to delete attachment');
+      alert(lt('Failed to delete attachment'));
     }
   };
 
@@ -611,15 +612,15 @@ export function PaymentAttachments({
     if (!editingAttachment) return;
 
     if (!selectedDocumentType) {
-      alert('Please select a document type');
+      alert(lt('Please select a document type'));
       return;
     }
 
     const activeDocType = documentTypes.find(d => d.uuid === selectedDocumentType);
-    if (activeDocType?.requireDate && !documentDate) { alert('Document Date is required for this document type'); return; }
-    if (activeDocType?.requireValue && !documentValue) { alert('Value is required for this document type'); return; }
-    if (activeDocType?.requireCurrency && !documentCurrency) { alert('Currency is required for this document type'); return; }
-    if (activeDocType?.requireDocumentNo && !documentNo) { alert('Document Number is required for this document type'); return; }
+    if (activeDocType?.requireDate && !documentDate) { alert(lt('Document Date is required for this document type')); return; }
+    if (activeDocType?.requireValue && !documentValue) { alert(lt('Value is required for this document type')); return; }
+    if (activeDocType?.requireCurrency && !documentCurrency) { alert(lt('Currency is required for this document type')); return; }
+    if (activeDocType?.requireDocumentNo && !documentNo) { alert(lt('Document Number is required for this document type')); return; }
 
     setUploading(true);
     try {
@@ -645,7 +646,7 @@ export function PaymentAttachments({
       handleCancelEdit();
     } catch (error) {
       console.error('Error updating attachment:', error);
-      alert(`Failed to update attachment: ${error}`);
+      alert(lt('Failed to update attachment: {v0}', { v0: error }));
     } finally {
       setUploading(false);
     }
@@ -668,7 +669,7 @@ export function PaymentAttachments({
   ) => (
     <div className="space-y-2">
       <div className="flex items-center justify-between px-1">
-        <div className="text-sm font-medium">{title}</div>
+        <div className="text-sm font-medium">{ltx(title)}</div>
         <div className="text-xs text-muted-foreground">{items.length}</div>
       </div>
       {items.length === 0 ? (
@@ -678,12 +679,12 @@ export function PaymentAttachments({
       ) : (
         <div className="space-y-2 min-w-[900px]">
           <div className="grid grid-cols-[130px_150px_150px_180px_80px_1fr] gap-3 px-3 py-2 text-xs font-medium text-muted-foreground border-b">
-            <div>Date</div>
-            <div>Document Type</div>
-            <div>Document No</div>
-            <div>Value</div>
-            <div>Currency</div>
-            <div className="text-right">Actions</div>
+            <div>{lt('Date')}</div>
+            <div>{lt('Document Type')}</div>
+            <div>{lt('Document No')}</div>
+            <div>{lt('Value')}</div>
+            <div>{lt('Currency')}</div>
+            <div className="text-right">{lt('Actions')}</div>
           </div>
           {items.map((attachment) => (
             <div
@@ -710,25 +711,25 @@ export function PaymentAttachments({
                   onClick={() => handleView(attachment)}
                   className="text-sm text-primary hover:underline font-medium"
                 >
-                  View
+                  {lt('View')}
                 </button>
                 <button
                   onClick={() => handleDownload(attachment)}
                   className="text-sm text-primary hover:underline font-medium"
                 >
-                  Download
+                  {lt('Download')}
                 </button>
                 <button
                   onClick={() => handleEdit(attachment)}
                   className="text-sm text-primary hover:underline font-medium"
                 >
-                  Edit
+                  {lt('Edit')}
                 </button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => handleDelete(attachment)}
-                  title="Delete"
+                  title={lt('Delete')}
                   className="text-destructive hover:text-destructive h-8 w-8 p-0"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -760,7 +761,7 @@ export function PaymentAttachments({
           <DropdownMenuTrigger asChild>
             <button
               className="inline-flex items-center gap-1 rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none"
-              title={count > 0 ? `${count} attachment${count !== 1 ? 's' : ''}` : 'No attachments'}
+              title={count > 0 ? lt('{v0} attachment{v1}', { v0: count, v1: count !== 1 ? plS() : '' }) : lt('No attachments')}
             >
               <Paperclip className="h-4 w-4 shrink-0" />
               <span
@@ -771,10 +772,10 @@ export function PaymentAttachments({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={handleOpenDialog}>View attachments</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleOpenDialog}>{lt('View attachments')}</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => openWithTarget('payment')}>Attach to Payment</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => openWithTarget('project')}>Attach to Project</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => openWithTarget('payment')}>{lt('Attach to Payment')}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => openWithTarget('project')}>{lt('Attach to Project')}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )}
@@ -783,18 +784,18 @@ export function PaymentAttachments({
         <Dialog open={isDialogOpen} onOpenChange={(open) => { setIsDialogOpen(open); onOpenChange?.(open); }}>
         <DialogContent className="!w-[95vw] !max-w-[95vw] max-h-[80vh] overflow-hidden">
           <DialogHeader>
-            <DialogTitle>Attachments for {paymentId}</DialogTitle>
+            <DialogTitle>{lt('Attachments for')}{' '}{paymentId}</DialogTitle>
             <DialogDescription>
-              View and manage documents linked directly to this payment and to its project
+              {lt('View and manage documents linked directly to this payment and to its project')}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 overflow-x-auto overflow-y-auto max-h-[calc(80vh-120px)]">{/* Attachments List */}
             {loading ? (
-              <div className="text-sm text-muted-foreground py-8 text-center">Loading...</div>
+              <div className="text-sm text-muted-foreground py-8 text-center">{lt('Loading...')}</div>
             ) : attachments.length === 0 ? (
               <div className="text-sm text-muted-foreground py-8 text-center">
-                No attachments yet. Click "Add Attachment" to upload a document.
+                {lt('No attachments yet. Click "Add Attachment" to upload a document.')}
               </div>
             ) : (
               <div className="space-y-4 min-w-[900px]">
@@ -811,7 +812,7 @@ export function PaymentAttachments({
                 className="w-full"
               >
                 <Plus className="h-4 w-4 mr-2" />
-                Add Attachment
+                {lt('Add Attachment')}
               </Button>
             )}
 
@@ -820,7 +821,7 @@ export function PaymentAttachments({
               <div className="border rounded-lg p-4 space-y-4 bg-accent/20">
                 <div className="flex items-center justify-between">
                   <Label className="text-sm font-medium">
-                    {editingAttachment ? 'Edit Attachment' : 'New Attachment'}
+                    {editingAttachment ? lt('Edit Attachment') : lt('New Attachment')}
                   </Label>
                   <Button
                     variant="ghost"
@@ -837,7 +838,7 @@ export function PaymentAttachments({
                   {!editingAttachment && (
                     <div className="space-y-2">
                       <Label htmlFor="file-upload" className="text-sm">
-                        File <span className="text-destructive">*</span>
+                        {lt('File')}{' '}<span className="text-destructive">*</span>
                       </Label>
                       <div
                         className={`rounded-lg border border-dashed p-6 text-center transition-colors ${isDraggingFile ? 'border-primary bg-primary/5' : 'border-border bg-background'} ${uploading ? 'opacity-60' : 'cursor-pointer hover:border-primary/60 hover:bg-accent/30'}`}
@@ -856,10 +857,10 @@ export function PaymentAttachments({
                       >
                         <Upload className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
                         <div className="text-sm font-medium">
-                          Drag and drop a file here, or click to choose from a folder
+                          {lt('Drag and drop a file here, or click to choose from a folder')}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
-                          One file per attachment
+                          {lt('One file per attachment')}
                         </div>
                         <Input
                           ref={fileInputRef}
@@ -887,12 +888,12 @@ export function PaymentAttachments({
                               {isScanning ? (
                                 <>
                                   <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                                  Scanning...
+                                  {lt('Scanning...')}
                                 </>
                               ) : (
                                 <>
                                   <ScanSearch className="h-3 w-3" />
-                                  Scan
+                                  {lt('Scan')}
                                 </>
                               )}
                             </Button>
@@ -900,12 +901,12 @@ export function PaymentAttachments({
                           {ocrFilled && (
                             <div className="flex items-center gap-1 text-xs text-green-600">
                               <CheckCircle2 className="h-3 w-3" />
-                              Fields auto-filled from document — review and adjust if needed
+                              {lt('Fields auto-filled from document — review and adjust if needed')}
                             </div>
                           )}
                           {innMismatch && extractedInn && (
                             <div className="flex items-center gap-1 text-xs text-amber-600 font-medium">
-                              ⚠️ Issuer ID ({extractedInn}) does not match counteragent ID ({counteragentInn ?? '—'}). Please verify.
+                              {lt('⚠️ Issuer ID (')}{extractedInn}{lt(') does not match counteragent ID (')}{counteragentInn ?? '—'}{lt('). Please verify.')}
                             </div>
                           )}
                         </div>
@@ -916,7 +917,7 @@ export function PaymentAttachments({
                   {/* Show current file name when editing */}
                   {editingAttachment && (
                     <div className="space-y-2">
-                      <Label className="text-sm">File</Label>
+                      <Label className="text-sm">{lt('File')}</Label>
                       <div className="text-sm text-muted-foreground p-2 border rounded bg-muted/30">
                         {editingAttachment.fileName}
                       </div>
@@ -927,7 +928,7 @@ export function PaymentAttachments({
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label htmlFor="document-type" className="text-sm">
-                        Document Type <span className="text-destructive">*</span>
+                        {lt('Document Type')}{' '}<span className="text-destructive">*</span>
                       </Label>
                       <Select 
                         value={selectedDocumentType} 
@@ -935,7 +936,7 @@ export function PaymentAttachments({
                         disabled={uploading}
                       >
                         <SelectTrigger id="document-type">
-                          <SelectValue placeholder="Select type" />
+                          <SelectValue placeholder={lt('Select type')} />
                         </SelectTrigger>
                         <SelectContent>
                           {documentTypes.map((type) => (
@@ -949,7 +950,7 @@ export function PaymentAttachments({
                     
                     <div className="space-y-2">
                       <Label htmlFor="document-date" className="text-sm">
-                        Document Date{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireDate && <span className="text-destructive"> *</span>}
+                        {lt('Document Date')}{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireDate && <span className="text-destructive"> *</span>}
                       </Label>
                       <div className="flex gap-2">
                         <Input
@@ -972,7 +973,7 @@ export function PaymentAttachments({
                           onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setDocumentDate(`${d}.${m}.${y}`); } }}
                           disabled={uploading}
                           className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                          title="Pick date from calendar"
+                          title={lt('Pick date from calendar')}
                         />
                       </div>
                     </div>
@@ -981,7 +982,7 @@ export function PaymentAttachments({
                   {/* Attach to: Payment or Project */}
                   {!editingAttachment && (
                     <div className="space-y-2">
-                      <Label className="text-sm">Attach to</Label>
+                      <Label className="text-sm">{lt('Attach to')}</Label>
                       <Select
                         value={attachTarget}
                         onValueChange={(v) => {
@@ -993,8 +994,8 @@ export function PaymentAttachments({
                       >
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="payment">Payment</SelectItem>
-                          <SelectItem value="project">Project</SelectItem>
+                          <SelectItem value="payment">{lt('Payment')}</SelectItem>
+                          <SelectItem value="project">{lt('Project')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1004,7 +1005,7 @@ export function PaymentAttachments({
                   {!editingAttachment && (paymentProjectUuid || attachTarget === 'project' || documentTypes.find(d => d.uuid === selectedDocumentType)?.requireProject) && (
                     <div className="space-y-2">
                       <Label htmlFor="document-project" className="text-sm">
-                        Project {(attachTarget === 'project' || documentTypes.find(d => d.uuid === selectedDocumentType)?.requireProject) && <span className="text-destructive">*</span>}
+                        {lt('Project')}{' '}{(attachTarget === 'project' || documentTypes.find(d => d.uuid === selectedDocumentType)?.requireProject) && <span className="text-destructive">*</span>}
                       </Label>
                       {paymentProjectUuid ? (
                         /* Read-only: project is locked from payment */
@@ -1013,7 +1014,7 @@ export function PaymentAttachments({
                         </div>
                       ) : (
                         <Select value={selectedProject} onValueChange={setSelectedProject} disabled={uploading}>
-                          <SelectTrigger id="document-project"><SelectValue placeholder="Select project" /></SelectTrigger>
+                          <SelectTrigger id="document-project"><SelectValue placeholder={lt('Select project')} /></SelectTrigger>
                           <SelectContent>
                             {projects.map((p) => (
                               <SelectItem key={p.project_uuid} value={p.project_uuid}>{p.name}</SelectItem>
@@ -1026,11 +1027,11 @@ export function PaymentAttachments({
                   
                   {/* Document Number */}
                   <div className="space-y-2">
-                    <Label htmlFor="document-no" className="text-sm">Document Number{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireDocumentNo && <span className="text-destructive"> *</span>}</Label>
+                    <Label htmlFor="document-no" className="text-sm">{lt('Document Number')}{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireDocumentNo && <span className="text-destructive"> *</span>}</Label>
                     <Input
                       id="document-no"
                       type="text"
-                      placeholder="e.g., INV-2024-001"
+                      placeholder={lt('e.g., INV-2024-001')}
                       value={documentNo}
                       onChange={(e) => setDocumentNo(e.target.value)}
                       disabled={uploading}
@@ -1040,7 +1041,7 @@ export function PaymentAttachments({
                   {/* Value and Currency */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label htmlFor="document-value" className="text-sm">Value{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireValue && <span className="text-destructive"> *</span>}</Label>
+                      <Label htmlFor="document-value" className="text-sm">{lt('Value')}{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireValue && <span className="text-destructive"> *</span>}</Label>
                       <Input
                         id="document-value"
                         type="number"
@@ -1054,8 +1055,8 @@ export function PaymentAttachments({
                     
                     <div className="space-y-2">
                       <Label htmlFor="document-currency" className="text-sm">
-                        Currency{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireCurrency && <span className="text-destructive"> *</span>}
-                        {paymentCurrencyCode && <span className="ml-1 text-xs text-muted-foreground">(payment: {paymentCurrencyCode})</span>}
+                        {lt('Currency')}{documentTypes.find(d => d.uuid === selectedDocumentType)?.requireCurrency && <span className="text-destructive"> *</span>}
+                        {paymentCurrencyCode && <span className="ml-1 text-xs text-muted-foreground">{lt('(payment:')}{' '}{paymentCurrencyCode})</span>}
                       </Label>
                       <Select 
                         value={documentCurrency} 
@@ -1063,7 +1064,7 @@ export function PaymentAttachments({
                         disabled={uploading || !!paymentCurrencyCode}
                       >
                         <SelectTrigger id="document-currency">
-                          <SelectValue placeholder="Select currency" />
+                          <SelectValue placeholder={lt('Select currency')} />
                         </SelectTrigger>
                         <SelectContent>
                           {currencies.map((currency) => (
@@ -1088,8 +1089,8 @@ export function PaymentAttachments({
                   >
                     <Upload className="h-4 w-4 mr-2" />
                     {uploading 
-                      ? (editingAttachment ? 'Updating...' : 'Uploading...') 
-                      : (editingAttachment ? 'Update Attachment' : 'Upload Attachment')
+                      ? (editingAttachment ? lt('Updating...') : lt('Uploading...')) 
+                      : (editingAttachment ? lt('Update Attachment') : lt('Upload Attachment'))
                     }
                   </Button>
                 </div>
@@ -1105,15 +1106,14 @@ export function PaymentAttachments({
         <Dialog open={ledgerDialogOpen} onOpenChange={(open) => { if (!open && !creatingLedger) setLedgerDialogOpen(false); }}>
           <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Create Ledger Entry</DialogTitle>
+              <DialogTitle>{lt('Create Ledger Entry')}</DialogTitle>
               <DialogDescription>
-                Attachment uploaded with value <strong>{pendingLedgerAccrual.toLocaleString()} {paymentCurrencyCode || ''}</strong>.
-                A ledger entry will be created with this accrual. Specify the order amount.
+                {lt('Attachment uploaded with value')}{' '}<strong>{pendingLedgerAccrual.toLocaleString()} {paymentCurrencyCode || ''}</strong>{lt('. A ledger entry will be created with this accrual. Specify the order amount.')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 pt-2">
               <div className="space-y-2">
-                <Label htmlFor="ledger-order">Order Amount</Label>
+                <Label htmlFor="ledger-order">{lt('Order Amount')}</Label>
                 <Input
                   id="ledger-order"
                   type="number"
@@ -1131,14 +1131,14 @@ export function PaymentAttachments({
                   onClick={() => setLedgerDialogOpen(false)}
                   disabled={creatingLedger}
                 >
-                  Skip
+                  {lt('Skip')}
                 </Button>
                 <Button
                   size="sm"
                   onClick={() => handleCreateLedger(ledgerOrderInput ? parseFloat(ledgerOrderInput) : pendingLedgerAccrual)}
                   disabled={creatingLedger}
                 >
-                  {creatingLedger ? 'Creating...' : 'Create Entry'}
+                  {creatingLedger ? lt('Creating...') : lt('Create Entry')}
                 </Button>
               </div>
             </div>

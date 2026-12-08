@@ -3,6 +3,7 @@
 
 import CountriesTableFigma from "./CountriesTableFigma";
 import { useEffect, useState } from "react";
+import { lt } from '@/lib/i18n/client';
 
 export default function CountriesPage() {
   const [rows, setRows] = useState([]);
@@ -27,7 +28,7 @@ export default function CountriesPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-gray-500">Loading countries...</div>
+        <div className="text-gray-500">{lt('Loading countries...')}</div>
       </div>
     );
   }

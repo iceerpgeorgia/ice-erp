@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useT } from '@/lib/i18n/client';
+import { useT, lt } from '@/lib/i18n/client';
 import { appAlert } from '@/components/app-dialogs';
 
 type Row = { key: string; term: boolean; ka: string; en: string; kaOverride: string | null; enOverride: string | null };
@@ -135,7 +135,7 @@ export default function GlossaryPage() {
               <tr key={r.key} className="border-t align-top">
                 <td className="break-all px-3 py-2 font-mono text-xs text-muted-foreground">
                   {r.key}
-                  {r.term && <span className="ml-1 rounded bg-blue-100 px-1 text-[10px] text-blue-800">term</span>}
+                  {r.term && <span className="ml-1 rounded bg-blue-100 px-1 text-[10px] text-blue-800">{lt('term')}</span>}
                 </td>
                 <td className="px-3 py-2">
                   <Cell row={r} locale="ka" canEdit={canEdit} onSaved={(text) => update(r.key, 'ka', text)} />

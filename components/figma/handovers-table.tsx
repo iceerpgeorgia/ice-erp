@@ -48,7 +48,7 @@ import { HandoverJobDistributionsGrid, type HandoverJobDistributionsGridHandle }
 import { ErrorBoundary } from './error-boundary';
 import { exportMultiSheetsToXlsx, exportRowsToXlsx } from '@/lib/export-xlsx';
 import { toGenitiveCase } from '@/lib/georgian-genitive';
-import { ColumnName, useT, T } from '@/lib/i18n/client';
+import { ColumnName, useT, T, lt, plS } from '@/lib/i18n/client';
 import type { ActFieldKey } from '@/lib/handovers/act-fields';
 
 type ColumnKey = keyof HandoverJob;
@@ -846,7 +846,7 @@ export function HandoversTable() {
         const hasMissing = Boolean(status?.hasMissingEmissions);
         const count = Number(status?.missingEmissionCount || 0);
         const baseLabel = `${p.projectIndex} — ${p.projectName}`;
-        const warningLabel = hasMissing ? ` [${count} cert date${count === 1 ? '' : 's'} pending emit]` : '';
+        const warningLabel = hasMissing ? ` [${count} cert date${count === 1 ? '' : plS()} pending emit]` : '';
 
         return {
           value: p.projectUuid,
@@ -989,7 +989,7 @@ export function HandoversTable() {
           </Badge>
         );
       case 'floors':
-        return <span>{job.floors == null ? '—' : `${job.floors} Floors`}</span>;
+        return <span>{job.floors == null ? '—' : lt('{v0} Floors', { v0: job.floors })}</span>;
       case 'weight':
         return <span>{job.weight == null ? '—' : `${job.weight} kg`}</span>;
       case 'sellingPrice':
@@ -1238,7 +1238,7 @@ export function HandoversTable() {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         console.error('[Template Export] API error:', errorData);
-        alert(`Export failed: ${errorData.error || 'Unknown error'}`);
+        alert(lt('Export failed: {v0}', { v0: errorData.error || 'Unknown error' }));
         return;
       }
 
@@ -1256,7 +1256,7 @@ export function HandoversTable() {
       console.log('[Template Export] Downloaded:', fileName);
     } catch (error) {
       console.error('[Template Export] Error:', error);
-      alert('Export failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      alert(lt('Export failed: ') + (error instanceof Error ? error.message : lt('Unknown error')));
     }
   }, [selectedProjectUuid, selectedProject]);
 
@@ -1356,7 +1356,7 @@ export function HandoversTable() {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        alert(`Attachment archive download failed: ${err?.error || response.statusText}`);
+        alert(lt('Attachment archive download failed: {v0}', { v0: err?.error || response.statusText }));
         return;
       }
 
@@ -1375,7 +1375,7 @@ export function HandoversTable() {
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error('[Handovers] Failed to download Doc. No attachments ZIP:', error);
-      alert('Attachment archive download failed. Please try again.');
+      alert(lt('Attachment archive download failed. Please try again.'));
     } finally {
       setDownloadingDocAttachments(false);
     }
@@ -1386,7 +1386,7 @@ export function HandoversTable() {
 
     const selectedJobs = sortedJobs.filter((job) => selectedJobUuids.has(job.jobUuid));
     if (selectedJobs.length === 0) {
-      alert('Select at least one job row using the checkbox column before emitting handover.');
+      alert(lt('Select at least one job row using the checkbox column before emitting handover.'));
       return;
     }
 
@@ -1399,7 +1399,7 @@ export function HandoversTable() {
     ).sort((a, b) => a.localeCompare(b));
 
     if (selectedDates.length === 0) {
-      alert('Selected job(s) have no Cert. Date. Please select rows with non-empty Cert. Date.');
+      alert(lt('Selected job(s) have no Cert. Date. Please select rows with non-empty Cert. Date.'));
       return;
     }
 
@@ -1407,8 +1407,8 @@ export function HandoversTable() {
 
     const confirmed = window.confirm(
       selectedDates.length > 1
-        ? `Emit handover for ${selectedJobs.length} selected jobs across ${selectedDates.length} cert dates? This will lock non-emitted distributions for those selected jobs/dates.`
-        : `Emit handover for ${selectedJobs.length} selected jobs on cert date ${selectedDates[0]}? This will lock non-emitted distributions for those selected jobs/dates.`,
+        ? lt('Emit handover for {v0} selected jobs across {v1} cert dates? This will lock non-emitted distributions for those selected jobs/dates.', { v0: selectedJobs.length, v1: selectedDates.length })
+        : lt('Emit handover for {v0} selected jobs on cert date {v1}? This will lock non-emitted distributions for those selected jobs/dates.', { v0: selectedJobs.length, v1: selectedDates[0] }),
     );
     if (!confirmed) return;
 
@@ -1428,22 +1428,22 @@ export function HandoversTable() {
 
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        alert(`Emit failed: ${payload?.error || response.statusText}`);
+        alert(lt('Emit failed: {v0}', { v0: payload?.error || response.statusText }));
         return;
       }
 
       const emittedCount = Number(payload?.emitted_count ?? 0);
       alert(
         selectedDates.length > 1
-          ? `Handover emitted successfully for ${selectedJobs.length} jobs across ${selectedDates.length} dates. Locked distributions: ${emittedCount}.`
-          : `Handover emitted successfully for ${selectedJobs.length} jobs on ${selectedDates[0]}. Locked distributions: ${emittedCount}.`,
+          ? lt('Handover emitted successfully for {v0} jobs across {v1} dates. Locked distributions: {v2}.', { v0: selectedJobs.length, v1: selectedDates.length, v2: emittedCount })
+          : lt('Handover emitted successfully for {v0} jobs on {v1}. Locked distributions: {v2}.', { v0: selectedJobs.length, v1: selectedDates[0], v2: emittedCount }),
       );
 
       await fetchJobs(selectedProjectUuid, selectedProject?.currencyCode ?? null);
       setSelectedJobUuids(new Set());
     } catch (error) {
       console.error('[Handovers] Failed to emit handover:', error);
-      alert('Emit failed. Please try again.');
+      alert(lt('Emit failed. Please try again.'));
     } finally {
       setEmittingHandover(false);
     }
@@ -1496,7 +1496,7 @@ export function HandoversTable() {
   const handleOpenPrintExportDialog = useCallback(() => {
     if (!selectedProjectUuid) return;
     if (printDateOptions.length === 0) {
-      alert('No certificate dates found in current jobs list.');
+      alert(lt('No certificate dates found in current jobs list.'));
       return;
     }
     const first = printDateOptions[0].value;
@@ -1549,7 +1549,7 @@ export function HandoversTable() {
           });
           return;
         }
-        alert(`Printable form download failed: ${err?.error || response.statusText}`);
+        alert(lt('Printable form download failed: {v0}', { v0: err?.error || response.statusText }));
         return;
       }
 
@@ -1576,7 +1576,7 @@ export function HandoversTable() {
       setIsPrintExportDialogOpen(false);
     } catch (error) {
       console.error('[Handovers] Failed to download printable form:', error);
-      alert('Printable form download failed. Please try again.');
+      alert(lt('Printable form download failed. Please try again.'));
     } finally {
       setDownloadingPrintableFormat(null);
     }
@@ -1650,8 +1650,8 @@ export function HandoversTable() {
                 }
               }}
               placeholder={loadingProjects ? t('handovers.loadingProjects') : t('handovers.selectProject')}
-              searchPlaceholder="Search projects…"
-              emptyText="No project found."
+              searchPlaceholder={lt('Search projects…')}
+              emptyText={lt('No project found.')}
             />
           </div>
           {selectedProjectUuid && (
@@ -1696,7 +1696,7 @@ export function HandoversTable() {
               </PopoverTrigger>
               <PopoverContent className="w-52">
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Toggle Columns</h4>
+                  <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                   {columns.map(col => (
                     <div key={col.key} className="flex items-center space-x-2">
                       <Checkbox
@@ -1718,7 +1718,7 @@ export function HandoversTable() {
               size="sm"
               onClick={() => fetchJobs(selectedProjectUuid, selectedProject?.currencyCode ?? null)}
               disabled={loadingJobs}
-              title="Refresh jobs"
+              title={lt('Refresh jobs')}
             >
               <RefreshCw className={`h-4 w-4 ${loadingJobs ? 'animate-spin' : ''}`} />
             </Button>
@@ -1732,8 +1732,8 @@ export function HandoversTable() {
                 !selectedProjectUuid
                   ? t('handovers.selectProjectFirst')
                   : selectedJobUuids.size === 0
-                  ? 'Select job checkbox(es) first'
-                  : 'Lock non-emitted distributions for selected jobs/cert dates'
+                  ? lt('Select job checkbox(es) first')
+                  : lt('Lock non-emitted distributions for selected jobs/cert dates')
               }
             >
               {emittingHandover ? t('handovers.emitting') : t('handovers.emit')}
@@ -1748,7 +1748,7 @@ export function HandoversTable() {
               variant="default"
               size="sm"
               onClick={handleGlobalExport}
-              title={!isTableFullyLoaded || sortedJobs.length === 0 ? "Loading all tables including rates..." : "Export all 3 grids (Jobs, Income Payments, Distributions) to separate sheets in one XLSX file"}
+              title={!isTableFullyLoaded || sortedJobs.length === 0 ? lt('Loading all tables including rates...') : lt('Export all 3 grids (Jobs, Income Payments, Distributions) to separate sheets in one XLSX file')}
               disabled={!isTableFullyLoaded || sortedJobs.length === 0}
               className="font-semibold"
             >
@@ -1762,7 +1762,7 @@ export function HandoversTable() {
                 <Button
                   variant="outline"
                   size="sm"
-                  title="Export individual grids"
+                  title={lt('Export individual grids')}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   {t('handovers.moreExports')}
@@ -1774,7 +1774,7 @@ export function HandoversTable() {
                     variant="ghost"
                     size="sm"
                     onClick={handleTemplateExport}
-                    title="Export using Handover template with formulas and formatting (Handover sheet + Placeholders + Jobs + Income Payments + Job Distributions)"
+                    title={lt('Export using Handover template with formulas and formatting (Handover sheet + Placeholders + Jobs + Income Payments + Job Distributions)')}
                     disabled={!selectedProjectUuid || sortedJobs.length === 0}
                     className="w-full justify-start"
                   >
@@ -1786,7 +1786,7 @@ export function HandoversTable() {
                     variant="ghost"
                     size="sm"
                     onClick={handleOpenPrintExportDialog}
-                    title="Choose certificate date and download printable form in DOCX or PDF"
+                    title={lt('Choose certificate date and download printable form in DOCX or PDF')}
                     disabled={!selectedProjectUuid}
                     className="w-full justify-start"
                   >
@@ -1798,7 +1798,7 @@ export function HandoversTable() {
                     variant="ghost"
                     size="sm"
                     onClick={handleOpenPrintPreview}
-                    title="Open app-side print preview"
+                    title={lt('Open app-side print preview')}
                     disabled={!selectedProjectUuid}
                     className="w-full justify-start"
                   >
@@ -1810,7 +1810,7 @@ export function HandoversTable() {
                     variant="ghost"
                     size="sm"
                     onClick={handleDownloadDocAttachmentsZip}
-                    title="Download all attachments referenced by Jobs Doc. No in one ZIP"
+                    title={lt('Download all attachments referenced by Jobs Doc. No in one ZIP')}
                     disabled={!selectedProjectUuid || sortedJobs.length === 0 || downloadingDocAttachments}
                     className="w-full justify-start"
                   >
@@ -1824,7 +1824,7 @@ export function HandoversTable() {
                     variant="ghost"
                     size="sm"
                     onClick={handleExportJobsTable}
-                    title="Export Jobs table to XLSX"
+                    title={lt('Export Jobs table to XLSX')}
                     disabled={sortedJobs.length === 0}
                     className="w-full justify-start"
                   >
@@ -1836,7 +1836,7 @@ export function HandoversTable() {
                     variant="ghost"
                     size="sm"
                     onClick={handleExportIncomePaymentsTable}
-                    title="Export Income Payments table to XLSX"
+                    title={lt('Export Income Payments table to XLSX')}
                     disabled={!selectedProjectUuid}
                     className="w-full justify-start"
                   >
@@ -1848,7 +1848,7 @@ export function HandoversTable() {
                     variant="ghost"
                     size="sm"
                     onClick={handleExportJobDistributionsTable}
-                    title="Export Job Distributions table to XLSX"
+                    title={lt('Export Job Distributions table to XLSX')}
                     disabled={!selectedProjectUuid}
                     className="w-full justify-start"
                   >
@@ -1861,8 +1861,8 @@ export function HandoversTable() {
 
             <span className="text-sm text-muted-foreground ml-auto">
               {loadingJobs
-                ? 'Loading…'
-                : `${sortedJobs.length} job${sortedJobs.length !== 1 ? 's' : ''}`}
+                ? lt('Loading…')
+                : lt('{v0} job{v1}', { v0: sortedJobs.length, v1: sortedJobs.length !== 1 ? plS() : '' })}
             </span>
           </div>
 
@@ -1892,7 +1892,7 @@ export function HandoversTable() {
                             return next;
                           });
                         }}
-                        aria-label="Select all emittable jobs on this page"
+                        aria-label={lt('Select all emittable jobs on this page')}
                       />
                     </TableHead>
                     {visibleColumns.map(column => (
@@ -2000,7 +2000,7 @@ export function HandoversTable() {
                         colSpan={visibleColumns.length + 2}
                         className="text-center py-8 text-muted-foreground"
                       >
-                        Loading jobs…
+                        {lt('Loading jobs…')}
                       </TableCell>
                     </TableRow>
                   ) : paginatedJobs.length === 0 ? (
@@ -2010,8 +2010,8 @@ export function HandoversTable() {
                         className="text-center py-8 text-muted-foreground"
                       >
                         {sortedJobs.length === 0 && !searchTerm && activeFilterCount === 0
-                          ? 'No jobs found for this project.'
-                          : 'No jobs match the current filters.'}
+                          ? lt('No jobs found for this project.')
+                          : lt('No jobs match the current filters.')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -2038,7 +2038,7 @@ export function HandoversTable() {
                                   return next;
                                 });
                               }}
-                              aria-label={`Select job ${job.jobName}`}
+                              aria-label={lt('Select job {v0}', { v0: job.jobName })}
                             />
                           </TableCell>
                           {visibleColumns.map(col => (
@@ -2073,7 +2073,7 @@ export function HandoversTable() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                title="Edit job"
+                                title={lt('Edit job')}
                                 onClick={() => openEditDialog(job)}
                                 disabled={!job.id}
                               >
@@ -2125,7 +2125,7 @@ export function HandoversTable() {
                               >
                                 {col.key === 'jobName' ? (
                                   <span className="text-muted-foreground">
-                                    Total ({sortedJobs.length})
+                                    {lt('Total (')}{sortedJobs.length})
                                   </span>
                                 ) : col.key === 'floors' ? (
                                   <span>{totalFloors.toLocaleString()}</span>
@@ -2162,7 +2162,7 @@ export function HandoversTable() {
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">
                 {(currentPage - 1) * pageSize + 1}–
-                {Math.min(currentPage * pageSize, sortedJobs.length)} of {sortedJobs.length}
+                {Math.min(currentPage * pageSize, sortedJobs.length)}{' '}{lt('of')}{' '}{sortedJobs.length}
               </span>
               <div className="flex gap-2">
                 <Button
@@ -2171,10 +2171,10 @@ export function HandoversTable() {
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
                 >
-                  Previous
+                  {lt('Previous')}
                 </Button>
                 <span className="flex items-center px-2">
-                  Page {currentPage} of {totalPages}
+                  {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
                 </span>
                 <Button
                   variant="outline"
@@ -2182,7 +2182,7 @@ export function HandoversTable() {
                   onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                   disabled={currentPage === totalPages}
                 >
-                  Next
+                  {lt('Next')}
                 </Button>
               </div>
             </div>
@@ -2194,13 +2194,13 @@ export function HandoversTable() {
       {selectedProjectUuid && (
         <ErrorBoundary fallback={(error, retry) => (
           <div className="rounded-lg border border-red-200 bg-red-50 p-6">
-            <h3 className="text-lg font-semibold text-red-900 mb-2">Failed to load income payments</h3>
+            <h3 className="text-lg font-semibold text-red-900 mb-2">{lt('Failed to load income payments')}</h3>
             <p className="text-sm text-red-800 mb-4 font-mono break-all">{error.message}</p>
             <button
               onClick={retry}
               className="px-3 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700"
             >
-              Retry
+              {lt('Retry')}
             </button>
           </div>
         )}>
@@ -2219,13 +2219,13 @@ export function HandoversTable() {
         <div className="mt-6">
           <ErrorBoundary fallback={(error, retry) => (
             <div className="rounded-lg border border-red-200 bg-red-50 p-6">
-              <h3 className="text-lg font-semibold text-red-900 mb-2">Failed to load job distributions</h3>
+              <h3 className="text-lg font-semibold text-red-900 mb-2">{lt('Failed to load job distributions')}</h3>
               <p className="text-sm text-red-800 mb-4 font-mono break-all">{error.message}</p>
               <button
                 onClick={retry}
                 className="px-3 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700"
               >
-                Retry
+                {lt('Retry')}
               </button>
             </div>
           )}>
@@ -2307,18 +2307,18 @@ export function HandoversTable() {
           ) : (
           <>
           <DialogHeader>
-            <DialogTitle>Download Printable Form</DialogTitle>
+            <DialogTitle>{lt('Download Printable Form')}</DialogTitle>
             <DialogDescription>
-              Select one or multiple Cert. Dates. Multiple selected dates are bundled into a ZIP file.
+              {lt('Select one or multiple Cert. Dates. Multiple selected dates are bundled into a ZIP file.')}
             </DialogDescription>
           </DialogHeader>
 
           {printDateOptions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No certificate dates available for this project.</p>
+            <p className="text-sm text-muted-foreground">{lt('No certificate dates available for this project.')}</p>
           ) : (
             <div className="max-h-[300px] overflow-y-auto pr-1">
               <div className="mb-3 flex items-center justify-between rounded-md border p-2 text-xs">
-                <span className="text-muted-foreground">Selected dates: {selectedPrintCertDates.size}</span>
+                <span className="text-muted-foreground">{lt('Selected dates:')}{' '}{selectedPrintCertDates.size}</span>
                 <div className="flex gap-2">
                   <Button
                     type="button"
@@ -2327,7 +2327,7 @@ export function HandoversTable() {
                     onClick={() => setSelectedPrintCertDates(new Set(printDateOptions.map((option) => option.value)))}
                     disabled={!!downloadingPrintableFormat}
                   >
-                    Select All
+                    {lt('Select All')}
                   </Button>
                   <Button
                     type="button"
@@ -2336,7 +2336,7 @@ export function HandoversTable() {
                     onClick={() => setSelectedPrintCertDates(new Set())}
                     disabled={!!downloadingPrintableFormat}
                   >
-                    Clear
+                    {lt('Clear')}
                   </Button>
                 </div>
               </div>
@@ -2366,7 +2366,7 @@ export function HandoversTable() {
                     <div className="space-y-1">
                       <div className="text-sm font-medium">{formatDateLabel(option.value)}</div>
                       <div className="text-xs text-muted-foreground">
-                        {option.jobCount} jobs • Nominal {formatMoney(option.nominal)} • GEL {option.gelCount > 0 ? formatMoney(option.gel) : '-'}
+                        {option.jobCount}{' '}{lt('jobs • Nominal')}{' '}{formatMoney(option.nominal)} • GEL {option.gelCount > 0 ? formatMoney(option.gel) : '-'}
                       </div>
                     </div>
                   </label>
@@ -2376,7 +2376,7 @@ export function HandoversTable() {
           )}
 
           <DialogFooter className="sm:justify-between">
-            <p className="text-xs text-muted-foreground">No browser print header/footer marks are added to these downloads.</p>
+            <p className="text-xs text-muted-foreground">{lt('No browser print header/footer marks are added to these downloads.')}</p>
             <div className="flex gap-2">
               <Button
                 type="button"
@@ -2385,10 +2385,10 @@ export function HandoversTable() {
                 onClick={() => handleDownloadPrintableForm('docx')}
               >
                 {downloadingPrintableFormat === 'docx'
-                  ? 'Preparing DOCX...'
+                  ? lt('Preparing DOCX...')
                   : selectedPrintCertDates.size > 1
-                    ? 'Download DOCX ZIP'
-                    : 'Download DOCX'}
+                    ? lt('Download DOCX ZIP')
+                    : lt('Download DOCX')}
               </Button>
               <Button
                 type="button"
@@ -2396,10 +2396,10 @@ export function HandoversTable() {
                 onClick={() => handleDownloadPrintableForm('pdf')}
               >
                 {downloadingPrintableFormat === 'pdf'
-                  ? 'Preparing PDF...'
+                  ? lt('Preparing PDF...')
                   : selectedPrintCertDates.size > 1
-                    ? 'Download PDF ZIP'
-                    : 'Download PDF'}
+                    ? lt('Download PDF ZIP')
+                    : lt('Download PDF')}
               </Button>
             </div>
           </DialogFooter>
@@ -2417,9 +2417,9 @@ export function HandoversTable() {
       >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit Job</DialogTitle>
+            <DialogTitle>{lt('Edit Job')}</DialogTitle>
             <DialogDescription>
-              Update job information for {editingJob?.jobName}
+              {lt('Update job information for')}{' '}{editingJob?.jobName}
             </DialogDescription>
           </DialogHeader>
           <JobForm

@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { lt } from '@/lib/i18n/client';
 
 interface Template {
   uuid: string;
@@ -205,23 +206,22 @@ export default function TemplatesPage() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold">Templates Management</h1>
+        <h1 className="text-3xl font-bold">{lt('Templates Management')}</h1>
         <p className="text-gray-600 mt-2">
-          Upload and manage templates for different operations. Each operation must have exactly
-          one active template.
+          {lt('Upload and manage templates for different operations. Each operation must have exactly one active template.')}
         </p>
       </div>
 
       {/* Upload Form */}
       <div className="bg-white border rounded-lg p-6">
-        <h2 className="text-xl font-semibold mb-4">Upload New Template</h2>
+        <h2 className="text-xl font-semibold mb-4">{lt('Upload New Template')}</h2>
         <form onSubmit={handleUpload} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-2">Operation Type *</label>
+              <label className="block text-sm font-medium mb-2">{lt('Operation Type *')}</label>
               <Select value={selectedOperation} onValueChange={setSelectedOperation}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select operation" />
+                  <SelectValue placeholder={lt('Select operation')} />
                 </SelectTrigger>
                 <SelectContent>
                   {OPERATIONS.map(op => (
@@ -234,7 +234,7 @@ export default function TemplatesPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Template File *</label>
+              <label className="block text-sm font-medium mb-2">{lt('Template File *')}</label>
               <Input
                 type="file"
                 accept=".xlsx"
@@ -251,7 +251,7 @@ export default function TemplatesPage() {
                   onChange={e => setShouldActivate(e.target.checked)}
                   disabled={uploading}
                 />
-                <span className="text-sm">Set as active</span>
+                <span className="text-sm">{lt('Set as active')}</span>
               </label>
             </div>
           </div>
@@ -269,14 +269,14 @@ export default function TemplatesPage() {
           )}
 
           <Button type="submit" disabled={uploading || !selectedFile}>
-            {uploading ? 'Uploading...' : 'Upload Template'}
+            {uploading ? lt('Uploading...') : lt('Upload Template')}
           </Button>
         </form>
       </div>
 
       {/* Templates by Operation */}
       {loading ? (
-        <div className="text-center py-8">Loading templates...</div>
+        <div className="text-center py-8">{lt('Loading templates...')}</div>
       ) : (
         <div className="space-y-6">
           {OPERATIONS.map(operation => {
@@ -287,31 +287,31 @@ export default function TemplatesPage() {
               <div key={operation} className="bg-white border rounded-lg p-6">
                 <div className="mb-4">
                   <h3 className="text-lg font-semibold capitalize">
-                    {operation} Templates
+                    {operation}{' '}{lt('Templates')}
                   </h3>
                   {active ? (
                     <p className="text-sm text-gray-600 mt-1">
-                      Active:{' '}
+                      {lt('Active:')}{' '}
                       <span className="font-medium text-green-700">{active.file_name}</span>
                     </p>
                   ) : (
                     <p className="text-sm text-red-600 mt-1">
-                      ⚠ No active template! Please upload and activate one.
+                      {lt('⚠ No active template! Please upload and activate one.')}
                     </p>
                   )}
                 </div>
 
                 {allForOperation.length === 0 ? (
-                  <p className="text-sm text-gray-500 italic">No templates uploaded yet</p>
+                  <p className="text-sm text-gray-500 italic">{lt('No templates uploaded yet')}</p>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>File Name</TableHead>
-                        <TableHead>File Size</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Uploaded</TableHead>
-                        <TableHead>Actions</TableHead>
+                        <TableHead>{lt('File Name')}</TableHead>
+                        <TableHead>{lt('File Size')}</TableHead>
+                        <TableHead>{lt('Status')}</TableHead>
+                        <TableHead>{lt('Uploaded')}</TableHead>
+                        <TableHead>{lt('Actions')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -323,11 +323,11 @@ export default function TemplatesPage() {
                           <TableCell>{formatFileSize(template.file_size_bytes)}</TableCell>
                           <TableCell>
                             {template.is_active ? (
-                              <Badge className="bg-green-100 text-green-800">Active</Badge>
+                              <Badge className="bg-green-100 text-green-800">{lt('Active')}</Badge>
                             ) : template.archived_at ? (
-                              <Badge className="bg-gray-100 text-gray-800">Archived</Badge>
+                              <Badge className="bg-gray-100 text-gray-800">{lt('Archived')}</Badge>
                             ) : (
-                              <Badge className="bg-blue-100 text-blue-800">Inactive</Badge>
+                              <Badge className="bg-blue-100 text-blue-800">{lt('Inactive')}</Badge>
                             )}
                           </TableCell>
                           <TableCell className="text-sm text-gray-600">
@@ -339,7 +339,7 @@ export default function TemplatesPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleDownload(template)}
-                                title="Download this template"
+                                title={lt('Download this template')}
                               >
                                 <Download className="h-4 w-4" />
                               </Button>
@@ -349,7 +349,7 @@ export default function TemplatesPage() {
                                   variant="outline"
                                   onClick={() => handleActivate(template.uuid)}
                                 >
-                                  Activate
+                                  {lt('Activate')}
                                 </Button>
                               )}
                               {!template.archived_at && (
@@ -359,14 +359,14 @@ export default function TemplatesPage() {
                                   onClick={() => {
                                     if (
                                       confirm(
-                                        'Are you sure you want to archive this template?'
+                                        lt('Are you sure you want to archive this template?')
                                       )
                                     ) {
                                       handleArchive(template.uuid);
                                     }
                                   }}
                                 >
-                                  Archive
+                                  {lt('Archive')}
                                 </Button>
                               )}
                             </div>

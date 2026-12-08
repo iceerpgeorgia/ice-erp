@@ -15,6 +15,7 @@ import {
 } from './ui/select';
 import { Combobox } from '@/components/ui/combobox';
 import { MultiCombobox } from '@/components/ui/multi-combobox';
+import { lt } from '@/lib/i18n/client';
 
 const SERVICE_STATE_OPTIONS = ['Active', 'Conversion', 'Others', 'Free', 'Recovery'];
 const DEPARTMENT_OPTIONS = ['Batumi', 'Tbilisi'];
@@ -244,7 +245,7 @@ export function AddProjectDialog({
 
       if (!response.ok) {
         const error = await response.json();
-        alert(`Failed to add: ${error.error || 'Unknown error'}`);
+        alert(lt('Failed to add: {v0}', { v0: error.error || 'Unknown error' }));
         return;
       }
 
@@ -253,7 +254,7 @@ export function AddProjectDialog({
       onSuccess?.();
     } catch (error) {
       console.error('Add project error:', error);
-      alert('Failed to save project.');
+      alert(lt('Failed to save project.'));
     } finally {
       setIsSaving(false);
     }
@@ -266,22 +267,22 @@ export function AddProjectDialog({
           {trigger || (
             <Button variant="outline" size="sm">
               <Plus className="h-4 w-4 mr-2" />
-              Add Project
+              {lt('Add Project')}
             </Button>
           )}
         </DialogTrigger>
       )}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add New Project</DialogTitle>
+          <DialogTitle>{lt('Add New Project')}</DialogTitle>
           <DialogDescription>
-            Enter the details for the new project. Fields marked with * are required.
+            {lt('Enter the details for the new project. Fields marked with * are required.')}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           {/* Insider */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Insider *</Label>
+            <Label className="text-right">{lt('Insider *')}</Label>
             <div className="col-span-3">
               <Combobox
                 options={insiderOptions}
@@ -291,16 +292,16 @@ export function AddProjectDialog({
                   if (formErrors.insiderUuid) setFormErrors({ ...formErrors, insiderUuid: '' });
                 }}
                 disabled={isInsiderFixed}
-                placeholder="Select insider"
-                searchPlaceholder="Search insiders..."
-                emptyText="No insider found."
+                placeholder={lt('Select insider')}
+                searchPlaceholder={lt('Search insiders...')}
+                emptyText={lt('No insider found.')}
                 triggerClassName={[
                   formErrors.insiderUuid ? 'border-red-500' : '',
                   isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : '',
                 ].filter(Boolean).join(' ')}
               />
               {isInsiderFixed && fixedInsider?.insiderName && (
-                <p className="text-xs text-muted-foreground mt-1">Fixed: {fixedInsider.insiderName}</p>
+                <p className="text-xs text-muted-foreground mt-1">{lt('Fixed:')}{' '}{fixedInsider.insiderName}</p>
               )}
               {formErrors.insiderUuid && <p className="text-xs text-red-500 mt-1">{formErrors.insiderUuid}</p>}
             </div>
@@ -308,13 +309,13 @@ export function AddProjectDialog({
 
           {/* Project Name */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Project Name *</Label>
+            <Label className="text-right">{lt('Project Name *')}</Label>
             <div className="col-span-3">
               <Input
                 value={formData.projectName}
                 onChange={(e) => { setFormData({ ...formData, projectName: e.target.value }); if (formErrors.projectName) setFormErrors({ ...formErrors, projectName: '' }); }}
                 className={formErrors.projectName ? 'border-red-500' : ''}
-                placeholder="Only English letters and numbers"
+                placeholder={lt('Only English letters and numbers')}
               />
               {formErrors.projectName && <p className="text-xs text-red-500 mt-1">{formErrors.projectName}</p>}
             </div>
@@ -322,7 +323,7 @@ export function AddProjectDialog({
 
           {/* Date */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Date *</Label>
+            <Label className="text-right">{lt('Date *')}</Label>
             <div className="col-span-3">
               <div className="flex gap-2">
                 <Input
@@ -342,7 +343,7 @@ export function AddProjectDialog({
                   type="date"
                   onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setFormData({ ...formData, date: `${d}.${m}.${y}` }); if (formErrors.date) setFormErrors({ ...formErrors, date: '' }); } }}
                   className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                  title="Pick date from calendar"
+                  title={lt('Pick date from calendar')}
                 />
               </div>
               {formErrors.date && <p className="text-xs text-red-500 mt-1">{formErrors.date}</p>}
@@ -351,7 +352,7 @@ export function AddProjectDialog({
 
           {/* Value */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Value *</Label>
+            <Label className="text-right">{lt('Value *')}</Label>
             <div className="col-span-3">
               <Input
                 type="number"
@@ -359,7 +360,7 @@ export function AddProjectDialog({
                 value={formData.value}
                 onChange={(e) => { setFormData({ ...formData, value: e.target.value }); if (formErrors.value) setFormErrors({ ...formErrors, value: '' }); }}
                 className={formErrors.value ? 'border-red-500' : ''}
-                placeholder="Must be greater than 0"
+                placeholder={lt('Must be greater than 0')}
               />
               {formErrors.value && <p className="text-xs text-red-500 mt-1">{formErrors.value}</p>}
             </div>
@@ -375,18 +376,18 @@ export function AddProjectDialog({
 
           {/* Address */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Address</Label>
+            <Label className="text-right">{lt('Address')}</Label>
             <div className="col-span-3">
-              <Input value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} placeholder="Project address" />
+              <Input value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} placeholder={lt('Project address')} />
             </div>
           </div>
 
           {/* Department */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Department</Label>
+            <Label className="text-right">{lt('Department')}</Label>
             <div className="col-span-3">
               <Select value={formData.department || undefined} onValueChange={(v) => setFormData({ ...formData, department: v })}>
-                <SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={lt('Select department')} /></SelectTrigger>
                 <SelectContent>
                   {DEPARTMENT_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                 </SelectContent>
@@ -396,10 +397,10 @@ export function AddProjectDialog({
 
           {/* Service State */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Service State</Label>
+            <Label className="text-right">{lt('Service State')}</Label>
             <div className="col-span-3">
               <Select value={formData.serviceState || undefined} onValueChange={(v) => setFormData({ ...formData, serviceState: v })}>
-                <SelectTrigger><SelectValue placeholder="Select service state" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={lt('Select service state')} /></SelectTrigger>
                 <SelectContent>
                   {SERVICE_STATE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                 </SelectContent>
@@ -409,12 +410,12 @@ export function AddProjectDialog({
 
           {/* Counteragent */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Counteragent *</Label>
+            <Label className="text-right">{lt('Counteragent *')}</Label>
             <div className="col-span-3">
               {fixedCounteragentUuid ? (
                 <>
                   <Input value={fixedCounteragentName || fixedCounteragentUuid} disabled className="bg-muted text-muted-foreground cursor-not-allowed" />
-                  <p className="text-xs text-muted-foreground mt-1">Fixed from statement context</p>
+                  <p className="text-xs text-muted-foreground mt-1">{lt('Fixed from statement context')}</p>
                 </>
               ) : (
                 <Combobox
@@ -424,9 +425,9 @@ export function AddProjectDialog({
                     setFormData({ ...formData, counteragentUuid: value });
                     if (formErrors.counteragentUuid) setFormErrors({ ...formErrors, counteragentUuid: '' });
                   }}
-                  placeholder="Select counteragent"
-                  searchPlaceholder="Search counteragents..."
-                  emptyText="No counteragent found."
+                  placeholder={lt('Select counteragent')}
+                  searchPlaceholder={lt('Search counteragents...')}
+                  emptyText={lt('No counteragent found.')}
                   triggerClassName={formErrors.counteragentUuid ? 'border-red-500' : ''}
                 />
               )}
@@ -436,7 +437,7 @@ export function AddProjectDialog({
 
           {/* Financial Code */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Financial Code *</Label>
+            <Label className="text-right">{lt('Financial Code *')}</Label>
             <div className="col-span-3">
               <Combobox
                 options={financialCodesList.map((fc) => ({ value: fc.uuid, label: fc.validation, keywords: fc.validation }))}
@@ -445,9 +446,9 @@ export function AddProjectDialog({
                   setFormData({ ...formData, financialCodeUuid: value });
                   if (formErrors.financialCodeUuid) setFormErrors({ ...formErrors, financialCodeUuid: '' });
                 }}
-                placeholder="Select financial code"
-                searchPlaceholder="Search financial codes..."
-                emptyText="No financial code found."
+                placeholder={lt('Select financial code')}
+                searchPlaceholder={lt('Search financial codes...')}
+                emptyText={lt('No financial code found.')}
                 triggerClassName={formErrors.financialCodeUuid ? 'border-red-500' : ''}
               />
               {formErrors.financialCodeUuid && <p className="text-xs text-red-500 mt-1">{formErrors.financialCodeUuid}</p>}
@@ -456,7 +457,7 @@ export function AddProjectDialog({
 
           {/* Currency */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Currency *</Label>
+            <Label className="text-right">{lt('Currency *')}</Label>
             <div className="col-span-3">
               <Combobox
                 options={currenciesList.map((c) => ({ value: c.uuid, label: c.code, keywords: c.code }))}
@@ -465,9 +466,9 @@ export function AddProjectDialog({
                   setFormData({ ...formData, currencyUuid: value });
                   if (formErrors.currencyUuid) setFormErrors({ ...formErrors, currencyUuid: '' });
                 }}
-                placeholder="Select currency"
-                searchPlaceholder="Search currencies..."
-                emptyText="No currency found."
+                placeholder={lt('Select currency')}
+                searchPlaceholder={lt('Search currencies...')}
+                emptyText={lt('No currency found.')}
                 triggerClassName={formErrors.currencyUuid ? 'border-red-500' : ''}
               />
               {formErrors.currencyUuid && <p className="text-xs text-red-500 mt-1">{formErrors.currencyUuid}</p>}
@@ -476,7 +477,7 @@ export function AddProjectDialog({
 
           {/* State */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">State *</Label>
+            <Label className="text-right">{lt('State *')}</Label>
             <div className="col-span-3">
               <Combobox
                 options={statesList.map((s) => ({ value: s.uuid, label: s.name, keywords: s.name }))}
@@ -485,9 +486,9 @@ export function AddProjectDialog({
                   setFormData({ ...formData, stateUuid: value });
                   if (formErrors.stateUuid) setFormErrors({ ...formErrors, stateUuid: '' });
                 }}
-                placeholder="Select state"
-                searchPlaceholder="Search states..."
-                emptyText="No state found."
+                placeholder={lt('Select state')}
+                searchPlaceholder={lt('Search states...')}
+                emptyText={lt('No state found.')}
                 triggerClassName={formErrors.stateUuid ? 'border-red-500' : ''}
               />
               {formErrors.stateUuid && <p className="text-xs text-red-500 mt-1">{formErrors.stateUuid}</p>}
@@ -496,22 +497,22 @@ export function AddProjectDialog({
 
           {/* Employees */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Employees</Label>
+            <Label className="text-right">{lt('Employees')}</Label>
             <div className="col-span-3">
               <MultiCombobox
                 options={employeesList.map((e) => ({ value: e.counteragentUuid, label: e.name, keywords: e.name }))}
                 value={formData.employees}
                 onValueChange={(values) => setFormData({ ...formData, employees: values })}
-                placeholder="Select employees..."
-                searchPlaceholder="Search employees..."
-                emptyText="No employee found."
+                placeholder={lt('Select employees...')}
+                searchPlaceholder={lt('Search employees...')}
+                emptyText={lt('No employee found.')}
               />
             </div>
           </div>
         </div>
         <div className="flex justify-end space-x-2">
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={isSaving}>Cancel</Button>
-          <Button onClick={handleSave} disabled={isSaving}>{isSaving ? 'Saving...' : 'Save Project'}</Button>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={isSaving}>{lt('Cancel')}</Button>
+          <Button onClick={handleSave} disabled={isSaving}>{isSaving ? lt('Saving...') : lt('Save Project')}</Button>
         </div>
       </DialogContent>
     </Dialog>

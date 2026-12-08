@@ -18,7 +18,7 @@ import { WithErrorBoundary } from '@/components/error-boundary';
 import { useComponentLogger } from '@/lib/logging/component-logger';
 import { useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useI18n } from '@/lib/i18n/client';
+import { useI18n, lt } from '@/lib/i18n/client';
 import { AppDialogs } from '@/components/app-dialogs';
 
 // Client-only: the chat uses useSession, so it must never render on the server (see AGENTS.md AppShell rules).
@@ -132,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           componentName="FloatingAIButton"
           fallback={
             <div className="fixed bottom-6 right-6 p-2 text-xs text-red-600 bg-red-50 rounded border border-red-200">
-              AI Button Error
+              {lt('AI Button Error')}
             </div>
           }
         >

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { lt } from '@/lib/i18n/client';
 
 interface AnalyticsData {
   summary: {
@@ -97,7 +98,7 @@ export default function AnalyticsPage() {
   if (status === 'loading' || isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-lg">Loading analytics...</div>
+        <div className="text-lg">{lt('Loading analytics...')}</div>
       </div>
     );
   }
@@ -105,7 +106,7 @@ export default function AnalyticsPage() {
   if (error || !analytics) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-lg text-red-600">{error || 'No data available'}</div>
+        <div className="text-lg text-red-600">{error || lt('No data available')}</div>
       </div>
     );
   }
@@ -121,46 +122,46 @@ export default function AnalyticsPage() {
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Permission Analytics</h1>
-          <p className="text-gray-600 mt-1">Overview of permission usage and statistics</p>
+          <h1 className="text-3xl font-bold text-gray-900">{lt('Permission Analytics')}</h1>
+          <p className="text-gray-600 mt-1">{lt('Overview of permission usage and statistics')}</p>
         </div>
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="text-sm text-gray-600 mb-1">Total Users</div>
+            <div className="text-sm text-gray-600 mb-1">{lt('Total Users')}</div>
             <div className="text-3xl font-bold text-gray-900">{analytics.summary.totalUsers}</div>
             <div className="text-xs text-gray-500 mt-1">
-              {analytics.summary.activeUsers} with permissions
+              {analytics.summary.activeUsers}{' '}{lt('with permissions')}
             </div>
           </div>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="text-sm text-gray-600 mb-1">Total Permissions</div>
+            <div className="text-sm text-gray-600 mb-1">{lt('Total Permissions')}</div>
             <div className="text-3xl font-bold text-gray-900">
               {analytics.summary.totalUserPermissions}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              Across {analytics.summary.totalModules} modules
+              {lt('Across')}{' '}{analytics.summary.totalModules}{' '}{lt('modules')}
             </div>
           </div>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="text-sm text-gray-600 mb-1">Avg Permissions/User</div>
+            <div className="text-sm text-gray-600 mb-1">{lt('Avg Permissions/User')}</div>
             <div className="text-3xl font-bold text-gray-900">
               {analytics.summary.averagePermissionsPerUser}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              {analytics.summary.totalFeatures} total features
+              {analytics.summary.totalFeatures}{' '}{lt('total features')}
             </div>
           </div>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="text-sm text-gray-600 mb-1">Users Without Access</div>
+            <div className="text-sm text-gray-600 mb-1">{lt('Users Without Access')}</div>
             <div className="text-3xl font-bold text-red-600">
               {analytics.summary.usersWithoutPermissions}
             </div>
-            <div className="text-xs text-gray-500 mt-1">Need permission assignment</div>
+            <div className="text-xs text-gray-500 mt-1">{lt('Need permission assignment')}</div>
           </div>
         </div>
 
@@ -168,7 +169,7 @@ export default function AnalyticsPage() {
           {/* Most Granted Features */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Most Granted Features
+              {lt('Most Granted Features')}
             </h2>
             <div className="space-y-3">
               {analytics.mostGrantedFeatures.slice(0, 8).map((feature, index) => (
@@ -186,7 +187,7 @@ export default function AnalyticsPage() {
                     <div className="text-lg font-semibold text-blue-600">
                       {feature.grantCount}
                     </div>
-                    <div className="text-xs text-gray-500">users</div>
+                    <div className="text-xs text-gray-500">{lt('users')}</div>
                   </div>
                 </div>
               ))}
@@ -195,7 +196,7 @@ export default function AnalyticsPage() {
 
           {/* Module Usage */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Module Usage</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">{lt('Module Usage')}</h2>
             <div className="space-y-3">
               {analytics.moduleUsage.map((module, index) => (
                 <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
@@ -207,7 +208,7 @@ export default function AnalyticsPage() {
                     <div className="text-lg font-semibold text-green-600">
                       {module.userCount}
                     </div>
-                    <div className="text-xs text-gray-500">users</div>
+                    <div className="text-xs text-gray-500">{lt('users')}</div>
                   </div>
                 </div>
               ))}
@@ -217,13 +218,13 @@ export default function AnalyticsPage() {
 
         {/* User Distribution */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">User Permission Distribution</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">{lt('User Permission Distribution')}</h2>
           <div className="grid grid-cols-5 gap-4">
             <div className="text-center p-4 bg-gray-50 rounded-lg">
               <div className="text-2xl font-bold text-red-600">
                 {analytics.userDistribution.none}
               </div>
-              <div className="text-sm text-gray-600 mt-1">No Permissions</div>
+              <div className="text-sm text-gray-600 mt-1">{lt('No Permissions')}</div>
               <div className="text-xs text-gray-500 mt-1">
                 {distributionTotal > 0
                   ? Math.round((analytics.userDistribution.none / distributionTotal) * 100)
@@ -235,7 +236,7 @@ export default function AnalyticsPage() {
               <div className="text-2xl font-bold text-yellow-600">
                 {analytics.userDistribution.few}
               </div>
-              <div className="text-sm text-gray-600 mt-1">Few (1-5)</div>
+              <div className="text-sm text-gray-600 mt-1">{lt('Few (1-5)')}</div>
               <div className="text-xs text-gray-500 mt-1">
                 {distributionTotal > 0
                   ? Math.round((analytics.userDistribution.few / distributionTotal) * 100)
@@ -247,7 +248,7 @@ export default function AnalyticsPage() {
               <div className="text-2xl font-bold text-blue-600">
                 {analytics.userDistribution.moderate}
               </div>
-              <div className="text-sm text-gray-600 mt-1">Moderate (6-15)</div>
+              <div className="text-sm text-gray-600 mt-1">{lt('Moderate (6-15)')}</div>
               <div className="text-xs text-gray-500 mt-1">
                 {distributionTotal > 0
                   ? Math.round((analytics.userDistribution.moderate / distributionTotal) * 100)
@@ -259,7 +260,7 @@ export default function AnalyticsPage() {
               <div className="text-2xl font-bold text-green-600">
                 {analytics.userDistribution.many}
               </div>
-              <div className="text-sm text-gray-600 mt-1">Many (16-30)</div>
+              <div className="text-sm text-gray-600 mt-1">{lt('Many (16-30)')}</div>
               <div className="text-xs text-gray-500 mt-1">
                 {distributionTotal > 0
                   ? Math.round((analytics.userDistribution.many / distributionTotal) * 100)
@@ -271,7 +272,7 @@ export default function AnalyticsPage() {
               <div className="text-2xl font-bold text-purple-600">
                 {analytics.userDistribution.extensive}
               </div>
-              <div className="text-sm text-gray-600 mt-1">Extensive (31+)</div>
+              <div className="text-sm text-gray-600 mt-1">{lt('Extensive (31+)')}</div>
               <div className="text-xs text-gray-500 mt-1">
                 {distributionTotal > 0
                   ? Math.round((analytics.userDistribution.extensive / distributionTotal) * 100)
@@ -285,7 +286,7 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Recent Changes */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Changes</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">{lt('Recent Changes')}</h2>
             <div className="space-y-2">
               {analytics.recentChanges.slice(0, 10).map((change) => (
                 <div
@@ -304,7 +305,7 @@ export default function AnalyticsPage() {
                     {change.action}
                   </span>
                   <span className="text-gray-600 flex-1 truncate">
-                    {change.userEmail || 'Unknown user'}
+                    {change.userEmail || lt('Unknown user')}
                   </span>
                   <span className="text-xs text-gray-500">
                     {new Date(change.createdAt).toLocaleDateString()}
@@ -317,7 +318,7 @@ export default function AnalyticsPage() {
           {/* Users Without Permissions */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Users Without Permissions
+              {lt('Users Without Permissions')}
             </h2>
             {analytics.usersWithoutPermissions.length > 0 ? (
               <div className="space-y-2">
@@ -327,7 +328,7 @@ export default function AnalyticsPage() {
                     className="flex justify-between items-center p-3 bg-red-50 rounded-lg"
                   >
                     <div className="flex-1">
-                      <div className="font-medium text-gray-900">{user.name || 'No Name'}</div>
+                      <div className="font-medium text-gray-900">{user.name || lt('No Name')}</div>
                       <div className="text-xs text-gray-600">{user.email}</div>
                     </div>
                     <span className="text-xs px-2 py-1 bg-gray-200 text-gray-700 rounded">
@@ -338,7 +339,7 @@ export default function AnalyticsPage() {
               </div>
             ) : (
               <p className="text-gray-500 text-center py-8">
-                All users have been assigned permissions 🎉
+                {lt('All users have been assigned permissions 🎉')}
               </p>
             )}
           </div>

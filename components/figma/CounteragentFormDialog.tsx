@@ -8,6 +8,7 @@ import { Label } from '@/components/figma/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/figma/ui/select';
 import { Combobox } from '@/components/ui/combobox';
 import { Switch } from '@/components/figma/ui/switch';
+import { lt } from '@/lib/i18n/client';
 
 
 interface FormData {
@@ -322,16 +323,16 @@ export function CounteragentFormDialog({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{editData ? 'Edit Counteragent' : 'Add New Counteragent'}</DialogTitle>
+          <DialogTitle>{editData ? lt('Edit Counteragent') : lt('Add New Counteragent')}</DialogTitle>
           <DialogDescription>
-            {editData ? 'Update counteragent information' : 'Fill in the details to create a new counteragent'}
+            {editData ? lt('Update counteragent information') : lt('Fill in the details to create a new counteragent')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
           {/* Name - Always Required */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right">Name *</Label>
+            <Label htmlFor="name" className="text-right">{lt('Name *')}</Label>
             <div className="col-span-3">
               <Input
                 id="name"
@@ -345,15 +346,15 @@ export function CounteragentFormDialog({
 
           {/* Entity Type - Always Required */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="entityType" className="text-right">Entity Type *</Label>
+            <Label htmlFor="entityType" className="text-right">{lt('Entity Type *')}</Label>
             <div className="col-span-3">
               <Combobox
                 options={entityTypes.map(et => ({ value: et.entityTypeUuid, label: et.entityType, keywords: et.entityType }))}
                 value={formData.entityTypeUuid}
                 onValueChange={(value) => updateField('entityTypeUuid', value)}
-                placeholder="Select entity type"
-                searchPlaceholder="Search entity types..."
-                emptyText="No entity type found."
+                placeholder={lt('Select entity type')}
+                searchPlaceholder={lt('Search entity types...')}
+                emptyText={lt('No entity type found.')}
                 triggerClassName={formErrors.entityTypeUuid ? 'border-red-500' : ''}
               />
               {formErrors.entityTypeUuid && <p className="text-xs text-red-500 mt-1">{formErrors.entityTypeUuid}</p>}
@@ -362,7 +363,7 @@ export function CounteragentFormDialog({
 
           {/* Identification Number */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="idNumber" className="text-right">ID Number</Label>
+            <Label htmlFor="idNumber" className="text-right">{lt('ID Number')}</Label>
             <div className="col-span-3">
               <Input
                 id="idNumber"
@@ -376,7 +377,7 @@ export function CounteragentFormDialog({
 
           {/* Birth/Incorporation Date */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="birthDate" className="text-right">Birth/Inc Date</Label>
+            <Label htmlFor="birthDate" className="text-right">{lt('Birth/Inc Date')}</Label>
             <div className="col-span-3">
               <div className="flex gap-2">
                 <Input
@@ -397,7 +398,7 @@ export function CounteragentFormDialog({
                   type="date"
                   onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); updateField('birthOrIncorporationDate', `${d}.${m}.${y}`); } }}
                   className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                  title="Pick date from calendar"
+                  title={lt('Pick date from calendar')}
                 />
               </div>
             </div>
@@ -406,7 +407,7 @@ export function CounteragentFormDialog({
           {/* Sex - Required for Natural Persons */}
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="sex" className="text-right">
-              Sex {isNaturalPerson ? '*' : ''}
+              {lt('Sex')}{' '}{isNaturalPerson ? '*' : ''}
             </Label>
             <div className="col-span-3">
               <Select 
@@ -415,11 +416,11 @@ export function CounteragentFormDialog({
                 disabled={!isNaturalPerson}
               >
                 <SelectTrigger className={formErrors.sex ? 'border-red-500' : ''}>
-                  <SelectValue placeholder="Select sex" />
+                  <SelectValue placeholder={lt('Select sex')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Male">Male</SelectItem>
-                  <SelectItem value="Female">Female</SelectItem>
+                  <SelectItem value="Male">{lt('Male')}</SelectItem>
+                  <SelectItem value="Female">{lt('Female')}</SelectItem>
                 </SelectContent>
               </Select>
               {formErrors.sex && <p className="text-xs text-red-500 mt-1">{formErrors.sex}</p>}
@@ -429,7 +430,7 @@ export function CounteragentFormDialog({
           {/* Pension Scheme - Required for Employees */}
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="pension" className="text-right">
-              Pension Scheme {isNaturalPerson ? '*' : ''}
+              {lt('Pension Scheme')}{' '}{isNaturalPerson ? '*' : ''}
             </Label>
             <div className="col-span-3">
               <Select 
@@ -438,11 +439,11 @@ export function CounteragentFormDialog({
                 disabled={!isNaturalPerson}
               >
                 <SelectTrigger className={formErrors.pensionScheme ? 'border-red-500' : ''}>
-                  <SelectValue placeholder="Select pension scheme" />
+                  <SelectValue placeholder={lt('Select pension scheme')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="true">Yes</SelectItem>
-                  <SelectItem value="false">No</SelectItem>
+                  <SelectItem value="true">{lt('Yes')}</SelectItem>
+                  <SelectItem value="false">{lt('No')}</SelectItem>
                 </SelectContent>
               </Select>
               {formErrors.pensionScheme && <p className="text-xs text-red-500 mt-1">{formErrors.pensionScheme}</p>}
@@ -451,15 +452,15 @@ export function CounteragentFormDialog({
 
           {/* Country - Always Required */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="country" className="text-right">Country *</Label>
+            <Label htmlFor="country" className="text-right">{lt('Country *')}</Label>
             <div className="col-span-3">
               <Combobox
                 options={countries.map(c => ({ value: c.countryUuid, label: c.country, keywords: c.country }))}
                 value={formData.countryUuid}
                 onValueChange={(value) => updateField('countryUuid', value)}
-                placeholder="Select country"
-                searchPlaceholder="Search countries..."
-                emptyText="No country found."
+                placeholder={lt('Select country')}
+                searchPlaceholder={lt('Search countries...')}
+                emptyText={lt('No country found.')}
                 triggerClassName={formErrors.countryUuid ? 'border-red-500' : ''}
               />
               {formErrors.countryUuid && <p className="text-xs text-red-500 mt-1">{formErrors.countryUuid}</p>}
@@ -468,7 +469,7 @@ export function CounteragentFormDialog({
 
           {/* Address Line 1 */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="addr1" className="text-right">Address Line 1</Label>
+            <Label htmlFor="addr1" className="text-right">{lt('Address Line 1')}</Label>
             <div className="col-span-3">
               <Input
                 id="addr1"
@@ -480,7 +481,7 @@ export function CounteragentFormDialog({
 
           {/* Address Line 2 */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="addr2" className="text-right">Address Line 2</Label>
+            <Label htmlFor="addr2" className="text-right">{lt('Address Line 2')}</Label>
             <div className="col-span-3">
               <Input
                 id="addr2"
@@ -492,7 +493,7 @@ export function CounteragentFormDialog({
 
           {/* Zip Code */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="zip" className="text-right">Zip Code</Label>
+            <Label htmlFor="zip" className="text-right">{lt('Zip Code')}</Label>
             <div className="col-span-3">
               <Input
                 id="zip"
@@ -528,7 +529,7 @@ export function CounteragentFormDialog({
 
           {/* Director */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="director" className="text-right">Director</Label>
+            <Label htmlFor="director" className="text-right">{lt('Director')}</Label>
             <div className="col-span-3">
               <Input
                 id="director"
@@ -540,7 +541,7 @@ export function CounteragentFormDialog({
 
           {/* Director ID */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="directorId" className="text-right">Director ID</Label>
+            <Label htmlFor="directorId" className="text-right">{lt('Director ID')}</Label>
             <div className="col-span-3">
               <Input
                 id="directorId"
@@ -552,7 +553,7 @@ export function CounteragentFormDialog({
 
           {/* Email */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="email" className="text-right">Email</Label>
+            <Label htmlFor="email" className="text-right">{lt('Email')}</Label>
             <div className="col-span-3">
               <Input
                 id="email"
@@ -567,7 +568,7 @@ export function CounteragentFormDialog({
 
           {/* Phone */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="phone" className="text-right">Phone</Label>
+            <Label htmlFor="phone" className="text-right">{lt('Phone')}</Label>
             <div className="col-span-3">
               <Input
                 id="phone"
@@ -591,7 +592,7 @@ export function CounteragentFormDialog({
 
           {/* Default Cost Code: incoming waybills from this counteragent get it as their financial code */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="default-cost-fc" className="text-right">Default Cost Code</Label>
+            <Label htmlFor="default-cost-fc" className="text-right">{lt('Default Cost Code')}</Label>
             <div className="col-span-3">
               <Combobox
                 options={[
@@ -600,13 +601,13 @@ export function CounteragentFormDialog({
                 ]}
                 value={formData.defaultCostFcUuid}
                 onValueChange={(value) => updateField('defaultCostFcUuid', value)}
-                placeholder="Select cost code"
+                placeholder={lt('Select cost code')}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="isActive" className="text-right">Status</Label>
+            <Label htmlFor="isActive" className="text-right">{lt('Status')}</Label>
             <div className="col-span-3">
               <div className="flex items-center space-x-2">
                 <Switch
@@ -615,7 +616,7 @@ export function CounteragentFormDialog({
                   onCheckedChange={(checked) => updateField('isActive', checked)}
                 />
                 <span className="text-sm text-muted-foreground">
-                  {formData.isActive ? 'Active' : 'Inactive'}
+                  {formData.isActive ? lt('Active') : lt('Inactive')}
                 </span>
               </div>
             </div>
@@ -623,7 +624,7 @@ export function CounteragentFormDialog({
 
           {/* Is Employee */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="isEmploye" className="text-right">Is Employee</Label>
+            <Label htmlFor="isEmploye" className="text-right">{lt('Is Employee')}</Label>
             <div className="col-span-3">
               <div className="flex items-center space-x-2">
                 <Switch
@@ -632,7 +633,7 @@ export function CounteragentFormDialog({
                   onCheckedChange={(checked) => updateField('isEmploye', checked)}
                 />
                 <span className="text-sm text-muted-foreground">
-                  {formData.isEmploye ? 'Yes' : 'No'}
+                  {formData.isEmploye ? lt('Yes') : lt('No')}
                 </span>
               </div>
             </div>
@@ -640,7 +641,7 @@ export function CounteragentFormDialog({
 
           {/* Was Employee */}
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="wasEmploye" className="text-right">Was Employee</Label>
+            <Label htmlFor="wasEmploye" className="text-right">{lt('Was Employee')}</Label>
             <div className="col-span-3">
               <div className="flex items-center space-x-2">
                 <Switch
@@ -649,14 +650,14 @@ export function CounteragentFormDialog({
                   onCheckedChange={(checked) => updateField('wasEmploye', checked)}
                 />
                 <span className="text-sm text-muted-foreground">
-                  {formData.wasEmploye ? 'Yes' : 'No'}
+                  {formData.wasEmploye ? lt('Yes') : lt('No')}
                 </span>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="insider" className="text-right">Insider</Label>
+            <Label htmlFor="insider" className="text-right">{lt('Insider')}</Label>
             <div className="col-span-3">
               <div className="flex items-center space-x-2">
                 <Switch
@@ -665,20 +666,20 @@ export function CounteragentFormDialog({
                   onCheckedChange={(checked) => updateField('insider', checked)}
                 />
                 <span className="text-sm text-muted-foreground">
-                  {formData.insider ? 'Yes' : 'No'}
+                  {formData.insider ? lt('Yes') : lt('No')}
                 </span>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="insiderName" className="text-right">Insider Name</Label>
+            <Label htmlFor="insiderName" className="text-right">{lt('Insider Name')}</Label>
             <div className="col-span-3">
               <Input
                 id="insiderName"
                 value={formData.insiderName}
                 onChange={(e) => updateField('insiderName', e.target.value)}
-                placeholder="Type insider name"
+                placeholder={lt('Type insider name')}
                 disabled={!formData.insider}
                 className={formErrors.insiderName ? 'border-red-500' : ''}
               />
@@ -689,10 +690,10 @@ export function CounteragentFormDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={loading}>
-            Cancel
+            {lt('Cancel')}
           </Button>
           <Button onClick={handleSubmit} disabled={loading}>
-            {loading ? 'Saving...' : editData ? 'Update' : 'Create'}
+            {loading ? lt('Saving...') : editData ? lt('Update') : lt('Create')}
           </Button>
         </DialogFooter>
       </DialogContent>

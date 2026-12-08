@@ -5,6 +5,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { ChevronDown, Loader2, X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Input } from './ui/input';
+import { lt, ltx } from '@/lib/i18n/client';
 
 export type InventoryOption = {
   uuid: string;
@@ -95,11 +96,11 @@ export function InventoryCellPicker({
         <button
           type="button"
           disabled={disabled}
-          title={disabledReason || valueLabel || 'Choose inventory'}
+          title={disabledReason || valueLabel || lt('Choose inventory')}
           className="flex h-7 w-full min-w-0 items-center gap-1 rounded border border-transparent px-1 text-left hover:border-input disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className={`min-w-0 flex-1 truncate ${valueLabel ? '' : 'text-muted-foreground'}`}>
-            {valueLabel || (disabledReason ? '—' : 'Select…')}
+            {valueLabel || (disabledReason ? '—' : lt('Select…'))}
           </span>
           {busy ? (
             <Loader2 className="h-3 w-3 shrink-0 animate-spin" />
@@ -112,7 +113,7 @@ export function InventoryCellPicker({
         <Input
           autoFocus
           value={query}
-          placeholder="Search inventory…"
+          placeholder={lt('Search inventory…')}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onKeyDown}
           className="mb-2 h-8"
@@ -123,16 +124,16 @@ export function InventoryCellPicker({
             className="mb-1 flex w-full items-center gap-1 rounded px-2 py-1 text-left text-sm text-muted-foreground hover:bg-accent"
             onClick={() => choose(null)}
           >
-            <X className="h-3 w-3" /> Clear inventory (this item only)
+            <X className="h-3 w-3" />{' '}{lt('Clear inventory (this item only)')}
           </button>
         )}
         {!options ? (
           <div className="flex items-center gap-2 px-2 py-3 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading inventories…
+            <Loader2 className="h-4 w-4 animate-spin" />{' '}{lt('Loading inventories…')}
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-2 py-3 text-sm text-muted-foreground">
-            {options.length === 0 ? 'No inventories with this unit.' : 'No inventory matches the search.'}
+            {options.length === 0 ? lt('No inventories with this unit.') : lt('No inventory matches the search.')}
           </div>
         ) : (
           <>
@@ -153,14 +154,14 @@ export function InventoryCellPicker({
                       } ${isCurrent ? 'font-semibold' : ''}`}
                       style={{ height: ROW_HEIGHT, transform: `translateY(${virtualRow.start}px)` }}
                     >
-                      {option.label}
+                      {ltx(option.label)}
                     </button>
                   );
                 })}
               </div>
             </div>
             <div className="px-2 pt-1 text-xs text-muted-foreground">
-              {filtered.length} of {options.length} inventories with this unit
+              {filtered.length}{' '}{lt('of')}{' '}{options.length}{' '}{lt('inventories with this unit')}
             </div>
           </>
         )}

@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { AddProjectDialog } from '@/components/figma/add-project-dialog';
 import { CounteragentEditDialog } from '@/components/figma/counteragent-edit-dialog';
 import { money, whole } from './shared';
-import { T } from '@/lib/i18n/client';
+import { T, lt } from '@/lib/i18n/client';
 
 type Row = {
   projectUuid: string;
@@ -94,8 +94,8 @@ export function ForecastsList() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-48">
-            <DropdownMenuItem onClick={() => setAddProjectOpen(true)}>Project…</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setCounteragentOpen(true)}>Counteragent…</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setAddProjectOpen(true)}>{lt('Project…')}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setCounteragentOpen(true)}>{lt('Counteragent…')}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <AddProjectDialog open={addProjectOpen} onOpenChange={setAddProjectOpen} onSuccess={() => void loadProjects()} />
@@ -104,42 +104,42 @@ export function ForecastsList() {
 
       <div className="flex flex-wrap items-end gap-2">
         <div className="w-[420px] max-w-full">
-          <div className="mb-1 text-[11px] uppercase text-muted-foreground">Project</div>
-          <Combobox options={options} value={pick} onValueChange={setPick} placeholder="Choose a project…" searchPlaceholder="Search projects…" />
+          <div className="mb-1 text-[11px] uppercase text-muted-foreground">{lt('Project')}</div>
+          <Combobox options={options} value={pick} onValueChange={setPick} placeholder={lt('Choose a project…')} searchPlaceholder={lt('Search projects…')} />
         </div>
         <div className="w-[300px] max-w-full">
-          <div className="mb-1 text-[11px] uppercase text-muted-foreground">Template</div>
+          <div className="mb-1 text-[11px] uppercase text-muted-foreground">{lt('Template')}</div>
           <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={templatePick} onChange={(e) => setTemplatePick(e.target.value)}>
-            <option value="">{templates.length ? 'Choose a template…' : 'No templates yet'}</option>
-            {templates.map((t) => <option key={t.uuid} value={t.uuid}>{t.name}{t.lineCount ? ` (${t.lineCount} rows)` : ''}</option>)}
+            <option value="">{templates.length ? lt('Choose a template…') : lt('No templates yet')}</option>
+            {templates.map((t) => <option key={t.uuid} value={t.uuid}>{t.name}{t.lineCount ? lt(' ({v0} rows)', { v0: t.lineCount }) : ''}</option>)}
           </select>
         </div>
         <Button disabled={!pick || !templatePick || creating} onClick={() => void startForecast()}>
-          {creating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />} New forecast
+          {creating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{' '}{lt('New forecast')}
         </Button>
-        <Link href="/forecasts/template" className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><Settings2 className="h-4 w-4" /> Templates</Link>
+        <Link href="/forecasts/template" className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><Settings2 className="h-4 w-4" />{' '}{lt('Templates')}</Link>
       </div>
 
       {error && <div className="rounded border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
       {!rows ? (
-        <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
+        <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{' '}{lt('Loading…')}</div>
       ) : rows.length === 0 ? (
-        <div className="rounded-md border p-8 text-center text-sm text-muted-foreground">No forecasts yet. Choose a project and a template above to start one.</div>
+        <div className="rounded-md border p-8 text-center text-sm text-muted-foreground">{lt('No forecasts yet. Choose a project and a template above to start one.')}</div>
       ) : (
         <div className="overflow-x-auto rounded-md border">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
               <tr>
-                <th className="px-3 py-2">Project</th>
-                <th className="px-3 py-2">Company</th>
-                <th className="px-3 py-2">Template</th>
-                <th className="px-3 py-2 text-right">Groups</th>
-                <th className="px-3 py-2 text-right">Units</th>
-                <th className="px-3 py-2 text-right">Total incl. VAT</th>
-                <th className="px-3 py-2 text-right">Cost</th>
-                <th className="px-3 py-2 text-right">Profit</th>
-                <th className="px-3 py-2 text-right">Margin</th>
-                <th className="px-3 py-2">Updated</th>
+                <th className="px-3 py-2">{lt('Project')}</th>
+                <th className="px-3 py-2">{lt('Company')}</th>
+                <th className="px-3 py-2">{lt('Template')}</th>
+                <th className="px-3 py-2 text-right">{lt('Groups')}</th>
+                <th className="px-3 py-2 text-right">{lt('Units')}</th>
+                <th className="px-3 py-2 text-right">{lt('Total incl. VAT')}</th>
+                <th className="px-3 py-2 text-right">{lt('Cost')}</th>
+                <th className="px-3 py-2 text-right">{lt('Profit')}</th>
+                <th className="px-3 py-2 text-right">{lt('Margin')}</th>
+                <th className="px-3 py-2">{lt('Updated')}</th>
               </tr>
             </thead>
             <tbody>

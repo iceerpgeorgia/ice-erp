@@ -44,7 +44,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, plS } from '@/lib/i18n/client';
 
 export type BankTransaction = {
   id: number;
@@ -983,7 +983,7 @@ export function BankTransactionsTable({
           setUploadLogTitle(successMessage || 'Upload complete');
           setUploadLogText(successLogs);
         } else {
-          alert(`Success! ${successMessage}\n\nPage will reload.`);
+          alert(lt('Success! {v0}\n\nPage will reload.', { v0: successMessage }));
           window.location.reload();
         }
       } else {
@@ -1008,7 +1008,7 @@ export function BankTransactionsTable({
         if (useDialogFallback) {
           setUploadLogTitle('Upload failed');
         } else {
-          alert(`Error: ${errorMessage}\n${statusLine}${details ? `\n\n${details}` : ''}`);
+          alert(lt('Error: {v0}\n{v1}{v2}', { v0: errorMessage, v1: statusLine, v2: details ? `\n\n${details}` : '' }));
         }
       }
     } catch (error: any) {
@@ -1016,7 +1016,7 @@ export function BankTransactionsTable({
       if (useDialogFallback) {
         setUploadLogTitle('Upload failed');
       } else {
-        alert(`Upload failed: ${error.message}`);
+        alert(lt('Upload failed: {v0}', { v0: error.message }));
       }
     } finally {
       setIsUploading(false);
@@ -1043,7 +1043,7 @@ export function BankTransactionsTable({
       setViewingRawRecord(data);
     } catch (error) {
       console.error('Error fetching raw record:', error);
-      alert('Failed to load raw record');
+      alert(lt('Failed to load raw record'));
       setIsRawRecordDialogOpen(false);
     } finally {
       setLoadingRawRecord(false);
@@ -1176,7 +1176,7 @@ export function BankTransactionsTable({
         setJobOptions([]);
       }
     } catch (error: any) {
-      alert(`Failed to load options: ${error.message}`);
+      alert(lt('Failed to load options: {v0}', { v0: error.message }));
       setEditingTransaction(null);
       setIsEditDialogOpen(false);
     } finally {
@@ -1325,7 +1325,7 @@ export function BankTransactionsTable({
 
   const deassignCounteragent = async () => {
     if (!editingTransaction) return;
-    if (!confirm('Remove the counteragent from this transaction? The payment, project, and financial code will also be cleared.')) return;
+    if (!confirm(lt('Remove the counteragent from this transaction? The payment, project, and financial code will also be cleared.'))) return;
 
     try {
       const params = editingTransaction.sourceTable && editingTransaction.sourceId !== undefined
@@ -1349,18 +1349,18 @@ export function BankTransactionsTable({
         await refreshTransactionsByRawRecordUuid(editingTransaction.recordUuid, clearedTransaction);
       }
     } catch (error: any) {
-      alert(error?.message || 'Failed to deassign counteragent');
+      alert(error?.message || lt('Failed to deassign counteragent'));
     }
   };
 
   const deassignBatchForPayment = async () => {
     const rawRecordUuid = editingTransaction?.recordUuid;
     if (!rawRecordUuid) {
-      alert('Transaction record is missing.');
+      alert(lt('Transaction record is missing.'));
       return;
     }
 
-    if (!confirm('Deassign this transaction from all batches?')) return;
+    if (!confirm(lt('Deassign this transaction from all batches?'))) return;
 
     try {
       const response = await fetch(`/api/bank-transaction-batches?rawRecordUuid=${encodeURIComponent(rawRecordUuid)}`, {
@@ -1374,9 +1374,9 @@ export function BankTransactionsTable({
       if (editingTransaction?.recordUuid) {
         await refreshTransactionsByRawRecordUuid(editingTransaction.recordUuid, editingTransaction);
       }
-      alert('Transaction deassigned from batches.');
+      alert(lt('Transaction deassigned from batches.'));
     } catch (error: any) {
-      alert(error?.message || 'Failed to deassign payment from batches');
+      alert(error?.message || lt('Failed to deassign payment from batches'));
     }
   };
 
@@ -1755,16 +1755,16 @@ export function BankTransactionsTable({
         // Fetch the updated transaction to get calculated values (like nominal_amount)
         const updated = await refreshTransactionById(editingTransaction.id, editingTransaction);
         if (!updated) {
-          alert('Saved, but failed to refresh the edited row. Please try again if data looks stale.');
+          alert(lt('Saved, but failed to refresh the edited row. Please try again if data looks stale.'));
         }
 
         // Close dialog and reset state
         cancelEdit();
       } else {
-        alert(`Error: ${result.error}`);
+        alert(lt('Error: {v0}', { v0: result.error }));
       }
     } catch (error: any) {
-      alert(`Failed to save: ${error.message}`);
+      alert(lt('Failed to save: {v0}', { v0: error.message }));
     } finally {
       setIsSaving(false);
     }
@@ -1773,7 +1773,7 @@ export function BankTransactionsTable({
   const runReparseTransaction = async () => {
     if (!editingTransaction) return;
     if (!editingTransaction.sourceTable || editingTransaction.sourceId === undefined || editingTransaction.sourceId === null) {
-      alert('Source table information is missing for this transaction.');
+      alert(lt('Source table information is missing for this transaction.'));
       return;
     }
 
@@ -1845,7 +1845,7 @@ export function BankTransactionsTable({
         }
       }
     } catch (error: any) {
-      alert(error?.message || 'Failed to reparse transaction');
+      alert(error?.message || lt('Failed to reparse transaction'));
     } finally {
       setIsReparseRunning(false);
     }
@@ -1854,11 +1854,11 @@ export function BankTransactionsTable({
   const runReparsePayment = async () => {
     const paymentId = formData.payment_uuid || editingTransaction?.paymentId;
     if (!paymentId) {
-      alert('Payment ID is required to reparse by payment.');
+      alert(lt('Payment ID is required to reparse by payment.'));
       return;
     }
 
-    if (!confirm(`Reparse all transactions for payment ID: ${paymentId}?`)) return;
+    if (!confirm(lt('Reparse all transactions for payment ID: {v0}?', { v0: paymentId }))) return;
 
     setIsReparseRunning(true);
     try {
@@ -1873,9 +1873,9 @@ export function BankTransactionsTable({
         throw new Error(result?.error || 'Failed to reparse payment transactions');
       }
 
-      alert(`Reparse complete. Updated ${result?.updated ?? 0} record(s).`);
+      alert(lt('Reparse complete. Updated {v0} record(s).', { v0: result?.updated ?? 0 }));
     } catch (error: any) {
-      alert(error?.message || 'Failed to reparse payment transactions');
+      alert(error?.message || lt('Failed to reparse payment transactions'));
     } finally {
       setIsReparseRunning(false);
     }
@@ -1942,7 +1942,7 @@ export function BankTransactionsTable({
 
   const handleExportXlsx = () => {
     if (sortedData.length === 0) {
-      alert('No data to export');
+      alert(lt('No data to export'));
       return;
     }
     try {
@@ -2092,7 +2092,7 @@ export function BankTransactionsTable({
       const errorText = Array.isArray(result?.errors) && result.errors.length > 0
         ? ` Warnings: ${result.errors.join(' | ')}`
         : '';
-      alert(`Import complete. Updated ${result?.updated ?? 0} record(s), created ${result?.batchesCreated ?? 0} batch(es).${errorText}`);
+      alert(lt('Import complete. Updated {v0} record(s), created {v1} batch(es).{v2}', { v0: result?.updated ?? 0, v1: result?.batchesCreated ?? 0, v2: errorText }));
       setIsImportDialogOpen(false);
       window.location.reload();
     } catch (error: any) {
@@ -2149,7 +2149,7 @@ export function BankTransactionsTable({
   const updateParsingLockForSelection = async (lock: boolean) => {
     const ids = Array.from(selectedBackparseIds);
     if (ids.length === 0) {
-      alert('Select at least one record.');
+      alert(lt('Select at least one record.'));
       return;
     }
     setIsBackparseRunning(true);
@@ -2165,7 +2165,7 @@ export function BankTransactionsTable({
       }
       await loadBackparsePreview();
     } catch (error: any) {
-      alert(error?.message || 'Failed to update parsing lock');
+      alert(error?.message || lt('Failed to update parsing lock'));
     } finally {
       setIsBackparseRunning(false);
     }
@@ -2174,10 +2174,10 @@ export function BankTransactionsTable({
   const runBackparseForSelection = async () => {
     const ids = Array.from(selectedBackparseIds);
     if (ids.length === 0) {
-      alert('Select at least one record.');
+      alert(lt('Select at least one record.'));
       return;
     }
-    if (!confirm(`Backparse ${ids.length} selected record(s)?`)) {
+    if (!confirm(lt('Backparse {v0} selected record(s)?', { v0: ids.length }))) {
       return;
     }
     setIsBackparseRunning(true);
@@ -2192,10 +2192,10 @@ export function BankTransactionsTable({
         throw new Error(text || 'Backparse failed');
       }
       const result = await response.json();
-      alert(`Backparse complete. Updated ${result?.updated ?? 0} record(s).`);
+      alert(lt('Backparse complete. Updated {v0} record(s).', { v0: result?.updated ?? 0 }));
       window.location.reload();
     } catch (error: any) {
-      alert(error?.message || 'Backparse failed');
+      alert(error?.message || lt('Backparse failed'));
     } finally {
       setIsBackparseRunning(false);
     }
@@ -2219,7 +2219,7 @@ export function BankTransactionsTable({
         parsing_lock: checked,
       }));
     } catch (error: any) {
-      alert(error?.message || 'Failed to update parsing lock');
+      alert(error?.message || lt('Failed to update parsing lock'));
     } finally {
       setIsRawLockUpdating(false);
     }
@@ -2236,7 +2236,7 @@ export function BankTransactionsTable({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Search transactions (regex supported)..."
+              placeholder={lt('Search transactions (regex supported)...')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 pr-9 w-full"
@@ -2244,7 +2244,7 @@ export function BankTransactionsTable({
           </div>
           {searchTerm && (
             <p className="text-xs text-muted-foreground mt-1">
-              Searching in: Counteragent, CA Account, Project, Payment ID, Fin. Code, Description
+              {lt('Searching in: Counteragent, CA Account, Project, Payment ID, Fin. Code, Description')}
             </p>
           )}
         </div>
@@ -2280,7 +2280,7 @@ export function BankTransactionsTable({
             disabled={isUploading}
           >
             <Upload className="h-4 w-4 mr-2" />
-            {isUploading ? 'Processing...' : 'Upload XML'}
+            {isUploading ? lt('Processing...') : lt('Upload XML')}
           </Button>
 
           <Button
@@ -2290,7 +2290,7 @@ export function BankTransactionsTable({
             disabled={isImporting}
           >
             <Upload className="h-4 w-4 mr-2" />
-            {isImporting ? 'Importing...' : 'Import XLSX'}
+            {isImporting ? lt('Importing...') : lt('Import XLSX')}
           </Button>
 
           <Button
@@ -2300,7 +2300,7 @@ export function BankTransactionsTable({
             disabled={isExporting}
           >
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? 'Exporting...' : 'Export XLSX'}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
 
           <Button
@@ -2312,7 +2312,7 @@ export function BankTransactionsTable({
             }}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            Backparse Preview
+            {lt('Backparse Preview')}
           </Button>
           
           {/* Column Settings */}
@@ -2326,9 +2326,9 @@ export function BankTransactionsTable({
             <PopoverContent className="w-80 max-h-96 overflow-y-auto">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-sm">Column Visibility</h4>
+                  <h4 className="font-semibold text-sm">{lt('Column Visibility')}</h4>
                   <Button variant="ghost" size="sm" onClick={resetColumns}>
-                    Reset
+                    {lt('Reset')}
                   </Button>
                 </div>
                 <div className="space-y-2">
@@ -2357,39 +2357,39 @@ export function BankTransactionsTable({
       {/* Stats Bar */}
       <div className="flex gap-6 px-4 py-3 text-sm bg-gray-50 border-b">
         <div>
-          <span className="text-gray-600">Total:</span>
+          <span className="text-gray-600">{lt('Total:')}</span>
           <span className="ml-2 font-semibold text-blue-900">{transactions.length}</span>
         </div>
         <div>
-          <span className="text-gray-600">Filtered:</span>
+          <span className="text-gray-600">{lt('Filtered:')}</span>
           <span className="ml-2 font-semibold text-blue-900">{filteredData.length}</span>
         </div>
         <div>
-          <span className="text-gray-600">Showing:</span>
+          <span className="text-gray-600">{lt('Showing:')}</span>
           <span className="ml-2 font-semibold text-blue-900">{paginatedData.length}</span>
         </div>
         <div className="border-l pl-6">
           {currencySummaries && currencySummaries.length > 0 && (
             <span className="mr-4">
-              <span className="text-gray-600">Opening:</span>
+              <span className="text-gray-600">{lt('Opening:')}</span>
               <span className="ml-2 font-semibold text-blue-900">
                 {parseFloat(currencySummaries[0].opening_balance || '0').toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </span>
           )}
-          <span className="text-gray-600">Inflow:</span>
+          <span className="text-gray-600">{lt('Inflow:')}</span>
           <span className="ml-2 font-semibold text-green-600">
             {summaryStats.inflow.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
         <div>
-          <span className="text-gray-600">Outflow:</span>
+          <span className="text-gray-600">{lt('Outflow:')}</span>
           <span className="ml-2 font-semibold text-red-600">
             {summaryStats.outflow.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
         <div>
-          <span className="text-gray-600">Balance:</span>
+          <span className="text-gray-600">{lt('Balance:')}</span>
           <span className={`ml-2 font-semibold ${summaryStats.balance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
             {summaryStats.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
@@ -2406,7 +2406,7 @@ export function BankTransactionsTable({
                   <th className="px-3 py-3" style={{ width: 40, minWidth: 40 }}>
                     <input
                       type="checkbox"
-                      title="Select all on page"
+                      title={lt('Select all on page')}
                       checked={paginatedData.length > 0 && paginatedData.every(r => selectedIds?.has(String(r.id)))}
                       onChange={(e) => {
                         if (!onSelectionChange) return;
@@ -2482,7 +2482,7 @@ export function BankTransactionsTable({
               {paginatedData.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 1 + (selectionEnabled ? 1 : 0)} className="text-center text-gray-500 py-8">
-                    No transactions found
+                    {lt('No transactions found')}
                   </td>
                 </tr>
               ) : (
@@ -2543,7 +2543,7 @@ export function BankTransactionsTable({
                               variant="outline"
                               onClick={() => viewRawRecord(row.uuid, row)}
                               className="h-7 w-7 p-0"
-                              title="View raw record"
+                              title={lt('View raw record')}
                             >
                               <Eye className="h-3 w-3" />
                             </Button>
@@ -2553,7 +2553,7 @@ export function BankTransactionsTable({
                                 variant="outline"
                                 onClick={() => startEdit(row)}
                                 className="h-7 w-7 p-0"
-                                title="Edit transaction"
+                                title={lt('Edit transaction')}
                               >
                                 <Edit2 className="h-3 w-3" />
                               </Button>
@@ -2562,7 +2562,7 @@ export function BankTransactionsTable({
                         )}
                         {row.isBalanceRecord && (
                           <span className="text-xs text-muted-foreground italic">
-                            Balance record
+                            {lt('Balance record')}
                           </span>
                         )}
                       </div>
@@ -2578,7 +2578,7 @@ export function BankTransactionsTable({
       {/* Pagination */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Rows per page:</span>
+          <span className="text-sm text-muted-foreground">{lt('Rows per page:')}</span>
           <select
             className="border rounded px-2 py-1 text-sm"
             value={pageSize}
@@ -2597,7 +2597,7 @@ export function BankTransactionsTable({
             onClick={() => setCurrentPage(1)}
             disabled={currentPage === 1}
           >
-            First
+            {lt('First')}
           </Button>
           <Button
             variant="outline"
@@ -2605,10 +2605,10 @@ export function BankTransactionsTable({
             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
           >
-            Previous
+            {lt('Previous')}
           </Button>
           <span className="text-sm text-muted-foreground">
-            Page {currentPage} of {totalPages}
+            {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
           </span>
           <Button
             variant="outline"
@@ -2616,7 +2616,7 @@ export function BankTransactionsTable({
             onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
           >
-            Next
+            {lt('Next')}
           </Button>
           <Button
             variant="outline"
@@ -2624,7 +2624,7 @@ export function BankTransactionsTable({
             onClick={() => setCurrentPage(totalPages)}
             disabled={currentPage === totalPages}
           >
-            Last
+            {lt('Last')}
           </Button>
         </div>
       </div>
@@ -2636,40 +2636,40 @@ export function BankTransactionsTable({
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-[1456px]">
           <DialogHeader>
-            <DialogTitle>Edit Bank Transaction</DialogTitle>
+            <DialogTitle>{lt('Edit Bank Transaction')}</DialogTitle>
             <DialogDescription>
-              Update transaction details and link to a payment
+              {lt('Update transaction details and link to a payment')}
             </DialogDescription>
           </DialogHeader>
           {loadingOptions ? (
             <div className="flex flex-col items-center justify-center py-12 gap-4">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground">Loading transaction data...</p>
+              <p className="text-sm text-muted-foreground">{lt('Loading transaction data...')}</p>
             </div>
           ) : (
             <div className="space-y-4">
               {/* Payment ID Selection - Always visible at top */}
               <div className="space-y-2">
-                <Label>Payment ID</Label>
+                <Label>{lt('Payment ID')}</Label>
                 <Select 
                   value={formData.payment_uuid || '__none__'} 
                   onValueChange={handlePaymentChange}
                 >
                   <SelectTrigger className="border-2 border-gray-400 w-full">
-                    <SelectValue placeholder="-- Select Payment --" />
+                    <SelectValue placeholder={lt('-- Select Payment --')} />
                   </SelectTrigger>
                   <SelectContent className="w-full">
                     <div className="flex items-center border-b px-3 pb-2">
                       <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                       <Input
-                        placeholder="Search payments..."
+                        placeholder={lt('Search payments...')}
                         value={paymentSearch}
                         onChange={(e) => setPaymentSearch(e.target.value)}
                         className="h-8 w-full border-0 p-0 focus-visible:ring-0"
                       />
                     </div>
                     <div className="max-h-[300px] overflow-y-auto">
-                      <SelectItem value="__none__">-- No Payment --</SelectItem>
+                      <SelectItem value="__none__">{lt('-- No Payment --')}</SelectItem>
                         {paymentOptions
                           .filter((payment) => {
                             const isCurrentlySelected =
@@ -2724,7 +2724,7 @@ export function BankTransactionsTable({
                       const dueLabel = onlyDue && duePaymentIds.size > 0 ? ` (${dueFiltered} due)` : '';
                       return editingTransaction?.counteragentUuid 
                         ? paymentOptions.length > 0
-                          ? `Showing ${paymentOptions.length} payment${paymentOptions.length === 1 ? '' : 's'}${dueLabel} for counteragent: ${editingTransaction.counteragentName || 'Unknown'}`
+                          ? `Showing ${paymentOptions.length} payment${paymentOptions.length === 1 ? '' : plS()}${dueLabel} for counteragent: ${editingTransaction.counteragentName || 'Unknown'}`
                           : `No payments found for counteragent: ${editingTransaction.counteragentName || 'Unknown'}. Create a payment for this counteragent first.`
                         : `Showing all ${paymentOptions.length} payments${dueLabel} (no counteragent parsed)`;
                     })()}
@@ -2739,7 +2739,7 @@ export function BankTransactionsTable({
                           localStorage.setItem('bank-tx-only-due-payments', String(val));
                         }}
                       />
-                      <Label className="text-sm">Only due</Label>
+                      <Label className="text-sm">{lt('Only due')}</Label>
                     </div>
                     <div className="flex items-center gap-2">
                       <Checkbox
@@ -2751,7 +2751,7 @@ export function BankTransactionsTable({
                           }
                         }}
                       />
-                      <Label className="text-sm">Parsing lock (skip during backparse)</Label>
+                      <Label className="text-sm">{lt('Parsing lock (skip during backparse)')}</Label>
                     </div>
                   </div>
                   <div className="pt-2 flex items-center gap-2">
@@ -2762,7 +2762,7 @@ export function BankTransactionsTable({
                       onClick={openBatchEditor}
                       disabled={!editingTransaction?.recordUuid || !editingTransaction?.id1 || !editingTransaction?.id2 || !editingTransaction?.accountUuid}
                     >
-                      Split into batches
+                      {lt('Split into batches')}
                     </Button>
                     <Button
                       type="button"
@@ -2771,7 +2771,7 @@ export function BankTransactionsTable({
                       onClick={deassignBatchForPayment}
                       disabled={!editingTransaction?.recordUuid}
                     >
-                      Deassign batch
+                      {lt('Deassign batch')}
                     </Button>
                     <Button
                       type="button"
@@ -2780,7 +2780,7 @@ export function BankTransactionsTable({
                       onClick={deassignCounteragent}
                       disabled={!editingTransaction?.counteragentUuid}
                     >
-                      Deassign counteragent
+                      {lt('Deassign counteragent')}
                     </Button>
                     {batchEditorError && (
                       <p className="mt-2 text-xs text-red-600">{batchEditorError}</p>
@@ -2791,12 +2791,12 @@ export function BankTransactionsTable({
               {/* Payment Details Section - Read-only when payment is selected */}
               {formData.payment_uuid && (
                 <div className="bg-gray-50 rounded-lg p-4 space-y-3 border border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Payment Details</h3>
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">{lt('Payment Details')}</h3>
 
                   
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Counteragent</Label>
+                      <Label className="text-xs text-gray-600">{lt('Counteragent')}</Label>
                       <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                         <span className="font-bold" style={{ color: '#000' }}>
                           {(formData.payment_uuid
@@ -2809,7 +2809,7 @@ export function BankTransactionsTable({
                     </div>
                     
                     <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Currency</Label>
+                      <Label className="text-xs text-gray-600">{lt('Currency')}</Label>
                       <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                         <span className="font-bold" style={{ color: '#000' }}>{paymentDisplayValues.currencyLabel || 'N/A'}</span>
                       </div>
@@ -2818,7 +2818,7 @@ export function BankTransactionsTable({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Exchange Rate</Label>
+                      <Label className="text-xs text-gray-600">{lt('Exchange Rate')}</Label>
                       <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                         <span className="font-bold" style={{ color: '#000' }}>
                           {getExchangeRateLabel()
@@ -2834,7 +2834,7 @@ export function BankTransactionsTable({
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Nominal Amount</Label>
+                      <Label className="text-xs text-gray-600">{lt('Nominal Amount')}</Label>
                       <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                         <span className="font-bold" style={{ color: '#000' }}>
                           {getLiveNominalAmountLabel() || '0.00'}
@@ -2844,28 +2844,28 @@ export function BankTransactionsTable({
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Project</Label>
+                    <Label className="text-xs text-gray-600">{lt('Project')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>{paymentDisplayValues.projectLabel || 'N/A'}</span>
                     </div>
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Job</Label>
+                    <Label className="text-xs text-gray-600">{lt('Job')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>{paymentDisplayValues.jobLabel || 'N/A'}</span>
                     </div>
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Financial Code</Label>
+                    <Label className="text-xs text-gray-600">{lt('Financial Code')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>{paymentDisplayValues.financialCodeLabel || 'N/A'}</span>
                     </div>
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Nominal Currency</Label>
+                    <Label className="text-xs text-gray-600">{lt('Nominal Currency')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>{paymentDisplayValues.currencyLabel || 'N/A'}</span>
                     </div>
@@ -2878,26 +2878,26 @@ export function BankTransactionsTable({
                 <div className="space-y-4 pt-2">
                   {/* Project */}
                   <div className="space-y-2">
-                    <Label>Project</Label>
+                    <Label>{lt('Project')}</Label>
                     <Select 
                       value={formData.project_uuid || '__none__'} 
                       onValueChange={handleProjectChange}
                     >
                       <SelectTrigger className="border-2 border-gray-400">
-                        <SelectValue placeholder="-- Select Project --" />
+                        <SelectValue placeholder={lt('-- Select Project --')} />
                       </SelectTrigger>
                       <SelectContent>
                         <div className="flex items-center border-b px-3 pb-2">
                           <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                           <Input
-                            placeholder="Search projects..."
+                            placeholder={lt('Search projects...')}
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
                             className="h-8 w-full border-0 p-0 focus-visible:ring-0"
                           />
                         </div>
                         <div className="max-h-[300px] overflow-y-auto">
-                          <SelectItem value="__none__">-- No Project --</SelectItem>
+                          <SelectItem value="__none__">{lt('-- No Project --')}</SelectItem>
                           {projectOptions
                             .filter((project) => {
                               if (!projectSearch) return true;
@@ -2919,27 +2919,27 @@ export function BankTransactionsTable({
 
                   {/* Job */}
                   <div className="space-y-2">
-                    <Label>Job</Label>
+                    <Label>{lt('Job')}</Label>
                     <Select 
                       value={formData.job_uuid || '__none__'} 
                       onValueChange={handleJobChange}
                       disabled={!formData.project_uuid}
                     >
                       <SelectTrigger className="border-2 border-gray-400">
-                        <SelectValue placeholder={formData.project_uuid ? "-- No Job --" : "Select project first"} />
+                        <SelectValue placeholder={formData.project_uuid ? lt('-- No Job --') : lt('Select project first')} />
                       </SelectTrigger>
                       <SelectContent>
                         <div className="flex items-center border-b px-3 pb-2">
                           <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                           <Input
-                            placeholder="Search jobs..."
+                            placeholder={lt('Search jobs...')}
                             value={jobSearch}
                             onChange={(e) => setJobSearch(e.target.value)}
                             className="h-8 w-full border-0 p-0 focus-visible:ring-0"
                           />
                         </div>
                         <div className="max-h-[300px] overflow-y-auto">
-                          <SelectItem value="__none__">-- No Job --</SelectItem>
+                          <SelectItem value="__none__">{lt('-- No Job --')}</SelectItem>
                           {jobOptions
                             .filter((job) => {
                               if (!jobSearch) return true;
@@ -2959,26 +2959,26 @@ export function BankTransactionsTable({
 
                   {/* Financial Code */}
                   <div className="space-y-2">
-                    <Label>Financial Code</Label>
+                    <Label>{lt('Financial Code')}</Label>
                     <Select 
                       value={formData.financial_code_uuid || '__none__'} 
                       onValueChange={handleFinancialCodeChange}
                     >
                       <SelectTrigger className="border-2 border-gray-400">
-                        <SelectValue placeholder="-- Select Financial Code --" />
+                        <SelectValue placeholder={lt('-- Select Financial Code --')} />
                       </SelectTrigger>
                       <SelectContent>
                         <div className="flex items-center border-b px-3 pb-2">
                           <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                           <Input
-                            placeholder="Search codes..."
+                            placeholder={lt('Search codes...')}
                             value={financialCodeSearch}
                             onChange={(e) => setFinancialCodeSearch(e.target.value)}
                             className="h-8 w-full border-0 p-0 focus-visible:ring-0"
                           />
                         </div>
                         <div className="max-h-[300px] overflow-y-auto">
-                          <SelectItem value="__none__">-- No Code --</SelectItem>
+                          <SelectItem value="__none__">{lt('-- No Code --')}</SelectItem>
                           {financialCodeOptions
                             .filter((code) => {
                               if (!financialCodeSearch) return true;
@@ -2997,26 +2997,26 @@ export function BankTransactionsTable({
                   {/* Currency and Amount */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label>Nominal Currency</Label>
+                      <Label>{lt('Nominal Currency')}</Label>
                       <Select 
                         value={formData.nominal_currency_uuid || '__none__'} 
                         onValueChange={handleCurrencyChange}
                       >
                         <SelectTrigger className="border-2 border-gray-400">
-                          <SelectValue placeholder="-- Select Currency --" />
+                          <SelectValue placeholder={lt('-- Select Currency --')} />
                         </SelectTrigger>
                         <SelectContent>
                           <div className="flex items-center border-b px-3 pb-2">
                             <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                             <Input
-                              placeholder="Search currencies..."
+                              placeholder={lt('Search currencies...')}
                               value={currencySearch}
                               onChange={(e) => setCurrencySearch(e.target.value)}
                               className="h-8 w-full border-0 p-0 focus-visible:ring-0"
                             />
                           </div>
                           <div className="max-h-[300px] overflow-y-auto">
-                            <SelectItem value="__none__">-- No Currency --</SelectItem>
+                            <SelectItem value="__none__">{lt('-- No Currency --')}</SelectItem>
                             {currencyOptions
                               .filter((currency) => {
                                 if (!currencySearch) return true;
@@ -3037,13 +3037,13 @@ export function BankTransactionsTable({
                     </div>
                     
                     <div className="space-y-2">
-                      <Label>Nominal Amount</Label>
+                      <Label>{lt('Nominal Amount')}</Label>
                       <Input
                         value={getLiveNominalAmountLabel() || '0.00'}
                         readOnly
                         className="bg-gray-100 border-gray-300"
                       />
-                      <p className="text-xs text-gray-500">Automatically calculated</p>
+                      <p className="text-xs text-gray-500">{lt('Automatically calculated')}</p>
                     </div>
                   </div>
                 </div>
@@ -3051,10 +3051,10 @@ export function BankTransactionsTable({
 
               {/* Transaction Details - Always visible */}
               <div className="space-y-4 pt-2 border-t">
-                <h3 className="text-sm font-semibold text-gray-700">Transaction Information</h3>
+                <h3 className="text-sm font-semibold text-gray-700">{lt('Transaction Information')}</h3>
                 
                 <div className="space-y-1">
-                  <Label className="text-xs text-gray-600">Record ID</Label>
+                  <Label className="text-xs text-gray-600">{lt('Record ID')}</Label>
                   <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                     <span className="font-bold" style={{ color: '#000' }}>
                       {editingTransaction?.id || 'N/A'}
@@ -3064,7 +3064,7 @@ export function BankTransactionsTable({
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Transaction Date</Label>
+                    <Label className="text-xs text-gray-600">{lt('Transaction Date')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>
                         {editingTransaction?.date 
@@ -3075,7 +3075,7 @@ export function BankTransactionsTable({
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Correction Date</Label>
+                    <Label className="text-xs text-gray-600">{lt('Correction Date')}</Label>
                     <div className="flex gap-2">
                       <Input
                         type="text"
@@ -3094,7 +3094,7 @@ export function BankTransactionsTable({
                         type="date"
                         onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setFormData((prev) => ({ ...prev, correction_date: `${d}.${m}.${y}` })); if (saveNotice) setSaveNotice(null); } }}
                         className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                        title="Pick date from calendar"
+                        title={lt('Pick date from calendar')}
                       />
                     </div>
                   </div>
@@ -3102,7 +3102,7 @@ export function BankTransactionsTable({
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Bank Account</Label>
+                    <Label className="text-xs text-gray-600">{lt('Bank Account')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>
                         {editingTransaction?.accountNumber || 'N/A'}
@@ -3112,7 +3112,7 @@ export function BankTransactionsTable({
                 </div>
                 
                 <div className="space-y-1">
-                  <Label className="text-xs text-gray-600">Account Currency Amount (Face amount)</Label>
+                  <Label className="text-xs text-gray-600">{lt('Account Currency Amount (Face amount)')}</Label>
                   <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                     <span className="font-bold" style={{ color: '#000' }}>
                       {formatAmount(editingTransaction?.accountCurrencyAmount)}
@@ -3121,7 +3121,7 @@ export function BankTransactionsTable({
                 </div>
                 
                 <div className="space-y-1">
-                  <Label className="text-xs text-gray-600">Description</Label>
+                  <Label className="text-xs text-gray-600">{lt('Description')}</Label>
                   <div className="flex min-h-[60px] w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-2 text-sm">
                     <span className="font-bold whitespace-pre-wrap" style={{ color: '#000' }}>
                       {editingTransaction?.description || 'N/A'}
@@ -3130,7 +3130,7 @@ export function BankTransactionsTable({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs text-gray-600">Comment</Label>
+                  <Label className="text-xs text-gray-600">{lt('Comment')}</Label>
                   <Textarea
                     value={formData.comment}
                     onChange={(event) => {
@@ -3139,7 +3139,7 @@ export function BankTransactionsTable({
                         setSaveNotice(null);
                       }
                     }}
-                    placeholder="Add a comment..."
+                    placeholder={lt('Add a comment...')}
                     className="bg-white border-gray-300"
                   />
                 </div>
@@ -3157,20 +3157,20 @@ export function BankTransactionsTable({
                   onClick={runReparseTransaction}
                   disabled={isSaving || isReparseRunning}
                 >
-                  {isReparseRunning ? 'Reparsing...' : 'Reparse Transaction'}
+                  {isReparseRunning ? lt('Reparsing...') : lt('Reparse Transaction')}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={runReparsePayment}
                   disabled={isSaving || isReparseRunning}
                 >
-                  {isReparseRunning ? 'Reparsing...' : 'Reparse Payment'}
+                  {isReparseRunning ? lt('Reparsing...') : lt('Reparse Payment')}
                 </Button>
                 <Button variant="outline" onClick={cancelEdit} disabled={isSaving}>
-                  Cancel
+                  {lt('Cancel')}
                 </Button>
                 <Button onClick={handleSave} disabled={isSaving}>
-                  {isSaving ? 'Saving...' : 'Save Changes'}
+                  {isSaving ? lt('Saving...') : lt('Save Changes')}
                 </Button>
               </div>
 
@@ -3179,7 +3179,7 @@ export function BankTransactionsTable({
                   {batchEditorLoading ? (
                     <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
                       <div className="bg-white rounded-lg shadow-xl px-6 py-4">
-                        <span className="text-gray-600">Loading...</span>
+                        <span className="text-gray-600">{lt('Loading...')}</span>
                       </div>
                     </div>
                   ) : (
@@ -3231,25 +3231,25 @@ export function BankTransactionsTable({
         <Dialog open={uploadLogOpen} onOpenChange={setUploadLogOpen}>
           <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{uploadLogTitle || 'Upload Logs'}</DialogTitle>
-              <DialogDescription>Detailed upload and import output.</DialogDescription>
+              <DialogTitle>{uploadLogTitle || lt('Upload Logs')}</DialogTitle>
+              <DialogDescription>{lt('Detailed upload and import output.')}</DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
               <div className="rounded-md border bg-black text-green-200 p-3 text-xs overflow-auto whitespace-pre-wrap">
-                {uploadLogText || 'No logs available.'}
+                {uploadLogText || lt('No logs available.')}
               </div>
               <div className="flex justify-end gap-2">
                 <Button
                   variant="outline"
                   onClick={() => setUploadLogOpen(false)}
                 >
-                  Close
+                  {lt('Close')}
                 </Button>
                 <Button
                   onClick={() => window.location.reload()}
                   disabled={!uploadLogTitle || uploadLogTitle === 'Preparing upload...'}
                 >
-                  Close and Reload
+                  {lt('Close and Reload')}
                 </Button>
               </div>
             </div>
@@ -3261,16 +3261,16 @@ export function BankTransactionsTable({
         <Dialog open={isBackparseDialogOpen} onOpenChange={setIsBackparseDialogOpen}>
           <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Backparse Preview</DialogTitle>
+              <DialogTitle>{lt('Backparse Preview')}</DialogTitle>
               <DialogDescription>
-                Review changes before reprocessing. Locked records are excluded.
+                {lt('Review changes before reprocessing. Locked records are excluded.')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm">Preview limit</Label>
+                    <Label className="text-sm">{lt('Preview limit')}</Label>
                     <Input
                       type="number"
                       min={1}
@@ -3279,15 +3279,15 @@ export function BankTransactionsTable({
                       className="w-28"
                     />
                     <Button variant="outline" size="sm" onClick={loadBackparsePreview} disabled={isBackparseLoading}>
-                      {isBackparseLoading ? 'Loading...' : 'Refresh'}
+                      {isBackparseLoading ? lt('Loading...') : lt('Refresh')}
                     </Button>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" size="sm" onClick={selectAllBackparse}>
-                      Select all
+                      {lt('Select all')}
                     </Button>
                     <Button variant="outline" size="sm" onClick={clearBackparseSelection}>
-                      Select none
+                      {lt('Select none')}
                     </Button>
                     <Button
                       variant="outline"
@@ -3295,7 +3295,7 @@ export function BankTransactionsTable({
                       onClick={() => updateParsingLockForSelection(true)}
                       disabled={isBackparseRunning}
                     >
-                      Lock selected
+                      {lt('Lock selected')}
                     </Button>
                     <Button
                       variant="outline"
@@ -3303,19 +3303,19 @@ export function BankTransactionsTable({
                       onClick={() => updateParsingLockForSelection(false)}
                       disabled={isBackparseRunning}
                     >
-                      Unlock selected
+                      {lt('Unlock selected')}
                     </Button>
                     <Button
                       size="sm"
                       onClick={runBackparseForSelection}
                       disabled={isBackparseRunning}
                     >
-                      {isBackparseRunning ? 'Processing...' : 'Backparse selected'}
+                      {isBackparseRunning ? lt('Processing...') : lt('Backparse selected')}
                     </Button>
                   </div>
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  Selected: {selectedBackparseIds.size} / {backparsePreview.length}
+                  {lt('Selected:')}{' '}{selectedBackparseIds.size} / {backparsePreview.length}
                 </div>
               </div>
 
@@ -3328,7 +3328,7 @@ export function BankTransactionsTable({
                   <Loader2 className="h-6 w-6 animate-spin" />
                 </div>
               ) : backparsePreview.length === 0 ? (
-                <div className="text-sm text-muted-foreground">No changes detected.</div>
+                <div className="text-sm text-muted-foreground">{lt('No changes detected.')}</div>
               ) : (
                 <div className="border rounded-md overflow-hidden">
                   <table className="w-full text-sm">
@@ -3336,9 +3336,9 @@ export function BankTransactionsTable({
                       <tr className="text-left">
                         <th className="p-2 w-10"></th>
                         <th className="p-2">ID</th>
-                        <th className="p-2">Date</th>
-                        <th className="p-2">Description</th>
-                        <th className="p-2">Changed fields</th>
+                        <th className="p-2">{lt('Date')}</th>
+                        <th className="p-2">{lt('Description')}</th>
+                        <th className="p-2">{lt('Changed fields')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -3377,9 +3377,9 @@ export function BankTransactionsTable({
         <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
           <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Import XLSX Preview</DialogTitle>
+              <DialogTitle>{lt('Import XLSX Preview')}</DialogTitle>
               <DialogDescription>
-                Review parsed rows from {importFileName || 'XLSX'} before applying.
+                {lt('Review parsed rows from')}{' '}{importFileName || 'XLSX'}{' '}{lt('before applying.')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
@@ -3389,12 +3389,12 @@ export function BankTransactionsTable({
 
               {importSummary && (
                 <div className="text-sm text-muted-foreground">
-                  Total rows: {importSummary.total ?? 0} ï¿½ Missing records: {importSummary.missingRecords ?? 0} ï¿½ Batch groups: {importSummary.batchGroups ?? 0}
+                  {lt('Total rows:')}{' '}{importSummary.total ?? 0}{' '}{lt('ï¿½ Missing records:')}{' '}{importSummary.missingRecords ?? 0}{' '}{lt('ï¿½ Batch groups:')}{' '}{importSummary.batchGroups ?? 0}
                 </div>
               )}
 
               {importPreviewRows.length === 0 ? (
-                <div className="text-sm text-muted-foreground">No preview rows loaded.</div>
+                <div className="text-sm text-muted-foreground">{lt('No preview rows loaded.')}</div>
               ) : (
                 <div className="border rounded-md overflow-hidden">
                   <table className="w-full text-sm">
@@ -3402,11 +3402,11 @@ export function BankTransactionsTable({
                       <tr className="text-left">
                         <th className="p-2">ID1</th>
                         <th className="p-2">ID2</th>
-                        <th className="p-2">Payment ID</th>
-                        <th className="p-2">New Payment</th>
-                        <th className="p-2">Amount</th>
-                        <th className="p-2">Status</th>
-                        <th className="p-2">Warnings</th>
+                        <th className="p-2">{lt('Payment ID')}</th>
+                        <th className="p-2">{lt('New Payment')}</th>
+                        <th className="p-2">{lt('Amount')}</th>
+                        <th className="p-2">{lt('Status')}</th>
+                        <th className="p-2">{lt('Warnings')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -3432,10 +3432,10 @@ export function BankTransactionsTable({
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setIsImportDialogOpen(false)} disabled={isImporting}>
-                Close
+                {lt('Close')}
               </Button>
               <Button onClick={handleApplyImport} disabled={isImporting || Boolean(importError)}>
-                {isImporting ? 'Applying...' : 'Confirm Import'}
+                {isImporting ? lt('Applying...') : lt('Confirm Import')}
               </Button>
             </div>
           </DialogContent>
@@ -3446,9 +3446,9 @@ export function BankTransactionsTable({
       <Dialog open={isRawRecordDialogOpen} onOpenChange={setIsRawRecordDialogOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Raw Record Data</DialogTitle>
+            <DialogTitle>{lt('Raw Record Data')}</DialogTitle>
             <DialogDescription>
-              Headers and values from the raw bank statement record
+              {lt('Headers and values from the raw bank statement record')}
             </DialogDescription>
           </DialogHeader>
           {loadingRawRecord ? (
@@ -3464,7 +3464,7 @@ export function BankTransactionsTable({
                     onCheckedChange={(checked) => updateRawRecordParsingLock(Boolean(checked))}
                     disabled={isRawLockUpdating}
                   />
-                  <Label className="text-sm">Parsing lock (skip during backparse)</Label>
+                  <Label className="text-sm">{lt('Parsing lock (skip during backparse)')}</Label>
                 </div>
               )}
               <div className="grid grid-cols-1 gap-2 max-h-[60vh] overflow-y-auto border rounded p-4">
@@ -3481,13 +3481,13 @@ export function BankTransactionsTable({
               </div>
               <div className="flex justify-end">
                 <Button onClick={() => setIsRawRecordDialogOpen(false)}>
-                  Close
+                  {lt('Close')}
                 </Button>
               </div>
             </div>
           ) : (
             <div className="text-center py-8 text-muted-foreground">
-              No data available
+              {lt('No data available')}
             </div>
           )}
         </DialogContent>

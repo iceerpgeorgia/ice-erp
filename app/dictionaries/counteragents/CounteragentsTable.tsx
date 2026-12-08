@@ -2,7 +2,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { utils, writeFileXLSX } from "xlsx";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, lt } from '@/lib/i18n/client';
 
 type Row = {
   id: number;
@@ -80,17 +80,17 @@ export default function CounteragentsTable({ data, design }: { data: Row[]; desi
         render: (r: Row) => (
           <div className="whitespace-nowrap">
             {actions.includes('edit') && (
-              <a className="text-blue-600 hover:underline mr-2" href={`/dictionaries/counteragents/${r.id}`}>Edit</a>
+              <a className="text-blue-600 hover:underline mr-2" href={`/dictionaries/counteragents/${r.id}`}>{lt('Edit')}</a>
             )}
             {actions.includes('history') && (
-              <a className="text-gray-700 hover:underline mr-2" href={`/dictionaries/counteragents/${r.id}/history`}>History</a>
+              <a className="text-gray-700 hover:underline mr-2" href={`/dictionaries/counteragents/${r.id}/history`}>{lt('History')}</a>
             )}
             {actions.includes('delete') && (
               <button
                 className="text-red-700 hover:underline"
                 onClick={async () => {
                   if (r.is_active) {
-                    if (!confirm('Deactivate this counteragent?')) return;
+                    if (!confirm(lt('Deactivate this counteragent?'))) return;
                     await fetch(`/dictionaries/counteragents/api?id=${r.id}`, { method: 'DELETE' });
                   } else {
                     await fetch(`/dictionaries/counteragents/api?id=${r.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: true }) });
@@ -98,7 +98,7 @@ export default function CounteragentsTable({ data, design }: { data: Row[]; desi
                   router.refresh();
                 }}
               >
-                {r.is_active ? 'Deactivate' : 'Activate'}
+                {r.is_active ? lt('Deactivate') : lt('Activate')}
               </button>
             )}
           </div>
@@ -151,8 +151,8 @@ export default function CounteragentsTable({ data, design }: { data: Row[]; desi
   return (
     <div className="w-full">
       <div className="flex items-center gap-2 mb-2">
-        <input value={globalFilter} onChange={(e) => { setGlobalFilter(e.target.value); setPage(1); }} placeholder="Filter..." className="border rounded px-2 py-1" />
-        <button onClick={exportXlsx} className="ml-auto px-3 py-1.5 border rounded">Export XLSX (filtered)</button>
+        <input value={globalFilter} onChange={(e) => { setGlobalFilter(e.target.value); setPage(1); }} placeholder={lt('Filter...')} className="border rounded px-2 py-1" />
+        <button onClick={exportXlsx} className="ml-auto px-3 py-1.5 border rounded">{lt('Export XLSX (filtered)')}</button>
       </div>
 
       <div className="overflow-x-auto border rounded" style={{ ...(radius ? { borderRadius: typeof radius === 'number' ? `${radius}px` : radius } : {}), ...(shadow ? { boxShadow: typeof shadow === 'string' ? shadow : '0 1px 2px rgba(0,0,0,0.06)' } : {}) }}>
@@ -177,18 +177,18 @@ export default function CounteragentsTable({ data, design }: { data: Row[]; desi
               </tr>
             ))}
             {visible.length === 0 && (
-              <tr><td className="px-3 py-4 text-gray-500" colSpan={renderCols.length}>No rows</td></tr>
+              <tr><td className="px-3 py-4 text-gray-500" colSpan={renderCols.length}>{lt('No rows')}</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
       <div className="flex items-center gap-2 mt-3">
-        <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={pageClamped === 1} className="px-2 py-1 border rounded">Prev</button>
-        <span>Page {pageClamped} of {totalPages}</span>
-        <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={pageClamped === totalPages} className="px-2 py-1 border rounded">Next</button>
+        <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={pageClamped === 1} className="px-2 py-1 border rounded">{lt('Prev')}</button>
+        <span>{lt('Page')}{' '}{pageClamped}{' '}{lt('of')}{' '}{totalPages}</span>
+        <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={pageClamped === totalPages} className="px-2 py-1 border rounded">{lt('Next')}</button>
         <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} className="ml-2 border rounded px-2 py-1">
-          {[10,25,50,100].map(n => <option key={n} value={n}>Show {n}</option>)}
+          {[10,25,50,100].map(n => <option key={n} value={n}>{lt('Show')}{' '}{n}</option>)}
         </select>
       </div>
     </div>

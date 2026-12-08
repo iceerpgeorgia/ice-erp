@@ -5,6 +5,7 @@ import { Loader2, Mail } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { lt, plS } from '@/lib/i18n/client';
 
 type ReportList = { uuid: string; name: string; memberCount: number; members: Array<{ email: string; name: string | null }> };
 type SendResult = {
@@ -79,10 +80,10 @@ export function SendPaymentReportDialog({
     <Dialog open={open} onOpenChange={(next) => !sending && onOpenChange(next)}>
       <DialogContent className="max-w-lg min-w-0 overflow-hidden">
         <DialogHeader>
-          <DialogTitle>Send payments report</DialogTitle>
+          <DialogTitle>{lt('Send payments report')}</DialogTitle>
           <DialogDescription>
-            {paymentIds.length} selected payment{paymentIds.length === 1 ? '' : 's'}
-            {maxDate ? `, figures up to ${maxDate}` : ''}. Every member of the list and you get the table in the email and the payment statements as a zip.
+            {paymentIds.length}{' '}{lt('selected payment')}{paymentIds.length === 1 ? '' : plS()}
+            {maxDate ? lt(', figures up to {v0}', { v0: maxDate }) : ''}{lt('. Every member of the list and you get the table in the email and the payment statements as a zip.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -90,9 +91,9 @@ export function SendPaymentReportDialog({
           <div className="space-y-3 text-sm">
             <p className={result.status === 'sent' ? 'text-green-700' : result.status === 'partial' ? 'text-amber-700' : 'text-destructive'}>
               {result.status === 'failed'
-                ? 'The report could not be sent to anyone.'
-                : `Sent to ${sentCount} of ${result.recipients.length} recipients.`}{' '}
-              It is logged as #{result.id} on Admin → Mailing Lists → Sent reports.
+                ? lt('The report could not be sent to anyone.')
+                : lt('Sent to {v0} of {v1} recipients.', { v0: sentCount, v1: result.recipients.length })}{' '}
+              {lt('It is logged as #')}{result.id}{' '}{lt('on Admin → Mailing Lists → Sent reports.')}
             </p>
             <ul className="max-h-48 space-y-0.5 overflow-auto">
               {result.recipients.map((r) => (
@@ -103,23 +104,23 @@ export function SendPaymentReportDialog({
               ))}
             </ul>
             <div className="flex justify-end">
-              <Button onClick={() => onOpenChange(false)}>Close</Button>
+              <Button onClick={() => onOpenChange(false)}>{lt('Close')}</Button>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="rounded border px-3 py-2 text-sm">
-              <span className="font-medium">To: </span>
+              <span className="font-medium">{lt('To:')}{' '}</span>
               {listLoading ? (
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />{' '}{lt('Loading…')}
                 </span>
               ) : list ? (
                 <>
                   <span>
-                    mailing list <span className="font-medium">{list.name}</span>{' '}
+                    {lt('mailing list')}{' '}<span className="font-medium">{list.name}</span>{' '}
                     <span className="text-xs text-muted-foreground">
-                      ({list.memberCount} member{list.memberCount === 1 ? '' : 's'}), and you
+                      ({list.memberCount}{' '}{lt('member')}{list.memberCount === 1 ? '' : plS()}{lt('), and you')}
                     </span>
                   </span>
                   {list.members.length === 0 ? (
@@ -145,17 +146,17 @@ export function SendPaymentReportDialog({
               )}
             </div>
             <label className="block text-sm">
-              <span className="mb-1 block font-medium">Message (optional)</span>
-              <Textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Shown above the table in the email" />
+              <span className="mb-1 block font-medium">{lt('Message (optional)')}</span>
+              <Textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={lt('Shown above the table in the email')} />
             </label>
             {error && <div className="rounded border border-destructive/40 bg-destructive/10 p-2 text-sm text-destructive">{error}</div>}
             <div className="flex justify-end gap-2">
               <Button variant="outline" disabled={sending} onClick={() => onOpenChange(false)}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button disabled={sending || listLoading || !list || paymentIds.length === 0} onClick={() => void send()}>
                 {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
-                {sending ? 'Sending…' : 'Send'}
+                {sending ? lt('Sending…') : lt('Send')}
               </Button>
             </div>
           </div>

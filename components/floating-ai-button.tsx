@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react';
 import { MessageCircle, Send, GripHorizontal, Download, Copy, Check, RotateCcw, FileCheck2, Inbox } from 'lucide-react';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useComponentLogger } from '@/lib/logging/component-logger';
+import { lt } from '@/lib/i18n/client';
 
 interface ClarifyingQuestion {
   question: string;
@@ -74,7 +75,7 @@ function RequestCard({
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      alert(georgian ? 'კოპირება ვერ მოხერხდა' : 'Could not copy');
+      alert(georgian ? 'კოპირება ვერ მოხერხდა' : lt('Could not copy'));
     }
   };
 
@@ -114,7 +115,7 @@ function RequestCard({
             <p className="text-sm font-medium text-gray-900">
               {georgian
                 ? 'ეს ფორმულირება მზადაა შესანახად და ადმინისტრატორებისთვის გასაგზავნად?'
-                : 'Is this wording ready to be saved and sent to the admins?'}
+                : lt('Is this wording ready to be saved and sent to the admins?')}
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -122,32 +123,32 @@ function RequestCard({
                 className="flex items-center gap-1 rounded bg-blue-600 px-2.5 py-1 text-xs text-white hover:bg-blue-700"
               >
                 <Inbox size={14} />
-                {georgian ? 'დიახ, შეინახე' : 'Yes, save it'}
+                {georgian ? 'დიახ, შეინახე' : lt('Yes, save it')}
               </button>
               <button
                 onClick={onChangeRequested}
                 className="rounded border border-gray-300 bg-white px-2.5 py-1 text-xs text-gray-800 hover:bg-gray-100"
               >
-                {georgian ? 'რაღაცის შეცვლა' : 'Change something'}
+                {georgian ? 'რაღაცის შეცვლა' : lt('Change something')}
               </button>
             </div>
           </>
         )}
         {!isLatest && submit.status !== 'sent' && (
-          <p className="text-xs text-gray-500">{georgian ? 'ქვემოთ არის ახალი ვერსია.' : 'Replaced by a newer version below.'}</p>
+          <p className="text-xs text-gray-500">{georgian ? 'ქვემოთ არის ახალი ვერსია.' : lt('Replaced by a newer version below.')}</p>
         )}
-        {submit.status === 'sending' && <p className="text-xs text-gray-600">{georgian ? 'ინახება…' : 'Saving…'}</p>}
+        {submit.status === 'sending' && <p className="text-xs text-gray-600">{georgian ? 'ინახება…' : lt('Saving…')}</p>}
         {submit.status === 'sent' && (
           <p className="flex items-center gap-1 text-xs text-green-700">
             <Check size={14} className="shrink-0" />
-            {georgian ? `გაიგზავნა ადმინისტრატორებთან (#${submit.id})` : `Sent to the admins (#${submit.id})`}
+            {georgian ? `გაიგზავნა ადმინისტრატორებთან (#${submit.id})` : lt('Sent to the admins (#{v0})', { v0: submit.id })}
             {!submit.emailed &&
               (georgian ? ' — ელფოსტა ვერ გაიგზავნა, მაგრამ მოთხოვნა შენახულია.' : ' — the email was not sent, but the request is saved.')}
           </p>
         )}
         {submit.status === 'error' && (
           <p className="text-xs text-red-600">
-            {georgian ? 'ვერ შეინახა: ' : 'Could not save: '}
+            {georgian ? 'ვერ შეინახა: ' : lt('Could not save: ')}
             {submit.error}
           </p>
         )}
@@ -157,14 +158,14 @@ function RequestCard({
           className="flex items-center gap-1 rounded bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700"
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
-          {copied ? (georgian ? 'დაკოპირდა' : 'Copied') : georgian ? 'კოპირება' : 'Copy'}
+          {copied ? (georgian ? 'დაკოპირდა' : lt('Copied')) : georgian ? 'კოპირება' : lt('Copy')}
         </button>
         <button
           onClick={download}
           className="flex items-center gap-1 rounded bg-gray-600 px-2 py-1 text-xs text-white hover:bg-gray-700"
         >
           <Download size={14} />
-          {georgian ? 'ჩამოტვირთვა (.md)' : 'Download (.md)'}
+          {georgian ? 'ჩამოტვირთვა (.md)' : lt('Download (.md)')}
         </button>
         </div>
       </div>
@@ -335,7 +336,7 @@ export function FloatingAIButton() {
   }, []);
 
   const handleNewConversation = useCallback(() => {
-    if (messages.length > 0 && !confirm(georgian ? 'დავიწყოთ თავიდან?' : 'Start a new conversation?')) return;
+    if (messages.length > 0 && !confirm(georgian ? 'დავიწყოთ თავიდან?' : lt('Start a new conversation?'))) return;
     setMessages([]);
     setInputValue('');
   }, [georgian, messages.length]);
@@ -346,7 +347,7 @@ export function FloatingAIButton() {
 
   const handleExportChat = useCallback(() => {
     if (messages.length === 0) {
-      alert('No messages to export');
+      alert(lt('No messages to export'));
       return;
     }
     const exportContent = messages
@@ -470,9 +471,9 @@ ${'---\n\n'}${exportContent}`;
     <div data-component="floating-ai-button" className="fixed top-3 right-16 z-40" suppressHydrationWarning>
       <button
         onClick={handleClick}
-        title="Report a problem or suggest an improvement"
+        title={lt('Report a problem or suggest an improvement')}
         className="rounded-full bg-gradient-to-r from-blue-500 to-purple-600 p-3 text-white shadow-lg hover:shadow-xl transition-shadow hover:scale-110"
-        aria-label="AI Assistant"
+        aria-label={lt('AI Assistant')}
       >
         <MessageCircle size={20} />
       </button>
@@ -495,19 +496,19 @@ ${'---\n\n'}${exportContent}`;
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <GripHorizontal size={16} className="text-gray-400 shrink-0" />
               <h3 className="font-semibold text-gray-900 text-sm truncate">
-                {georgian ? 'პრობლემა ან იდეა' : 'Report a problem or idea'}
+                {georgian ? 'პრობლემა ან იდეა' : lt('Report a problem or idea')}
               </h3>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleNewConversation}
                 className="text-gray-400 hover:text-gray-700"
-                aria-label="New conversation"
-                title={georgian ? 'ახალი საუბარი' : 'New conversation'}
+                aria-label={lt('New conversation')}
+                title={georgian ? 'ახალი საუბარი' : lt('New conversation')}
               >
                 <RotateCcw size={15} />
               </button>
-              <button onClick={() => handleOpenChange(false)} className="text-gray-400 hover:text-gray-600" aria-label="Close">
+              <button onClick={() => handleOpenChange(false)} className="text-gray-400 hover:text-gray-600" aria-label={lt('Close')}>
                 ✕
               </button>
             </div>
@@ -516,10 +517,9 @@ ${'---\n\n'}${exportContent}`;
           <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-gray-50">
             {messages.length === 0 ? (
               <div className="text-center text-gray-600 text-sm py-6 px-2 space-y-2">
-                <p>Hi {session.user.name || 'there'}! 👋</p>
+                <p>{lt('Hi')}{' '}{session.user.name || 'there'}! 👋</p>
                 <p>
-                  Tell me in your own words what is wrong or what you would like to change. I will ask a few short
-                  questions and write a clear request for the developers.
+                  {lt('Tell me in your own words what is wrong or what you would like to change. I will ask a few short questions and write a clear request for the developers.')}
                 </p>
                 <p className="text-gray-500">
                   მომწერეთ თქვენი სიტყვებით, რა არ მუშაობს ან რისი შეცვლა გსურთ. დაგისვამთ რამდენიმე მოკლე კითხვას და
@@ -604,7 +604,7 @@ ${'---\n\n'}${exportContent}`;
               <textarea
                 ref={inputRef}
                 rows={2}
-                placeholder={georgian ? 'დაწერეთ აქ…' : 'Describe the problem or idea…'}
+                placeholder={georgian ? 'დაწერეთ აქ…' : lt('Describe the problem or idea…')}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => {
@@ -620,7 +620,7 @@ ${'---\n\n'}${exportContent}`;
                 onClick={handleSendMessage}
                 disabled={!inputValue.trim() || isLoading}
                 className="p-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                aria-label="Send message"
+                aria-label={lt('Send message')}
               >
                 <Send size={18} />
               </button>
@@ -630,19 +630,19 @@ ${'---\n\n'}${exportContent}`;
                 onClick={handleWriteNow}
                 disabled={!canWriteNow || isLoading}
                 className="flex items-center gap-1 rounded border border-green-600 px-2 py-1 text-xs text-green-700 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                title={georgian ? 'კითხვების გარეშე, ახლავე დაწერე მოთხოვნა' : 'Stop asking and write the request now'}
+                title={georgian ? 'კითხვების გარეშე, ახლავე დაწერე მოთხოვნა' : lt('Stop asking and write the request now')}
               >
                 <FileCheck2 size={14} />
-                {georgian ? 'მოთხოვნის დაწერა ახლავე' : 'Write request now'}
+                {georgian ? 'მოთხოვნის დაწერა ახლავე' : lt('Write request now')}
               </button>
               <button
                 onClick={handleExportChat}
                 disabled={messages.length === 0}
                 className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800 disabled:opacity-40"
-                title="Export chat to text file"
+                title={lt('Export chat to text file')}
               >
                 <Download size={14} />
-                {georgian ? 'საუბრის ექსპორტი' : 'Export chat'}
+                {georgian ? 'საუბრის ექსპორტი' : lt('Export chat')}
               </button>
             </div>
           </div>
@@ -651,19 +651,19 @@ ${'---\n\n'}${exportContent}`;
             data-direction="se"
             onMouseDown={handleMouseDownResize}
             className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize bg-gradient-to-tl from-blue-500 to-transparent opacity-50 hover:opacity-100 transition-opacity rounded-tl"
-            title="Drag to resize"
+            title={lt('Drag to resize')}
           />
           <div
             data-direction="w"
             onMouseDown={handleMouseDownResize}
             className="absolute top-0 left-0 w-1 h-full cursor-ew-resize bg-blue-400 opacity-0 hover:opacity-30 transition-opacity"
-            title="Drag left to resize"
+            title={lt('Drag left to resize')}
           />
           <div
             data-direction="sw"
             onMouseDown={handleMouseDownResize}
             className="absolute bottom-0 left-0 w-4 h-4 cursor-nesw-resize bg-gradient-to-tr from-blue-500 to-transparent opacity-50 hover:opacity-100 transition-opacity rounded-tr"
-            title="Drag to resize"
+            title={lt('Drag to resize')}
           />
         </div>
       )}

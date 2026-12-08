@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { createCountry } from "../actions";
 import Link from "next/link";
+import { LT } from '@/lib/i18n/client';
 
 export default async function NewCountryPage() {
   const session = await getServerSession(authOptions);
@@ -11,14 +12,14 @@ export default async function NewCountryPage() {
 
   return (
     <>
-      <h1>New country</h1>
+      <h1><LT en={'New country'} /></h1>
       <form action={createCountry} style={{display:"grid", gap:12, maxWidth:420}}>
         <label>
-          Name (EN)
+          <LT en={'Name (EN)'} />
           <input name="name_en" required />
         </label>
         <label>
-          Name (KA)
+          <LT en={'Name (KA)'} />
           <input name="name_ka" required />
         </label>
         <label>
@@ -30,12 +31,12 @@ export default async function NewCountryPage() {
           <input name="iso3" required maxLength={3} />
         </label>
         <label>
-          UN code
+          <LT en={'UN code'} />
           <input name="un_code" type="number" />
         </label>
         <div style={{display:"flex", gap:8}}>
-          <button type="submit">Save</button>
-          <Link href="/dictionaries/countries">Cancel</Link>
+          <button type="submit"><LT en={'Save'} /></button>
+          <Link href="/dictionaries/countries"><LT en={'Cancel'} /></Link>
         </div>
       </form>
     </>

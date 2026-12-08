@@ -12,7 +12,7 @@ import { RequiredInsiderBadge } from './shared/required-insider-badge';
 import { useRequiredInsiderName } from './shared/use-required-insider';
 import { useTableFilters } from './shared/use-table-filters';
 import type { ColumnFormat } from './shared/table-filters';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 const columnsStorageKey = 'conversionsTableColumnsV2';
 const filtersStorageKey = 'conversionsTableFiltersV2';
@@ -216,7 +216,7 @@ export function ConversionsTable() {
           <Input
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search conversions..."
+            placeholder={lt('Search conversions...')}
             className="w-[280px]"
           />
         </div>
@@ -332,13 +332,13 @@ export function ConversionsTable() {
               {loading ? (
                 <tr>
                   <td colSpan={visibleColumns.length} className="px-3 py-6 text-center text-muted-foreground">
-                    Loading...
+                    {lt('Loading...')}
                   </td>
                 </tr>
               ) : paginatedData.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length} className="px-3 py-6 text-center text-muted-foreground">
-                    No conversion records found.
+                    {lt('No conversion records found.')}
                   </td>
                 </tr>
               ) : (
@@ -361,7 +361,7 @@ export function ConversionsTable() {
 
       <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
         <div>
-          Showing {paginatedData.length} of {sortedData.length} records
+          {lt('Showing')}{' '}{paginatedData.length}{' '}{lt('of')}{' '}{sortedData.length}{' '}{lt('records')}
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -370,10 +370,10 @@ export function ConversionsTable() {
             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
           >
-            Prev
+            {lt('Prev')}
           </Button>
           <span>
-            Page {currentPage} / {totalPages}
+            {lt('Page')}{' '}{currentPage} / {totalPages}
           </span>
           <Button
             variant="outline"
@@ -381,7 +381,7 @@ export function ConversionsTable() {
             onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
           >
-            Next
+            {lt('Next')}
           </Button>
         </div>
       </div>

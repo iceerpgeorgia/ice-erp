@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { lt, ltx } from '@/lib/i18n/client';
 
 export type FinancialCodeOption = {
   uuid: string;
@@ -135,11 +136,11 @@ export function OfRowsPicker({ line, lines, readOnly, onChange }: { line: Foreca
   const base = line.baseKeys || [];
   return (
     <>
-      Of rows:{' '}
+      {lt('Of rows:')}{' '}
       <Popover>
         <PopoverTrigger asChild>
           <button type="button" disabled={readOnly} className="w-full truncate rounded-md border px-2 py-1 text-left text-xs hover:bg-muted disabled:opacity-60" title={base.join(', ')}>
-            {base.length ? base.map((k) => lines.find((x) => x.key === k)?.label || k).join(' + ') : 'Choose rows…'}
+            {base.length ? base.map((k) => lines.find((x) => x.key === k)?.label || k).join(' + ') : lt('Choose rows…')}
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-80 max-h-80 overflow-auto p-2" align="start">
@@ -150,7 +151,7 @@ export function OfRowsPicker({ line, lines, readOnly, onChange }: { line: Foreca
               return (
                 <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-xs hover:bg-muted" style={{ paddingLeft: 4 + d * 12 }}>
                   <Checkbox checked={checked} onCheckedChange={(v) => onChange(v ? [...base, x.key] : base.filter((k) => k !== x.key))} />
-                  <span className="truncate">{x.rule === 'subtotal' ? 'Σ ' : ''}{x.label}</span>
+                  <span className="truncate">{x.rule === 'subtotal' ? 'Σ ' : ''}{ltx(x.label)}</span>
                 </label>
               );
             })}
@@ -242,10 +243,10 @@ export function LinesEditor({
     const gone = subtreeKeys(key);
     const usedBy = lines.filter((l) => !gone.has(l.key) && (l.baseKeys || []).some((b) => gone.has(b))).map((l) => l.label);
     if (usedBy.length) {
-      alert(`This row (or a row under it) is used by: ${usedBy.join(', ')}. Remove it from those rows first.`);
+      alert(lt('This row (or a row under it) is used by: {v0}. Remove it from those rows first.', { v0: usedBy.join(', ') }));
       return;
     }
-    if (gone.size > 1 && !confirm(`Delete this row and the ${gone.size - 1} row(s) under it?`)) return;
+    if (gone.size > 1 && !confirm(lt('Delete this row and the {v0} row(s) under it?', { v0: gone.size - 1 }))) return;
     onChange(lines.filter((l) => !gone.has(l.key)));
   };
   const move = (key: string, d: -1 | 1) => {
@@ -269,22 +270,22 @@ export function LinesEditor({
     const choices = (parentCode ? childCodes.get(parentCode.uuid) || [] : financialCodes).filter((f) => insideIncome || !incomeRoot || !f.is_income);
     return (
       <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed bg-muted/30 p-2">
-        <span className="text-xs text-muted-foreground">{parent ? `Under ${parent.label}:` : 'Add a row:'}</span>
+        <span className="text-xs text-muted-foreground">{parent ? lt('Under {v0}:', { v0: parent.label }) : lt('Add a row:')}</span>
         {choices.length > 0 && (
           <div className="w-[420px] max-w-full">
             <Combobox
               options={choices.map(option)}
               value=""
               onValueChange={(v) => v && addCode(parentKey, v)}
-              placeholder={parent ? 'Choose a child code…' : 'Choose a financial code…'}
-              searchPlaceholder="Search code or name…"
+              placeholder={parent ? lt('Choose a child code…') : lt('Choose a financial code…')}
+              searchPlaceholder={lt('Search code or name…')}
               triggerClassName="h-8 text-xs w-full justify-between"
             />
           </div>
         )}
-        <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => addSubtotal(parentKey)}><Sigma className="mr-1 h-3.5 w-3.5" /> Subtotal</Button>
-        {parentKey === null && <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => addMarkup(parentKey)}><Plus className="mr-1 h-3.5 w-3.5" /> Markup</Button>}
-        <button type="button" className="p-1 text-muted-foreground hover:text-foreground" onClick={() => setAddingUnder(null)} aria-label="Cancel"><X className="h-4 w-4" /></button>
+        <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => addSubtotal(parentKey)}><Sigma className="mr-1 h-3.5 w-3.5" />{' '}{lt('Subtotal')}</Button>
+        {parentKey === null && <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => addMarkup(parentKey)}><Plus className="mr-1 h-3.5 w-3.5" />{' '}{lt('Markup')}</Button>}
+        <button type="button" className="p-1 text-muted-foreground hover:text-foreground" onClick={() => setAddingUnder(null)} aria-label={lt('Cancel')}><X className="h-4 w-4" /></button>
       </div>
     );
   };
@@ -292,14 +293,14 @@ export function LinesEditor({
   return (
     <div className="space-y-2">
       {lines.length === 0 ? (
-        <div className="rounded-md border p-6 text-center text-sm text-muted-foreground">No rows yet. Use <b>+ Add row</b> to choose the first financial code, a subtotal or a markup.</div>
+        <div className="rounded-md border p-6 text-center text-sm text-muted-foreground">{lt('No rows yet. Use')}{' '}<b>{lt('+ Add row')}</b>{' '}{lt('to choose the first financial code, a subtotal or a markup.')}</div>
       ) : (
         <div className="overflow-x-auto rounded-md border">
           <table className="w-full text-xs">
             <thead className="bg-muted/50 text-left text-[11px] uppercase text-muted-foreground">
               <tr>
-                <th className="px-2 py-2">Row</th>
-                <th className="px-2 py-2 w-36">Rule</th>
+                <th className="px-2 py-2">{lt('Row')}</th>
+                <th className="px-2 py-2 w-36">{lt('Rule')}</th>
                 <th className="px-2 py-2 w-32"></th>
               </tr>
             </thead>
@@ -316,12 +317,12 @@ export function LinesEditor({
                         <div className="flex items-center gap-2" style={{ paddingLeft: depth * 18 }}>
                           {l.rule === 'subtotal' ? <Sigma className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{code?.code || '—'}</span>}
                           <Input className="h-7 min-w-[220px] text-xs" value={l.label} disabled={readOnly} onChange={(e) => update(l.key, { label: e.target.value })} />
-                          {code?.is_income && <span className="shrink-0 rounded bg-emerald-50 px-1 text-[10px] text-emerald-700">income</span>}
+                          {code?.is_income && <span className="shrink-0 rounded bg-emerald-50 px-1 text-[10px] text-emerald-700">{lt('income')}</span>}
                         
                         {usesBase && (
                           <div className="pl-6 text-[11px] text-muted-foreground">
                             {l.rule === 'markup' && mode === 'forecast' ? (
-                              <span>Marks up: {(l.baseKeys || []).map((k) => lines.find((x) => x.key === k)?.label || k).join(', ') || 'no rows (chosen in the template)'}</span>
+                              <span>{lt('Marks up:')}{' '}{(l.baseKeys || []).map((k) => lines.find((x) => x.key === k)?.label || k).join(', ') || lt('no rows (chosen in the template)')}</span>
                             ) : (
                               <OfRowsPicker line={l} lines={lines} readOnly={readOnly} onChange={(baseKeys) => update(l.key, { baseKeys })} />
                             )}
@@ -330,22 +331,22 @@ export function LinesEditor({
                         </div>
                       </td>
                       <td className="px-2 py-1">
-                        {isParent ? <span className="text-muted-foreground">Σ codes under it</span>
-                          : l.rule === 'unit_price' ? <span className="text-muted-foreground">unit price (bundle)</span>
-                          : isBundleChild(l) ? (mode === 'template' ? <span className="text-muted-foreground">bundle payment</span> : (
+                        {isParent ? <span className="text-muted-foreground">{lt('Σ codes under it')}</span>
+                          : l.rule === 'unit_price' ? <span className="text-muted-foreground">{lt('unit price (bundle)')}</span>
+                          : isBundleChild(l) ? (mode === 'template' ? <span className="text-muted-foreground">{lt('bundle payment')}</span> : (
                             <select className="h-7 w-full rounded-md border bg-background px-1 text-xs" value={l.rule === 'share' ? 'share' : 'amount'} disabled={readOnly}
                               onChange={(e) => update(l.key, { rule: e.target.value as PnlRule })}>
-                              <option value="share">% of bundle</option>
-                              <option value="amount">manual amount</option>
+                              <option value="share">{lt('% of bundle')}</option>
+                              <option value="amount">{lt('manual amount')}</option>
                             </select>
                           ))
-                          : l.rule === 'markup' ? (mode === 'template' ? <span className="text-muted-foreground">markup (% set in each forecast)</span> : (
+                          : l.rule === 'markup' ? (mode === 'template' ? <span className="text-muted-foreground">{lt('markup (% set in each forecast)')}</span> : (
                             <div className="flex items-center gap-1">
                               <NumberCell value={l.value} disabled={readOnly} onChange={(v) => update(l.key, { value: v ?? 0 })} className="w-20" />
-                              <span className="text-[11px] text-muted-foreground">% markup</span>
+                              <span className="text-[11px] text-muted-foreground">{lt('% markup')}</span>
                             </div>
                           ))
-                          : l.rule === 'subtotal' ? <span className="text-muted-foreground">subtotal</span>
+                          : l.rule === 'subtotal' ? <span className="text-muted-foreground">{lt('subtotal')}</span>
                           : (
                             <select className="h-7 w-full rounded-md border bg-background px-1 text-xs" value={l.rule} disabled={readOnly} onChange={(e) => update(l.key, { rule: e.target.value as PnlRule })}>
                               {LEAF_RULES.map((r) => <option key={r} value={r}>{RULE_LABELS[r]}</option>)}
@@ -356,11 +357,11 @@ export function LinesEditor({
                         {!readOnly && (
                           <>
                             {canAddChild && (
-                              <button type="button" title="Add a child code or a subtotal under this row" className="p-1 text-muted-foreground hover:text-foreground" onClick={() => setAddingUnder(l.key)}><Plus className="h-3.5 w-3.5" /></button>
+                              <button type="button" title={lt('Add a child code or a subtotal under this row')} className="p-1 text-muted-foreground hover:text-foreground" onClick={() => setAddingUnder(l.key)}><Plus className="h-3.5 w-3.5" /></button>
                             )}
-                            <button type="button" className="p-1 text-muted-foreground hover:text-foreground" onClick={() => move(l.key, -1)} aria-label="Move up"><ArrowUp className="h-3.5 w-3.5" /></button>
-                            <button type="button" className="p-1 text-muted-foreground hover:text-foreground" onClick={() => move(l.key, 1)} aria-label="Move down"><ArrowDown className="h-3.5 w-3.5" /></button>
-                            <button type="button" className="p-1 text-muted-foreground hover:text-destructive" onClick={() => remove(l.key)} aria-label="Delete row"><Trash2 className="h-3.5 w-3.5" /></button>
+                            <button type="button" className="p-1 text-muted-foreground hover:text-foreground" onClick={() => move(l.key, -1)} aria-label={lt('Move up')}><ArrowUp className="h-3.5 w-3.5" /></button>
+                            <button type="button" className="p-1 text-muted-foreground hover:text-foreground" onClick={() => move(l.key, 1)} aria-label={lt('Move down')}><ArrowDown className="h-3.5 w-3.5" /></button>
+                            <button type="button" className="p-1 text-muted-foreground hover:text-destructive" onClick={() => remove(l.key)} aria-label={lt('Delete row')}><Trash2 className="h-3.5 w-3.5" /></button>
                           </>
                         )}
                       </td>
@@ -376,7 +377,7 @@ export function LinesEditor({
         </div>
       )}
       {!readOnly && (addingUnder === '' ? <AddRow parentKey={null} /> : (
-        <Button variant="outline" size="sm" onClick={() => setAddingUnder('')}><Plus className="mr-1 h-3.5 w-3.5" /> Add row</Button>
+        <Button variant="outline" size="sm" onClick={() => setAddingUnder('')}><Plus className="mr-1 h-3.5 w-3.5" />{' '}{lt('Add row')}</Button>
       ))}
     </div>
   );
@@ -388,12 +389,12 @@ export function ShareTotal({ lines, bundleKey }: { lines: ForecastLine[]; bundle
   const total = children.filter((l) => l.rule === 'share').reduce((s, l) => s + (Number(l.value) || 0), 0);
   const manual = children.filter((l) => l.rule !== 'share').length;
   if (manual) {
-    return <span className="whitespace-nowrap text-[11px] text-muted-foreground" title="Payments split by % and by manual amounts; each lift group shows whether they add up to the price">{+total.toFixed(4)}% + {manual} manual</span>;
+    return <span className="whitespace-nowrap text-[11px] text-muted-foreground" title="Payments split by % and by manual amounts; each lift group shows whether they add up to the price">{+total.toFixed(4)}% + {manual}{' '}{lt('manual')}</span>;
   }
   const ok = Math.abs(total - 100) < 0.005;
   return (
-    <span className={`whitespace-nowrap text-[11px] ${ok ? 'text-muted-foreground' : 'font-medium text-amber-700'}`} title="The shares of this bundle should add up to 100%">
-      shares {+total.toFixed(4)}%{ok ? '' : ' ≠ 100%'}
+    <span className={`whitespace-nowrap text-[11px] ${ok ? 'text-muted-foreground' : 'font-medium text-amber-700'}`} title={lt('The shares of this bundle should add up to 100%')}>
+      {lt('shares')}{' '}{+total.toFixed(4)}%{ok ? '' : ' ≠ 100%'}
     </span>
   );
 }

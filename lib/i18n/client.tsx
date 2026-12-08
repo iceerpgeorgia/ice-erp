@@ -26,6 +26,34 @@ function translate(key: string, locale: Locale, overrides: Overrides): string | 
 
 // Used outside React (e.g. by the shared dialogs) and before the provider mounts.
 let current: { locale: Locale; overrides: Overrides } = { locale: DEFAULT_LOCALE, overrides: {} };
+/**
+ * An English UI text in the user's language (lib/i18n/ui-texts.ts); usable anywhere in client code,
+ * also outside components (messages, callbacks). `{name}` placeholders are filled from `vars`.
+ * Switching the language reloads the page, so these texts follow it.
+ */
+export function lt(en: string, vars?: Record<string, unknown>): string {
+  return fill(translate(`ui.${en}`, current.locale, current.overrides) ?? en, vars as Vars | undefined);
+}
+
+/**
+ * For labels kept in data (option lists, menus, tabs: `{opt.label}`): a string is translated like
+ * lt(), falling back to the grid column names (col.*); anything else (a number, an element) is
+ * returned as it is. The data itself stays English, since labels are often lookup keys too.
+ */
+export function ltx<V>(value: V): V | string {
+  if (typeof value !== 'string' || !value) return value;
+  return (
+    translate(`ui.${value}`, current.locale, current.overrides) ??
+    translate(`col.${value}`, current.locale, current.overrides) ??
+    value
+  );
+}
+
+/** The English plural "s" (`{n} job{n !== 1 ? plS() : ''}`): empty in Georgian, where a noun after a number stays singular. */
+export function plS(): string {
+  return current.locale === 'en' ? 's' : '';
+}
+
 export function tStatic(key: MessageKey, vars?: Vars): string {
   return fill(translate(key, current.locale, current.overrides) ?? key, vars);
 }
@@ -40,6 +68,9 @@ const I18nContext = createContext<I18nContextValue>({
 export function I18nProvider({ initialLocale, children }: { initialLocale: Locale; children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const [overrides, setOverrides] = useState<Overrides>({});
+  // Set during render (not only in an effect) so lt() in the children of this render, on the server
+  // and in the browser, already uses this language.
+  current = { locale, overrides };
 
   // The user's saved language (database) wins over the cookie the page was rendered with.
   useEffect(() => {
@@ -71,6 +102,8 @@ export function I18nProvider({ initialLocale, children }: { initialLocale: Local
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ locale: next }),
     }).catch(() => {});
+    // Texts printed with lt() are read once per render of their component: reload so all follow.
+    window.location.reload();
   }, []);
 
   const value = useMemo<I18nContextValue>(
@@ -106,4 +139,10 @@ export function ColumnName({ label }: { label: string }) {
 /** A dictionary text in the user's language, for places without a hook (`<T k="toolbar.columns" />`). */
 export function T({ k, vars }: { k: MessageKey; vars?: Vars }) {
   return <>{useT()(k, vars)}</>;
+}
+
+/** An English UI text (ui-texts.ts) for server components, which cannot call lt(): <LT en="Save" />. */
+export function LT({ en }: { en: string }) {
+  useI18n(); // re-render with the provider's language
+  return <>{lt(en)}</>;
 }

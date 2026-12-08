@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Badge } from '../ui/badge';
+import { lt } from '@/lib/i18n/client';
 
 type RequiredInsider = {
   insiderUuid: string;
@@ -35,7 +36,7 @@ export function RequiredInsiderBadge({ className = '' }: { className?: string })
 
   return (
     <Badge variant="outline" className={className}>
-      Insider: {data.insiderName}
+      {lt('Insider:')}{' '}{data.insiderName}
     </Badge>
   );
 }

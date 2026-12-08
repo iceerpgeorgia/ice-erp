@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
 import { X, Plus, Check, AlertCircle, ClipboardPaste } from 'lucide-react';
+import { lt, ltx } from '@/lib/i18n/client';
 
 interface Payment {
   recordUuid: string;
@@ -744,11 +745,11 @@ export function BatchEditor({
 
   const handleSave = async () => {
     if (partitions.length < 2) {
-      alert('Batch must have at least 2 partitions');
+      alert(lt('Batch must have at least 2 partitions'));
       return;
     }
     if (!isValid()) {
-      alert('Partitions must sum to total amount and all amounts must be positive');
+      alert(lt('Partitions must sum to total amount and all amounts must be positive'));
       return;
     }
 
@@ -804,11 +805,11 @@ export function BatchEditor({
         onSave();
       } else {
         const error = await response.json();
-        alert(`Error: ${error.error}`);
+        alert(lt('Error: {v0}', { v0: error.error }));
       }
     } catch (error) {
       console.error('Error saving batch:', error);
-      alert('Failed to save batch');
+      alert(lt('Failed to save batch'));
     } finally {
       setLoading(false);
     }
@@ -821,7 +822,7 @@ export function BatchEditor({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-[95vw] max-w-6xl max-h-[90vh] overflow-y-auto p-6">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold">Split Transaction into Batches</h2>
+          <h2 className="text-2xl font-bold">{lt('Split Transaction into Batches')}</h2>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="h-5 w-5" />
           </Button>
@@ -830,26 +831,26 @@ export function BatchEditor({
         <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-900 rounded">
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="font-medium">Transaction ID:</span> {rawRecordId1}_{rawRecordId2}
+              <span className="font-medium">{lt('Transaction ID:')}</span> {rawRecordId1}_{rawRecordId2}
             </div>
             <div>
-              <span className="font-medium">Total Amount:</span> {totalAmount.toFixed(2)} GEL
+              <span className="font-medium">{lt('Total Amount:')}</span> {totalAmount.toFixed(2)} GEL
             </div>
             <div className="col-span-2">
-              <span className="font-medium">Description:</span> {description}
+              <span className="font-medium">{lt('Description:')}</span> {ltx(description)}
             </div>
           </div>
         </div>
 
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold">Partitions</h3>
+          <h3 className="text-lg font-semibold">{lt('Partitions')}</h3>
           <div className="flex items-center gap-4">
             <div className={`text-sm font-medium ${Math.abs(remaining) < 0.01 ? 'text-green-600' : 'text-red-600'}`}>
-              {remaining > 0 ? `Remaining: ${remaining.toFixed(2)} GEL` : remaining < 0 ? `Over by: ${Math.abs(remaining).toFixed(2)} GEL` : '✓ Balanced'}
+              {remaining > 0 ? lt('Remaining: {v0} GEL', { v0: remaining.toFixed(2) }) : remaining < 0 ? lt('Over by: {v0} GEL', { v0: Math.abs(remaining).toFixed(2) }) : lt('✓ Balanced')}
             </div>
             <Button onClick={addPartition} size="sm">
               <Plus className="h-4 w-4 mr-2" />
-              Add Partition
+              {lt('Add Partition')}
             </Button>
           </div>
         </div>
@@ -859,7 +860,7 @@ export function BatchEditor({
             <div className="flex items-center justify-between">
               {counteragentLabel && (
                 <div className="text-sm">
-                  <span className="font-medium">Counteragent:</span> {counteragentLabel}
+                  <span className="font-medium">{lt('Counteragent:')}</span> {counteragentLabel}
                 </div>
               )}
               <div className="flex items-center gap-2">
@@ -871,11 +872,11 @@ export function BatchEditor({
                     onOnlyDueChange?.(val);
                   }}
                 />
-                <Label className="text-sm">Only due</Label>
+                <Label className="text-sm">{lt('Only due')}</Label>
               </div>
             </div>
             <div>
-              <Label htmlFor="payment-label-select">Add payment by label</Label>
+              <Label htmlFor="payment-label-select">{lt('Add payment by label')}</Label>
               <Combobox
                 options={availablePayments.map((p) => ({
                   value: p.recordUuid,
@@ -883,41 +884,41 @@ export function BatchEditor({
                 }))}
                 value={paymentLabelSelect}
                 onValueChange={handlePaymentLabelSelect}
-                placeholder="Select payment by label..."
-                searchPlaceholder="Search by label or payment ID..."
+                placeholder={lt('Select payment by label...')}
+                searchPlaceholder={lt('Search by label or payment ID...')}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Selecting a payment adds its ID to the list below.
+                {lt('Selecting a payment adds its ID to the list below.')}
               </p>
             </div>
             <div>
-              <Label htmlFor="payment-ids-input">Payment IDs (comma-separated)</Label>
+              <Label htmlFor="payment-ids-input">{lt('Payment IDs (comma-separated)')}</Label>
               <Textarea
                 id="payment-ids-input"
                 value={paymentIdsInput}
                 onChange={(e) => setPaymentIdsInput(e.target.value)}
-                placeholder="e.g. NP_abc123_NJ_def456_PRL042026"
+                placeholder={lt('e.g. NP_abc123_NJ_def456_PRL042026')}
                 rows={2}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Type or paste payment IDs directly. Use this to add payments not shown in the dropdown above.
+                {lt('Type or paste payment IDs directly. Use this to add payments not shown in the dropdown above.')}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Button type="button" size="sm" onClick={buildPartitionsFromPaymentIds}>
-                Create Partitions from Payment IDs
+                {lt('Create Partitions from Payment IDs')}
               </Button>
               <Button type="button" size="sm" variant="outline" onClick={pasteFromReport}>
                 <ClipboardPaste className="mr-2 h-4 w-4" />
-                Paste from Report
+                {lt('Paste from Report')}
               </Button>
               <p className="text-xs text-muted-foreground">
-                Creates one partition per payment ID so you only enter amounts.
+                {lt('Creates one partition per payment ID so you only enter amounts.')}
               </p>
             </div>
             {missingPaymentIds.length > 0 && (
               <div className="text-xs text-red-600">
-                Missing payments: {missingPaymentIds.join(', ')}
+                {lt('Missing payments:')}{' '}{missingPaymentIds.join(', ')}
               </div>
             )}
           </div>
@@ -937,7 +938,7 @@ export function BatchEditor({
             return (
               <div key={partition.id} className="border rounded-lg p-4 space-y-4">
               <div className="flex justify-between items-center">
-                <h4 className="font-medium">Partition {index + 1}</h4>
+                <h4 className="font-medium">{lt('Partition')}{' '}{index + 1}</h4>
                 {partitions.length > 1 && (
                   <Button
                     variant="ghost"
@@ -951,7 +952,7 @@ export function BatchEditor({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor={`amount-${partition.id}`}>Amount (GEL)</Label>
+                  <Label htmlFor={`amount-${partition.id}`}>{lt('Amount (GEL)')}</Label>
                   <Input
                     id={`amount-${partition.id}`}
                     type="number"
@@ -964,7 +965,7 @@ export function BatchEditor({
                 </div>
 
                 <div>
-                  <Label htmlFor={`nominal-${partition.id}`}>Nominal Amount</Label>
+                  <Label htmlFor={`nominal-${partition.id}`}>{lt('Nominal Amount')}</Label>
                   <Input
                     id={`nominal-${partition.id}`}
                     type="number"
@@ -981,13 +982,13 @@ export function BatchEditor({
                 </div>
 
                 <div className="col-span-2">
-                  <Label htmlFor={`payment-${partition.id}`}>Payment ID</Label>
+                  <Label htmlFor={`payment-${partition.id}`}>{lt('Payment ID')}</Label>
                   <div className="space-y-2">
                     <Input
                       id={`payment-${partition.id}`}
                       value={partition.paymentId ?? ''}
                       onChange={(e) => handlePaymentIdChange(partition.id, e.target.value)}
-                      placeholder="Enter payment ID or pick from the list"
+                      placeholder={lt('Enter payment ID or pick from the list')}
                     />
                     <Combobox
                       options={(() => {
@@ -1010,24 +1011,24 @@ export function BatchEditor({
                             : '')
                       }
                       onValueChange={(value) => selectPayment(partition.id, value)}
-                      placeholder="Select payment..."
-                      searchPlaceholder="Search payments..."
+                      placeholder={lt('Select payment...')}
+                      searchPlaceholder={lt('Search payments...')}
                     />
                     {paymentLabel && (
-                      <p className="text-xs text-muted-foreground">Label: {paymentLabel}</p>
+                      <p className="text-xs text-muted-foreground">{lt('Label:')}{' '}{paymentLabel}</p>
                     )}
                   </div>
                 </div>
 
                 <div className="col-span-2">
-                  <Label htmlFor={`note-${partition.id}`}>Note (Optional)</Label>
+                  <Label htmlFor={`note-${partition.id}`}>{lt('Note (Optional)')}</Label>
                   <Input
                     id={`note-${partition.id}`}
                     value={partition.partitionNote}
                     onChange={(e) =>
                       updatePartition(partition.id, 'partitionNote', e.target.value)
                     }
-                    placeholder="Add a note about this partition..."
+                    placeholder={lt('Add a note about this partition...')}
                   />
                 </div>
               </div>
@@ -1039,16 +1040,16 @@ export function BatchEditor({
         {!valid && (
           <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded flex items-center gap-2">
             <AlertCircle className="h-5 w-5" />
-            <span>Partitions must sum to {totalAmount.toFixed(2)} GEL and all amounts must be positive</span>
+            <span>{lt('Partitions must sum to')}{' '}{totalAmount.toFixed(2)}{' '}{lt('GEL and all amounts must be positive')}</span>
           </div>
         )}
 
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={onClose} disabled={loading}>
-            Cancel
+            {lt('Cancel')}
           </Button>
           <Button onClick={handleSave} disabled={!valid || loading}>
-            {loading ? 'Saving...' : 'Save Batch'}
+            {loading ? lt('Saving...') : lt('Save Batch')}
           </Button>
         </div>
       </div>

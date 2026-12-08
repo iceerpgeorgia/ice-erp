@@ -13,6 +13,7 @@ import { ProjectJobs } from '@/components/projects/project-jobs';
 import { ProjectDocuments } from '@/components/projects/project-documents';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { describeLine, LinesEditor, money, NumberCell, ShareTotal, treeOrder, whole, type FinancialCodeOption } from './shared';
+import { lt, ltx, plS } from '@/lib/i18n/client';
 
 type Project = {
   projectUuid: string;
@@ -162,14 +163,14 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
   // markup rows: their % is set here, the rows they mark up are chosen in the template
   const markupRows = (draft?.lines || []).filter((l) => l.rule === 'markup');
 
-  if (loading) return <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading forecast…</div>;
-  if (!project) return <div className="rounded border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error || 'Project not found'}</div>;
+  if (loading) return <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{' '}{lt('Loading forecast…')}</div>;
+  if (!project) return <div className="rounded border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error || lt('Project not found')}</div>;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/forecasts" className="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> Forecasts</Link>
+          <Link href="/forecasts" className="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />{' '}{lt('Forecasts')}</Link>
           <h1 className="text-2xl font-semibold">{project.projectName}</h1>
           <p className="text-sm text-muted-foreground">
             {[project.counteragentName, project.insiderName, project.currency, project.value !== null ? `project value ${money(project.value)}` : null].filter(Boolean).join(' · ')}
@@ -177,11 +178,11 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
         </div>
         {draft && (
           <div className="flex items-center gap-2">
-            {saved?.templateName && <span className="text-xs text-muted-foreground">Template: {saved.templateName}</span>}
-            {saved?.updatedAt && !dirty && <span className="text-xs text-muted-foreground">Saved {new Date(saved.updatedAt).toLocaleString()}{saved.updatedBy ? ` by ${saved.updatedBy}` : ''}</span>}
-            {dirty && <span className="text-xs text-amber-700">Unsaved changes</span>}
+            {saved?.templateName && <span className="text-xs text-muted-foreground">{lt('Template:')}{' '}{saved.templateName}</span>}
+            {saved?.updatedAt && !dirty && <span className="text-xs text-muted-foreground">{lt('Saved')}{' '}{new Date(saved.updatedAt).toLocaleString()}{saved.updatedBy ? ` by ${saved.updatedBy}` : ''}</span>}
+            {dirty && <span className="text-xs text-amber-700">{lt('Unsaved changes')}</span>}
             <Button onClick={() => void save()} disabled={saving || !dirty || !!calcError}>
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} Save
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}{' '}{lt('Save')}
             </Button>
           </div>
         )}
@@ -191,13 +192,13 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
 
       {!draft ? (
         <div className="rounded-md border p-8 text-center">
-          <p className="mb-3 text-sm text-muted-foreground">This project has no forecast yet. Choose the template it starts from.</p>
+          <p className="mb-3 text-sm text-muted-foreground">{lt('This project has no forecast yet. Choose the template it starts from.')}</p>
           <div className="mx-auto mb-3 flex max-w-md flex-col items-stretch gap-2">
             <select className="h-10 rounded-md border bg-background px-3 text-sm" value={templatePick} onChange={(e) => setTemplatePick(e.target.value)}>
-              <option value="">{templates.length ? 'Choose a template…' : 'No templates yet'}</option>
-              {templates.map((t) => <option key={t.uuid} value={t.uuid}>{t.name}{t.lineCount ? ` (${t.lineCount} rows)` : ''}</option>)}
+              <option value="">{templates.length ? lt('Choose a template…') : lt('No templates yet')}</option>
+              {templates.map((t) => <option key={t.uuid} value={t.uuid}>{t.name}{t.lineCount ? lt(' ({v0} rows)', { v0: t.lineCount }) : ''}</option>)}
             </select>
-            <Button onClick={() => void create()} disabled={saving || !templatePick}><Plus className="mr-2 h-4 w-4" /> Create forecast</Button>
+            <Button onClick={() => void create()} disabled={saving || !templatePick}><Plus className="mr-2 h-4 w-4" />{' '}{lt('Create forecast')}</Button>
           </div>
         </div>
       ) : (
@@ -216,7 +217,7 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
               <span>%</span>
             </label>
             <label className="flex items-center gap-1.5">
-              <span className="text-muted-foreground">Unit price rounded up to</span>
+              <span className="text-muted-foreground">{lt('Unit price rounded up to')}</span>
               <NumberCell value={draft.settings.roundTo} onChange={(v) => setDraft({ ...draft, settings: { ...draft.settings, roundTo: v ?? 0 } })} className="w-20" />
             </label>
           </div>
@@ -226,7 +227,7 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
           <div className="flex gap-1 border-b">
             {(['pnl', 'matrix', 'jobs', 'attachments'] as const).map((t) => (
               <button key={t} type="button" onClick={() => setTab(t)} className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === t ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
-                {t === 'pnl' ? 'P&L by lift group' : t === 'jobs' ? 'Jobs' : t === 'attachments' ? 'Attachments' : `Financial-code matrix (${draft.lines.length})`}
+                {t === 'pnl' ? lt('P&L by lift group') : t === 'jobs' ? lt('Jobs') : t === 'attachments' ? lt('Attachments') : lt('Financial-code matrix ({v0})', { v0: draft.lines.length })}
               </button>
             ))}
           </div>
@@ -237,14 +238,14 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
             <ProjectDocuments projectUuid={projectUuid} />
           ) : tab === 'matrix' ? (
             <div className="space-y-2">
-              <p className="text-xs text-muted-foreground">The lines of this forecast and how each is calculated. Changing them here affects this project only; the default for new forecasts is the <Link className="underline" href="/forecasts/template">forecast template</Link>.</p>
+              <p className="text-xs text-muted-foreground">The lines of this forecast and how each is calculated. Changing them here affects this project only; the default for new forecasts is the <Link className="underline" href="/forecasts/template">{lt('forecast template')}</Link>.</p>
               <LinesEditor lines={draft.lines} onChange={(lines) => setDraft({ ...draft, lines })} financialCodes={financialCodes} />
             </div>
           ) : (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-muted-foreground">One column per lift group (identical lifts with one factory price). A value typed in a cell replaces the line&apos;s default for that group; empty uses the default.</p>
-                <Button variant="outline" size="sm" onClick={() => setGroups((gs) => [...gs, newGroup(gs.length + 1)])}><Plus className="mr-1 h-3.5 w-3.5" /> Add lift group</Button>
+                <Button variant="outline" size="sm" onClick={() => setGroups((gs) => [...gs, newGroup(gs.length + 1)])}><Plus className="mr-1 h-3.5 w-3.5" />{' '}{lt('Add lift group')}</Button>
               </div>
               {draft.groups.length === 0 ? (
                 <div className="rounded-md border p-8 text-center text-sm text-muted-foreground">No lift groups yet. Add one to start the P&amp;L.</div>
@@ -253,23 +254,23 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
                   <table className="text-xs">
                     <thead className="sticky top-0 z-20 bg-background">
                       <tr className="border-b">
-                        <th className="sticky left-0 z-30 min-w-[260px] bg-background px-2 py-2 text-left">Lift group</th>
+                        <th className="sticky left-0 z-30 min-w-[260px] bg-background px-2 py-2 text-left">{lt('Lift group')}</th>
                         {draft.groups.map((g) => (
                           <th key={g.key} className="min-w-[150px] border-l px-2 py-1 align-top font-normal">
                             <div className="flex items-center gap-1">
                               <Input className="h-7 text-xs font-medium" value={g.name} onChange={(e) => updateGroup(g.key, { name: e.target.value })} />
-                              <button type="button" className="p-1 text-muted-foreground hover:text-destructive" aria-label="Delete group"
-                                onClick={() => { if (confirm(`Delete the lift group "${g.name}"?`)) setGroups((gs) => gs.filter((x) => x.key !== g.key)); }}>
+                              <button type="button" className="p-1 text-muted-foreground hover:text-destructive" aria-label={lt('Delete group')}
+                                onClick={() => { if (confirm(lt('Delete the lift group "{v0}"?', { v0: g.name }))) setGroups((gs) => gs.filter((x) => x.key !== g.key)); }}>
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </th>
                         ))}
-                        <th className="min-w-[130px] border-l bg-muted/40 px-2 py-2 text-right">Total</th>
+                        <th className="min-w-[130px] border-l bg-muted/40 px-2 py-2 text-right">{lt('Total')}</th>
                       </tr>
                       {([['quantity', 'Quantity'], ['floors', 'Floors'], ['containers', 'Containers per unit']] as const).map(([k, label]) => (
                         <tr key={k} className="border-b bg-muted/20">
-                          <td className="sticky left-0 z-10 bg-muted/20 px-2 py-1 text-muted-foreground backdrop-blur">{label}</td>
+                          <td className="sticky left-0 z-10 bg-muted/20 px-2 py-1 text-muted-foreground backdrop-blur">{ltx(label)}</td>
                           {draft.groups.map((g) => (
                             <td key={g.key} className="border-l px-2 py-1 text-right">
                               <NumberCell value={g[k]} onChange={(v) => updateGroup(g.key, { [k]: v ?? 0 } as Partial<ForecastGroup>)} className="ml-auto w-24" />
@@ -283,7 +284,7 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
                         {draft.groups.map((g) => (
                           <td key={g.key} className="border-l px-2 py-1 text-right">
                             <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => setSpecGroup(g.key)}>
-                              <ClipboardList className="mr-1 h-3.5 w-3.5" /> {g.spec.model || 'Spec'} · {g.jobNames.length} job{g.jobNames.length === 1 ? '' : 's'}
+                              <ClipboardList className="mr-1 h-3.5 w-3.5" /> {g.spec.model || lt('Spec')} · {g.jobNames.length}{' '}{lt('job')}{g.jobNames.length === 1 ? '' : plS()}
                             </Button>
                           </td>
                         ))}
@@ -304,10 +305,10 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
                             <td className={`sticky left-0 z-10 px-2 py-1 ${isSub ? 'bg-muted/30' : 'bg-background'}`}>
                               <div style={{ paddingLeft: depth * 14 }} className="flex items-center justify-between gap-2">
                                 <div>
-                                  <div>{l.label}</div>
+                                  <div>{ltx(l.label)}</div>
                                   <div className="text-[10px] text-muted-foreground">{fc ? `${fc.code} · ` : ''}{describeLine(l, draft.lines)}</div>
                                   {l.rule !== 'markup' && markupRows.filter((m) => (m.baseKeys || []).includes(l.key)).length > 0 && (
-                                    <div className="text-[10px] text-amber-700">marked up by {markupRows.filter((m) => (m.baseKeys || []).includes(l.key)).map((m) => m.label).join(', ')}</div>
+                                    <div className="text-[10px] text-amber-700">{lt('marked up by')}{' '}{markupRows.filter((m) => (m.baseKeys || []).includes(l.key)).map((m) => m.label).join(', ')}</div>
                                   )}
                                 </div>
                                 {bundleChild && (
@@ -315,7 +316,7 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
                                     <select className="h-7 rounded-md border bg-background px-1 text-[11px]" value={l.rule === 'share' ? 'share' : 'amount'}
                                       onChange={(e) => setDraft({ ...draft, lines: draft.lines.map((x) => (x.key === l.key ? { ...x, rule: e.target.value as 'share' | 'amount' } : x)) })}>
                                       <option value="share">%</option>
-                                      <option value="amount">manual</option>
+                                      <option value="amount">{lt('manual')}</option>
                                     </select>
                                     {l.rule === 'share' && (
                                       <>
@@ -331,7 +332,7 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
                                     <NumberCell value={l.value} onChange={(v) => setDraft({ ...draft, lines: draft.lines.map((x) => (x.key === l.key ? { ...x, value: v ?? 0 } : x)) })} className="w-16" />
                                     <span className="pt-1.5">%</span>
                                     <div className="w-60 pt-1 text-[11px] text-muted-foreground">
-                                      Marks up: {(l.baseKeys || []).map((k) => draft.lines.find((x) => x.key === k)?.label || k).join(', ') || 'no rows (chosen in the template)'}
+                                      {lt('Marks up:')}{' '}{(l.baseKeys || []).map((k) => draft.lines.find((x) => x.key === k)?.label || k).join(', ') || lt('no rows (chosen in the template)')}
                                     </div>
                                   </div>
                                 )}
@@ -348,7 +349,7 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
                                     return (
                                       <div className="flex flex-col items-end">
                                         <span>{money(amount)}</span>
-                                        {off && <span className="text-[10px] font-normal text-amber-700" title="The bundle payments of this group do not add up to its unit price">payments {money(allocated)}</span>}
+                                        {off && <span className="text-[10px] font-normal text-amber-700" title={lt('The bundle payments of this group do not add up to its unit price')}>{lt('payments')}{' '}{money(allocated)}</span>}
                                       </div>
                                     );
                                   })() : isSub ? money(amount) : (
@@ -374,7 +375,7 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
                         ['Group profit', (k: string) => groupResult(k)?.totalProfit, result?.totalProfit],
                       ] as const).map(([label, get, total]) => (
                         <tr key={label} className="border-b bg-muted/40">
-                          <td className="sticky left-0 z-10 bg-muted px-2 py-1.5">{label}</td>
+                          <td className="sticky left-0 z-10 bg-muted px-2 py-1.5">{ltx(label)}</td>
                           {draft.groups.map((g) => <td key={g.key} className="border-l px-2 py-1.5 text-right tabular-nums">{money(get(g.key))}</td>)}
                           <td className="border-l bg-muted px-2 py-1.5 text-right tabular-nums">{total === null ? '' : money(total)}</td>
                         </tr>
@@ -400,7 +401,7 @@ export function ForecastEditor({ projectUuid }: { projectUuid: string }) {
 function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="rounded-md border p-3">
-      <div className="mb-1 text-[11px] uppercase text-muted-foreground">{label}</div>
+      <div className="mb-1 text-[11px] uppercase text-muted-foreground">{ltx(label)}</div>
       <div className={`tabular-nums ${strong ? 'text-lg font-semibold' : 'text-base font-medium'}`}>{value}</div>
     </div>
   );
@@ -416,13 +417,13 @@ function SpecDialog({ group, onClose, onChange }: { group: ForecastGroup | null;
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{group.name}: specification and jobs</DialogTitle>
-          <DialogDescription>The lift specification of this group and the names of its jobs. Registering the jobs on the project comes in the next step of the Forecasts module.</DialogDescription>
+          <DialogTitle>{group.name}{lt(': specification and jobs')}</DialogTitle>
+          <DialogDescription>{lt('The lift specification of this group and the names of its jobs. Registering the jobs on the project comes in the next step of the Forecasts module.')}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-3">
           {SPEC_FIELDS.map((f) => (
             <label key={f.key} className="text-xs">
-              <span className="mb-1 block text-muted-foreground">{f.label}</span>
+              <span className="mb-1 block text-muted-foreground">{ltx(f.label)}</span>
               {f.kind === 'bool' ? (
                 <Checkbox checked={!!group.spec[f.key]} onCheckedChange={(v) => setSpec(f.key, !!v)} />
               ) : f.kind === 'number' ? (
@@ -435,18 +436,18 @@ function SpecDialog({ group, onClose, onChange }: { group: ForecastGroup | null;
         </div>
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium">Job names (one per line) · {nameList.length} of {group.quantity}</span>
+            <span className="text-xs font-medium">{lt('Job names (one per line) ·')}{' '}{nameList.length}{' '}{lt('of')}{' '}{group.quantity}</span>
             <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => {
               const base = group.name.replace(/\s+/g, ' ').trim();
               const generated = Array.from({ length: group.quantity }, (_, i) => `${base} #${i + 1}`);
               setNames(generated.join('\n'));
               onChange({ jobNames: generated });
-            }}>Fill from quantity</Button>
+            }}>{lt('Fill from quantity')}</Button>
           </div>
           <Textarea rows={5} className="font-mono text-xs" value={names} onChange={(e) => { setNames(e.target.value); onChange({ jobNames: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) }); }} />
-          {nameList.length !== group.quantity && <p className="text-xs text-amber-700">The group has {group.quantity} lift{group.quantity === 1 ? '' : 's'} but {nameList.length} job name{nameList.length === 1 ? '' : 's'}.</p>}
+          {nameList.length !== group.quantity && <p className="text-xs text-amber-700">{lt('The group has')}{' '}{group.quantity}{' '}{lt('lift')}{group.quantity === 1 ? '' : plS()}{' '}{lt('but')}{' '}{nameList.length}{' '}{lt('job name')}{nameList.length === 1 ? '' : plS()}.</p>}
         </div>
-        <div className="flex justify-end"><Button onClick={onClose}>Done</Button></div>
+        <div className="flex justify-end"><Button onClick={onClose}>{lt('Done')}</Button></div>
       </DialogContent>
     </Dialog>
   );

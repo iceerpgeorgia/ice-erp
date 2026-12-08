@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Copy, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { lt, ltx } from '@/lib/i18n/client';
 
 type RequestStatus = 'new' | 'in_progress' | 'done' | 'rejected';
 type ChangeRequest = {
@@ -90,7 +91,7 @@ export default function AiRequestsAdmin() {
       if (!res.ok) throw new Error(body?.error || 'Failed to save');
       setRequests((current) => current.map((r) => (r.id === selected.id ? { ...r, ...body.data } : r)));
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save');
+      alert(err instanceof Error ? err.message : lt('Failed to save'));
     } finally {
       setSaving(false);
     }
@@ -112,18 +113,18 @@ export default function AiRequestsAdmin() {
     <div>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">AI Chat Requests</h1>
-          <p className="mt-1 text-muted-foreground">Bug reports and improvement requests users sent from the AI chat</p>
+          <h1 className="text-3xl font-bold">{lt('AI Chat Requests')}</h1>
+          <p className="mt-1 text-muted-foreground">{lt('Bug reports and improvement requests users sent from the AI chat')}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />{' '}{lt('Refresh')}
         </Button>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
         {(['all', 'new', 'in_progress', 'done', 'rejected'] as const).map((key) => (
           <Button key={key} size="sm" variant={filter === key ? 'default' : 'outline'} onClick={() => setFilter(key)}>
-            {key === 'all' ? 'All' : STATUS_LABEL[key]} ({counts[key] ?? 0})
+            {key === 'all' ? lt('All') : STATUS_LABEL[key]} ({counts[key] ?? 0})
           </Button>
         ))}
       </div>
@@ -133,9 +134,9 @@ export default function AiRequestsAdmin() {
       <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="max-h-[70vh] overflow-auto rounded-lg border">
           {loading && requests.length === 0 ? (
-            <div className="p-6 text-center text-sm text-muted-foreground">Loading…</div>
+            <div className="p-6 text-center text-sm text-muted-foreground">{lt('Loading…')}</div>
           ) : visible.length === 0 ? (
-            <div className="p-6 text-center text-sm text-muted-foreground">No requests here yet.</div>
+            <div className="p-6 text-center text-sm text-muted-foreground">{lt('No requests here yet.')}</div>
           ) : (
             visible.map((r) => (
               <button
@@ -150,9 +151,9 @@ export default function AiRequestsAdmin() {
                   <span className="text-xs text-muted-foreground">{TYPE_LABEL[r.type]}</span>
                   <span className="ml-auto text-xs text-muted-foreground">{formatDate(r.createdAt)}</span>
                 </div>
-                <div className="mt-1 truncate font-medium">{r.title}</div>
+                <div className="mt-1 truncate font-medium">{ltx(r.title)}</div>
                 <div className="truncate text-xs text-muted-foreground">
-                  {r.requesterName || r.requesterEmail || 'Unknown user'}
+                  {r.requesterName || r.requesterEmail || lt('Unknown user')}
                   {r.pathname ? ` · ${r.pathname}` : ''}
                 </div>
               </button>
@@ -162,31 +163,31 @@ export default function AiRequestsAdmin() {
 
         <div className="rounded-lg border p-4">
           {!selected ? (
-            <p className="text-sm text-muted-foreground">Select a request to read it.</p>
+            <p className="text-sm text-muted-foreground">{lt('Select a request to read it.')}</p>
           ) : (
             <div className="space-y-4">
               <div>
                 <div className="text-xs text-muted-foreground">
-                  #{selected.id} · {TYPE_LABEL[selected.type]} · {selected.language === 'ka' ? 'Georgian' : 'English'} ·{' '}
-                  {formatDate(selected.createdAt)} · {selected.requesterName || selected.requesterEmail || 'Unknown user'}
+                  #{selected.id} · {TYPE_LABEL[selected.type]} · {selected.language === 'ka' ? lt('Georgian') : lt('English')} ·{' '}
+                  {formatDate(selected.createdAt)} · {selected.requesterName || selected.requesterEmail || lt('Unknown user')}
                   {selected.pathname ? ` · ${selected.pathname}` : ''}
                 </div>
-                <h2 className="mt-1 text-xl font-semibold">{selected.title}</h2>
+                <h2 className="mt-1 text-xl font-semibold">{ltx(selected.title)}</h2>
               </div>
 
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <span className="text-sm font-medium">Request</span>
+                  <span className="text-sm font-medium">{lt('Request')}</span>
                   <Button size="sm" variant="outline" onClick={() => void copyPrompt()}>
                     {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-                    {copied ? 'Copied' : 'Copy prompt'}
+                    {copied ? lt('Copied') : lt('Copy prompt')}
                   </Button>
                 </div>
                 <div className="max-h-72 overflow-auto whitespace-pre-wrap rounded border bg-muted/30 p-3 text-sm">{selected.prompt}</div>
               </div>
 
               <div>
-                <div className="mb-1 text-sm font-medium">Status</div>
+                <div className="mb-1 text-sm font-medium">{lt('Status')}</div>
                 <div className="flex flex-wrap gap-2">
                   {(['new', 'in_progress', 'done', 'rejected'] as const).map((status) => (
                     <Button
@@ -203,28 +204,28 @@ export default function AiRequestsAdmin() {
               </div>
 
               <div>
-                <div className="mb-1 text-sm font-medium">Admin note</div>
-                <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Visible to admins only" />
+                <div className="mb-1 text-sm font-medium">{lt('Admin note')}</div>
+                <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder={lt('Visible to admins only')} />
                 <Button
                   size="sm"
                   className="mt-2"
                   disabled={saving || note === (selected.adminNote ?? '')}
                   onClick={() => void save({ adminNote: note.trim() ? note : null })}
                 >
-                  Save note
+                  {lt('Save note')}
                 </Button>
               </div>
 
               {selected.conversation.length > 0 && (
                 <details>
-                  <summary className="cursor-pointer text-sm font-medium">Conversation ({selected.conversation.length} messages)</summary>
+                  <summary className="cursor-pointer text-sm font-medium">{lt('Conversation (')}{selected.conversation.length}{' '}{lt('messages)')}</summary>
                   <div className="mt-2 max-h-80 space-y-2 overflow-auto">
                     {selected.conversation.map((m, index) => (
                       <div
                         key={index}
                         className={`whitespace-pre-wrap rounded p-2 text-sm ${m.role === 'user' ? 'bg-blue-50' : 'bg-muted/40'}`}
                       >
-                        <span className="text-xs font-medium text-muted-foreground">{m.role === 'user' ? 'User' : 'AI'}: </span>
+                        <span className="text-xs font-medium text-muted-foreground">{m.role === 'user' ? lt('User') : 'AI'}: </span>
                         {m.content}
                       </div>
                     ))}

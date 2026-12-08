@@ -10,7 +10,7 @@ import { Label } from './ui/label';
 import { Checkbox } from './ui/checkbox';
 import { Combobox } from '../ui/combobox';
 import * as XLSX from 'xlsx-js-style';
-import { T } from '@/lib/i18n/client';
+import { T, lt, ltx, plS } from '@/lib/i18n/client';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -163,7 +163,7 @@ function MultiSelectDropdown({
         className="inline-flex items-center gap-1 h-7 px-2 text-xs border border-gray-200 rounded bg-white hover:bg-gray-50 whitespace-nowrap"
         onClick={() => setOpen((v) => !v)}
       >
-        {label}
+        {ltx(label)}
         <ChevronDown className="h-3 w-3 shrink-0" />
       </button>
       {open && (
@@ -184,13 +184,13 @@ function MultiSelectDropdown({
                     onChange(next);
                   }}
                 />
-                {opt.label}
+                {ltx(opt.label)}
               </label>
             );
           })}
           <div className="flex justify-between pt-1 border-t gap-2">
-            <button className="text-xs text-blue-600 hover:underline" onClick={() => onChange(new Set(options.map((o) => o.value)))}>All</button>
-            <button className="text-xs text-gray-500 hover:underline" onClick={() => onChange(new Set())}>None</button>
+            <button className="text-xs text-blue-600 hover:underline" onClick={() => onChange(new Set(options.map((o) => o.value)))}>{lt('All')}</button>
+            <button className="text-xs text-gray-500 hover:underline" onClick={() => onChange(new Set())}>{lt('None')}</button>
           </div>
         </div>
       )}
@@ -238,10 +238,10 @@ export function ProjectsReportTable() {
     names.length > 0 ? (
       <>
         {names.slice(0, 25).map((name) => <div key={name} className="truncate">{name}</div>)}
-        {names.length > 25 && <div className="italic text-gray-300">+{names.length - 25} more</div>}
+        {names.length > 25 && <div className="italic text-gray-300">+{names.length - 25}{' '}{lt('more')}</div>}
       </>
     ) : (
-      <div className="italic text-gray-300">No counteragent</div>
+      <div className="italic text-gray-300">{lt('No counteragent')}</div>
     );
   const counteragentHover = (getNames: () => string[]) => ({
     onMouseEnter: (e: React.MouseEvent) => caTipRef.current?.show(renderCounteragentNames(getNames()), e.clientX, e.clientY),
@@ -641,8 +641,8 @@ export function ProjectsReportTable() {
   }
 
   async function handleDeleteView(uuid: string) {
-    if (views.length <= 1) { alert('Cannot delete the last view'); return; }
-    if (!confirm('Delete this view?')) return;
+    if (views.length <= 1) { alert(lt('Cannot delete the last view')); return; }
+    if (!confirm(lt('Delete this view?'))) return;
     try {
       await fetch(`/api/project-report-views/${uuid}`, { method: 'DELETE' });
       setViews((prev) => prev.filter((v) => v.uuid !== uuid));
@@ -963,9 +963,9 @@ export function ProjectsReportTable() {
   };
 
   const handleAddJob = async () => {
-    if (!addJobName.trim()) { alert('Job Name is required'); return; }
-    if (!addJobProjectUuid) { alert('Project is required'); return; }
-    if (!addJobInsiderUuid) { alert('Insider is required'); return; }
+    if (!addJobName.trim()) { alert(lt('Job Name is required')); return; }
+    if (!addJobProjectUuid) { alert(lt('Project is required')); return; }
+    if (!addJobInsiderUuid) { alert(lt('Insider is required')); return; }
     setIsAddJobSubmitting(true);
     try {
       const res = await fetch('/api/jobs', {
@@ -996,7 +996,7 @@ export function ProjectsReportTable() {
       // Refresh report grid silently
       fetchReport({ silent: true });
     } catch (err: any) {
-      alert(err.message || 'Failed to create job');
+      alert(err.message || lt('Failed to create job'));
     } finally {
       setIsAddJobSubmitting(false);
     }
@@ -1039,12 +1039,12 @@ export function ProjectsReportTable() {
 
   const handleFcBulkSubmit = async () => {
     if (!fcBulkCounteragentUuid || !fcBulkCurrencyUuid) {
-      alert('Please select Counteragent and Currency');
+      alert(lt('Please select Counteragent and Currency'));
       return;
     }
     const filledJobs = fcBulkJobs.filter(j => j.accrual || j.order);
     if (filledJobs.length === 0) {
-      alert('Please enter at least one Accrual or Order value');
+      alert(lt('Please enter at least one Accrual or Order value'));
       return;
     }
     setIsFcBulkSubmitting(true);
@@ -1084,7 +1084,7 @@ export function ProjectsReportTable() {
       setFcBulkOpen(false);
       fetchReport({ silent: true });
     } catch (err: any) {
-      alert(err.message || 'Failed');
+      alert(err.message || lt('Failed'));
     } finally {
       setIsFcBulkSubmitting(false);
     }
@@ -1114,12 +1114,12 @@ export function ProjectsReportTable() {
 
   const handleProjBulkSubmit = async () => {
     if (!projBulkCounteragentUuid || !projBulkCurrencyUuid || !projBulkFcUuid) {
-      alert('Please select Counteragent, Currency, and Financial Code');
+      alert(lt('Please select Counteragent, Currency, and Financial Code'));
       return;
     }
     const filledRows = projBulkRows.filter(r => r.accrual || r.order);
     if (filledRows.length === 0) {
-      alert('Please enter at least one value (Accrual or Order) for at least one job');
+      alert(lt('Please enter at least one value (Accrual or Order) for at least one job'));
       return;
     }
     setIsProjBulkSubmitting(true);
@@ -1159,7 +1159,7 @@ export function ProjectsReportTable() {
       setProjBulkOpen(false);
       fetchReport({ silent: true });
     } catch (err: any) {
-      alert(err.message || 'Failed');
+      alert(err.message || lt('Failed'));
     } finally {
       setIsProjBulkSubmitting(false);
     }
@@ -1167,7 +1167,7 @@ export function ProjectsReportTable() {
 
   const handleCreatePayment = async () => {
     if (!dlgSelectedCounteragentUuid || !dlgSelectedFinancialCodeUuid || !dlgSelectedCurrencyUuid) {
-      alert('Please fill Counteragent, Financial Code, and Currency');
+      alert(lt('Please fill Counteragent, Financial Code, and Currency'));
       return;
     }
     setIsCreatingPayment(true);
@@ -1209,7 +1209,7 @@ export function ProjectsReportTable() {
       await fetchReport({ silent: true });
       setAddLedgerStep('ledger');
     } catch (err: any) {
-      alert(err.message || 'Failed to create payment');
+      alert(err.message || lt('Failed to create payment'));
     } finally {
       setIsCreatingPayment(false);
     }
@@ -1227,18 +1227,18 @@ export function ProjectsReportTable() {
 
   const handleAddLedgerEntry = async () => {
     if (isSubmitting) return;
-    if (!selectedPaymentId) { alert('Please select a payment'); return; }
+    if (!selectedPaymentId) { alert(lt('Please select a payment')); return; }
     const accrualValue = accrual ? parseFloat(accrual) : null;
     const orderValue = ledgerOrder ? parseFloat(ledgerOrder) : null;
     if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
-      alert('Either Accrual or Order must be provided and cannot be zero');
+      alert(lt('Either Accrual or Order must be provided and cannot be zero'));
       return;
     }
     let isoDate: string | undefined;
     if (effectiveDate) {
       const match = effectiveDate.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
       if (match) { isoDate = `${match[3]}-${match[2]}-${match[1]}`; }
-      else { alert('Please enter date in dd.mm.yyyy format'); return; }
+      else { alert(lt('Please enter date in dd.mm.yyyy format')); return; }
     }
     setIsSubmitting(true);
     try {
@@ -1252,7 +1252,7 @@ export function ProjectsReportTable() {
       resetLedgerForm();
       await fetchReport({ silent: true });
     } catch (err: any) {
-      alert(err.message || 'Failed to add ledger entry');
+      alert(err.message || lt('Failed to add ledger entry'));
     } finally {
       setIsSubmitting(false);
     }
@@ -1717,7 +1717,7 @@ export function ProjectsReportTable() {
               onClick={() => setViewsDropdownOpen((v) => !v)}
             >
               <LayoutGrid className="h-3.5 w-3.5 text-gray-400" />
-              <span>{views.find((v) => v.uuid === activeViewUuid)?.name ?? 'Views'}</span>
+              <span>{views.find((v) => v.uuid === activeViewUuid)?.name ?? lt('Views')}</span>
               <ChevronDown className="h-3 w-3 text-gray-400" />
             </button>
             {viewsDropdownOpen && (
@@ -1734,7 +1734,7 @@ export function ProjectsReportTable() {
                       {view.name}
                     </button>
                   ))}
-                  {views.length === 0 && <p className="px-3 py-1.5 text-xs text-gray-400">No saved views</p>}
+                  {views.length === 0 && <p className="px-3 py-1.5 text-xs text-gray-400">{lt('No saved views')}</p>}
                   <div className="border-t border-gray-100 my-1" />
                   {activeViewUuid && (
                     <button
@@ -1745,7 +1745,7 @@ export function ProjectsReportTable() {
                         if (v) { setRenamingViewUuid(v.uuid); setRenameValue(v.name); }
                       }}
                     >
-                      <Pencil className="h-3 w-3" /> Rename
+                      <Pencil className="h-3 w-3" />{' '}{lt('Rename')}
                     </button>
                   )}
                   {views.length > 1 && activeViewUuid && (
@@ -1753,7 +1753,7 @@ export function ProjectsReportTable() {
                       className="w-full text-left px-3 py-1.5 text-xs text-red-500 hover:bg-red-50 flex items-center gap-2"
                       onClick={() => { setViewsDropdownOpen(false); handleDeleteView(activeViewUuid); }}
                     >
-                      <X className="h-3 w-3" /> Delete
+                      <X className="h-3 w-3" />{' '}{lt('Delete')}
                     </button>
                   )}
                   <div className="border-t border-gray-100 my-1" />
@@ -1761,7 +1761,7 @@ export function ProjectsReportTable() {
                     className="w-full text-left px-3 py-1.5 text-xs text-blue-600 hover:bg-blue-50 flex items-center gap-2"
                     onClick={() => { setViewsDropdownOpen(false); setNewViewOpen(true); }}
                   >
-                    <BookmarkPlus className="h-3 w-3" /> New view
+                    <BookmarkPlus className="h-3 w-3" />{' '}{lt('New view')}
                   </button>
                 </div>
               </>
@@ -1780,7 +1780,7 @@ export function ProjectsReportTable() {
                   if (e.key === 'Escape') setRenamingViewUuid(null);
                 }}
               />
-              <button className="h-6 px-2 text-xs text-gray-500 hover:text-gray-700" onClick={() => setRenamingViewUuid(null)}>Cancel</button>
+              <button className="h-6 px-2 text-xs text-gray-500 hover:text-gray-700" onClick={() => setRenamingViewUuid(null)}>{lt('Cancel')}</button>
             </div>
           )}
           {newViewOpen && (
@@ -1788,7 +1788,7 @@ export function ProjectsReportTable() {
               <input
                 autoFocus
                 className="h-6 px-2 text-xs border border-gray-300 rounded outline-none focus:border-blue-400 w-32"
-                placeholder="View name…"
+                placeholder={lt('View name…')}
                 value={newViewName}
                 onChange={(e) => setNewViewName(e.target.value)}
                 onKeyDown={(e) => {
@@ -1796,8 +1796,8 @@ export function ProjectsReportTable() {
                   if (e.key === 'Escape') { setNewViewOpen(false); setNewViewName(''); }
                 }}
               />
-              <button className="h-6 px-2 text-xs bg-blue-600 text-white rounded hover:bg-blue-700" onClick={handleCreateView}>Save</button>
-              <button className="h-6 px-2 text-xs text-gray-500 hover:text-gray-700" onClick={() => { setNewViewOpen(false); setNewViewName(''); }}>Cancel</button>
+              <button className="h-6 px-2 text-xs bg-blue-600 text-white rounded hover:bg-blue-700" onClick={handleCreateView}>{lt('Save')}</button>
+              <button className="h-6 px-2 text-xs text-gray-500 hover:text-gray-700" onClick={() => { setNewViewOpen(false); setNewViewName(''); }}>{lt('Cancel')}</button>
             </div>
           )}
         </div>
@@ -1813,7 +1813,7 @@ export function ProjectsReportTable() {
             className="flex items-center gap-1 min-w-[200px] justify-between"
           >
             <span className="truncate max-w-[300px]">
-              {selectedProjectUuids.size === 0 ? 'Select projects…' : `${selectedProjectUuids.size} project${selectedProjectUuids.size !== 1 ? 's' : ''} selected`}
+              {selectedProjectUuids.size === 0 ? lt('Select projects…') : lt('{v0} project{v1} selected', { v0: selectedProjectUuids.size, v1: selectedProjectUuids.size !== 1 ? plS() : '' })}
             </span>
             <ChevronDown className="h-4 w-4 shrink-0" />
           </Button>
@@ -1825,7 +1825,7 @@ export function ProjectsReportTable() {
                 <div className="relative flex-1">
                   <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
                   <Input
-                    placeholder="Search projects…"
+                    placeholder={lt('Search projects…')}
                     value={projectSearch}
                     onChange={(e) => setProjectSearch(e.target.value)}
                     className="h-7 text-xs pl-7"
@@ -1849,10 +1849,10 @@ export function ProjectsReportTable() {
                   }}
                 >
                   {filteredProjects.every((p) => selectedProjectUuids.has(p.project_uuid)) && filteredProjects.length > 0
-                    ? 'Deselect filtered'
-                    : 'Select all filtered'}
+                    ? lt('Deselect filtered')
+                    : lt('Select all filtered')}
                 </button>
-                <button className="text-xs text-gray-400 hover:text-gray-700 shrink-0" onClick={() => setSelectedProjectUuids(new Set())}>Clear all</button>
+                <button className="text-xs text-gray-400 hover:text-gray-700 shrink-0" onClick={() => setSelectedProjectUuids(new Set())}>{lt('Clear all')}</button>
               </div>
               {/* Project list */}
               <div className="max-h-72 overflow-y-auto space-y-0.5">
@@ -1874,9 +1874,9 @@ export function ProjectsReportTable() {
                         {p.insider_name && (
                           <span
                             className={`ml-1 ${isOutsideInsiderView(p) ? 'text-amber-600' : 'text-gray-400'}`}
-                            title={isOutsideInsiderView(p) ? 'This company is not ticked in Insider View on the Home page, so the project is not shown in the report' : undefined}
+                            title={isOutsideInsiderView(p) ? lt('This company is not ticked in Insider View on the Home page, so the project is not shown in the report') : undefined}
                           >
-                            · {p.insider_name}{isOutsideInsiderView(p) ? ' (not in Insider View)' : ''}
+                            · {p.insider_name}{isOutsideInsiderView(p) ? lt(' (not in Insider View)') : ''}
                           </span>
                         )}
                         {checked && <span className="ml-1 text-blue-500">✓</span>}
@@ -1884,14 +1884,14 @@ export function ProjectsReportTable() {
                     </label>
                   );
                 })}
-                {filteredProjects.length === 0 && <p className="text-xs text-gray-400 px-2 py-2">No projects found</p>}
+                {filteredProjects.length === 0 && <p className="text-xs text-gray-400 px-2 py-2">{lt('No projects found')}</p>}
               </div>
               {/* Footer */}
               <div className="flex items-center justify-between pt-1 border-t">
                 <span className="text-[11px] text-gray-400">
-                  {selectedProjectUuids.size > 0 ? `${selectedProjectUuids.size} selected` : 'None selected'}
+                  {selectedProjectUuids.size > 0 ? lt('{v0} selected', { v0: selectedProjectUuids.size }) : lt('None selected')}
                 </span>
-                <Button size="sm" className="h-7 text-xs" onClick={() => setProjectSelectorOpen(false)}>Done</Button>
+                <Button size="sm" className="h-7 text-xs" onClick={() => setProjectSelectorOpen(false)}>{lt('Done')}</Button>
               </div>
             </div>
           )}
@@ -1899,10 +1899,10 @@ export function ProjectsReportTable() {
 
         {/* Max date */}
         <div className="flex items-center gap-1">
-          <label className="text-xs text-gray-500 shrink-0">As of:</label>
+          <label className="text-xs text-gray-500 shrink-0">{lt('As of:')}</label>
           <div className="flex items-center gap-1">
             <Input type="text" value={maxDate} onChange={(e) => { let v = e.target.value.replace(/[^\d.]/g, ''); if (v.length === 2 && !v.includes('.')) v += '.'; else if (v.length === 5 && v.split('.').length === 2) v += '.'; if (v.length <= 10) setMaxDate(v); }} placeholder="dd.mm.yyyy" maxLength={10} className="h-7 text-xs w-36" />
-            <input type="date" onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setMaxDate(`${d}.${m}.${y}`); } }} className="border border-input rounded-md px-1 cursor-pointer h-7 w-8 flex-shrink-0" title="Pick date" />
+            <input type="date" onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setMaxDate(`${d}.${m}.${y}`); } }} className="border border-input rounded-md px-1 cursor-pointer h-7 w-8 flex-shrink-0" title={lt('Pick date')} />
           </div>
           {maxDate && (
             <button onClick={() => setMaxDate('')} className="text-gray-400 hover:text-gray-600"><X className="h-3.5 w-3.5" /></button>
@@ -1912,7 +1912,7 @@ export function ProjectsReportTable() {
         {/* Columns: hide / show financial-code columns (per user; totals unchanged) */}
         {fcColumnOptions.length > 0 && (
           <div className="flex items-center gap-1">
-            <label className="text-xs text-gray-500 shrink-0">Columns:</label>
+            <label className="text-xs text-gray-500 shrink-0">{lt('Columns:')}</label>
             <MultiSelectDropdown
               label={hiddenFcUuids.size === 0
                 ? 'All shown'
@@ -1934,9 +1934,9 @@ export function ProjectsReportTable() {
 
         {/* Metrics multi-select */}
         <div className="flex items-center gap-1">
-          <label className="text-xs text-gray-500 shrink-0">Metrics:</label>
+          <label className="text-xs text-gray-500 shrink-0">{lt('Metrics:')}</label>
           <MultiSelectDropdown
-            label={selectedMetrics.size === 0 ? 'None selected' : `${selectedMetrics.size} metric${selectedMetrics.size !== 1 ? 's' : ''}`}
+            label={selectedMetrics.size === 0 ? 'None selected' : `${selectedMetrics.size} metric${selectedMetrics.size !== 1 ? plS() : ''}`}
             options={metricOptions}
             selected={selectedMetrics}
             onChange={(next) => setSelectedMetrics(next as Set<MetricKey>)}
@@ -1960,7 +1960,7 @@ export function ProjectsReportTable() {
             size="sm"
             className="flex items-center gap-1"
             onClick={() => setSettingsOpen((o) => !o)}
-            title="Settings"
+            title={lt('Settings')}
           >
             <Settings className="h-3.5 w-3.5" />
           </Button>
@@ -1968,7 +1968,7 @@ export function ProjectsReportTable() {
             <>
               <div className="fixed inset-0 z-40" onClick={() => setSettingsOpen(false)} />
               <div className="absolute right-0 top-8 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 min-w-[210px]">
-                <p className="text-xs font-semibold text-gray-600 mb-2">Display</p>
+                <p className="text-xs font-semibold text-gray-600 mb-2">{lt('Display')}</p>
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <div
                     className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors ${fcFullMode ? 'bg-blue-600' : 'bg-gray-200'}`}
@@ -1976,7 +1976,7 @@ export function ProjectsReportTable() {
                   >
                     <span className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-lg transition-transform ${fcFullMode ? 'translate-x-4' : 'translate-x-0'}`} />
                   </div>
-                  <span className="text-xs text-gray-700">Show full FC description</span>
+                  <span className="text-xs text-gray-700">{lt('Show full FC description')}</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer select-none mt-2">
                   <div
@@ -1985,10 +1985,10 @@ export function ProjectsReportTable() {
                   >
                     <span className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-lg transition-transform ${showNulls ? 'translate-x-4' : 'translate-x-0'}`} />
                   </div>
-                  <span className="text-xs text-gray-700">Show zero metrics</span>
+                  <span className="text-xs text-gray-700">{lt('Show zero metrics')}</span>
                 </label>
                 <div className="mt-3 pt-2 border-t border-gray-100">
-                  <p className="text-xs font-semibold text-gray-600 mb-2">Display financial codes</p>
+                  <p className="text-xs font-semibold text-gray-600 mb-2">{lt('Display financial codes')}</p>
                   <div className="flex flex-col gap-1">
                     {([
                       { value: 'global', label: 'Binded to selected projects' },
@@ -2002,13 +2002,13 @@ export function ProjectsReportTable() {
                           onChange={() => setFcDisplayMode(opt.value)}
                           className="accent-blue-600"
                         />
-                        <span className="text-xs text-gray-700">{opt.label}</span>
+                        <span className="text-xs text-gray-700">{ltx(opt.label)}</span>
                       </label>
                     ))}
                   </div>
                 </div>
                 <div className="mt-3 pt-2 border-t border-gray-100">
-                  <p className="text-xs font-semibold text-gray-600 mb-2">Calculation</p>
+                  <p className="text-xs font-semibold text-gray-600 mb-2">{lt('Calculation')}</p>
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <div
                       className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors ${showTaxMultiplier ? 'bg-blue-600' : 'bg-gray-200'}`}
@@ -2016,12 +2016,12 @@ export function ProjectsReportTable() {
                     >
                       <span className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-lg transition-transform ${showTaxMultiplier ? 'translate-x-4' : 'translate-x-0'}`} />
                     </div>
-                    <span className="text-xs text-gray-700">Income/Pension Tax gross-up</span>
+                    <span className="text-xs text-gray-700">{lt('Income/Pension Tax gross-up')}</span>
                   </label>
-                  <p className="text-[10px] text-gray-400 mt-1 ml-11">×1.25 income tax · ×1.04 pension</p>
+                  <p className="text-[10px] text-gray-400 mt-1 ml-11">{lt('×1.25 income tax · ×1.04 pension')}</p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-gray-100">
-                  <p className="text-xs font-semibold text-gray-600 mb-2">Default currency for new projects</p>
+                  <p className="text-xs font-semibold text-gray-600 mb-2">{lt('Default currency for new projects')}</p>
                   <div className="flex gap-1">
                     {(['GEL', 'USD', 'EUR'] as const).map((c) => (
                       <button
@@ -2044,16 +2044,16 @@ export function ProjectsReportTable() {
           <DialogTrigger asChild>
             <Button variant="default" size="sm" className="flex items-center gap-1">
               <Plus className="h-3.5 w-3.5" />
-              Add Ledger
+              {lt('Add Ledger')}
             </Button>
           </DialogTrigger>
           <DialogContent className="w-[80%] max-w-3xl">
             <DialogHeader>
-              <DialogTitle>{addLedgerStep === 'payment' ? 'Add Payment' : 'Add Ledger Entry'}</DialogTitle>
+              <DialogTitle>{addLedgerStep === 'payment' ? lt('Add Payment') : lt('Add Ledger Entry')}</DialogTitle>
               <DialogDescription>
                 {addLedgerStep === 'payment'
-                  ? 'Create a payment first, or skip to add a ledger entry to an existing payment.'
-                  : 'Add a new entry to the payments ledger.'}
+                  ? lt('Create a payment first, or skip to add a ledger entry to an existing payment.')
+                  : lt('Add a new entry to the payments ledger.')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
@@ -2061,25 +2061,25 @@ export function ProjectsReportTable() {
                 <>
                   {cellPrefill ? (
                     <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
-                      Pre-filled from grid cell — select a <strong>Counteragent</strong> and <strong>Currency</strong> to create the payment.
+                      {lt('Pre-filled from grid cell — select a')}{' '}<strong>{lt('Counteragent')}</strong>{' '}{lt('and')}{' '}<strong>{lt('Currency')}</strong>{' '}{lt('to create the payment.')}
                     </div>
                   ) : (
                     <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-                      Create a payment first, or skip to add a ledger entry to an existing payment.
+                      {lt('Create a payment first, or skip to add a ledger entry to an existing payment.')}
                     </div>
                   )}
                   <div className="space-y-2">
-                    <Label>Counteragent <span className="text-red-500">*</span></Label>
+                    <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                     <Combobox
                       value={dlgSelectedCounteragentUuid}
                       onValueChange={setDlgSelectedCounteragentUuid}
                       options={dlgCounterAgents.map(ca => ({ value: ca.counteragent_uuid || ca.counteragentUuid || '', label: ca.counteragent || ca.name || '' })).filter(o => o.value && o.label)}
-                      placeholder="Select counteragent..."
-                      searchPlaceholder="Search counteragents..."
+                      placeholder={lt('Select counteragent...')}
+                      searchPlaceholder={lt('Search counteragents...')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className={!cellPrefill && !dlgSelectedCounteragentUuid ? 'text-muted-foreground' : ''}>Financial Code <span className="text-red-500">*</span></Label>
+                    <Label className={!cellPrefill && !dlgSelectedCounteragentUuid ? 'text-muted-foreground' : ''}>{lt('Financial Code')}{' '}<span className="text-red-500">*</span></Label>
                     {cellPrefill ? (
                       <div className="flex h-9 w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-1 text-sm items-center text-gray-500 cursor-not-allowed">
                         {cellPrefill.financialCodeLabel}
@@ -2089,29 +2089,29 @@ export function ProjectsReportTable() {
                         value={dlgSelectedFinancialCodeUuid}
                         onValueChange={setDlgSelectedFinancialCodeUuid}
                         options={dlgFinancialCodes.map(fc => ({ value: fc.uuid, label: fc.validation }))}
-                        placeholder="Select financial code..."
-                        searchPlaceholder="Search financial codes..."
+                        placeholder={lt('Select financial code...')}
+                        searchPlaceholder={lt('Search financial codes...')}
                         disabled={!dlgSelectedCounteragentUuid}
                       />
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label className={!dlgSelectedFinancialCodeUuid ? 'text-muted-foreground' : ''}>Currency <span className="text-red-500">*</span></Label>
+                    <Label className={!dlgSelectedFinancialCodeUuid ? 'text-muted-foreground' : ''}>{lt('Currency')}{' '}<span className="text-red-500">*</span></Label>
                     <Combobox
                       value={dlgSelectedCurrencyUuid}
                       onValueChange={setDlgSelectedCurrencyUuid}
                       options={dlgCurrencies.map(c => ({ value: c.uuid, label: c.code }))}
-                      placeholder="Select currency..."
-                      searchPlaceholder="Search currencies..."
+                      placeholder={lt('Select currency...')}
+                      searchPlaceholder={lt('Search currencies...')}
                       disabled={!dlgSelectedFinancialCodeUuid}
                     />
                   </div>
                   <div className="flex items-center gap-2">
                     <Checkbox checked={dlgSelectedIncomeTax} onCheckedChange={(v) => setDlgSelectedIncomeTax(v as boolean)} />
-                    <Label>Income Tax</Label>
+                    <Label>{lt('Income Tax')}</Label>
                   </div>
                   <div className="space-y-2">
-                    <Label className={!cellPrefill && !dlgSelectedCurrencyUuid ? 'text-muted-foreground' : ''}>Project (Optional)</Label>
+                    <Label className={!cellPrefill && !dlgSelectedCurrencyUuid ? 'text-muted-foreground' : ''}>{lt('Project (Optional)')}</Label>
                     {cellPrefill ? (
                       <div className="flex h-9 w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-1 text-sm items-center text-gray-500 cursor-not-allowed">
                         {cellPrefill.projectLabel}
@@ -2121,14 +2121,14 @@ export function ProjectsReportTable() {
                         value={dlgSelectedProjectUuid}
                         onValueChange={setDlgSelectedProjectUuid}
                         options={allProjects.map(p => ({ value: p.project_uuid, label: `${p.project_index} – ${p.project_name}` }))}
-                        placeholder="Select project..."
-                        searchPlaceholder="Search projects..."
+                        placeholder={lt('Select project...')}
+                        searchPlaceholder={lt('Search projects...')}
                         disabled={!dlgSelectedCurrencyUuid}
                       />
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label className={!cellPrefill && !dlgSelectedProjectUuid ? 'text-muted-foreground' : ''}>Job (Optional)</Label>
+                    <Label className={!cellPrefill && !dlgSelectedProjectUuid ? 'text-muted-foreground' : ''}>{lt('Job (Optional)')}</Label>
                     {cellPrefill ? (
                       <div className="flex h-9 w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-1 text-sm items-center text-gray-500 cursor-not-allowed">
                         {cellPrefill.jobLabel ?? '—'}
@@ -2138,42 +2138,42 @@ export function ProjectsReportTable() {
                         value={dlgSelectedJobUuid}
                         onValueChange={setDlgSelectedJobUuid}
                         options={dlgJobs.map(j => ({ value: j.jobUuid, label: j.jobDisplay || j.jobName }))}
-                        placeholder="Select job..."
-                        searchPlaceholder="Search jobs..."
+                        placeholder={lt('Select job...')}
+                        searchPlaceholder={lt('Search jobs...')}
                         disabled={!dlgSelectedProjectUuid}
                       />
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label>Label (Optional)</Label>
-                    <Input value={dlgSelectedLabel} onChange={(e) => setDlgSelectedLabel(e.target.value)} placeholder="Payment label" />
+                    <Label>{lt('Label (Optional)')}</Label>
+                    <Input value={dlgSelectedLabel} onChange={(e) => setDlgSelectedLabel(e.target.value)} placeholder={lt('Payment label')} />
                   </div>
                   <div className="flex gap-3 pt-2">
                     <Button onClick={handleCreatePayment} className="flex-1" disabled={isCreatingPayment || !dlgSelectedCounteragentUuid || !dlgSelectedFinancialCodeUuid || !dlgSelectedCurrencyUuid}>
-                      {isCreatingPayment ? 'Creating...' : 'Create Payment & Continue'}
+                      {isCreatingPayment ? lt('Creating...') : lt('Create Payment & Continue')}
                     </Button>
-                    <Button variant="outline" className="flex-1" onClick={handleSkipToLedger}>Skip – Use Existing Payment</Button>
+                    <Button variant="outline" className="flex-1" onClick={handleSkipToLedger}>{lt('Skip – Use Existing Payment')}</Button>
                   </div>
                 </>
               ) : (
                 <>
                   {preSelectedPaymentId && selectedPaymentDetails ? (
                     <div className="bg-gray-50 rounded-lg p-4 space-y-3 border border-gray-200">
-                      <h3 className="text-sm font-semibold text-gray-700 mb-3">Payment Details</h3>
+                      <h3 className="text-sm font-semibold text-gray-700 mb-3">{lt('Payment Details')}</h3>
                       <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-xs text-gray-600">Payment ID</Label>
+                          <Label className="text-xs text-gray-600">{lt('Payment ID')}</Label>
                           <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center font-bold">{selectedPaymentDetails.paymentId}</div>
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs text-gray-600">Currency</Label>
+                          <Label className="text-xs text-gray-600">{lt('Currency')}</Label>
                           <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center font-bold">{selectedPaymentDetails.currency}</div>
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs text-gray-600">Income Tax</Label>
+                          <Label className="text-xs text-gray-600">{lt('Income Tax')}</Label>
                           <div className="flex items-center h-9 px-3 border-2 border-gray-300 rounded-md bg-gray-100">
                             <Checkbox checked={selectedPaymentDetails.incomeTax} disabled />
-                            <span className="ml-2 text-sm font-bold">{selectedPaymentDetails.incomeTax ? 'Yes' : 'No'}</span>
+                            <span className="ml-2 text-sm font-bold">{selectedPaymentDetails.incomeTax ? lt('Yes') : lt('No')}</span>
                           </div>
                         </div>
                       </div>
@@ -2186,10 +2186,10 @@ export function ProjectsReportTable() {
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <Label>Payment</Label>
+                      <Label>{lt('Payment')}</Label>
                       {dlgSkipCounteragentFilter && (
                         <div className="flex items-center gap-2 rounded-md bg-blue-50 border border-blue-200 px-3 py-1.5 text-sm text-blue-800">
-                          <span className="flex-1">Showing payments for: <strong>{dlgSkipCounteragentFilter.name}</strong></span>
+                          <span className="flex-1">{lt('Showing payments for:')}{' '}<strong>{dlgSkipCounteragentFilter.name}</strong></span>
                           <button type="button" className="text-blue-500 hover:text-blue-700 font-bold" onClick={() => setDlgSkipCounteragentFilter(null)}>×</button>
                         </div>
                       )}
@@ -2202,13 +2202,13 @@ export function ProjectsReportTable() {
                         }}
                         filter={(value, search) => { try { return new RegExp(search, 'i').test(value) ? 1 : 0; } catch { return value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0; } }}
                         options={dlgPayments.filter(p => !dlgSkipCounteragentFilter || p.counteragentUuid === dlgSkipCounteragentFilter.uuid).map(p => { const parts = [p.paymentId, p.counteragentName, p.projectName, p.jobName, p.financialCode, p.currencyCode].filter(Boolean); return { value: p.paymentId, label: parts.join(' | ') }; })}
-                        placeholder="Select payment..."
-                        searchPlaceholder="Search by payment ID, project, job..."
+                        placeholder={lt('Select payment...')}
+                        searchPlaceholder={lt('Search by payment ID, project, job...')}
                       />
                     </div>
                   )}
                   <div className="space-y-2">
-                    <Label>Effective Date</Label>
+                    <Label>{lt('Effective Date')}</Label>
                     <div className="relative flex gap-2">
                       <Input
                         type="text"
@@ -2227,34 +2227,34 @@ export function ProjectsReportTable() {
                         type="date"
                         onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setEffectiveDate(`${d}.${m}.${y}`); } }}
                         className="border-2 border-gray-400 rounded-md px-3 cursor-pointer w-12 flex-shrink-0"
-                        title="Pick date from calendar"
+                        title={lt('Pick date from calendar')}
                       />
                     </div>
-                    <p className="text-xs text-gray-500">Optional. Defaults to today if not set. Format: dd.mm.yyyy</p>
+                    <p className="text-xs text-gray-500">{lt('Optional. Defaults to today if not set. Format: dd.mm.yyyy')}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label>Amount <span className="text-red-500">*</span></Label>
+                    <Label>{lt('Amount')}{' '}<span className="text-red-500">*</span></Label>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label className="text-xs text-gray-600 mb-1 block">Accrual</Label>
+                        <Label className="text-xs text-gray-600 mb-1 block">{lt('Accrual')}</Label>
                         <Input type="number" step="0.01" value={accrual} onChange={(e) => setAccrual(e.target.value)} placeholder="0.00" className="border-[3px] border-gray-400 focus-visible:border-blue-500" />
                       </div>
                       <div>
-                        <Label className="text-xs text-gray-600 mb-1 block">Order</Label>
+                        <Label className="text-xs text-gray-600 mb-1 block">{lt('Order')}</Label>
                         <Input type="number" step="0.01" value={ledgerOrder} onChange={(e) => setLedgerOrder(e.target.value)} placeholder="0.00" className="border-[3px] border-gray-400 focus-visible:border-blue-500" />
                       </div>
                     </div>
-                    <p className="text-xs text-gray-500">Enter at least one amount (Accrual or Order).</p>
+                    <p className="text-xs text-gray-500">{lt('Enter at least one amount (Accrual or Order).')}</p>
                   </div>
                   <Button onClick={handleAddLedgerEntry} className="w-full" disabled={isSubmitting}>
-                    {isSubmitting ? 'Creating...' : 'Create Entry'}
+                    {isSubmitting ? lt('Creating...') : lt('Create Entry')}
                   </Button>
                   <div className="space-y-2">
-                    <Label>Comment</Label>
+                    <Label>{lt('Comment')}</Label>
                     <textarea
                       value={ledgerComment}
                       onChange={(e) => setLedgerComment(e.target.value)}
-                      placeholder="Optional notes or description"
+                      placeholder={lt('Optional notes or description')}
                       className="flex min-h-[120px] w-full rounded-md border-[3px] border-gray-400 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-blue-500"
                       rows={4}
                     />
@@ -2270,17 +2270,16 @@ export function ProjectsReportTable() {
 
       {hiddenByInsiderView.length > 0 && (
         <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-3">
-          {hiddenByInsiderView.length === 1 ? '1 selected project is' : `${hiddenByInsiderView.length} selected projects are`} not shown
-          because {hiddenByInsiderView.length === 1 ? 'its company is' : 'their companies are'} not ticked in Insider View on the Home page:{' '}
+          {hiddenByInsiderView.length === 1 ? lt('1 selected project is') : lt('{v0} selected projects are', { v0: hiddenByInsiderView.length })}{' '}{lt('not shown because')}{' '}{hiddenByInsiderView.length === 1 ? lt('its company is') : lt('their companies are')}{' '}{lt('not ticked in Insider View on the Home page:')}{' '}
           {hiddenByInsiderView.map((p) => `${p.project_name} (${p.insider_name})`).join(', ')}.
         </div>
       )}
 
       {!loading && selectedProjectUuids.size === 0 && (
-        <div className="text-sm text-gray-400 py-12 text-center">Select one or more projects to generate the report.</div>
+        <div className="text-sm text-gray-400 py-12 text-center">{lt('Select one or more projects to generate the report.')}</div>
       )}
 
-      {loading && !report?.projects?.length && <div className="text-sm text-gray-500 py-8 text-center">Loading…</div>}
+      {loading && !report?.projects?.length && <div className="text-sm text-gray-500 py-8 text-center">{lt('Loading…')}</div>}
 
       {/* ── Grand Total Summary ── */}
       {grandTotals && grandTotals.length > 0 && (
@@ -2289,10 +2288,10 @@ export function ProjectsReportTable() {
             <div key={currency} className="border border-gray-300 rounded-lg overflow-hidden">
               <div className="flex items-center gap-3 px-4 py-2.5 bg-gray-700">
                 <span className="font-semibold text-sm text-white">
-                  Total · {projectCount} project{projectCount !== 1 ? 's' : ''} · {currency}
+                  {lt('Total ·')}{' '}{projectCount}{' '}{lt('project')}{projectCount !== 1 ? plS() : ''} · {currency}
                 </span>
                 <span className="ml-auto text-xs text-gray-300">
-                  {totalFcs} FCs · {paidJobs} / {totalJobs} jobs paid
+                  {totalFcs}{' '}{lt('FCs ·')}{' '}{paidJobs} / {totalJobs}{' '}{lt('jobs paid')}
                 </span>
               </div>
             </div>
@@ -2367,7 +2366,7 @@ export function ProjectsReportTable() {
               {/* Drag handle */}
               <span
                 className="text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing mr-1 shrink-0"
-                title="Drag to reorder"
+                title={lt('Drag to reorder')}
                 onClick={(e) => e.stopPropagation()}
               >☰</span>
               {isCollapsed ? <ChevronRight className="h-4 w-4 text-gray-500 shrink-0" /> : <ChevronDown className="h-4 w-4 text-gray-500 shrink-0" />}
@@ -2378,7 +2377,7 @@ export function ProjectsReportTable() {
                 href={`/dictionaries/payments-report?projectUuid=${encodeURIComponent(proj.projectUuid)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Open payments report filtered by this project"
+                title={lt('Open payments report filtered by this project')}
                 className="ml-1 text-gray-300 hover:text-blue-500 transition-colors shrink-0"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -2387,15 +2386,15 @@ export function ProjectsReportTable() {
 
               {/* FC filter */}
               <div className="flex items-center gap-1 ml-2" onClick={(e) => e.stopPropagation()}>
-                <span className="text-xs text-gray-400">FCs:</span>
+                <span className="text-xs text-gray-400">{lt('FCs:')}</span>
                 <select
                   value={fcFilter}
                   onChange={(e) => setProjectFcFilters((prev) => ({ ...prev, [proj.projectUuid]: e.target.value as FcFilter }))}
                   className="h-6 text-[11px] border border-gray-200 rounded px-1.5 bg-white text-gray-600 cursor-pointer"
                 >
-                  <option value="all">All</option>
-                  <option value="income">Incomes</option>
-                  <option value="cost">Costs</option>
+                  <option value="all">{lt('All')}</option>
+                  <option value="income">{lt('Incomes')}</option>
+                  <option value="cost">{lt('Costs')}</option>
                 </select>
               </div>
 
@@ -2423,26 +2422,26 @@ export function ProjectsReportTable() {
               <span className="ml-auto flex items-center gap-3 text-xs text-gray-500">
                 {proj.status && <span className="bg-gray-100 px-2 py-0.5 rounded">{proj.status}</span>}
                 {proj.serviceState && proj.serviceState !== '-' && <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded">{proj.serviceState}</span>}
-                {proj.insiderName && proj.insiderName !== '-' && <span>Insider: {proj.insiderName}</span>}
-                {proj.department && proj.department !== '-' && <span>Dept: {proj.department}</span>}
-                <span className="text-gray-400">{fcList.length} FCs{fcList.length !== shownFcList.length ? ` (${fcList.length - shownFcList.length} hidden)` : ''} · {jobList.filter(j => j.key !== NULL_JOB_KEY).length} / {proj.totalJobsInProject} jobs paid</span>
+                {proj.insiderName && proj.insiderName !== '-' && <span>{lt('Insider:')}{' '}{proj.insiderName}</span>}
+                {proj.department && proj.department !== '-' && <span>{lt('Dept:')}{' '}{proj.department}</span>}
+                <span className="text-gray-400">{fcList.length}{' '}{lt('FCs')}{fcList.length !== shownFcList.length ? lt(' ({v0} hidden)', { v0: fcList.length - shownFcList.length }) : ''} · {jobList.filter(j => j.key !== NULL_JOB_KEY).length} / {proj.totalJobsInProject}{' '}{lt('jobs paid')}</span>
                 <button
                   type="button"
                   className="flex items-center gap-1 px-2 py-0.5 h-6 text-[11px] rounded border border-gray-200 bg-white text-gray-600 hover:bg-green-50 hover:text-green-700 hover:border-green-300 transition-colors"
-                  title="Bulk add ledger entries per job (select FC per job)"
+                  title={lt('Bulk add ledger entries per job (select FC per job)')}
                   onClick={(e) => { e.stopPropagation(); handleOpenProjBulkDialog({ projectUuid: proj.projectUuid, projectLabel: `${proj.projectIndex} – ${proj.projectName}`, jobs: jobList }); }}
                 >
                   <Plus className="h-3 w-3" />
-                  Add Ledger
+                  {lt('Add Ledger')}
                 </button>
                 <button
                   type="button"
                   className="flex items-center gap-1 px-2 py-0.5 h-6 text-[11px] rounded border border-gray-200 bg-white text-gray-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 transition-colors"
-                  title="Add a new job to this project"
+                  title={lt('Add a new job to this project')}
                   onClick={(e) => { e.stopPropagation(); handleOpenAddJob(proj.projectUuid, `${proj.projectIndex} – ${proj.projectName}`); }}
                 >
                   <Plus className="h-3 w-3" />
-                  Add Job
+                  {lt('Add Job')}
                 </button>
               </span>
             </div>
@@ -2450,9 +2449,9 @@ export function ProjectsReportTable() {
             {!isCollapsed && (
               <div className="overflow-x-auto">
                 {jobList.length === 0 ? (
-                  <p className="text-xs text-gray-400 px-4 py-6 text-center">No payments data for this project.</p>
+                  <p className="text-xs text-gray-400 px-4 py-6 text-center">{lt('No payments data for this project.')}</p>
                 ) : activeMetrics.length === 0 ? (
-                  <p className="text-xs text-gray-400 px-4 py-6 text-center">Select at least one metric to display data.</p>
+                  <p className="text-xs text-gray-400 px-4 py-6 text-center">{lt('Select at least one metric to display data.')}</p>
                 ) : (
                   <table
                     className="border-collapse text-xs"
@@ -2466,7 +2465,7 @@ export function ProjectsReportTable() {
                           style={{ width: jobColW, minWidth: jobColW }}
                           rowSpan={2}
                         >
-                          <div className="px-3 py-2 text-left font-semibold text-gray-700 text-xs">Job</div>
+                          <div className="px-3 py-2 text-left font-semibold text-gray-700 text-xs">{lt('Job')}</div>
                           <div className="absolute right-0 top-0 h-full w-2 cursor-col-resize hover:bg-blue-300 opacity-0 hover:opacity-60" onMouseDown={(e) => startResize(e, jobColKey, autoJobColW)} />
                         </th>
                         {/* Floors column – spans both header rows */}
@@ -2475,7 +2474,7 @@ export function ProjectsReportTable() {
                           style={{ width: floorsColW, minWidth: floorsColW }}
                           rowSpan={2}
                         >
-                          <div className="px-2 py-2 text-center font-semibold text-gray-700 text-xs">Floors</div>
+                          <div className="px-2 py-2 text-center font-semibold text-gray-700 text-xs">{lt('Floors')}</div>
                           <div className="absolute right-0 top-0 h-full w-2 cursor-col-resize hover:bg-blue-300 opacity-0 hover:opacity-60" onMouseDown={(e) => startResize(e, floorsColKey, autoFloorsColW)} />
                         </th>
                         {shownFcList.map((fc) => (
@@ -2496,7 +2495,7 @@ export function ProjectsReportTable() {
                                 href={`/dictionaries/payments-report?projectUuid=${encodeURIComponent(proj.projectUuid)}&financialCodeUuid=${encodeURIComponent(fc.uuid)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                title="Open payments report filtered by this project & FC"
+                                title={lt('Open payments report filtered by this project & FC')}
                                 className="opacity-0 group-hover/fchdr:opacity-100 text-gray-300 hover:text-blue-500 transition-opacity shrink-0"
                               >
                                 <Filter className="h-3 w-3" />
@@ -2504,7 +2503,7 @@ export function ProjectsReportTable() {
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); handleOpenFcBulkDialog({ projectUuid: proj.projectUuid, projectLabel: `${proj.projectIndex} – ${proj.projectName}`, fcUuid: fc.uuid, fcLabel: fc.validation || fc.code, jobs: jobList }); }}
-                                title="Bulk add ledger entries for all jobs in this FC"
+                                title={lt('Bulk add ledger entries for all jobs in this FC')}
                                 className="opacity-0 group-hover/fchdr:opacity-100 text-gray-300 hover:text-green-500 transition-opacity shrink-0"
                               >
                                 <Plus className="h-3 w-3" />
@@ -2527,7 +2526,7 @@ export function ProjectsReportTable() {
                                 href={`/dictionaries/waybills?projectUuid=${encodeURIComponent(proj.projectUuid)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                title="Open waybills filtered by this project"
+                                title={lt('Open waybills filtered by this project')}
                                 className="opacity-0 group-hover/wbhdr:opacity-100 text-gray-300 hover:text-blue-500 transition-opacity shrink-0"
                               >
                                 <Filter className="h-3 w-3" />
@@ -2540,7 +2539,7 @@ export function ProjectsReportTable() {
                           style={{ width: totalColW, minWidth: totalColW }}
                           rowSpan={2}
                         >
-                          <div className="px-3 py-2 text-right font-semibold text-gray-700 text-xs">Total</div>
+                          <div className="px-3 py-2 text-right font-semibold text-gray-700 text-xs">{lt('Total')}</div>
                           <div className="absolute right-0 top-0 h-full w-2 cursor-col-resize hover:bg-blue-300 opacity-0 hover:opacity-60" onMouseDown={(e) => startResize(e, totalColKey, autoTotalColW)} />
                         </th>
                       </tr>
@@ -2586,7 +2585,7 @@ export function ProjectsReportTable() {
                               className={`sticky left-0 z-10 px-3 py-2 border-r border-gray-200 font-medium whitespace-nowrap overflow-hidden text-ellipsis ${stickyBg} ${isNoJob ? 'italic text-gray-400' : 'text-gray-800'}`}
                               style={{ width: jobColW, maxWidth: jobColW }}
                             >
-                              {job.label}
+                              {ltx(job.label)}
                             </td>
                             {/* Floors */}
                             <td
@@ -2624,7 +2623,7 @@ export function ProjectsReportTable() {
                                             jobLabel: isNoJob ? null : job.label,
                                           });
                                         }}
-                                        title="Add ledger entry for this project / FC / job"
+                                        title={lt('Add ledger entry for this project / FC / job')}
                                       >
                                         +
                                       </button>
@@ -2708,16 +2707,16 @@ export function ProjectsReportTable() {
       })}
 
       {!loading && report?.projects?.length === 0 && selectedProjectUuids.size > 0 && (
-        <div className="text-sm text-gray-400 py-8 text-center">No payment data found for the selected projects.</div>
+        <div className="text-sm text-gray-400 py-8 text-center">{lt('No payment data found for the selected projects.')}</div>
       )}
 
       {/* ── Add Job Dialog ── */}
       <Dialog open={addJobOpen} onOpenChange={(open) => { if (!open) { setAddJobOpen(false); resetAddJobForm(); } }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Add Job</DialogTitle>
+            <DialogTitle>{lt('Add Job')}</DialogTitle>
             <DialogDescription>
-              Add a new job to <span className="font-medium">{addJobProjectLabel}</span>
+              {lt('Add a new job to')}{' '}<span className="font-medium">{addJobProjectLabel}</span>
             </DialogDescription>
           </DialogHeader>
           <form
@@ -2726,48 +2725,48 @@ export function ProjectsReportTable() {
           >
             {/* Insider */}
             <div>
-              <Label>Insider *</Label>
+              <Label>{lt('Insider *')}</Label>
               {selectedInsiderUuids.length === 1 ? (
                 <div className="mt-1 px-3 py-2 bg-gray-100 border border-gray-200 rounded text-sm text-gray-500 cursor-not-allowed">
                   {insidersList.find(i => i.value === selectedInsiderUuids[0])?.label || selectedInsiderUuids[0]}
-                  <span className="ml-2 text-xs text-gray-400">(fixed)</span>
+                  <span className="ml-2 text-xs text-gray-400">{lt('(fixed)')}</span>
                 </div>
               ) : (
                 <Combobox
                   options={insidersList}
                   value={addJobInsiderUuid}
                   onValueChange={setAddJobInsiderUuid}
-                  placeholder="Select insider…"
-                  searchPlaceholder="Search insiders…"
-                  emptyText="No insider found."
+                  placeholder={lt('Select insider…')}
+                  searchPlaceholder={lt('Search insiders…')}
+                  emptyText={lt('No insider found.')}
                 />
               )}
             </div>
             {/* Job Name */}
             <div>
-              <Label htmlFor="ajJobName">Job Name *</Label>
+              <Label htmlFor="ajJobName">{lt('Job Name *')}</Label>
               <Input
                 id="ajJobName"
                 value={addJobName}
                 onChange={(e) => setAddJobName(e.target.value)}
-                placeholder="Enter job name"
+                placeholder={lt('Enter job name')}
                 autoFocus
               />
             </div>
             {/* Factory No */}
             <div>
-              <Label htmlFor="ajFactoryNo">Factory No</Label>
+              <Label htmlFor="ajFactoryNo">{lt('Factory No')}</Label>
               <Input
                 id="ajFactoryNo"
                 value={addJobFactoryNo}
                 onChange={(e) => setAddJobFactoryNo(e.target.value)}
-                placeholder="Optional"
+                placeholder={lt('Optional')}
               />
             </div>
             {/* Floors & Weight */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="ajFloors">Floors</Label>
+                <Label htmlFor="ajFloors">{lt('Floors')}</Label>
                 <Input
                   id="ajFloors"
                   type="number"
@@ -2777,7 +2776,7 @@ export function ProjectsReportTable() {
                 />
               </div>
               <div>
-                <Label htmlFor="ajWeight">Weight (kg)</Label>
+                <Label htmlFor="ajWeight">{lt('Weight (kg)')}</Label>
                 <Input
                   id="ajWeight"
                   type="number"
@@ -2789,14 +2788,14 @@ export function ProjectsReportTable() {
             </div>
             {/* Brand */}
             <div>
-              <Label htmlFor="ajBrand">Brand</Label>
+              <Label htmlFor="ajBrand">{lt('Brand')}</Label>
               <select
                 id="ajBrand"
                 value={addJobBrandUuid}
                 onChange={(e) => setAddJobBrandUuid(e.target.value)}
                 className="w-full h-9 border border-gray-200 rounded px-2 text-sm bg-white text-gray-700 mt-1"
               >
-                <option value="">— Select brand —</option>
+                <option value="">{lt('— Select brand —')}</option>
                 {addJobBrands.map(b => (
                   <option key={b.uuid} value={b.uuid}>{b.name}</option>
                 ))}
@@ -2809,16 +2808,16 @@ export function ProjectsReportTable() {
                 checked={addJobIsFf}
                 onCheckedChange={(v) => setAddJobIsFf(Boolean(v))}
               />
-              <Label htmlFor="ajIsFf" className="cursor-pointer">FF (firefighter)</Label>
+              <Label htmlFor="ajIsFf" className="cursor-pointer">{lt('FF (firefighter)')}</Label>
             </div>
             {/* Actions */}
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => { setAddJobOpen(false); resetAddJobForm(); }}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button type="submit" disabled={isAddJobSubmitting}>
                 <Plus className="h-4 w-4 mr-1" />
-                {isAddJobSubmitting ? 'Saving…' : 'Add Job'}
+                {isAddJobSubmitting ? lt('Saving…') : lt('Add Job')}
               </Button>
             </div>
           </form>
@@ -2829,59 +2828,59 @@ export function ProjectsReportTable() {
       <Dialog open={fcBulkOpen} onOpenChange={setFcBulkOpen}>
         <DialogContent className="w-[90%] max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>Bulk Add Ledger Entries</DialogTitle>
+            <DialogTitle>{lt('Bulk Add Ledger Entries')}</DialogTitle>
             <DialogDescription>
               <span className="font-medium text-gray-800">{fcBulkFcLabel}</span>
               {' · '}
               <span className="font-medium text-gray-800">{fcBulkProjectLabel}</span>
-              <br />Select a counteragent and currency, then enter values per job.
+              <br />{lt('Select a counteragent and currency, then enter values per job.')}
             </DialogDescription>
           </DialogHeader>
           <div className="overflow-y-auto flex-1 space-y-4 pr-1">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label>Counteragent <span className="text-red-500">*</span></Label>
+                <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                 <Combobox
                   value={fcBulkCounteragentUuid}
                   onValueChange={setFcBulkCounteragentUuid}
                   options={dlgCounterAgents.map(ca => ({ value: ca.counteragent_uuid || ca.counteragentUuid || '', label: ca.counteragent || ca.name || '' })).filter(o => o.value && o.label)}
-                  placeholder="Select counteragent..."
-                  searchPlaceholder="Search counteragents..."
+                  placeholder={lt('Select counteragent...')}
+                  searchPlaceholder={lt('Search counteragents...')}
                 />
               </div>
               <div className="space-y-1">
-                <Label>Currency <span className="text-red-500">*</span></Label>
+                <Label>{lt('Currency')}{' '}<span className="text-red-500">*</span></Label>
                 <Combobox
                   value={fcBulkCurrencyUuid}
                   onValueChange={setFcBulkCurrencyUuid}
                   options={dlgCurrencies.map(c => ({ value: c.uuid, label: c.code }))}
-                  placeholder="Select currency..."
-                  searchPlaceholder="Search currencies..."
+                  placeholder={lt('Select currency...')}
+                  searchPlaceholder={lt('Search currencies...')}
                 />
               </div>
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <Checkbox id="fcBulkIncomeTax" checked={fcBulkIncomeTax} onCheckedChange={(v) => setFcBulkIncomeTax(Boolean(v))} />
-                <Label htmlFor="fcBulkIncomeTax">Income Tax</Label>
+                <Label htmlFor="fcBulkIncomeTax">{lt('Income Tax')}</Label>
               </div>
               <div className="flex-1">
-                <Input value={fcBulkLabel} onChange={(e) => setFcBulkLabel(e.target.value)} placeholder="Payment label (optional)" className="h-8 text-sm" />
+                <Input value={fcBulkLabel} onChange={(e) => setFcBulkLabel(e.target.value)} placeholder={lt('Payment label (optional)')} className="h-8 text-sm" />
               </div>
             </div>
             {fcBulkJobs.length === 0 ? (
-              <div className="text-sm text-gray-400 text-center py-4">No jobs found for this project.</div>
+              <div className="text-sm text-gray-400 text-center py-4">{lt('No jobs found for this project.')}</div>
             ) : (
               <div className="border border-gray-200 rounded-lg overflow-hidden">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50 border-b border-gray-200">
                     <tr>
-                      <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600">Job</th>
-                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-28">Accrual</th>
-                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-28">Order</th>
-                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-40">Date</th>
-                      <th className="text-left px-2 py-2 text-xs font-semibold text-gray-600">Comment</th>
-                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-28">In Ledger</th>
+                      <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600">{lt('Job')}</th>
+                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-28">{lt('Accrual')}</th>
+                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-28">{lt('Order')}</th>
+                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-40">{lt('Date')}</th>
+                      <th className="text-left px-2 py-2 text-xs font-semibold text-gray-600">{lt('Comment')}</th>
+                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-28">{lt('In Ledger')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2905,7 +2904,7 @@ export function ProjectsReportTable() {
                             />
                             <div
                               className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-400 hover:bg-blue-600 cursor-crosshair select-none"
-                              title="Drag to copy value"
+                              title={lt('Drag to copy value')}
                               onMouseDown={(e) => { e.preventDefault(); setBulkDragCopy({ table: 'fc', col: 'accrual', srcRow: i, dstRow: i, value: row.accrual }); }}
                             />
                           </div>
@@ -2922,7 +2921,7 @@ export function ProjectsReportTable() {
                             />
                             <div
                               className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-400 hover:bg-blue-600 cursor-crosshair select-none"
-                              title="Drag to copy value"
+                              title={lt('Drag to copy value')}
                               onMouseDown={(e) => { e.preventDefault(); setBulkDragCopy({ table: 'fc', col: 'order', srcRow: i, dstRow: i, value: row.order }); }}
                             />
                           </div>
@@ -2946,11 +2945,11 @@ export function ProjectsReportTable() {
                               type="date"
                               onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setFcBulkJobs(prev => prev.map((r, j) => j === i ? { ...r, date: `${d}.${m}.${y}` } : r)); } }}
                               className="border border-gray-300 rounded cursor-pointer w-7 h-7 flex-shrink-0 text-[0px] [color-scheme:light]"
-                              title="Pick date"
+                              title={lt('Pick date')}
                             />
                             <div
                               className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-400 hover:bg-blue-600 cursor-crosshair select-none"
-                              title="Drag to copy date"
+                              title={lt('Drag to copy date')}
                               onMouseDown={(e) => { e.preventDefault(); setBulkDragCopy({ table: 'fc', col: 'date', srcRow: i, dstRow: i, value: row.date }); }}
                             />
                           </div>
@@ -2960,7 +2959,7 @@ export function ProjectsReportTable() {
                             type="text"
                             value={row.comment}
                             onChange={(e) => setFcBulkJobs(prev => prev.map((r, j) => j === i ? { ...r, comment: e.target.value } : r))}
-                            placeholder="Optional note"
+                            placeholder={lt('Optional note')}
                             className="h-7 text-xs"
                           />
                         </td>
@@ -2972,7 +2971,7 @@ export function ProjectsReportTable() {
                             return (
                               <div className="text-[10px] font-mono leading-tight space-y-0.5">
                                 {s.accrual !== 0 && <div className="text-blue-700 font-semibold">{formatMoney(s.accrual)}</div>}
-                                {s.order !== 0 && <div className="text-gray-500">ord: {formatMoney(s.order)}</div>}
+                                {s.order !== 0 && <div className="text-gray-500">{lt('ord:')}{' '}{formatMoney(s.order)}</div>}
                               </div>
                             );
                           })()}
@@ -2984,18 +2983,18 @@ export function ProjectsReportTable() {
                 </table>
               </div>
             )}
-            <p className="text-xs text-gray-400">Only rows with at least one value (Accrual or Order) will be submitted. One payment + ledger entry created per job row.</p>
+            <p className="text-xs text-gray-400">{lt('Only rows with at least one value (Accrual or Order) will be submitted. One payment + ledger entry created per job row.')}</p>
           </div>
           <div className="flex gap-3 pt-3 border-t border-gray-100 mt-2">
-            <Button variant="outline" onClick={() => setFcBulkOpen(false)} disabled={isFcBulkSubmitting} className="flex-1">Cancel</Button>
+            <Button variant="outline" onClick={() => setFcBulkOpen(false)} disabled={isFcBulkSubmitting} className="flex-1">{lt('Cancel')}</Button>
             <Button
               onClick={handleFcBulkSubmit}
               disabled={isFcBulkSubmitting || !fcBulkCounteragentUuid || !fcBulkCurrencyUuid}
               className="flex-1"
             >
               {isFcBulkSubmitting
-                ? 'Submitting…'
-                : `Submit${fcBulkJobs.filter(j => j.accrual || j.order).length > 0 ? ` (${fcBulkJobs.filter(j => j.accrual || j.order).length} rows)` : ''}`}
+                ? lt('Submitting…')
+                : lt('Submit{v0}', { v0: fcBulkJobs.filter(j => j.accrual || j.order).length > 0 ? ` (${fcBulkJobs.filter(j => j.accrual || j.order).length} rows)` : '' })}
             </Button>
           </div>
         </DialogContent>
@@ -3005,7 +3004,7 @@ export function ProjectsReportTable() {
       <Dialog open={projBulkOpen} onOpenChange={setProjBulkOpen}>
         <DialogContent className="w-[95%] max-w-3xl max-h-[90vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>Bulk Add Ledger Entries</DialogTitle>
+            <DialogTitle>{lt('Bulk Add Ledger Entries')}</DialogTitle>
             <DialogDescription>
               <span className="font-medium text-gray-800">{projBulkProjectLabel}</span>
               <br />Select counteragent, currency &amp; financial code once, then enter values per job.
@@ -3015,59 +3014,59 @@ export function ProjectsReportTable() {
             {/* Shared header fields */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label>Counteragent <span className="text-red-500">*</span></Label>
+                <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                 <Combobox
                   value={projBulkCounteragentUuid}
                   onValueChange={setProjBulkCounteragentUuid}
                   options={dlgCounterAgents.map(ca => ({ value: ca.counteragent_uuid || ca.counteragentUuid || '', label: ca.counteragent || ca.name || '' })).filter(o => o.value && o.label)}
-                  placeholder="Select counteragent..."
-                  searchPlaceholder="Search counteragents..."
+                  placeholder={lt('Select counteragent...')}
+                  searchPlaceholder={lt('Search counteragents...')}
                 />
               </div>
               <div className="space-y-1">
-                <Label>Currency <span className="text-red-500">*</span></Label>
+                <Label>{lt('Currency')}{' '}<span className="text-red-500">*</span></Label>
                 <Combobox
                   value={projBulkCurrencyUuid}
                   onValueChange={setProjBulkCurrencyUuid}
                   options={dlgCurrencies.map(c => ({ value: c.uuid, label: c.code }))}
-                  placeholder="Select currency..."
-                  searchPlaceholder="Search currencies..."
+                  placeholder={lt('Select currency...')}
+                  searchPlaceholder={lt('Search currencies...')}
                 />
               </div>
             </div>
             <div className="space-y-1">
-              <Label>Financial Code <span className="text-red-500">*</span></Label>
+              <Label>{lt('Financial Code')}{' '}<span className="text-red-500">*</span></Label>
               <Combobox
                 value={projBulkFcUuid}
                 onValueChange={setProjBulkFcUuid}
                 options={dlgFinancialCodes.map(fc => ({ value: fc.uuid, label: fc.validation || fc.code }))}
-                placeholder="Select financial code..."
-                searchPlaceholder="Search financial codes..."
+                placeholder={lt('Select financial code...')}
+                searchPlaceholder={lt('Search financial codes...')}
               />
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <Checkbox id="projBulkIncomeTax" checked={projBulkIncomeTax} onCheckedChange={(v) => setProjBulkIncomeTax(Boolean(v))} />
-                <Label htmlFor="projBulkIncomeTax">Income Tax</Label>
+                <Label htmlFor="projBulkIncomeTax">{lt('Income Tax')}</Label>
               </div>
               <div className="flex-1">
-                <Input value={projBulkLabel} onChange={(e) => setProjBulkLabel(e.target.value)} placeholder="Payment label (optional)" className="h-8 text-sm" />
+                <Input value={projBulkLabel} onChange={(e) => setProjBulkLabel(e.target.value)} placeholder={lt('Payment label (optional)')} className="h-8 text-sm" />
               </div>
             </div>
             {/* Per-job rows */}
             {projBulkRows.length === 0 ? (
-              <div className="text-sm text-gray-400 text-center py-4">No jobs found for this project.</div>
+              <div className="text-sm text-gray-400 text-center py-4">{lt('No jobs found for this project.')}</div>
             ) : (
               <div className="border border-gray-200 rounded-lg overflow-hidden">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50 border-b border-gray-200">
                     <tr>
-                      <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600">Job</th>
-                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-24">Accrual</th>
-                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-24">Order</th>
-                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-40">Date</th>
-                      <th className="text-left px-2 py-2 text-xs font-semibold text-gray-600">Comment</th>
-                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-32">In Ledger</th>
+                      <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600">{lt('Job')}</th>
+                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-24">{lt('Accrual')}</th>
+                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-24">{lt('Order')}</th>
+                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-40">{lt('Date')}</th>
+                      <th className="text-left px-2 py-2 text-xs font-semibold text-gray-600">{lt('Comment')}</th>
+                      <th className="text-center px-2 py-2 text-xs font-semibold text-gray-600 w-32">{lt('In Ledger')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -3102,7 +3101,7 @@ export function ProjectsReportTable() {
                               />
                               <div
                                 className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-400 hover:bg-blue-600 cursor-crosshair select-none"
-                                title="Drag to copy value"
+                                title={lt('Drag to copy value')}
                                 onMouseDown={(e) => { e.preventDefault(); setBulkDragCopy({ table: 'proj', col: 'accrual', srcRow: i, dstRow: i, value: row.accrual }); }}
                               />
                             </div>
@@ -3116,7 +3115,7 @@ export function ProjectsReportTable() {
                               />
                               <div
                                 className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-400 hover:bg-blue-600 cursor-crosshair select-none"
-                                title="Drag to copy value"
+                                title={lt('Drag to copy value')}
                                 onMouseDown={(e) => { e.preventDefault(); setBulkDragCopy({ table: 'proj', col: 'order', srcRow: i, dstRow: i, value: row.order }); }}
                               />
                             </div>
@@ -3137,11 +3136,11 @@ export function ProjectsReportTable() {
                                 type="date"
                                 onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setProjBulkRows(prev => prev.map((r, j) => j === i ? { ...r, date: `${d}.${m}.${y}` } : r)); } }}
                                 className="border border-gray-300 rounded cursor-pointer w-7 h-7 flex-shrink-0 text-[0px] [color-scheme:light]"
-                                title="Pick date"
+                                title={lt('Pick date')}
                               />
                               <div
                                 className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-400 hover:bg-blue-600 cursor-crosshair select-none"
-                                title="Drag to copy date"
+                                title={lt('Drag to copy date')}
                                 onMouseDown={(e) => { e.preventDefault(); setBulkDragCopy({ table: 'proj', col: 'date', srcRow: i, dstRow: i, value: row.date }); }}
                               />
                             </div>
@@ -3151,7 +3150,7 @@ export function ProjectsReportTable() {
                               type="text"
                               value={row.comment}
                               onChange={(e) => setProjBulkRows(prev => prev.map((r, j) => j === i ? { ...r, comment: e.target.value } : r))}
-                              placeholder="Optional note"
+                              placeholder={lt('Optional note')}
                               className="h-7 text-xs"
                             />
                           </td>
@@ -3163,7 +3162,7 @@ export function ProjectsReportTable() {
                               return (
                                 <div className="text-[10px] font-mono leading-tight space-y-0.5">
                                   {sm.accrual !== 0 && <div className="text-blue-700 font-semibold">{formatMoney(sm.accrual)}</div>}
-                                  {sm.order !== 0 && <div className="text-gray-500">ord: {formatMoney(sm.order)}</div>}
+                                  {sm.order !== 0 && <div className="text-gray-500">{lt('ord:')}{' '}{formatMoney(sm.order)}</div>}
                                 </div>
                               );
                             })()}
@@ -3175,18 +3174,18 @@ export function ProjectsReportTable() {
                 </table>
               </div>
             )}
-            <p className="text-xs text-gray-400">Only rows with at least one value (Accrual or Order) will be submitted. Existing payment IDs shown in amber are informational — a new payment will still be created per job row.</p>
+            <p className="text-xs text-gray-400">{lt('Only rows with at least one value (Accrual or Order) will be submitted. Existing payment IDs shown in amber are informational — a new payment will still be created per job row.')}</p>
           </div>
           <div className="flex gap-3 pt-3 border-t border-gray-100 mt-2">
-            <Button variant="outline" onClick={() => setProjBulkOpen(false)} disabled={isProjBulkSubmitting} className="flex-1">Cancel</Button>
+            <Button variant="outline" onClick={() => setProjBulkOpen(false)} disabled={isProjBulkSubmitting} className="flex-1">{lt('Cancel')}</Button>
             <Button
               onClick={handleProjBulkSubmit}
               disabled={isProjBulkSubmitting || !projBulkCounteragentUuid || !projBulkCurrencyUuid || !projBulkFcUuid}
               className="flex-1"
             >
               {isProjBulkSubmitting
-                ? 'Submitting…'
-                : `Submit${projBulkRows.filter(r => r.accrual || r.order).length > 0 ? ` (${projBulkRows.filter(r => r.accrual || r.order).length} rows)` : ''}`}
+                ? lt('Submitting…')
+                : lt('Submit{v0}', { v0: projBulkRows.filter(r => r.accrual || r.order).length > 0 ? ` (${projBulkRows.filter(r => r.accrual || r.order).length} rows)` : '' })}
             </Button>
           </div>
         </DialogContent>

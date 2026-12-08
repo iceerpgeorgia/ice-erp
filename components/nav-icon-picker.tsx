@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { lt } from '@/lib/i18n/client';
 
 type Props = {
   open: boolean;
@@ -29,10 +30,10 @@ export function IconPicker({ open, current, onSelect, onClose }: Props) {
     <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Choose Icon</DialogTitle>
+          <DialogTitle>{lt('Choose Icon')}</DialogTitle>
         </DialogHeader>
         <Input
-          placeholder="Search icons…"
+          placeholder={lt('Search icons…')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="h-8 text-sm"

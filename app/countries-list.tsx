@@ -1,5 +1,6 @@
 // app/countries-list.tsx
 import { prisma } from "@/lib/prisma";
+import { LT } from '@/lib/i18n/client';
 
 export default async function CountriesList() {
   const countries = await prisma.countries.findMany({
@@ -8,7 +9,7 @@ export default async function CountriesList() {
   });
 
   if (!countries.length) {
-    return <p className="text-gray-500">No countries yet.</p>;
+    return <p className="text-gray-500"><LT en={'No countries yet.'} /></p>;
   }
 
   return (

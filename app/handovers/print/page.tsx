@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { toGenitiveCase } from '@/lib/georgian-genitive';
+import { lt } from '@/lib/i18n/client';
 
 type ProjectRecord = {
   project_uuid: string;
@@ -325,7 +326,7 @@ function HandoversPrintPageContent() {
   if (loading) {
     return (
       <div className="p-6">
-        <p className="text-sm text-muted-foreground">Loading print form...</p>
+        <p className="text-sm text-muted-foreground">{lt('Loading print form...')}</p>
       </div>
     );
   }
@@ -333,8 +334,8 @@ function HandoversPrintPageContent() {
   if (error || !project) {
     return (
       <div className="p-6">
-        <h1 className="text-lg font-semibold mb-2">Handover Print Form</h1>
-        <p className="text-sm text-red-600">{error || 'Project data unavailable.'}</p>
+        <h1 className="text-lg font-semibold mb-2">{lt('Handover Print Form')}</h1>
+        <p className="text-sm text-red-600">{error || lt('Project data unavailable.')}</p>
       </div>
     );
   }
@@ -365,7 +366,7 @@ function HandoversPrintPageContent() {
       <div className="p-6 print:p-0">
         <div className="mb-4 flex items-center justify-between print:hidden">
           <div>
-            <h1 className="text-lg font-semibold">Handover Print Form</h1>
+            <h1 className="text-lg font-semibold">{lt('Handover Print Form')}</h1>
             <p className="text-sm text-muted-foreground">
               {project.project_index} - {project.project_name}
             </p>
@@ -376,7 +377,7 @@ function HandoversPrintPageContent() {
               onClick={() => window.print()}
               className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white"
             >
-              Print
+              {lt('Print')}
             </button>
           </div>
         </div>
@@ -403,12 +404,12 @@ ${contractDateText ? `${contractDateText} ხელშეკრულები�
             <thead>
               <tr>
                 <th className="border border-black p-2">#</th>
-                <th className="border border-black p-2">Job Name</th>
-                <th className="border border-black p-2">Brand</th>
-                <th className="border border-black p-2">Factory No</th>
-                <th className="border border-black p-2">Weight</th>
-                <th className="border border-black p-2">Floors</th>
-                <th className="border border-black p-2">Doc. No</th>
+                <th className="border border-black p-2">{lt('Job Name')}</th>
+                <th className="border border-black p-2">{lt('Brand')}</th>
+                <th className="border border-black p-2">{lt('Factory No')}</th>
+                <th className="border border-black p-2">{lt('Weight')}</th>
+                <th className="border border-black p-2">{lt('Floors')}</th>
+                <th className="border border-black p-2">{lt('Doc. No')}</th>
                 <th className="border border-black p-2 text-right">თანხა ({currencyCode})</th>
                 <th className="border border-black p-2 text-right">თანხა (GEL)</th>
               </tr>
@@ -433,15 +434,15 @@ ${contractDateText ? `${contractDateText} ხელშეკრულები�
                 <tr>
                   <td className="border border-black p-3 text-center" colSpan={9}>
                     {handoverDateText
-                      ? `No jobs matched handover date ${handoverDateText}.`
-                      : 'No jobs matched handover date.'}
+                      ? lt('No jobs matched handover date {v0}.', { v0: handoverDateText })
+                      : lt('No jobs matched handover date.')}
                   </td>
                 </tr>
               )}
             </tbody>
             <tfoot>
               <tr className="font-semibold">
-                <td className="border border-black p-2 text-right" colSpan={7}>Total</td>
+                <td className="border border-black p-2 text-right" colSpan={7}>{lt('Total')}</td>
                 <td className="border border-black p-2 text-right">{formatMoney(totals.nominal)}</td>
                 <td className="border border-black p-2 text-right">{totals.gelCount > 0 ? formatMoney(totals.gel) : '-'}</td>
               </tr>
@@ -470,7 +471,7 @@ ${contractDateText ? `${contractDateText} ხელშეკრულები�
 
 export default function HandoversPrintPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading print form...</div>}>
+    <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">{lt('Loading print form...')}</div>}>
       <HandoversPrintPageContent />
     </Suspense>
   );

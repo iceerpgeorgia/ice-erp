@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { lt } from '@/lib/i18n/client';
 
 interface Country {
   id: string;
@@ -90,14 +91,14 @@ export const CountryAutoComplete: React.FC<{
     <div className="space-y-4">
       <div className="flex gap-2">
         <Input
-          placeholder="Enter country name (e.g., 'Japan', 'Fra', 'United')"
+          placeholder={lt('Enter country name (e.g., \'Japan\', \'Fra\', \'United\')')}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleComplete()}
         />
         <Button onClick={handleComplete} disabled={loading || !input.trim()}>
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bot className="w-4 h-4" />}
-          Complete
+          {lt('Complete')}
         </Button>
       </div>
 
@@ -111,19 +112,19 @@ export const CountryAutoComplete: React.FC<{
       {result && (
         <div className="border rounded-lg p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="font-medium">AI Suggestion</h4>
+            <h4 className="font-medium">{lt('AI Suggestion')}</h4>
             <Badge variant={result.confidence > 0.8 ? 'default' : 'secondary'}>
-              {Math.round(result.confidence * 100)}% confident
+              {Math.round(result.confidence * 100)}{lt('% confident')}
             </Badge>
           </div>
           
           <div className="grid grid-cols-2 gap-2 text-sm">
-            <div><strong>Name (EN):</strong> {result.name_en}</div>
-            <div><strong>Name (KA):</strong> {result.name_ka || 'N/A'}</div>
+            <div><strong>{lt('Name (EN):')}</strong> {result.name_en}</div>
+            <div><strong>{lt('Name (KA):')}</strong> {result.name_ka || 'N/A'}</div>
             <div><strong>ISO2:</strong> {result.iso2}</div>
             <div><strong>ISO3:</strong> {result.iso3}</div>
-            <div><strong>UN Code:</strong> {result.un_code || 'N/A'}</div>
-            <div><strong>Country:</strong> {result.country}</div>
+            <div><strong>{lt('UN Code:')}</strong> {result.un_code || 'N/A'}</div>
+            <div><strong>{lt('Country:')}</strong> {result.country}</div>
           </div>
 
           <div className="flex gap-2">
@@ -132,7 +133,7 @@ export const CountryAutoComplete: React.FC<{
               Accept & Add
             </Button>
             <Button size="sm" variant="outline" onClick={() => setResult(null)}>
-              Dismiss
+              {lt('Dismiss')}
             </Button>
           </div>
         </div>
@@ -183,7 +184,7 @@ export const SmartSearch: React.FC<{
     <div className="space-y-2">
       <div className="flex gap-2">
         <Input
-          placeholder="Smart search: 'European countries', 'islands in Pacific', 'former Soviet', etc."
+          placeholder={lt('Smart search: \'European countries\', \'islands in Pacific\', \'former Soviet\', etc.')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -242,30 +243,30 @@ export const CountryGenerator: React.FC<{
       <DialogTrigger asChild>
         <Button variant="outline">
           <Sparkles className="w-4 h-4 mr-2" />
-          Generate Countries
+          {lt('Generate Countries')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>AI Country Generator</DialogTitle>
+          <DialogTitle>{lt('AI Country Generator')}</DialogTitle>
           <DialogDescription>
-            Describe the type of countries you want to add, and AI will generate them for you.
+            {lt('Describe the type of countries you want to add, and AI will generate them for you.')}
           </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4">
           <div>
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{lt('Description')}</Label>
             <Input
               id="description"
-              placeholder="e.g., 'European Union countries', 'Small island nations', 'African countries'"
+              placeholder={lt('e.g., \'European Union countries\', \'Small island nations\', \'African countries\'')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
 
           <div>
-            <Label htmlFor="count">Number of countries</Label>
+            <Label htmlFor="count">{lt('Number of countries')}</Label>
             <Input
               id="count"
               type="number"
@@ -285,11 +286,11 @@ export const CountryGenerator: React.FC<{
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setIsOpen(false)}>
-              Cancel
+              {lt('Cancel')}
             </Button>
             <Button onClick={handleGenerate} disabled={loading || !description.trim()}>
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              Generate
+              {lt('Generate')}
             </Button>
           </div>
         </div>
@@ -341,7 +342,7 @@ export const GeorgianTranslator: React.FC<{
     <div className="flex items-center gap-2">
       <Button onClick={handleTranslate} disabled={loading} variant="outline" size="sm">
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bot className="w-4 h-4" />}
-        Translate {missingTranslations.length} to Georgian
+        {lt('Translate')}{' '}{missingTranslations.length}{' '}{lt('to Georgian')}
       </Button>
       
       {error && (

@@ -1,6 +1,7 @@
 'use client';
 
 import type { BrandOption } from '@/lib/project-jobs/job-draft';
+import { lt } from '@/lib/i18n/client';
 
 /** Brand of a job, chosen from the Brands list; empty = no brand. */
 export function BrandSelect({
@@ -19,7 +20,7 @@ export function BrandSelect({
       className={`rounded-md border border-input bg-background px-2 text-xs ${className}`}
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value || null)}
-      aria-label="Brand"
+      aria-label={lt('Brand')}
     >
       <option value="">—</option>
       {brands.map((b) => (

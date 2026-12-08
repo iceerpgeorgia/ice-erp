@@ -16,7 +16,7 @@ import { AddProjectDialog } from './add-project-dialog';
 import { RowAttachments } from './row-attachments';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Combobox } from '../ui/combobox';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, ltx, plS } from '@/lib/i18n/client';
 
 type FinancialCode = {
   uuid: string;
@@ -1024,7 +1024,7 @@ export function ServicesReportTable() {
       setJobLinkDialog((prev) => ({ ...prev, open: false, saving: false }));
       await fetchReport();
     } catch (err: any) {
-      alert(err?.message || 'Failed to save job links');
+      alert(err?.message || lt('Failed to save job links'));
       setJobLinkDialog((prev) => ({ ...prev, saving: false }));
     }
   };
@@ -1110,7 +1110,7 @@ export function ServicesReportTable() {
 
   const handleCreateCostPayment = async () => {
     if (!selectedCostCounteragentUuid || !selectedCostFinancialCodeUuid || !selectedCostCurrencyUuid) {
-      alert('Please fill Counteragent, Financial Code, and Currency');
+      alert(lt('Please fill Counteragent, Financial Code, and Currency'));
       return;
     }
 
@@ -1158,7 +1158,7 @@ export function ServicesReportTable() {
       setAddLedgerCostsStep('ledger');
     } catch (error: any) {
       console.error('Error creating payment:', error);
-      alert(error.message || 'Failed to create payment');
+      alert(error.message || lt('Failed to create payment'));
     } finally {
       setIsCreatingCostPayment(false);
     }
@@ -1181,7 +1181,7 @@ export function ServicesReportTable() {
     if (isSubmittingCostLedger) return;
 
     if (!preSelectedCostPaymentId) {
-      alert('Please select a payment');
+      alert(lt('Please select a payment'));
       return;
     }
 
@@ -1189,7 +1189,7 @@ export function ServicesReportTable() {
     const orderValue = costOrder ? parseFloat(costOrder) : null;
 
     if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
-      alert('Either Accrual or Order must be provided and cannot be zero');
+      alert(lt('Either Accrual or Order must be provided and cannot be zero'));
       return;
     }
 
@@ -1207,7 +1207,7 @@ export function ServicesReportTable() {
           const [, day, month, year] = match;
           isoDate = `${year}-${month}-${day}`;
         } else {
-          alert('Please enter date in yyyy-mm-dd or dd.mm.yyyy format');
+          alert(lt('Please enter date in yyyy-mm-dd or dd.mm.yyyy format'));
           return;
         }
       }
@@ -1237,7 +1237,7 @@ export function ServicesReportTable() {
       await fetchReport();
     } catch (error: any) {
       console.error('Error adding ledger entry:', error);
-      alert(error.message || 'Failed to add ledger entry');
+      alert(error.message || lt('Failed to add ledger entry'));
     } finally {
       setIsSubmittingCostLedger(false);
     }
@@ -1520,34 +1520,34 @@ export function ServicesReportTable() {
   return (
     <div className="space-y-4 p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">Services Report</h1>
+        <h1 className="text-lg font-semibold">{lt('Services Report')}</h1>
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
-              Settings
+              {lt('Settings')}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-[560px] p-4" align="start">
             <div className="space-y-3">
-              <div className="text-sm font-medium">Report Settings</div>
+              <div className="text-sm font-medium">{lt('Report Settings')}</div>
               <div className="text-sm text-gray-600">
-                Select financial codes that define service projects for this report.
+                {lt('Select financial codes that define service projects for this report.')}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Input
-                  placeholder="Search financial code..."
+                  placeholder={lt('Search financial code...')}
                   value={financialCodeSearch}
                   onChange={(event) => setFinancialCodeSearch(event.target.value)}
                   className="w-[300px]"
                 />
-                <Button variant="outline" onClick={selectAllCodes}>Select All</Button>
-                <Button variant="outline" onClick={clearAllCodes}>Clear</Button>
-                <div className="text-sm text-gray-600">Selected: {selectedFinancialCodeUuids.size}</div>
+                <Button variant="outline" onClick={selectAllCodes}>{lt('Select All')}</Button>
+                <Button variant="outline" onClick={clearAllCodes}>{lt('Clear')}</Button>
+                <div className="text-sm text-gray-600">{lt('Selected:')}{' '}{selectedFinancialCodeUuids.size}</div>
               </div>
               <div className="max-h-56 overflow-y-auto rounded border p-2">
                 {filteredFinancialCodes.length === 0 ? (
-                  <div className="text-sm text-gray-500 px-2 py-1">No financial codes found.</div>
+                  <div className="text-sm text-gray-500 px-2 py-1">{lt('No financial codes found.')}</div>
                 ) : (
                   filteredFinancialCodes.map((code) => {
                     const label = code.validation || `${code.code} ${code.name || ''}`.trim();
@@ -1555,7 +1555,7 @@ export function ServicesReportTable() {
                     return (
                       <label key={code.uuid} className="flex items-center gap-2 px-2 py-1 text-sm">
                         <Checkbox checked={checked} onCheckedChange={() => toggleFinancialCode(code.uuid)} />
-                        <span>{label}</span>
+                        <span>{ltx(label)}</span>
                       </label>
                     );
                   })
@@ -1604,11 +1604,11 @@ export function ServicesReportTable() {
             type="date"
             onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setMaxDate(`${d}.${m}.${y}`); } }}
             className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-            title="Pick date from calendar"
+            title={lt('Pick date from calendar')}
           />
         </div>
         <Input
-          placeholder="Search in report..."
+          placeholder={lt('Search in report...')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           className="w-[260px]"
@@ -1622,20 +1622,20 @@ export function ServicesReportTable() {
         {selectedPaymentIds.size > 0 && (
           <Dialog open={isConfirmOpen} onOpenChange={(open) => { setIsConfirmOpen(open); if (!open) setConfirmError(null); }}>
             <DialogTrigger asChild>
-              <Button variant="default">{selectedPaymentIds.size} selected — Confirm</Button>
+              <Button variant="default">{selectedPaymentIds.size}{' '}{lt('selected — Confirm')}</Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader>
-                <DialogTitle>Confirm selected payments</DialogTitle>
+                <DialogTitle>{lt('Confirm selected payments')}</DialogTitle>
                 <DialogDescription>
-                  You are about to confirm ledger entries for {selectedPaymentIds.size} payment{selectedPaymentIds.size === 1 ? '' : 's'}.
+                  {lt('You are about to confirm ledger entries for')}{' '}{selectedPaymentIds.size}{' '}{lt('payment')}{selectedPaymentIds.size === 1 ? '' : plS()}.
                   {maxDate && ` Only entries with effective date ≤ ${maxDate} will be confirmed.`}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
                 {maxDate && (
                   <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                    Only ledger entries with effective date &lt;= {maxDate} will be confirmed.
+                    Only ledger entries with effective date &lt;= {maxDate}{' '}{lt('will be confirmed.')}
                   </div>
                 )}
                 <div className="max-h-48 overflow-y-auto rounded-md border text-sm">
@@ -1648,9 +1648,9 @@ export function ServicesReportTable() {
                 {confirmError && <div className="text-sm text-red-600">{confirmError}</div>}
                 <div className="flex gap-3 pt-1">
                   <Button onClick={handleConfirmSelected} disabled={isConfirming} className="flex-1">
-                    {isConfirming ? 'Confirming...' : 'Confirm'}
+                    {isConfirming ? lt('Confirming...') : lt('Confirm')}
                   </Button>
-                  <Button variant="outline" onClick={() => setIsConfirmOpen(false)} className="flex-1">Cancel</Button>
+                  <Button variant="outline" onClick={() => setIsConfirmOpen(false)} className="flex-1">{lt('Cancel')}</Button>
                 </div>
               </div>
             </DialogContent>
@@ -1659,20 +1659,20 @@ export function ServicesReportTable() {
         {selectedPaymentIds.size > 0 && (
           <Dialog open={isDeconfirmOpen} onOpenChange={(open) => { setIsDeconfirmOpen(open); if (!open) setDeconfirmError(null); }}>
             <DialogTrigger asChild>
-              <Button variant="outline">Deconfirm</Button>
+              <Button variant="outline">{lt('Deconfirm')}</Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader>
-                <DialogTitle>Deconfirm selected payments</DialogTitle>
+                <DialogTitle>{lt('Deconfirm selected payments')}</DialogTitle>
                 <DialogDescription>
-                  You are about to deconfirm ledger entries for {selectedPaymentIds.size} payment{selectedPaymentIds.size === 1 ? '' : 's'}.
+                  {lt('You are about to deconfirm ledger entries for')}{' '}{selectedPaymentIds.size}{' '}{lt('payment')}{selectedPaymentIds.size === 1 ? '' : plS()}.
                   {maxDate && ` Only entries with effective date ≤ ${maxDate} will be deconfirmed.`}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
                 {maxDate && (
                   <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                    Only ledger entries with effective date &lt;= {maxDate} will be deconfirmed.
+                    Only ledger entries with effective date &lt;= {maxDate}{' '}{lt('will be deconfirmed.')}
                   </div>
                 )}
                 <div className="max-h-48 overflow-y-auto rounded-md border text-sm">
@@ -1685,15 +1685,15 @@ export function ServicesReportTable() {
                 {deconfirmError && <div className="text-sm text-red-600">{deconfirmError}</div>}
                 <div className="flex gap-3 pt-1">
                   <Button onClick={handleDeconfirmSelected} disabled={isDeconfirming} variant="destructive" className="flex-1">
-                    {isDeconfirming ? 'Deconfirming...' : 'Deconfirm'}
+                    {isDeconfirming ? lt('Deconfirming...') : lt('Deconfirm')}
                   </Button>
-                  <Button variant="outline" onClick={() => setIsDeconfirmOpen(false)} className="flex-1">Cancel</Button>
+                  <Button variant="outline" onClick={() => setIsDeconfirmOpen(false)} className="flex-1">{lt('Cancel')}</Button>
                 </div>
               </div>
             </DialogContent>
           </Dialog>
         )}
-        <Button variant="outline" onClick={fetchReport}>Refresh</Button>
+        <Button variant="outline" onClick={fetchReport}>{lt('Refresh')}</Button>
         <Button
           variant="outline"
           onClick={handleExportXlsx}
@@ -1701,18 +1701,18 @@ export function ServicesReportTable() {
           className="flex items-center gap-2"
         >
           <Download className="h-4 w-4" />
-          {isExporting ? 'Exporting...' : 'Export XLSX'}
+          {isExporting ? lt('Exporting...') : lt('Export XLSX')}
         </Button>
       </div>
 
-      <div className="text-sm text-gray-600">Selected financial codes: {selectedFinancialCodeUuids.size}</div>
+      <div className="text-sm text-gray-600">{lt('Selected financial codes:')}{' '}{selectedFinancialCodeUuids.size}</div>
       {loading ? (
-        <div className="rounded-lg border px-3 py-8 text-center text-gray-500">Loading...</div>
+        <div className="rounded-lg border px-3 py-8 text-center text-gray-500">{lt('Loading...')}</div>
       ) : sections.length === 0 ? (
         <div className="rounded-lg border px-3 py-8 text-center text-gray-500">
           {selectedFinancialCodeUuids.size === 0
-            ? 'Select at least one financial code from settings to load report data.'
-            : 'No rows match current filters.'}
+            ? lt('Select at least one financial code from settings to load report data.')
+            : lt('No rows match current filters.')}
         </div>
       ) : (
         sections.map((section) => {
@@ -1761,17 +1761,17 @@ export function ServicesReportTable() {
                       <div key={ccy} className="rounded-md border border-blue-100 bg-white px-3 py-1.5">
                         <div className="text-xs font-semibold text-blue-700">{ccy}</div>
                         <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
-                          <div className="text-gray-600">Sum:</div>
+                          <div className="text-gray-600">{lt('Sum:')}</div>
                           <div className="font-semibold text-blue-900 text-right">{formatMoney(t.sum)}</div>
-                          <div className="text-gray-600">Accrual:</div>
+                          <div className="text-gray-600">{lt('Accrual:')}</div>
                           <div className="font-semibold text-blue-900 text-right">{formatMoney(t.accrual)}</div>
-                          <div className="text-gray-600">Order:</div>
+                          <div className="text-gray-600">{lt('Order:')}</div>
                           <div className="font-semibold text-blue-900 text-right">{formatMoney(t.order)}</div>
-                          <div className="text-gray-600">Payment:</div>
+                          <div className="text-gray-600">{lt('Payment:')}</div>
                           <div className="font-semibold text-blue-900 text-right">{formatMoney(t.payment)}</div>
-                          <div className="text-gray-600">Due:</div>
+                          <div className="text-gray-600">{lt('Due:')}</div>
                           <div className="font-semibold text-blue-900 text-right">{formatMoney(t.due)}</div>
-                          <div className="text-gray-600">Balance:</div>
+                          <div className="text-gray-600">{lt('Balance:')}</div>
                           <div className="font-semibold text-blue-900 text-right">{formatMoney(t.balance)}</div>
                         </div>
                       </div>
@@ -1813,7 +1813,7 @@ export function ServicesReportTable() {
                                 return next;
                               });
                             }}
-                            title="Select / deselect all in section"
+                            title={lt('Select / deselect all in section')}
                           />
                         );
                       })()}
@@ -1950,7 +1950,7 @@ export function ServicesReportTable() {
                                         type="button"
                                         onClick={() => openPaymentEditDialog(paymentId)}
                                         className="inline-flex items-center justify-center rounded p-0.5 text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors"
-                                        title={`Edit payment ${paymentId}`}
+                                        title={lt('Edit payment {v0}', { v0: paymentId })}
                                       >
                                         <Edit2 className="h-3.5 w-3.5" />
                                       </button>
@@ -1972,7 +1972,7 @@ export function ServicesReportTable() {
                                       ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                       : 'text-gray-300 cursor-not-allowed'
                                   }`}
-                                  title="Open project in Projects table"
+                                  title={lt('Open project in Projects table')}
                                   aria-disabled={!row.projectUuid}
                                   onClick={(event) => {
                                     if (!row.projectUuid) {
@@ -1992,7 +1992,7 @@ export function ServicesReportTable() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center justify-center rounded p-1 transition-colors flex-shrink-0 text-gray-500 hover:text-gray-800 hover:bg-gray-100"
-                                    title="Open in Counteragents table"
+                                    title={lt('Open in Counteragents table')}
                                   >
                                     <ArrowUpRight className="h-3.5 w-3.5" />
                                   </a>
@@ -2003,7 +2003,7 @@ export function ServicesReportTable() {
                                 <span>{row.jobsCount}</span>
                                 <button
                                   onClick={() => openJobLinkDialog(row)}
-                                  title={row.jobNames.length > 0 ? `Jobs: ${row.jobNames.join(', ')}` : 'Link jobs to payments'}
+                                  title={row.jobNames.length > 0 ? lt('Jobs: {v0}', { v0: row.jobNames.join(', ') }) : lt('Link jobs to payments')}
                                   className="text-blue-600 hover:text-blue-800 p-0.5 rounded hover:bg-blue-50 transition-colors"
                                 >
                                   <Link2 className="w-3.5 h-3.5" />
@@ -2018,7 +2018,7 @@ export function ServicesReportTable() {
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="inline-block text-blue-600 hover:text-blue-800 hover:bg-blue-50 p-1 rounded transition-colors"
-                                      title={`Payment statement: ${paymentId}`}
+                                      title={lt('Payment statement: {v0}', { v0: paymentId })}
                                     >
                                       <FileText className="w-4 h-4" />
                                     </a>
@@ -2044,8 +2044,8 @@ export function ServicesReportTable() {
                                   aria-disabled={!row.counteragentUuid}
                                   title={
                                     row.hasUnboundCounteragentTransactions
-                                      ? 'Counteragent has transactions without payment ID'
-                                      : 'View counteragent statement (opens in new tab)'
+                                      ? lt('Counteragent has transactions without payment ID')
+                                      : lt('View counteragent statement (opens in new tab)')
                                   }
                                   onClick={(event) => {
                                     if (!row.counteragentUuid) {
@@ -2060,9 +2060,9 @@ export function ServicesReportTable() {
                                   variant="outline"
                                   onClick={() => openAddLedgerCostsDialog(row.projectUuid, row.projectName)}
                                   className="text-xs h-7"
-                                  title="Add cost ledger entries for this project"
+                                  title={lt('Add cost ledger entries for this project')}
                                 >
-                                  + Cost
+                                  {lt('+ Cost')}
                                 </Button>
                               </div>
                             ) : (
@@ -2088,12 +2088,12 @@ export function ServicesReportTable() {
           <div className="bg-white rounded-lg shadow-xl flex flex-col" style={{ width: '95vw', maxWidth: '1960px', height: '95vh' }}>
             <div className="flex items-center justify-between px-5 py-3 border-b shrink-0">
               <div className="flex items-center gap-3">
-                <h2 className="text-base font-semibold">Link Jobs to Project</h2>
+                <h2 className="text-base font-semibold">{lt('Link Jobs to Project')}</h2>
                 <span className="text-sm text-gray-500 font-medium">{jobLinkDialog.projectName}</span>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-xs text-gray-500">
-                  {jobLinkDialog.linkedJobUuids.size} selected / {filteredDialogJobs.length} shown / {jobLinkDialog.allJobs.length} total
+                  {jobLinkDialog.linkedJobUuids.size}{' '}{lt('selected /')}{' '}{filteredDialogJobs.length}{' '}{lt('shown /')}{' '}{jobLinkDialog.allJobs.length}{' '}{lt('total')}
                 </span>
                 <button
                   onClick={() => setJobLinkDialog((prev) => ({ ...prev, open: false }))}
@@ -2105,7 +2105,7 @@ export function ServicesReportTable() {
             </div>
             <div className="px-5 py-3 border-b shrink-0">
               <Input
-                placeholder="Search by job name, project, or brand..."
+                placeholder={lt('Search by job name, project, or brand...')}
                 value={jobLinkDialog.search}
                 onChange={(e) => setJobLinkDialog((prev) => ({ ...prev, search: e.target.value }))}
                 className="w-full max-w-md"
@@ -2113,7 +2113,7 @@ export function ServicesReportTable() {
             </div>
             <div className="flex-1 overflow-auto">
               {jobLinkDialog.loading ? (
-                <div className="text-sm text-gray-500 py-12 text-center">Loading jobs...</div>
+                <div className="text-sm text-gray-500 py-12 text-center">{lt('Loading jobs...')}</div>
               ) : (
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-gray-50 z-10">
@@ -2122,21 +2122,21 @@ export function ServicesReportTable() {
                         <Checkbox
                           checked={allFilteredChecked}
                           onCheckedChange={toggleAllFiltered}
-                          title="Select / deselect all filtered"
+                          title={lt('Select / deselect all filtered')}
                         />
                       </th>
-                      <th className="px-4 py-2 text-left">Job Name</th>
-                      <th className="px-4 py-2 text-left">Original Project</th>
-                      <th className="px-4 py-2 text-left">Brand</th>
-                      <th className="px-4 py-2 text-right">Floors</th>
-                      <th className="px-4 py-2 text-right">Weight</th>
+                      <th className="px-4 py-2 text-left">{lt('Job Name')}</th>
+                      <th className="px-4 py-2 text-left">{lt('Original Project')}</th>
+                      <th className="px-4 py-2 text-left">{lt('Brand')}</th>
+                      <th className="px-4 py-2 text-right">{lt('Floors')}</th>
+                      <th className="px-4 py-2 text-right">{lt('Weight')}</th>
                       <th className="px-4 py-2 text-center">FF</th>
-                      <th className="px-4 py-2 text-center">Active</th>
+                      <th className="px-4 py-2 text-center">{lt('Active')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredDialogJobs.length === 0 ? (
-                      <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">No jobs match your search.</td></tr>
+                      <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">{lt('No jobs match your search.')}</td></tr>
                     ) : (
                       filteredDialogJobs.map((job) => {
                         const checked = jobLinkDialog.linkedJobUuids.has(job.jobUuid);
@@ -2156,7 +2156,7 @@ export function ServicesReportTable() {
                             <td className="px-4 py-2 text-right">{job.floors ?? '-'}</td>
                             <td className="px-4 py-2 text-right">{job.weight ?? '-'}</td>
                             <td className="px-4 py-2 text-center">{job.isFf ? 'FF' : ''}</td>
-                            <td className="px-4 py-2 text-center">{job.isActive ? 'Yes' : 'No'}</td>
+                            <td className="px-4 py-2 text-center">{job.isActive ? lt('Yes') : lt('No')}</td>
                           </tr>
                         );
                       })
@@ -2167,10 +2167,10 @@ export function ServicesReportTable() {
             </div>
             <div className="flex items-center justify-end gap-2 px-5 py-3 border-t shrink-0">
               <Button variant="outline" onClick={() => setJobLinkDialog((prev) => ({ ...prev, open: false }))}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button onClick={saveJobLinks} disabled={jobLinkDialog.saving || jobLinkDialog.loading}>
-                {jobLinkDialog.saving ? 'Saving...' : `Save (${jobLinkDialog.linkedJobUuids.size} jobs)`}
+                {jobLinkDialog.saving ? lt('Saving...') : lt('Save ({v0} jobs)', { v0: jobLinkDialog.linkedJobUuids.size })}
               </Button>
             </div>
           </div>
@@ -2181,39 +2181,39 @@ export function ServicesReportTable() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-3xl rounded-lg bg-white shadow-xl">
             <div className="flex items-center justify-between border-b px-5 py-3">
-              <h2 className="text-base font-semibold">Edit Payment</h2>
+              <h2 className="text-base font-semibold">{lt('Edit Payment')}</h2>
               <button onClick={closePaymentEditDialog} className="text-gray-400 hover:text-gray-600" disabled={paymentEditDialog.saving}>
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="space-y-3 px-5 py-4">
-              <div className="text-sm text-gray-600">Original payment ID: {paymentEditDialog.originalPaymentId}</div>
-              {paymentEditDialog.loading ? <div className="text-sm text-gray-500">Loading payment details...</div> : null}
+              <div className="text-sm text-gray-600">{lt('Original payment ID:')}{' '}{paymentEditDialog.originalPaymentId}</div>
+              {paymentEditDialog.loading ? <div className="text-sm text-gray-500">{lt('Loading payment details...')}</div> : null}
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-sm font-medium">Payment ID</label>
+                  <label className="text-sm font-medium">{lt('Payment ID')}</label>
                   <Input
                     value={paymentEditDialog.paymentId}
                     onChange={(event) =>
                       setPaymentEditDialog((prev) => ({ ...prev, paymentId: event.target.value }))
                     }
-                    placeholder="Enter payment ID"
+                    placeholder={lt('Enter payment ID')}
                     disabled={paymentEditDialog.loading || paymentEditDialog.saving}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-medium">Label</label>
+                  <label className="text-sm font-medium">{lt('Label')}</label>
                   <Input
                     value={paymentEditDialog.label}
                     onChange={(event) =>
                       setPaymentEditDialog((prev) => ({ ...prev, label: event.target.value }))
                     }
-                    placeholder="Enter payment label"
+                    placeholder={lt('Enter payment label')}
                     disabled={paymentEditDialog.loading || paymentEditDialog.saving}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-medium">Counteragent *</label>
+                  <label className="text-sm font-medium">{lt('Counteragent *')}</label>
                   <select
                     value={paymentEditDialog.counteragentUuid}
                     onChange={(event) =>
@@ -2222,7 +2222,7 @@ export function ServicesReportTable() {
                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                     disabled={paymentEditDialog.loading || paymentEditDialog.saving}
                   >
-                    <option value="">Select counteragent</option>
+                    <option value="">{lt('Select counteragent')}</option>
                     {paymentCounteragents.map((ca) => {
                       const uuid = ca.counteragent_uuid || ca.counteragentUuid || '';
                       const name = ca.counteragent || ca.name || '';
@@ -2236,7 +2236,7 @@ export function ServicesReportTable() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-medium">Financial Code *</label>
+                  <label className="text-sm font-medium">{lt('Financial Code *')}</label>
                   <select
                     value={paymentEditDialog.financialCodeUuid}
                     onChange={(event) =>
@@ -2245,7 +2245,7 @@ export function ServicesReportTable() {
                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                     disabled={paymentEditDialog.loading || paymentEditDialog.saving}
                   >
-                    <option value="">Select financial code</option>
+                    <option value="">{lt('Select financial code')}</option>
                     {paymentFinancialCodes.map((fc) => (
                       <option key={fc.uuid} value={fc.uuid}>
                         {fc.validation || fc.code || fc.uuid}
@@ -2254,7 +2254,7 @@ export function ServicesReportTable() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-medium">Currency *</label>
+                  <label className="text-sm font-medium">{lt('Currency *')}</label>
                   <select
                     value={paymentEditDialog.currencyUuid}
                     onChange={(event) =>
@@ -2263,7 +2263,7 @@ export function ServicesReportTable() {
                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                     disabled={paymentEditDialog.loading || paymentEditDialog.saving}
                   >
-                    <option value="">Select currency</option>
+                    <option value="">{lt('Select currency')}</option>
                     {paymentCurrencies.map((currency) => (
                       <option key={currency.uuid} value={currency.uuid}>
                         {currency.code || currency.name || currency.uuid}
@@ -2272,7 +2272,7 @@ export function ServicesReportTable() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-medium">Project (Optional)</label>
+                  <label className="text-sm font-medium">{lt('Project (Optional)')}</label>
                   <select
                     value={paymentEditDialog.projectUuid}
                     onChange={(event) =>
@@ -2281,7 +2281,7 @@ export function ServicesReportTable() {
                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                     disabled={paymentEditDialog.loading || paymentEditDialog.saving}
                   >
-                    <option value="">No project</option>
+                    <option value="">{lt('No project')}</option>
                     {paymentProjects.map((project) => {
                       const projectUuid = project.projectUuid || project.project_uuid || '';
                       const projectLabel =
@@ -2299,7 +2299,7 @@ export function ServicesReportTable() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-medium">Job (Optional)</label>
+                  <label className="text-sm font-medium">{lt('Job (Optional)')}</label>
                   <select
                     value={paymentEditDialog.jobUuid}
                     onChange={(event) =>
@@ -2308,7 +2308,7 @@ export function ServicesReportTable() {
                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                     disabled={!paymentEditDialog.projectUuid || paymentEditDialog.loading || paymentEditDialog.saving}
                   >
-                    <option value="">No job</option>
+                    <option value="">{lt('No job')}</option>
                     {paymentJobs.map((job) => (
                       <option key={job.jobUuid} value={job.jobUuid}>
                         {job.jobDisplay || job.jobName || job.jobUuid}
@@ -2326,7 +2326,7 @@ export function ServicesReportTable() {
                     disabled={paymentEditDialog.loading || paymentEditDialog.saving}
                   />
                   <label htmlFor="services-report-edit-income-tax" className="text-sm">
-                    Income Tax
+                    {lt('Income Tax')}
                   </label>
                   <Checkbox
                     id="services-report-edit-is-active"
@@ -2337,7 +2337,7 @@ export function ServicesReportTable() {
                     disabled={paymentEditDialog.loading || paymentEditDialog.saving}
                   />
                   <label htmlFor="services-report-edit-is-active" className="text-sm">
-                    Active
+                    {lt('Active')}
                   </label>
                 </div>
               </div>
@@ -2347,10 +2347,10 @@ export function ServicesReportTable() {
             </div>
             <div className="flex items-center justify-end gap-2 border-t px-5 py-3">
               <Button variant="outline" onClick={closePaymentEditDialog} disabled={paymentEditDialog.saving}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button onClick={savePaymentEdit} disabled={paymentEditDialog.loading || paymentEditDialog.saving}>
-                {paymentEditDialog.saving ? 'Saving...' : 'Save Changes'}
+                {paymentEditDialog.saving ? lt('Saving...') : lt('Save Changes')}
               </Button>
             </div>
           </div>
@@ -2362,23 +2362,23 @@ export function ServicesReportTable() {
         <DialogContent className="w-[80%] max-w-6xl">
           <DialogHeader>
             <DialogTitle>
-              {addLedgerCostsStep === 'payment' ? 'Add Cost Payment' : 'Add Cost Ledger Entry'}
+              {addLedgerCostsStep === 'payment' ? lt('Add Cost Payment') : lt('Add Cost Ledger Entry')}
             </DialogTitle>
             <DialogDescription>
               {addLedgerCostsStep === 'payment'
-                ? 'Create a cost payment first, or skip to add a ledger entry to an existing payment.'
-                : 'Add a new entry to the cost ledger.'}
+                ? lt('Create a cost payment first, or skip to add a ledger entry to an existing payment.')
+                : lt('Add a new entry to the cost ledger.')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {addLedgerCostsStep === 'payment' ? (
               <>
                 <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-                  Create a cost payment first, or skip to add a ledger entry to an existing payment.
+                  {lt('Create a cost payment first, or skip to add a ledger entry to an existing payment.')}
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Counteragent <span className="text-red-500">*</span></Label>
+                  <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                   <Combobox
                     value={selectedCostCounteragentUuid}
                     onValueChange={setSelectedCostCounteragentUuid}
@@ -2388,14 +2388,14 @@ export function ServicesReportTable() {
                         value: ca.uuid,
                         label: ca.name as string
                       }))}
-                    placeholder="Select counteragent..."
-                    searchPlaceholder="Search counteragents..."
+                    placeholder={lt('Select counteragent...')}
+                    searchPlaceholder={lt('Search counteragents...')}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label className={!selectedCostCounteragentUuid ? 'text-muted-foreground' : ''}>
-                    Cost Financial Code <span className="text-red-500">*</span>
+                    {lt('Cost Financial Code')}{' '}<span className="text-red-500">*</span>
                   </Label>
                   <Combobox
                     value={selectedCostFinancialCodeUuid}
@@ -2406,15 +2406,15 @@ export function ServicesReportTable() {
                       value: fc.uuid,
                       label: (fc.validation || fc.code || 'Unknown') as string
                     }))}
-                    placeholder="Select financial code..."
-                    searchPlaceholder="Search financial codes..."
+                    placeholder={lt('Select financial code...')}
+                    searchPlaceholder={lt('Search financial codes...')}
                     disabled={!selectedCostCounteragentUuid}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label className={!selectedCostFinancialCodeUuid ? 'text-muted-foreground' : ''}>
-                    Currency <span className="text-red-500">*</span>
+                    {lt('Currency')}{' '}<span className="text-red-500">*</span>
                   </Label>
                   <Combobox
                     value={selectedCostCurrencyUuid}
@@ -2425,25 +2425,25 @@ export function ServicesReportTable() {
                       value: c.uuid,
                       label: c.code as string
                     }))}
-                    placeholder="Select currency..."
-                    searchPlaceholder="Search currencies..."
+                    placeholder={lt('Select currency...')}
+                    searchPlaceholder={lt('Search currencies...')}
                     disabled={!selectedCostFinancialCodeUuid}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className={!selectedCostCurrencyUuid ? 'text-muted-foreground' : ''}>Project</Label>
+                  <Label className={!selectedCostCurrencyUuid ? 'text-muted-foreground' : ''}>{lt('Project')}</Label>
                   <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                     <span className="font-bold" style={{ color: '#000' }}>{addLedgerCostsProjectName}</span>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Label (Optional)</Label>
+                  <Label>{lt('Label (Optional)')}</Label>
                   <Input
                     value={selectedCostLabel}
                     onChange={(e) => setSelectedCostLabel(e.target.value)}
-                    placeholder="Payment label"
+                    placeholder={lt('Payment label')}
                   />
                 </div>
 
@@ -2453,14 +2453,14 @@ export function ServicesReportTable() {
                     className="flex-1"
                     disabled={isCreatingCostPayment || !selectedCostCounteragentUuid || !selectedCostFinancialCodeUuid || !selectedCostCurrencyUuid}
                   >
-                    {isCreatingCostPayment ? 'Creating...' : 'Create Payment & Continue'}
+                    {isCreatingCostPayment ? lt('Creating...') : lt('Create Payment & Continue')}
                   </Button>
                   <Button
                     variant="outline"
                     className="flex-1"
                     onClick={handleSkipToCostLedger}
                   >
-                    Skip - Use Existing Payment
+                    {lt('Skip - Use Existing Payment')}
                   </Button>
                 </div>
               </>
@@ -2470,47 +2470,47 @@ export function ServicesReportTable() {
                   // Show payment details as read-only form fields
                   <div className="space-y-4">
                     <div className="bg-gray-50 rounded-lg p-4 space-y-3 border border-gray-200">
-                      <h3 className="text-sm font-semibold text-gray-700 mb-3">Cost Payment Details</h3>
+                      <h3 className="text-sm font-semibold text-gray-700 mb-3">{lt('Cost Payment Details')}</h3>
                       
                       <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-xs text-gray-600">Payment ID</Label>
+                          <Label className="text-xs text-gray-600">{lt('Payment ID')}</Label>
                           <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                             <span className="font-bold" style={{ color: '#000' }}>{selectedCostPaymentDetails.paymentId}</span>
                           </div>
                         </div>
                         
                         <div className="space-y-1">
-                          <Label className="text-xs text-gray-600">Currency</Label>
+                          <Label className="text-xs text-gray-600">{lt('Currency')}</Label>
                           <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                             <span className="font-bold" style={{ color: '#000' }}>{selectedCostPaymentDetails.currency}</span>
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-xs text-gray-600">Type</Label>
+                          <Label className="text-xs text-gray-600">{lt('Type')}</Label>
                           <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
-                            <span className="font-bold" style={{ color: '#000' }}>Cost</span>
+                            <span className="font-bold" style={{ color: '#000' }}>{lt('Cost')}</span>
                           </div>
                         </div>
                       </div>
                       
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Counteragent</Label>
+                        <Label className="text-xs text-gray-600">{lt('Counteragent')}</Label>
                         <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                           <span className="font-bold" style={{ color: '#000' }}>{selectedCostPaymentDetails.counteragent}</span>
                         </div>
                       </div>
                       
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Project</Label>
+                        <Label className="text-xs text-gray-600">{lt('Project')}</Label>
                         <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                           <span className="font-bold" style={{ color: '#000' }}>{selectedCostPaymentDetails.project}</span>
                         </div>
                       </div>
                       
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Financial Code</Label>
+                        <Label className="text-xs text-gray-600">{lt('Financial Code')}</Label>
                         <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                           <span className="font-bold" style={{ color: '#000' }}>{selectedCostPaymentDetails.financialCode}</span>
                         </div>
@@ -2520,10 +2520,10 @@ export function ServicesReportTable() {
                 ) : (
                   // Show payment selection dropdown
                   <div className="space-y-2">
-                    <Label>Cost Payment</Label>
+                    <Label>{lt('Cost Payment')}</Label>
                     {skipCostCounteragentFilter && (
                       <div className="flex items-center gap-2 rounded-md bg-blue-50 border border-blue-200 px-3 py-1.5 text-sm text-blue-800">
-                        <span className="flex-1">Showing payments for: <strong>{skipCostCounteragentFilter.name}</strong></span>
+                        <span className="flex-1">{lt('Showing payments for:')}{' '}<strong>{skipCostCounteragentFilter.name}</strong></span>
                         <button
                           type="button"
                           className="text-blue-500 hover:text-blue-700 font-bold leading-none"
@@ -2574,14 +2574,14 @@ export function ServicesReportTable() {
                             keywords: parts.filter(Boolean).join(' ')
                           };
                         })}
-                      placeholder="Select cost payment..."
-                      searchPlaceholder="Search by payment ID, counteragent, code..."
+                      placeholder={lt('Select cost payment...')}
+                      searchPlaceholder={lt('Search by payment ID, counteragent, code...')}
                     />
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <Label>Effective Date</Label>
+                  <Label>{lt('Effective Date')}</Label>
                   <div className="relative flex gap-2">
                     <Input
                       type="date"
@@ -2594,7 +2594,7 @@ export function ServicesReportTable() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Accrual</Label>
+                    <Label>{lt('Accrual')}</Label>
                     <Input
                       type="number"
                       value={costAccrual}
@@ -2604,7 +2604,7 @@ export function ServicesReportTable() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Order</Label>
+                    <Label>{lt('Order')}</Label>
                     <Input
                       type="number"
                       value={costOrder}
@@ -2616,16 +2616,16 @@ export function ServicesReportTable() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Comment (Optional)</Label>
+                  <Label>{lt('Comment (Optional)')}</Label>
                   <Input
                     value={costComment}
                     onChange={(e) => setCostComment(e.target.value)}
-                    placeholder="Optional comment"
+                    placeholder={lt('Optional comment')}
                   />
                 </div>
 
                 <div className="text-xs text-gray-500">
-                  At least one of Accrual or Order must be provided.
+                  {lt('At least one of Accrual or Order must be provided.')}
                 </div>
               </>
             )}
@@ -2639,14 +2639,14 @@ export function ServicesReportTable() {
                 setAddLedgerCostsDialogOpen(false);
               }}
             >
-              Cancel
+              {lt('Cancel')}
             </Button>
             {addLedgerCostsStep === 'ledger' && (
               <Button
                 onClick={handleSaveCostLedger}
                 disabled={isSubmittingCostLedger || !preSelectedCostPaymentId}
               >
-                {isSubmittingCostLedger ? 'Adding...' : 'Add Entry'}
+                {isSubmittingCostLedger ? lt('Adding...') : lt('Add Entry')}
               </Button>
             )}
           </div>

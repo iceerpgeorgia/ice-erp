@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { PaymentAttachments } from './payment-attachments';
 import { ProjectAttachments } from './project-attachments';
+import { lt } from '@/lib/i18n/client';
 
 type RowAttachmentsProps = {
   /** Payment id to surface payment-bound attachments. Optional. */
@@ -107,7 +108,7 @@ export function RowAttachments({
             size="sm"
             className="flex items-center gap-1"
             onClick={handleTriggerClick}
-            title="Attachments (payment + project)"
+            title={lt('Attachments (payment + project)')}
           >
             {total > 0 && <span className="text-xs font-medium">{total}</span>}
             <Paperclip className="h-4 w-4" />
@@ -124,7 +125,7 @@ export function RowAttachments({
                   setOpenTarget('payment');
                 }}
               >
-                <span>Payment attachments</span>
+                <span>{lt('Payment attachments')}</span>
                 <span className="text-xs text-muted-foreground">{paymentCount ?? '…'}</span>
               </button>
             )}
@@ -137,7 +138,7 @@ export function RowAttachments({
                   setOpenTarget('project');
                 }}
               >
-                <span>Project attachments</span>
+                <span>{lt('Project attachments')}</span>
                 <span className="text-xs text-muted-foreground">{projectCount ?? '…'}</span>
               </button>
             )}

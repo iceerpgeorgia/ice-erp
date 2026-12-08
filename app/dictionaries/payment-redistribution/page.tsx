@@ -21,7 +21,7 @@ import {
   PopoverTrigger,
 } from "../../../components/ui/popover";
 import { Settings } from "lucide-react";
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 export const dynamic = "force-dynamic";
 
@@ -529,7 +529,7 @@ export default function PaymentRedistributionPage() {
 
   const runOptimization = async () => {
     if (selectedPayments.size === 0 || selectedTransactions.size === 0) {
-      alert("Select at least one accrual and one payment transaction.");
+      alert(lt('Select at least one accrual and one payment transaction.'));
       return;
     }
     setOptimizing(true);
@@ -561,10 +561,10 @@ export default function PaymentRedistributionPage() {
 
   const applyOptimization = async () => {
     if (!optimization || optimization.updates.length === 0) {
-      alert("No changes to apply.");
+      alert(lt('No changes to apply.'));
       return;
     }
-    if (!confirm(`Apply ${optimization.updates.length} updates?`)) return;
+    if (!confirm(lt('Apply {v0} updates?', { v0: optimization.updates.length }))) return;
 
     setApplying(true);
     setError(null);
@@ -596,7 +596,7 @@ export default function PaymentRedistributionPage() {
           };
         })
       );
-      alert(`Applied ${data.updated ?? optimization.updates.length} updates.`);
+      alert(lt('Applied {v0} updates.', { v0: data.updated ?? optimization.updates.length }));
     } catch (err: any) {
       setError(err.message || "Apply failed");
     } finally {
@@ -606,7 +606,7 @@ export default function PaymentRedistributionPage() {
 
   const runFifo = async () => {
     if (selectedPayments.size === 0 || selectedTransactions.size === 0) {
-      alert("Select at least one accrual and one payment transaction.");
+      alert(lt('Select at least one accrual and one payment transaction.'));
       return;
     }
     setFifoRunning(true);
@@ -638,10 +638,10 @@ export default function PaymentRedistributionPage() {
 
   const applyFifo = async () => {
     if (!fifoResult) {
-      alert("Run FIFO redistribution first.");
+      alert(lt('Run FIFO redistribution first.'));
       return;
     }
-    if (!confirm("Apply FIFO redistribution?")) return;
+    if (!confirm(lt('Apply FIFO redistribution?'))) return;
 
     setFifoApplying(true);
     setError(null);
@@ -683,7 +683,7 @@ export default function PaymentRedistributionPage() {
       );
 
       alert(
-        `Applied ${data.updated ?? 0} updates and ${data.batchesCreated ?? 0} batches.`
+        lt('Applied {v0} updates and {v1} batches.', { v0: data.updated ?? 0, v1: data.batchesCreated ?? 0 })
       );
     } catch (err: any) {
       setError(err.message || "FIFO apply failed");
@@ -696,21 +696,20 @@ export default function PaymentRedistributionPage() {
     <div className="w-full">
       <div className="mx-auto w-full max-w-none px-6 py-8 space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold">Payment Redistribution Tool</h1>
+          <h1 className="text-2xl font-semibold">{lt('Payment Redistribution Tool')}</h1>
           <p className="text-sm text-gray-600">
-            Select a counteragent, choose accrual targets and bank payments, then
-            run optimization or FIFO redistribution (FIFO supports splits).
+            {lt('Select a counteragent, choose accrual targets and bank payments, then run optimization or FIFO redistribution (FIFO supports splits).')}
           </p>
         </div>
 
         <div className="space-y-2">
-          <Label>Counteragent</Label>
+          <Label>{lt('Counteragent')}</Label>
           <Combobox
             options={counteragentOptions}
             value={selectedCounteragent}
             onValueChange={setSelectedCounteragent}
-            placeholder="Select counteragent..."
-            searchPlaceholder="Search counteragents..."
+            placeholder={lt('Select counteragent...')}
+            searchPlaceholder={lt('Search counteragents...')}
           />
         </div>
 
@@ -721,7 +720,7 @@ export default function PaymentRedistributionPage() {
         )}
 
         {loading ? (
-          <div className="text-sm text-gray-600">Loading data...</div>
+          <div className="text-sm text-gray-600">{lt('Loading data...')}</div>
         ) : (
           <div
             ref={splitContainerRef}
@@ -733,16 +732,16 @@ export default function PaymentRedistributionPage() {
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold">Accruals</h2>
+                  <h2 className="text-lg font-semibold">{lt('Accruals')}</h2>
                   <p className="text-xs text-gray-500">
-                    Selected: {selectedPayments.size}/{accruals.length} | Total: {formatAmount(accrualTotal)}
+                    {lt('Selected:')}{' '}{selectedPayments.size}/{accruals.length}{' '}{lt('| Total:')}{' '}{formatAmount(accrualTotal)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button size="sm" variant="outline" onClick={toggleAllPayments}>
                     {selectedPayments.size === accruals.length
-                      ? "Clear"
-                      : "Select All"}
+                      ? lt('Clear')
+                      : lt('Select All')}
                   </Button>
                   <Popover>
                     <PopoverTrigger asChild>
@@ -754,21 +753,21 @@ export default function PaymentRedistributionPage() {
                     <PopoverContent className="w-56">
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <h4 className="text-sm font-medium">Accrual Columns</h4>
+                          <h4 className="text-sm font-medium">{lt('Accrual Columns')}</h4>
                           <div className="flex gap-2">
                             <Button
                               size="sm"
                               variant="ghost"
                               onClick={() => setAllAccrualColumns(true)}
                             >
-                              All
+                              {lt('All')}
                             </Button>
                             <Button
                               size="sm"
                               variant="ghost"
                               onClick={() => setAllAccrualColumns(false)}
                             >
-                              None
+                              {lt('None')}
                             </Button>
                           </div>
                         </div>
@@ -793,7 +792,7 @@ export default function PaymentRedistributionPage() {
                 </div>
               </div>
               <Input
-                placeholder="Search accruals..."
+                placeholder={lt('Search accruals...')}
                 value={accrualSearch}
                 onChange={(event: ChangeEvent<HTMLInputElement>) =>
                   setAccrualSearch(event.target.value)
@@ -814,21 +813,21 @@ export default function PaymentRedistributionPage() {
                                   : false
                             }
                             onCheckedChange={toggleFilteredPayments}
-                            aria-label="Select filtered accruals"
+                            aria-label={lt('Select filtered accruals')}
                           />
                         </div>
                       </TableHead>
                       {accrualColumnVisibility.has("payment_id") && (
-                        <TableHead>Payment ID</TableHead>
+                        <TableHead>{lt('Payment ID')}</TableHead>
                       )}
                       {accrualColumnVisibility.has("job") && (
-                        <TableHead>Job</TableHead>
+                        <TableHead>{lt('Job')}</TableHead>
                       )}
                       {accrualColumnVisibility.has("project") && (
-                        <TableHead>Project</TableHead>
+                        <TableHead>{lt('Project')}</TableHead>
                       )}
                       {accrualColumnVisibility.has("accrual") && (
-                        <TableHead className="text-right">Accrual</TableHead>
+                        <TableHead className="text-right">{lt('Accrual')}</TableHead>
                       )}
                     </TableRow>
                   </TableHeader>
@@ -867,7 +866,7 @@ export default function PaymentRedistributionPage() {
                           colSpan={accrualColSpan}
                           className="text-center text-sm text-gray-500"
                         >
-                          No accruals found.
+                          {lt('No accruals found.')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -891,16 +890,16 @@ export default function PaymentRedistributionPage() {
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold">Payments</h2>
+                  <h2 className="text-lg font-semibold">{lt('Payments')}</h2>
                   <p className="text-xs text-gray-500">
-                    Selected: {selectedTransactions.size}/{transactions.length} | Total: {formatAmount(paymentTotal)}
+                    {lt('Selected:')}{' '}{selectedTransactions.size}/{transactions.length}{' '}{lt('| Total:')}{' '}{formatAmount(paymentTotal)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button size="sm" variant="outline" onClick={toggleAllTransactions}>
                     {selectedTransactions.size === transactions.length
-                      ? "Clear"
-                      : "Select All"}
+                      ? lt('Clear')
+                      : lt('Select All')}
                   </Button>
                   <Popover>
                     <PopoverTrigger asChild>
@@ -912,21 +911,21 @@ export default function PaymentRedistributionPage() {
                     <PopoverContent className="w-56">
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <h4 className="text-sm font-medium">Payment Columns</h4>
+                          <h4 className="text-sm font-medium">{lt('Payment Columns')}</h4>
                           <div className="flex gap-2">
                             <Button
                               size="sm"
                               variant="ghost"
                               onClick={() => setAllPaymentColumns(true)}
                             >
-                              All
+                              {lt('All')}
                             </Button>
                             <Button
                               size="sm"
                               variant="ghost"
                               onClick={() => setAllPaymentColumns(false)}
                             >
-                              None
+                              {lt('None')}
                             </Button>
                           </div>
                         </div>
@@ -951,10 +950,10 @@ export default function PaymentRedistributionPage() {
                 </div>
               </div>
               <div className="text-xs text-gray-500">
-                Difference (Accruals - Payments): {formatAmount(totalDifference)}
+                {lt('Difference (Accruals - Payments):')}{' '}{formatAmount(totalDifference)}
               </div>
               <Input
-                placeholder="Search payments..."
+                placeholder={lt('Search payments...')}
                 value={paymentSearch}
                 onChange={(event: ChangeEvent<HTMLInputElement>) =>
                   setPaymentSearch(event.target.value)
@@ -975,33 +974,33 @@ export default function PaymentRedistributionPage() {
                                   : false
                             }
                             onCheckedChange={toggleFilteredTransactions}
-                            aria-label="Select filtered payments"
+                            aria-label={lt('Select filtered payments')}
                           />
                         </div>
                       </TableHead>
                       {paymentColumnVisibility.has("date") && (
-                        <TableHead>Date</TableHead>
+                        <TableHead>{lt('Date')}</TableHead>
                       )}
                       {paymentColumnVisibility.has("payment_id") && (
-                        <TableHead>Payment ID</TableHead>
+                        <TableHead>{lt('Payment ID')}</TableHead>
                       )}
                       {paymentColumnVisibility.has("project") && (
-                        <TableHead>Project</TableHead>
+                        <TableHead>{lt('Project')}</TableHead>
                       )}
                       {paymentColumnVisibility.has("job") && (
-                        <TableHead>Job</TableHead>
+                        <TableHead>{lt('Job')}</TableHead>
                       )}
                       {paymentColumnVisibility.has("financial_code") && (
-                        <TableHead>Fin. Code</TableHead>
+                        <TableHead>{lt('Fin. Code')}</TableHead>
                       )}
                       {paymentColumnVisibility.has("currency") && (
-                        <TableHead>Curr</TableHead>
+                        <TableHead>{lt('Curr')}</TableHead>
                       )}
                       {paymentColumnVisibility.has("lock") && (
-                        <TableHead>Lock</TableHead>
+                        <TableHead>{lt('Lock')}</TableHead>
                       )}
                       {paymentColumnVisibility.has("nominal") && (
-                        <TableHead className="text-right">Nominal</TableHead>
+                        <TableHead className="text-right">{lt('Nominal')}</TableHead>
                       )}
                     </TableRow>
                   </TableHeader>
@@ -1051,7 +1050,7 @@ export default function PaymentRedistributionPage() {
                           )}
                           {paymentColumnVisibility.has("lock") && (
                             <TableCell>
-                              {row.parsing_lock ? "Yes" : "No"}
+                              {row.parsing_lock ? lt('Yes') : lt('No')}
                             </TableCell>
                           )}
                           {paymentColumnVisibility.has("nominal") && (
@@ -1068,7 +1067,7 @@ export default function PaymentRedistributionPage() {
                           colSpan={paymentColSpan}
                           className="text-center text-sm text-gray-500"
                         >
-                          No payments found.
+                          {lt('No payments found.')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -1081,33 +1080,33 @@ export default function PaymentRedistributionPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={runOptimization} disabled={optimizing || loading}>
-            {optimizing ? "Optimizing..." : "Run Optimization"}
+            {optimizing ? lt('Optimizing...') : lt('Run Optimization')}
           </Button>
           <Button
             variant="outline"
             onClick={applyOptimization}
             disabled={applying || !optimization || optimization.updates.length === 0}
           >
-            {applying ? "Applying..." : "Apply Updates"}
+            {applying ? lt('Applying...') : lt('Apply Updates')}
           </Button>
           <Button onClick={runFifo} disabled={fifoRunning || loading}>
-            {fifoRunning ? "Running FIFO..." : "Run FIFO"}
+            {fifoRunning ? lt('Running FIFO...') : lt('Run FIFO')}
           </Button>
           <Button
             variant="outline"
             onClick={applyFifo}
             disabled={fifoApplying || !fifoResult}
           >
-            {fifoApplying ? "Applying FIFO..." : "Apply FIFO"}
+            {fifoApplying ? lt('Applying FIFO...') : lt('Apply FIFO')}
           </Button>
           {optimization && (
             <span className="text-sm text-gray-600">
-              Total deviation: {formatAmount(optimization.objective_abs_deviation)}
+              {lt('Total deviation:')}{' '}{formatAmount(optimization.objective_abs_deviation)}
             </span>
           )}
           {fifoResult && (
             <span className="text-sm text-gray-600">
-              FIFO: {fifoResult.updates.length} updates, {fifoResult.batches.length} batches
+              FIFO: {fifoResult.updates.length}{' '}{lt('updates,')}{' '}{fifoResult.batches.length}{' '}{lt('batches')}
             </span>
           )}
         </div>
@@ -1115,9 +1114,9 @@ export default function PaymentRedistributionPage() {
         {optimization && (
           <div className="space-y-4">
             <div className="rounded border bg-white p-4">
-              <h3 className="text-lg font-semibold">Optimization Result</h3>
+              <h3 className="text-lg font-semibold">{lt('Optimization Result')}</h3>
               <p className="text-sm text-gray-600">
-                Updates required: {optimization.updates.length}
+                {lt('Updates required:')}{' '}{optimization.updates.length}
               </p>
               <div className="mt-4 grid gap-4">
                 {Object.entries(optimization.payments).map(([paymentId, info]) => (
@@ -1125,11 +1124,11 @@ export default function PaymentRedistributionPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="font-mono text-sm">{paymentId}</div>
                       <div className="text-sm text-gray-600">
-                        Target: {formatAmount(info.target)} | Total: {formatAmount(info.total)} | Diff: {formatAmount(info.diff)}
+                        {lt('Target:')}{' '}{formatAmount(info.target)}{' '}{lt('| Total:')}{' '}{formatAmount(info.total)}{' '}{lt('| Diff:')}{' '}{formatAmount(info.diff)}
                       </div>
                     </div>
                     <div className="mt-2 text-xs text-gray-500">
-                      {info.transactions.length} transaction(s)
+                      {info.transactions.length}{' '}{lt('transaction(s)')}
                     </div>
                     <div className="mt-2 grid gap-1 text-xs">
                       {info.transactions.map((tx) => (
@@ -1149,7 +1148,7 @@ export default function PaymentRedistributionPage() {
         {fifoResult && (
           <div className="space-y-4">
             <div className="rounded border bg-white p-4">
-              <h3 className="text-lg font-semibold">FIFO Result</h3>
+              <h3 className="text-lg font-semibold">{lt('FIFO Result')}</h3>
               {fifoResult.warnings.length > 0 && (
                 <div className="mt-2 text-sm text-amber-700">
                   {fifoResult.warnings.join(" ")}
@@ -1157,7 +1156,7 @@ export default function PaymentRedistributionPage() {
               )}
               {fifoResult.unallocated.length > 0 && (
                 <div className="mt-2 text-sm text-red-600">
-                  Unallocated accruals: {fifoResult.unallocated.length}
+                  {lt('Unallocated accruals:')}{' '}{fifoResult.unallocated.length}
                 </div>
               )}
               <div className="mt-4 grid gap-2 text-xs text-gray-600">

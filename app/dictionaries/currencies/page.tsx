@@ -24,7 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Download, Plus, Pencil, Trash2, Settings, Eye, EyeOff } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 interface Currency {
   id: number;
@@ -153,7 +153,7 @@ export default function CurrenciesPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to deactivate this currency?")) return;
+    if (!confirm(lt('Are you sure you want to deactivate this currency?'))) return;
 
     try {
       const response = await fetch(`/api/currencies?id=${id}`, {
@@ -174,9 +174,9 @@ export default function CurrenciesPage() {
     <div className="container mx-auto py-8">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold">Currencies</h1>
+          <h1 className="text-3xl font-bold">{lt('Currencies')}</h1>
           <p className="text-muted-foreground mt-1">
-            Manage currency codes and names
+            {lt('Manage currency codes and names')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -187,7 +187,7 @@ export default function CurrenciesPage() {
             disabled={isExporting || currencies.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? "Exporting..." : "Export XLSX"}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
           <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
             <DialogTrigger asChild>
@@ -198,9 +198,9 @@ export default function CurrenciesPage() {
             </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Column Settings</DialogTitle>
+                <DialogTitle>{lt('Column Settings')}</DialogTitle>
                 <DialogDescription>
-                  Configure which columns to show and their visibility.
+                  {lt('Configure which columns to show and their visibility.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
@@ -238,39 +238,39 @@ export default function CurrenciesPage() {
                     setIsSettingsOpen(false);
                   }}
                 >
-                  Reset
+                  {lt('Reset')}
                 </Button>
                 <Button onClick={() => setIsSettingsOpen(false)}>
-                  Done
+                  {lt('Done')}
                 </Button>
               </div>
             </DialogContent>
           </Dialog>
           <Button onClick={handleAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Add Currency
+            {lt('Add Currency')}
           </Button>
         </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-12">Loading currencies...</div>
+        <div className="text-center py-12">{lt('Loading currencies...')}</div>
       ) : (
         <div className="border rounded-lg">
           <Table>
             <TableHeader>
               <TableRow>
                 {visibleColumns.map(col => col.key === "code" && (
-                  <TableHead key="code">Code</TableHead>
+                  <TableHead key="code">{lt('Code')}</TableHead>
                 ))}
                 {visibleColumns.map(col => col.key === "name" && (
-                  <TableHead key="name">Name</TableHead>
+                  <TableHead key="name">{lt('Name')}</TableHead>
                 ))}
                 {visibleColumns.map(col => col.key === "isActive" && (
-                  <TableHead key="isActive">Status</TableHead>
+                  <TableHead key="isActive">{lt('Status')}</TableHead>
                 ))}
                 {visibleColumns.map(col => col.key === "createdAt" && (
-                  <TableHead key="createdAt">Created</TableHead>
+                  <TableHead key="createdAt">{lt('Created')}</TableHead>
                 ))}
                 <TableHead className="text-right"><ColumnName label="Actions" /></TableHead>
               </TableRow>
@@ -302,7 +302,7 @@ export default function CurrenciesPage() {
                               : "bg-muted text-muted-foreground"
                           }`}
                         >
-                          {currency.isActive ? "Active" : "Inactive"}
+                          {currency.isActive ? lt('Active') : lt('Inactive')}
                         </span>
                       </TableCell>
                     )}
@@ -341,19 +341,19 @@ export default function CurrenciesPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editingCurrency ? "Edit Currency" : "Add Currency"}
+              {editingCurrency ? lt('Edit Currency') : lt('Add Currency')}
             </DialogTitle>
             <DialogDescription>
               {editingCurrency
-                ? "Update currency information"
-                : "Enter the 3-letter currency code and name"}
+                ? lt('Update currency information')
+                : lt('Enter the 3-letter currency code and name')}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSubmit}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="code">Currency Code *</Label>
+                <Label htmlFor="code">{lt('Currency Code *')}</Label>
                 <Input
                   id="code"
                   placeholder="USD"
@@ -368,15 +368,15 @@ export default function CurrenciesPage() {
                   <p className="text-sm text-destructive">{errors.code}</p>
                 )}
                 <p className="text-sm text-muted-foreground">
-                  3-letter code (e.g., USD, EUR, GBP)
+                  {lt('3-letter code (e.g., USD, EUR, GBP)')}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="name">Currency Name *</Label>
+                <Label htmlFor="name">{lt('Currency Name *')}</Label>
                 <Input
                   id="name"
-                  placeholder="US Dollar"
+                  placeholder={lt('US Dollar')}
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
@@ -402,10 +402,10 @@ export default function CurrenciesPage() {
                 onClick={() => setDialogOpen(false)}
                 disabled={submitting}
               >
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button type="submit" disabled={submitting}>
-                {submitting ? "Saving..." : editingCurrency ? "Update" : "Add"}
+                {submitting ? lt('Saving...') : editingCurrency ? lt('Update') : lt('Add')}
               </Button>
             </DialogFooter>
           </form>

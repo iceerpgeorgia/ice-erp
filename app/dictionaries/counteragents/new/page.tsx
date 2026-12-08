@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import ClientForm from "./ClientForm";
+import { LT } from '@/lib/i18n/client';
 
 export const revalidate = 0;
 
@@ -31,7 +32,7 @@ export default async function NewCounteragentPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-8">
-      <h1 className="text-2xl font-semibold mb-6">New Counteragent</h1>
+      <h1 className="text-2xl font-semibold mb-6"><LT en={'New Counteragent'} /></h1>
       <ClientForm entityOptions={entityOptions} countryOptions={countryOptions} />
     </div>
   );

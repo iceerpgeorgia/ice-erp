@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from './ui/dialog';
+import { lt } from '@/lib/i18n/client';
 
 export type BundleDistributionRow = {
   financialCodeUuid: string;
@@ -189,7 +190,7 @@ export function BundleDistributionGrid({
     return (
       <div className="flex items-center p-2">
         <Loader2 className="h-4 w-4 animate-spin text-gray-400 mr-2" />
-        <span className="text-sm text-gray-500">Loading distribution...</span>
+        <span className="text-sm text-gray-500">{lt('Loading distribution...')}</span>
       </div>
     );
   }
@@ -205,7 +206,7 @@ export function BundleDistributionGrid({
           className="gap-2"
         >
           <LayoutGrid className="h-4 w-4" />
-          Bundle Distribution
+          {lt('Bundle Distribution')}
           {totalCount > 0 && (
             <Badge variant={filledCount === totalCount && filledCount > 0 ? 'default' : 'secondary'} className="ml-1">
               {filledCount}/{totalCount}
@@ -213,24 +214,23 @@ export function BundleDistributionGrid({
           )}
         </Button>
         {hasPayments && (
-          <span className="text-xs text-muted-foreground">Payments exist</span>
+          <span className="text-xs text-muted-foreground">{lt('Payments exist')}</span>
         )}
       </div>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Bundle Distribution</DialogTitle>
+            <DialogTitle>{lt('Bundle Distribution')}</DialogTitle>
             <DialogDescription>
-              Distribute the project value ({projectValue.toFixed(2)}) across child financial codes.
-              Entering % calculates the amount and vice versa.
+              {lt('Distribute the project value (')}{projectValue.toFixed(2)}{lt(') across child financial codes. Entering % calculates the amount and vice versa.')}
             </DialogDescription>
           </DialogHeader>
 
           {childFinancialCodes.length === 0 ? (
             <div className="flex items-center p-4 text-sm text-gray-500">
               <AlertCircle className="h-4 w-4 mr-2" />
-              No child financial codes found for this bundle.
+              {lt('No child financial codes found for this bundle.')}
             </div>
           ) : (
             <div className="space-y-4">
@@ -238,11 +238,11 @@ export function BundleDistributionGrid({
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-3 py-2 text-left font-medium">Financial Code</th>
+                      <th className="px-3 py-2 text-left font-medium">{lt('Financial Code')}</th>
                       <th className="px-3 py-2 text-left font-medium w-24">%</th>
-                      <th className="px-3 py-2 text-left font-medium w-32">Amount</th>
-                      <th className="px-3 py-2 text-left font-medium w-28">Date</th>
-                      <th className="px-3 py-2 text-left font-medium w-40">Payment ID</th>
+                      <th className="px-3 py-2 text-left font-medium w-32">{lt('Amount')}</th>
+                      <th className="px-3 py-2 text-left font-medium w-28">{lt('Date')}</th>
+                      <th className="px-3 py-2 text-left font-medium w-40">{lt('Payment ID')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y">
@@ -299,7 +299,7 @@ export function BundleDistributionGrid({
                   </tbody>
                   <tfoot className="bg-gray-50 font-semibold text-sm">
                     <tr>
-                      <td className="px-3 py-2">Total</td>
+                      <td className="px-3 py-2">{lt('Total')}</td>
                       <td className={`px-3 py-2 ${distributionMode === 'percentage' && !percentageValid ? 'text-red-600' : ''}`}>
                         {totals.percentageSum.toFixed(2)}%
                       </td>
@@ -317,20 +317,20 @@ export function BundleDistributionGrid({
               {distributionMode !== 'none' && !percentageValid && (
                 <div className="flex items-center text-sm text-red-600">
                   <AlertCircle className="h-4 w-4 mr-2" />
-                  Total percentage must equal 100% (currently {totals.percentageSum.toFixed(2)}%)
+                  {lt('Total percentage must equal 100% (currently')}{' '}{totals.percentageSum.toFixed(2)}%)
                 </div>
               )}
 
               {distributionMode !== 'none' && !amountValid && (
                 <div className="flex items-center text-sm text-red-600">
                   <AlertCircle className="h-4 w-4 mr-2" />
-                  Total amount must equal project value ({projectValue.toFixed(2)}) — currently {totals.amountSum.toFixed(2)}
+                  {lt('Total amount must equal project value (')}{projectValue.toFixed(2)}{lt(') — currently')}{' '}{totals.amountSum.toFixed(2)}
                 </div>
               )}
 
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-                <Button onClick={handleApply} disabled={disabled}>Apply</Button>
+                <Button variant="outline" onClick={() => setIsOpen(false)}>{lt('Cancel')}</Button>
+                <Button onClick={handleApply} disabled={disabled}>{lt('Apply')}</Button>
               </div>
             </div>
           )}

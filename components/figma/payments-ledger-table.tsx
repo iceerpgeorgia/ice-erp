@@ -25,7 +25,7 @@ import { toDisplayDate } from '@/lib/date-normalization';
 import { ColumnFilterPopover } from './shared/column-filter-popover';
 import type { ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 export type PaymentLedgerEntry = {
   id: number;
@@ -170,7 +170,7 @@ export function PaymentsLedgerTable() {
 
   const handleAddEntry = async () => {
     if (!selectedPaymentId) {
-      alert('Please select a payment');
+      alert(lt('Please select a payment'));
       return;
     }
 
@@ -179,7 +179,7 @@ export function PaymentsLedgerTable() {
     const orderValue = order ? parseFloat(order) : null;
 
     if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
-      alert('Either Accrual or Order must be provided and cannot be zero');
+      alert(lt('Either Accrual or Order must be provided and cannot be zero'));
       return;
     }
 
@@ -206,12 +206,12 @@ export function PaymentsLedgerTable() {
       fetchEntries();
     } catch (error: any) {
       console.error('Error adding ledger entry:', error);
-      alert(error.message || 'Failed to add ledger entry');
+      alert(error.message || lt('Failed to add ledger entry'));
     }
   };
 
   const handleDeleteEntry = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this ledger entry?')) return;
+    if (!confirm(lt('Are you sure you want to delete this ledger entry?'))) return;
 
     try {
       const response = await fetch(`/api/payments-ledger?id=${id}`, {
@@ -225,7 +225,7 @@ export function PaymentsLedgerTable() {
       fetchEntries();
     } catch (error: any) {
       console.error('Error deleting ledger entry:', error);
-      alert(error.message || 'Failed to delete ledger entry');
+      alert(error.message || lt('Failed to delete ledger entry'));
     }
   };
 
@@ -395,7 +395,7 @@ export function PaymentsLedgerTable() {
     <div className="space-y-4 p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold">Payments Ledger</h1>
+          <h1 className="text-3xl font-bold">{lt('Payments Ledger')}</h1>
           <RequiredInsiderBadge />
         </div>
         <div className="flex items-center gap-2">
@@ -406,25 +406,25 @@ export function PaymentsLedgerTable() {
             disabled={isExporting || sortedEntries.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? 'Exporting...' : 'Export XLSX'}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Entry
+                {lt('Add Entry')}
               </Button>
             </DialogTrigger>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Add Ledger Entry</DialogTitle>
+              <DialogTitle>{lt('Add Ledger Entry')}</DialogTitle>
               <DialogDescription>
-                Add a new entry to the payments ledger
+                {lt('Add a new entry to the payments ledger')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Payment</Label>
+                <Label>{lt('Payment')}</Label>
                 <Combobox
                   value={selectedPaymentId}
                   onValueChange={setSelectedPaymentId}
@@ -443,13 +443,13 @@ export function PaymentsLedgerTable() {
                       label: label
                     };
                   })}
-                  placeholder="Select payment..."
-                  searchPlaceholder="Search payments..."
+                  placeholder={lt('Select payment...')}
+                  searchPlaceholder={lt('Search payments...')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Effective Date (optional, defaults to now)</Label>
+                <Label>{lt('Effective Date (optional, defaults to now)')}</Label>
                 <div className="flex gap-2">
                   <Input
                     type="text"
@@ -473,45 +473,45 @@ export function PaymentsLedgerTable() {
                     })()}
                     onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setEffectiveDate(`${d}.${m}.${y}`); } }}
                     className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                    title="Pick date from calendar"
+                    title={lt('Pick date from calendar')}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label>Accrual (leave blank if Order is filled)</Label>
+                <Label>{lt('Accrual (leave blank if Order is filled)')}</Label>
                 <Input
                   type="number"
                   step="0.01"
                   value={accrual}
                   onChange={(e) => setAccrual(e.target.value)}
-                  placeholder="Enter accrual amount"
+                  placeholder={lt('Enter accrual amount')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Order (leave blank if Accrual is filled)</Label>
+                <Label>{lt('Order (leave blank if Accrual is filled)')}</Label>
                 <Input
                   type="number"
                   step="0.01"
                   value={order}
                   onChange={(e) => setOrder(e.target.value)}
-                  placeholder="Enter order amount"
+                  placeholder={lt('Enter order amount')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Comment (optional)</Label>
+                <Label>{lt('Comment (optional)')}</Label>
                 <textarea
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="Enter comment..."
+                  placeholder={lt('Enter comment...')}
                   className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 />
               </div>
 
               <Button onClick={handleAddEntry} className="w-full">
-                Create Entry
+                {lt('Create Entry')}
               </Button>
             </div>
           </DialogContent>
@@ -523,7 +523,7 @@ export function PaymentsLedgerTable() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search entries..."
+            placeholder={lt('Search entries...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9"
@@ -539,7 +539,7 @@ export function PaymentsLedgerTable() {
           </PopoverTrigger>
           <PopoverContent className="w-64">
             <div className="space-y-2">
-              <h4 className="font-semibold">Toggle Columns</h4>
+              <h4 className="font-semibold">{lt('Toggle Columns')}</h4>
               {columnConfig.map(col => (
                 <div key={col.key} className="flex items-center space-x-2">
                   <Checkbox
@@ -632,7 +632,7 @@ export function PaymentsLedgerTable() {
                             element: thElement
                           });
                         }}
-                        title="Drag to resize"
+                        title={lt('Drag to resize')}
                       >
                         <div className="absolute right-2 top-0 bottom-0 w-1 bg-gray-300 hover:bg-blue-500 transition-colors" />
                       </div>
@@ -651,13 +651,13 @@ export function PaymentsLedgerTable() {
               {loading ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 1} className="text-center py-8 px-4">
-                    Loading...
+                    {lt('Loading...')}
                   </td>
                 </tr>
               ) : sortedEntries.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 1} className="text-center py-8 px-4 text-gray-500">
-                    No entries found
+                    {lt('No entries found')}
                   </td>
                 </tr>
               ) : (
@@ -691,7 +691,7 @@ export function PaymentsLedgerTable() {
                     <td className="px-4 py-2 text-sm text-center" style={{ width: 80, minWidth: 80, maxWidth: 80 }}>
                       {entry.waybillDerived ? (
                         <span
-                          title="Managed by waybill binding — edit from the Waybills table"
+                          title={lt('Managed by waybill binding — edit from the Waybills table')}
                           className="text-xs text-muted-foreground px-1"
                         >
                           WB
@@ -717,13 +717,13 @@ export function PaymentsLedgerTable() {
       {/* Pagination Controls */}
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, sortedEntries.length)} of {sortedEntries.length} entries
+          {lt('Showing')}{' '}{(currentPage - 1) * pageSize + 1}{' '}{lt('to')}{' '}{Math.min(currentPage * pageSize, sortedEntries.length)}{' '}{lt('of')}{' '}{sortedEntries.length}{' '}{lt('entries')}
           {entries.length !== sortedEntries.length && ` (filtered from ${entries.length} total)`}
         </div>
         
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-sm">Rows per page:</span>
+            <span className="text-sm">{lt('Rows per page:')}</span>
             <select
               value={pageSize}
               onChange={(e) => {
@@ -745,7 +745,7 @@ export function PaymentsLedgerTable() {
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
             >
-              First
+              {lt('First')}
             </Button>
             <Button
               variant="outline"
@@ -753,10 +753,10 @@ export function PaymentsLedgerTable() {
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
-              Previous
+              {lt('Previous')}
             </Button>
             <span className="px-3 text-sm">
-              Page {currentPage} of {totalPages}
+              {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
             </span>
             <Button
               variant="outline"
@@ -764,7 +764,7 @@ export function PaymentsLedgerTable() {
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              Next
+              {lt('Next')}
             </Button>
             <Button
               variant="outline"
@@ -772,7 +772,7 @@ export function PaymentsLedgerTable() {
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
             >
-              Last
+              {lt('Last')}
             </Button>
           </div>
         </div>

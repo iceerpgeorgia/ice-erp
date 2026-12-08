@@ -36,7 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/figma/ui/select';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 type AttachmentLink = {
   link_uuid: string;
@@ -395,7 +395,7 @@ export default function AttachmentsPage() {
       document.body.removeChild(anchor);
     } catch (error) {
       console.error('Error downloading attachment:', error);
-      alert('Failed to download file');
+      alert(lt('Failed to download file'));
     }
   };
 
@@ -440,8 +440,8 @@ export default function AttachmentsPage() {
   const deleteAttachment = async (attachment: Attachment) => {
     if (
       !confirm(
-        `Delete attachment "${attachment.fileName}"?` +
-          `\n\nThis hides it from this list. The file is retained in storage and any links to projects/payments are preserved.`
+        lt('Delete attachment "{v0}"?', { v0: attachment.fileName }) +
+          lt('\n\nThis hides it from this list. The file is retained in storage and any links to projects/payments are preserved.')
       )
     ) {
       return;
@@ -458,7 +458,7 @@ export default function AttachmentsPage() {
       await fetchAttachments();
     } catch (error: any) {
       console.error('Error deleting attachment:', error);
-      alert(error?.message || 'Failed to delete attachment');
+      alert(error?.message || lt('Failed to delete attachment'));
     }
   };
 
@@ -474,8 +474,8 @@ export default function AttachmentsPage() {
       <div className="flex-shrink-0 border-b bg-background px-6 py-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Attachments</h1>
-            <p className="text-sm text-muted-foreground mt-1">Manage document attachments and links</p>
+            <h1 className="text-2xl font-bold">{lt('Attachments')}</h1>
+            <p className="text-sm text-muted-foreground mt-1">{lt('Manage document attachments and links')}</p>
           </div>
           <Badge variant="outline" className="ml-4">{totalLabel}</Badge>
         </div>
@@ -484,7 +484,7 @@ export default function AttachmentsPage() {
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search files..."
+              placeholder={lt('Search files...')}
               value={searchTerm}
               onChange={(event) => {
                 setSearchTerm(event.target.value);
@@ -512,7 +512,7 @@ export default function AttachmentsPage() {
             </PopoverTrigger>
             <PopoverContent className="w-64" align="end">
               <div className="space-y-2">
-                <h4 className="font-medium text-sm">Toggle Columns</h4>
+                <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                 <div className="space-y-2 max-h-96 overflow-y-auto">
                   {columns.map((column) => (
                     <div key={column.key} className="flex items-center space-x-2">
@@ -541,14 +541,14 @@ export default function AttachmentsPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="25">25 rows</SelectItem>
-              <SelectItem value="50">50 rows</SelectItem>
-              <SelectItem value="100">100 rows</SelectItem>
-              <SelectItem value="200">200 rows</SelectItem>
+              <SelectItem value="25">{lt('25 rows')}</SelectItem>
+              <SelectItem value="50">{lt('50 rows')}</SelectItem>
+              <SelectItem value="100">{lt('100 rows')}</SelectItem>
+              <SelectItem value="200">{lt('200 rows')}</SelectItem>
             </SelectContent>
           </Select>
 
-          <Button variant="outline" size="sm" onClick={fetchAttachments}>Refresh</Button>
+          <Button variant="outline" size="sm" onClick={fetchAttachments}>{lt('Refresh')}</Button>
         </div>
       </div>
 
@@ -556,12 +556,12 @@ export default function AttachmentsPage() {
         <div className="h-full overflow-auto">
           {loading ? (
             <div className="flex items-center justify-center h-64">
-              <div className="text-muted-foreground">Loading...</div>
+              <div className="text-muted-foreground">{lt('Loading...')}</div>
             </div>
           ) : sortedData.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64">
               <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">No attachments found</p>
+              <p className="text-muted-foreground">{lt('No attachments found')}</p>
             </div>
           ) : (
             <table className="w-full border-collapse">
@@ -667,13 +667,13 @@ export default function AttachmentsPage() {
                         >
                           <Edit2 className="h-3 w-3" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => openPreview(row)} title="Preview">
+                        <Button variant="ghost" size="sm" onClick={() => openPreview(row)} title={lt('Preview')}>
                           <FileText className="h-3 w-3" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => downloadAttachment(row)} title="Download">
+                        <Button variant="ghost" size="sm" onClick={() => downloadAttachment(row)} title={lt('Download')}>
                           <Download className="h-3 w-3" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => deleteAttachment(row)} title="Delete">
+                        <Button variant="ghost" size="sm" onClick={() => deleteAttachment(row)} title={lt('Delete')}>
                           <Trash2 className="h-3 w-3 text-red-600" />
                         </Button>
                       </div>
@@ -689,7 +689,7 @@ export default function AttachmentsPage() {
       <div className="flex-shrink-0 border-t bg-background px-6 py-3">
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Showing {visibleStart} to {visibleEnd} of {sortedData.length}
+            {lt('Showing')}{' '}{visibleStart}{' '}{lt('to')}{' '}{visibleEnd}{' '}{lt('of')}{' '}{sortedData.length}
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -699,10 +699,10 @@ export default function AttachmentsPage() {
               disabled={currentPage === 1}
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              {lt('Previous')}
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {totalPages}
+              {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
             </span>
             <Button
               variant="outline"
@@ -710,7 +710,7 @@ export default function AttachmentsPage() {
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              Next
+              {lt('Next')}
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -724,26 +724,26 @@ export default function AttachmentsPage() {
         <DialogContent className="max-w-5xl w-[90vw] h-[85vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between gap-2">
-              <span className="truncate">{previewAttachment?.fileName || 'Preview'}</span>
+              <span className="truncate">{previewAttachment?.fileName || lt('Preview')}</span>
               {previewBlobUrl && (
                 <a
                   href={previewBlobUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
-                  title="Open in new tab"
+                  title={lt('Open in new tab')}
                 >
                   <ExternalLink className="h-4 w-4" />
-                  Open in new tab
+                  {lt('Open in new tab')}
                 </a>
               )}
             </DialogTitle>
-            <DialogDescription>{previewAttachment?.mimeType || 'Inline file preview'}</DialogDescription>
+            <DialogDescription>{previewAttachment?.mimeType || lt('Inline file preview')}</DialogDescription>
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-hidden border rounded bg-muted/20">
             {previewLoading && (
               <div className="h-full w-full flex items-center justify-center text-muted-foreground">
-                Loading preview...
+                {lt('Loading preview...')}
               </div>
             )}
             {!previewLoading && previewError && (
@@ -752,7 +752,7 @@ export default function AttachmentsPage() {
                 {previewAttachment && (
                   <Button variant="outline" size="sm" onClick={() => downloadAttachment(previewAttachment)}>
                     <Download className="h-3 w-3 mr-1" />
-                    Download instead
+                    {lt('Download instead')}
                   </Button>
                 )}
               </div>
@@ -796,13 +796,13 @@ export default function AttachmentsPage() {
                     className="flex-1"
                   />
                   <div className="p-2 text-xs text-muted-foreground text-center border-t">
-                    Preview may not be supported for this file type.{' '}
+                    {lt('Preview may not be supported for this file type.')}{' '}
                     <button
                       type="button"
                       className="text-blue-600 hover:underline"
                       onClick={() => downloadAttachment(previewAttachment)}
                     >
-                      Download instead
+                      {lt('Download instead')}
                     </button>
                   </div>
                 </div>
@@ -815,30 +815,30 @@ export default function AttachmentsPage() {
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Attachment Details</DialogTitle>
-            <DialogDescription>View complete information about this attachment</DialogDescription>
+            <DialogTitle>{lt('Attachment Details')}</DialogTitle>
+            <DialogDescription>{lt('View complete information about this attachment')}</DialogDescription>
           </DialogHeader>
           {selectedAttachment && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-xs text-muted-foreground">File Name</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('File Name')}</Label>
                   <p className="text-sm font-medium">{selectedAttachment.fileName}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Document Type</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('Document Type')}</Label>
                   <p className="text-sm">{selectedAttachment.documentType?.name || '-'}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Document Date</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('Document Date')}</Label>
                   <p className="text-sm">{selectedAttachment.documentDate ? formatValue(selectedAttachment.documentDate, 'date') : '-'}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Document No</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('Document No')}</Label>
                   <p className="text-sm">{selectedAttachment.documentNo || '-'}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Value</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('Value')}</Label>
                   <p className="text-sm">
                     {selectedAttachment.documentValue
                       ? formatValue(selectedAttachment.documentValue, 'currency')
@@ -846,22 +846,22 @@ export default function AttachmentsPage() {
                   </p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Currency</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('Currency')}</Label>
                   <p className="text-sm">{selectedAttachment.currency?.code || '-'}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">File Size</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('File Size')}</Label>
                   <p className="text-sm">{formatValue(selectedAttachment.fileSizeBytes, 'filesize')}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">MIME Type</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('MIME Type')}</Label>
                   <p className="text-sm">{selectedAttachment.mimeType || '-'}</p>
                 </div>
               </div>
 
               {selectedAttachment.links.length > 0 && (
                 <div>
-                  <Label className="text-xs text-muted-foreground">Linked Entities</Label>
+                  <Label className="text-xs text-muted-foreground">{lt('Linked Entities')}</Label>
                   <div className="mt-2 space-y-2">
                     {selectedAttachment.links.map((link) => (
                       <Card key={link.link_uuid}>
@@ -875,29 +875,29 @@ export default function AttachmentsPage() {
                                 <div className="text-sm space-y-1">
                                   {link.owner_table === 'payments' && (
                                     <>
-                                      <p><strong>Payment ID:</strong> {link.entity_details.payment_id}</p>
-                                      <p><strong>Label:</strong> {link.entity_details.label || '-'}</p>
+                                      <p><strong>{lt('Payment ID:')}</strong> {link.entity_details.payment_id}</p>
+                                      <p><strong>{lt('Label:')}</strong> {link.entity_details.label || '-'}</p>
                                       {link.entity_details.financial_code && (
-                                        <p><strong>Financial Code:</strong> {link.entity_details.financial_code}</p>
+                                        <p><strong>{lt('Financial Code:')}</strong> {link.entity_details.financial_code}</p>
                                       )}
                                     </>
                                   )}
                                   {link.owner_table === 'projects' && (
                                     <>
-                                      <p><strong>Project:</strong> {link.entity_details.project_name}</p>
-                                      <p><strong>Contract:</strong> {link.entity_details.contract_no || '-'}</p>
+                                      <p><strong>{lt('Project:')}</strong> {link.entity_details.project_name}</p>
+                                      <p><strong>{lt('Contract:')}</strong> {link.entity_details.contract_no || '-'}</p>
                                     </>
                                   )}
                                   {link.owner_table === 'jobs' && (
-                                    <p><strong>Job:</strong> {link.entity_details.job_name}</p>
+                                    <p><strong>{lt('Job:')}</strong> {link.entity_details.job_name}</p>
                                   )}
                                   {link.owner_table === 'counteragents' && (
-                                    <p><strong>Counteragent:</strong> {link.entity_details.name}</p>
+                                    <p><strong>{lt('Counteragent:')}</strong> {link.entity_details.name}</p>
                                   )}
                                 </div>
                               )}
                             </div>
-                            {link.is_primary && <Badge>Primary</Badge>}
+                            {link.is_primary && <Badge>{lt('Primary')}</Badge>}
                           </div>
                         </CardContent>
                       </Card>
@@ -913,26 +913,26 @@ export default function AttachmentsPage() {
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit Attachment</DialogTitle>
-            <DialogDescription>Update attachment metadata and document information</DialogDescription>
+            <DialogTitle>{lt('Edit Attachment')}</DialogTitle>
+            <DialogDescription>{lt('Update attachment metadata and document information')}</DialogDescription>
           </DialogHeader>
           {editAttachment && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Document Type</Label>
+                  <Label>{lt('Document Type')}</Label>
                   <Input defaultValue={editAttachment.documentType?.name || ''} />
                 </div>
                 <div>
-                  <Label>Document Date</Label>
+                  <Label>{lt('Document Date')}</Label>
                   <Input type="text" defaultValue={editAttachment.documentDate ? (() => { const dt = new Date(editAttachment.documentDate); const dd = String(dt.getDate()).padStart(2,'0'); const mm = String(dt.getMonth()+1).padStart(2,'0'); return `${dd}.${mm}.${dt.getFullYear()}`; })() : ''} placeholder="dd.mm.yyyy" maxLength={10} />
                 </div>
                 <div>
-                  <Label>Document No</Label>
+                  <Label>{lt('Document No')}</Label>
                   <Input defaultValue={editAttachment.documentNo || ''} />
                 </div>
                 <div>
-                  <Label>Document Value</Label>
+                  <Label>{lt('Document Value')}</Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -942,10 +942,10 @@ export default function AttachmentsPage() {
               </div>
               <div className="flex justify-end gap-2 mt-4">
                 <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
-                  Cancel
+                  {lt('Cancel')}
                 </Button>
                 <Button onClick={() => setEditDialogOpen(false)}>
-                  Save Changes
+                  {lt('Save Changes')}
                 </Button>
               </div>
             </div>

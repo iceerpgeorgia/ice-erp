@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
+import { lt } from '@/lib/i18n/client';
 
 type Row = {
   id: number;
@@ -69,11 +70,11 @@ export default function EntityTypesTable({ data }: { data: Row[] }) {
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <div className="text-sm text-gray-600">
-          Showing {total ? `${start + 1}–${Math.min(start + rowsPerPage, total)}` : "0"} of {total}
+          {lt('Showing')}{' '}{total ? `${start + 1}–${Math.min(start + rowsPerPage, total)}` : "0"}{' '}{lt('of')}{' '}{total}
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <label className="text-sm">Rows per page</label>
+          <label className="text-sm">{lt('Rows per page')}</label>
           <select
             className="border rounded px-2 py-1 text-sm"
             value={rowsPerPage}
@@ -95,7 +96,7 @@ export default function EntityTypesTable({ data }: { data: Row[] }) {
               ‹
             </button>
             <div className="px-3 py-1 text-sm border-l border-r">
-              Page {pageSafe} / {totalPages}
+              {lt('Page')}{' '}{pageSafe} / {totalPages}
             </div>
             <button
               className="px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40"
@@ -109,9 +110,9 @@ export default function EntityTypesTable({ data }: { data: Row[] }) {
           <button
             className="border rounded px-3 py-1 text-sm hover:bg-gray-50"
             onClick={exportXlsxAllFiltered}
-            title="Export all filtered rows"
+            title={lt('Export all filtered rows')}
           >
-            Export XLSX (all filtered)
+            {lt('Export XLSX (all filtered)')}
           </button>
         </div>
       </div>
@@ -120,17 +121,17 @@ export default function EntityTypesTable({ data }: { data: Row[] }) {
         <thead>
           <tr className="bg-gray-50">
             <th className="border px-2 py-1 text-left w-20">ID</th>
-            <th className="border px-2 py-1 text-left w-40">Code</th>
-            <th className="border px-2 py-1 text-left">Name (EN)</th>
-            <th className="border px-2 py-1 text-left">Name (KA)</th>
-            <th className="border px-2 py-1 text-left w-24">Active</th>
+            <th className="border px-2 py-1 text-left w-40">{lt('Code')}</th>
+            <th className="border px-2 py-1 text-left">{lt('Name (EN)')}</th>
+            <th className="border px-2 py-1 text-left">{lt('Name (KA)')}</th>
+            <th className="border px-2 py-1 text-left w-24">{lt('Active')}</th>
           </tr>
           <tr className="bg-white">
             <th className="border px-2 py-1 text-left text-xs text-gray-500">—</th>
             <th className="border px-2 py-1">
               <input
                 className="w-full border rounded px-2 py-1 text-sm"
-                placeholder="Filter code…"
+                placeholder={lt('Filter code…')}
                 value={fCode}
                 onChange={(e) => {
                   setFCode(e.target.value);
@@ -141,7 +142,7 @@ export default function EntityTypesTable({ data }: { data: Row[] }) {
             <th className="border px-2 py-1">
               <input
                 className="w-full border rounded px-2 py-1 text-sm"
-                placeholder="Filter EN…"
+                placeholder={lt('Filter EN…')}
                 value={fNameEn}
                 onChange={(e) => {
                   setFNameEn(e.target.value);
@@ -152,7 +153,7 @@ export default function EntityTypesTable({ data }: { data: Row[] }) {
             <th className="border px-2 py-1">
               <input
                 className="w-full border rounded px-2 py-1 text-sm"
-                placeholder="Filter KA…"
+                placeholder={lt('Filter KA…')}
                 value={fNameKa}
                 onChange={(e) => {
                   setFNameKa(e.target.value);
@@ -169,9 +170,9 @@ export default function EntityTypesTable({ data }: { data: Row[] }) {
                   setPage(1);
                 }}
               >
-                <option value="">Any</option>
-                <option value="yes">Active</option>
-                <option value="no">Inactive</option>
+                <option value="">{lt('Any')}</option>
+                <option value="yes">{lt('Active')}</option>
+                <option value="no">{lt('Inactive')}</option>
               </select>
             </th>
           </tr>
@@ -183,14 +184,14 @@ export default function EntityTypesTable({ data }: { data: Row[] }) {
               <td className="border px-2 py-1">{r.code}</td>
               <td className="border px-2 py-1">{r.name_en}</td>
               <td className="border px-2 py-1">{r.name_ka}</td>
-              <td className="border px-2 py-1">{r.is_active ? "Yes" : "No"}</td>
+              <td className="border px-2 py-1">{r.is_active ? lt('Yes') : lt('No')}</td>
             </tr>
           ))}
 
           {pageRows.length === 0 && (
             <tr>
               <td className="border px-2 py-6 text-center text-gray-500" colSpan={5}>
-                No rows
+                {lt('No rows')}
               </td>
             </tr>
           )}

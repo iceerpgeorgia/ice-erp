@@ -39,7 +39,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, ltx } from '@/lib/i18n/client';
 
 type SalaryAccrual = {
   id: string;
@@ -491,7 +491,7 @@ export function SalaryAccrualsTable() {
     const currentLabel = latestBaseMonthDate.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
     console.log('[CopyLatest] base_month:', baseMonth, 'target_month:', targetMonth);
 
-    const confirmed = window.confirm(`Do you want to copy ${currentLabel} to ${nextLabel}?`);
+    const confirmed = window.confirm(lt('Do you want to copy {v0} to {v1}?', { v0: currentLabel, v1: nextLabel }));
     if (!confirmed) return;
 
     setIsCopyingLatest(true);
@@ -518,7 +518,7 @@ export function SalaryAccrualsTable() {
       await fetchData({ showLoading: false });
     } catch (error: any) {
       console.error('[CopyLatest] Error:', error);
-      alert(error.message || 'Failed to copy salary accruals');
+      alert(error.message || lt('Failed to copy salary accruals'));
     } finally {
       setIsCopyingLatest(false);
     }
@@ -526,7 +526,7 @@ export function SalaryAccrualsTable() {
 
   const handleUploadTbcInsurance = async (action: 'preview' | 'apply') => {
     if (!uploadMonth || !uploadFile || !uploadInsiderUuid) {
-      alert('Please select insider, month, and choose an XLSX file.');
+      alert(lt('Please select insider, month, and choose an XLSX file.'));
       return;
     }
 
@@ -584,7 +584,7 @@ export function SalaryAccrualsTable() {
         setUploadFile(null);
       }
     } catch (error: any) {
-      alert(error.message || 'Failed to upload insurance data');
+      alert(error.message || lt('Failed to upload insurance data'));
     } finally {
       setIsUploading(false);
     }
@@ -596,7 +596,7 @@ export function SalaryAccrualsTable() {
 
   const handleSalaryPeriodUpload = async () => {
     if (!salaryUploadMonth || !salaryUploadFile || !uploadInsiderUuid) {
-      alert('Please select insider, period, and choose an XLSX file.');
+      alert(lt('Please select insider, period, and choose an XLSX file.'));
       return;
     }
 
@@ -620,14 +620,14 @@ export function SalaryAccrualsTable() {
 
       const errorCount = Array.isArray(result.errors) ? result.errors.length : 0;
       alert(
-        `Upload completed for ${result.month}. Inserted: ${result.inserted}, Updated: ${result.updated}, Errors: ${errorCount}`
+        lt('Upload completed for {v0}. Inserted: {v1}, Updated: {v2}, Errors: {v3}', { v0: result.month, v1: result.inserted, v2: result.updated, v3: errorCount })
       );
 
       setIsSalaryUploadDialogOpen(false);
       setSalaryUploadFile(null);
       await fetchData({ showLoading: false });
     } catch (error: any) {
-      alert(error.message || 'Failed to upload salary accrual XLSX');
+      alert(error.message || lt('Failed to upload salary accrual XLSX'));
     } finally {
       setIsSalaryUploading(false);
     }
@@ -635,7 +635,7 @@ export function SalaryAccrualsTable() {
 
   const handleSelfGePreview = async () => {
     if (!selfGeMonth || !selfGeFile || !uploadInsiderUuid) {
-      alert('Please select insider, period, and choose a Self.ge XLS/XLSX file.');
+      alert(lt('Please select insider, period, and choose a Self.ge XLS/XLSX file.'));
       return;
     }
 
@@ -660,7 +660,7 @@ export function SalaryAccrualsTable() {
       setSelfGeSummary(result as SelfGeCompareResult);
       setIsSelfGeSummaryOpen(true);
     } catch (error: any) {
-      alert(error.message || 'Failed to compare Self.ge data');
+      alert(error.message || lt('Failed to compare Self.ge data'));
     } finally {
       setIsSelfGeUploading(false);
     }
@@ -686,7 +686,7 @@ export function SalaryAccrualsTable() {
         throw new Error(result.error || 'Failed to create missing counteragents');
       }
 
-      alert(`Created: ${result.created || 0}, Skipped: ${result.skipped || 0}`);
+      alert(lt('Created: {v0}, Skipped: {v1}', { v0: result.created || 0, v1: result.skipped || 0 }));
       // Move all missing counteragents → missing_in_salary locally
       setSelfGeSummary((prev) => {
         if (!prev) return prev;
@@ -713,7 +713,7 @@ export function SalaryAccrualsTable() {
       });
       await fetchEmployees();
     } catch (error: any) {
-      alert(error.message || 'Failed to create missing counteragents');
+      alert(error.message || lt('Failed to create missing counteragents'));
     } finally {
       setIsSelfGeApplying(false);
     }
@@ -739,11 +739,11 @@ export function SalaryAccrualsTable() {
         throw new Error(result.error || 'Failed to mark counteragents as employees');
       }
 
-      alert(`Updated employee flags: ${result.updated || 0}`);
+      alert(lt('Updated employee flags: {v0}', { v0: result.updated || 0 }));
       await fetchEmployees();
       await handleSelfGePreview();
     } catch (error: any) {
-      alert(error.message || 'Failed to mark counteragents as employees');
+      alert(error.message || lt('Failed to mark counteragents as employees'));
     } finally {
       setIsSelfGeApplying(false);
     }
@@ -751,7 +751,7 @@ export function SalaryAccrualsTable() {
 
   const handleRemoveMissingInSelfGeAccrual = async (accrualId: string) => {
     if (!accrualId) return;
-    if (!confirm('Remove this salary accrual row?')) return;
+    if (!confirm(lt('Remove this salary accrual row?'))) return;
 
     setIsSelfGeApplying(true);
     try {
@@ -776,7 +776,7 @@ export function SalaryAccrualsTable() {
         };
       });
     } catch (error: any) {
-      alert(error.message || 'Failed to remove salary accrual row');
+      alert(error.message || lt('Failed to remove salary accrual row'));
     } finally {
       setIsSelfGeApplying(false);
     }
@@ -802,7 +802,7 @@ export function SalaryAccrualsTable() {
       const result = await response.json();
       if (!response.ok) {
         if (response.status === 409) {
-          alert('Counteragent already exists');
+          alert(lt('Counteragent already exists'));
         } else {
           throw new Error(result.error || 'Failed to create counteragent');
         }
@@ -838,7 +838,7 @@ export function SalaryAccrualsTable() {
       });
       await fetchEmployees();
     } catch (error: any) {
-      alert(error.message || 'Failed to create counteragent');
+      alert(error.message || lt('Failed to create counteragent'));
     } finally {
       setIsSelfGeApplying(false);
     }
@@ -846,7 +846,7 @@ export function SalaryAccrualsTable() {
 
   const handleAddToSalary = (item: SelfGeMissingSalaryRow) => {
     if (!item.counteragent_uuid) {
-      alert('Counteragent not found. Please add the counteragent first.');
+      alert(lt('Counteragent not found. Please add the counteragent first.'));
       return;
     }
     if (!selfGeSummary) return;
@@ -916,13 +916,13 @@ export function SalaryAccrualsTable() {
   const handleDownloadBankXlsx = async () => {
     const selectedRecords = data.filter((row) => selectedIds.has(row.id));
     if (selectedRecords.length === 0) {
-      alert('No records selected');
+      alert(lt('No records selected'));
       return;
     }
 
     const hasUnconfirmed = selectedRecords.some((row) => !Boolean(row.confirmed));
     if (hasUnconfirmed) {
-      alert('Bank XLSX export is allowed only for confirmed payments. Please confirm all selected records first.');
+      alert(lt('Bank XLSX export is allowed only for confirmed payments. Please confirm all selected records first.'));
       return;
     }
 
@@ -1006,7 +1006,7 @@ export function SalaryAccrualsTable() {
       XLSX.writeFile(workbook, 'Bank XLSX.xlsx');
     } catch (error: any) {
       console.error('Failed to generate Bank XLSX:', error);
-      alert(error.message || 'Failed to generate Bank XLSX');
+      alert(error.message || lt('Failed to generate Bank XLSX'));
     }
   };
 
@@ -1055,7 +1055,7 @@ export function SalaryAccrualsTable() {
       XLSX.writeFile(workbook, `salary-accruals-${dateStamp}.xlsx`, { bookType: 'xlsx' });
     } catch (error) {
       console.error('Failed to export salary accruals XLSX:', error);
-      alert('Failed to export XLSX');
+      alert(lt('Failed to export XLSX'));
     } finally {
       setIsExporting(false);
     }
@@ -1516,7 +1516,7 @@ export function SalaryAccrualsTable() {
 
   const handleSave = async () => {
     if (!selectedEmployee || !selectedFinancialCode || !selectedCurrency || !salaryMonth || !netSum) {
-      alert('Please fill in all required fields');
+      alert(lt('Please fill in all required fields'));
       return;
     }
 
@@ -1642,7 +1642,7 @@ export function SalaryAccrualsTable() {
       }
     } catch (error: any) {
       console.error('Error saving salary accrual:', error);
-      alert(error.message || 'Failed to save salary accrual');
+      alert(error.message || lt('Failed to save salary accrual'));
     }
   };
 
@@ -1766,14 +1766,14 @@ export function SalaryAccrualsTable() {
       setCopySourceAccrual(null);
       setCopySelectedMonths(new Set());
     } catch (error: any) {
-      alert(error.message || 'Failed to copy salary accrual');
+      alert(error.message || lt('Failed to copy salary accrual'));
     } finally {
       setIsCopying(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this accrual?')) return;
+    if (!confirm(lt('Are you sure you want to delete this accrual?'))) return;
 
     try {
       const response = await fetch(`/api/salary-accruals?id=${id}`, {
@@ -1788,7 +1788,7 @@ export function SalaryAccrualsTable() {
       setData((prev) => applyComputedColumns(prev.filter((row) => row.id !== id)));
     } catch (error: any) {
       console.error('Error deleting salary accrual:', error);
-      alert(error.message || 'Failed to delete salary accrual');
+      alert(error.message || lt('Failed to delete salary accrual'));
     }
   };
 
@@ -1996,7 +1996,7 @@ export function SalaryAccrualsTable() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="text-lg">Loading salary accruals...</div>
+        <div className="text-lg">{lt('Loading salary accruals...')}</div>
       </div>
     );
   }
@@ -2008,17 +2008,17 @@ export function SalaryAccrualsTable() {
       <div className="sticky top-0 z-20 flex-shrink-0 bg-white border-b border-gray-200 px-4 py-3 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h1 className="text-lg font-semibold">Salary Accruals</h1>
+            <h1 className="text-lg font-semibold">{lt('Salary Accruals')}</h1>
             <RequiredInsiderBadge />
             <Badge variant="secondary">
-              {sortedAccruals.length} records
+              {sortedAccruals.length}{' '}{lt('records')}
             </Badge>
             <Badge variant="outline">
-              Total: {data.length}
+              {lt('Total:')}{' '}{data.length}
             </Badge>
             {latestBaseMonthLabel && (
               <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-1 text-sm">
-                <span className="text-gray-600">Latest:</span>
+                <span className="text-gray-600">{lt('Latest:')}</span>
                 <span className="font-medium text-gray-900">{latestBaseMonthLabel}</span>
                 <Button
                   variant="ghost"
@@ -2033,14 +2033,14 @@ export function SalaryAccrualsTable() {
             )}
             {totalPages > 1 && (
               <span className="text-sm text-gray-500">
-                Page {currentPage} of {totalPages}
+                {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
               </span>
             )}
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-1">
               <Label htmlFor="projectedMonths" className="text-xs text-gray-600">
-                Projected Months
+                {lt('Projected Months')}
               </Label>
               <Input
                 id="projectedMonths"
@@ -2077,31 +2077,31 @@ export function SalaryAccrualsTable() {
                 }}
               >
                 <DialogTrigger asChild>
-                  <Button variant="outline">Assign Insider ({selectedIds.size})</Button>
+                  <Button variant="outline">{lt('Assign Insider (')}{selectedIds.size})</Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-lg">
                   <DialogHeader>
-                    <DialogTitle>Assign Insider To Selected Accruals</DialogTitle>
+                    <DialogTitle>{lt('Assign Insider To Selected Accruals')}</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
-                    <div className="text-sm text-gray-600">Selected rows: {selectedIds.size}</div>
+                    <div className="text-sm text-gray-600">{lt('Selected rows:')}{' '}{selectedIds.size}</div>
                     <div className="grid gap-2">
-                      <Label htmlFor="bulk-insider">Target insider</Label>
+                      <Label htmlFor="bulk-insider">{lt('Target insider')}</Label>
                       <Combobox
                         options={insidersList}
                         value={bulkInsiderUuid}
                         onValueChange={setBulkInsiderUuid}
-                        placeholder="Select insider..."
-                        searchPlaceholder="Search insiders..."
+                        placeholder={lt('Select insider...')}
+                        searchPlaceholder={lt('Search insiders...')}
                       />
                     </div>
                     {assignInsiderError && <div className="text-sm text-red-600">{assignInsiderError}</div>}
                     <div className="flex gap-3 pt-1">
                       <Button onClick={handleAssignInsiderToSelected} disabled={isAssigningInsider} className="flex-1">
-                        {isAssigningInsider ? 'Assigning...' : 'Assign'}
+                        {isAssigningInsider ? lt('Assigning...') : lt('Assign')}
                       </Button>
                       <Button variant="outline" onClick={() => setIsAssignInsiderOpen(false)} className="flex-1">
-                        Cancel
+                        {lt('Cancel')}
                       </Button>
                     </div>
                   </div>
@@ -2110,7 +2110,7 @@ export function SalaryAccrualsTable() {
             )}
             {selectedIds.size > 0 && (
               <Button variant="outline" onClick={handleDownloadBankXlsx} disabled={hasUnconfirmedSelected}>
-                Bank XLSX
+                {lt('Bank XLSX')}
               </Button>
             )}
             {selectedIds.size > 0 && (
@@ -2125,7 +2125,7 @@ export function SalaryAccrualsTable() {
                 }}
               >
                 <Copy className="mr-2 h-4 w-4" />
-                Copy for Batch ({selectedIds.size})
+                {lt('Copy for Batch (')}{selectedIds.size})
               </Button>
             )}
             {selectedIds.size > 0 && (
@@ -2137,26 +2137,26 @@ export function SalaryAccrualsTable() {
                 }}
               >
                 <DialogTrigger asChild>
-                  <Button>Confirm</Button>
+                  <Button>{lt('Confirm')}</Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-3xl">
                   <DialogHeader>
-                    <DialogTitle>Confirm selected salary accruals</DialogTitle>
+                    <DialogTitle>{lt('Confirm selected salary accruals')}</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-3">
                     <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                       {selectedMaxMonthDate
                         ? `Only ledger entries with effective date <= ${selectedMaxMonthDate} will be confirmed.`
-                        : 'No date cutoff is applied. All ledger entries for selected payment IDs will be confirmed.'}
+                        : lt('No date cutoff is applied. All ledger entries for selected payment IDs will be confirmed.')}
                     </div>
                     <div className="max-h-64 overflow-y-auto rounded-md border">
                       <table className="w-full text-sm">
                         <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                           <tr>
-                            <th className="px-3 py-2 text-left">Payment ID</th>
-                            <th className="px-3 py-2 text-left">Employee</th>
-                            <th className="px-3 py-2 text-left">Month</th>
-                            <th className="px-3 py-2 text-right">Balance</th>
+                            <th className="px-3 py-2 text-left">{lt('Payment ID')}</th>
+                            <th className="px-3 py-2 text-left">{lt('Employee')}</th>
+                            <th className="px-3 py-2 text-left">{lt('Month')}</th>
+                            <th className="px-3 py-2 text-right">{lt('Balance')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -2174,10 +2174,10 @@ export function SalaryAccrualsTable() {
                     {confirmError && <div className="text-sm text-red-600">{confirmError}</div>}
                     <div className="flex gap-3 pt-2">
                       <Button onClick={handleConfirmSelected} disabled={isConfirming} className="flex-1">
-                        {isConfirming ? 'Confirming...' : 'Confirm'}
+                        {isConfirming ? lt('Confirming...') : lt('Confirm')}
                       </Button>
                       <Button variant="outline" onClick={() => setIsConfirmOpen(false)} className="flex-1">
-                        Cancel
+                        {lt('Cancel')}
                       </Button>
                     </div>
                   </div>
@@ -2193,26 +2193,26 @@ export function SalaryAccrualsTable() {
                 }}
               >
                 <DialogTrigger asChild>
-                  <Button variant="outline">Deconfirm</Button>
+                  <Button variant="outline">{lt('Deconfirm')}</Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-3xl">
                   <DialogHeader>
-                    <DialogTitle>Deconfirm selected salary accruals</DialogTitle>
+                    <DialogTitle>{lt('Deconfirm selected salary accruals')}</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-3">
                     <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                       {selectedMaxMonthDate
                         ? `Only ledger entries with effective date <= ${selectedMaxMonthDate} will be deconfirmed.`
-                        : 'No date cutoff is applied. All ledger entries for selected payment IDs will be deconfirmed.'}
+                        : lt('No date cutoff is applied. All ledger entries for selected payment IDs will be deconfirmed.')}
                     </div>
                     <div className="max-h-64 overflow-y-auto rounded-md border">
                       <table className="w-full text-sm">
                         <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                           <tr>
-                            <th className="px-3 py-2 text-left">Payment ID</th>
-                            <th className="px-3 py-2 text-left">Employee</th>
-                            <th className="px-3 py-2 text-left">Month</th>
-                            <th className="px-3 py-2 text-right">Balance</th>
+                            <th className="px-3 py-2 text-left">{lt('Payment ID')}</th>
+                            <th className="px-3 py-2 text-left">{lt('Employee')}</th>
+                            <th className="px-3 py-2 text-left">{lt('Month')}</th>
+                            <th className="px-3 py-2 text-right">{lt('Balance')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -2230,10 +2230,10 @@ export function SalaryAccrualsTable() {
                     {deconfirmError && <div className="text-sm text-red-600">{deconfirmError}</div>}
                     <div className="flex gap-3 pt-2">
                       <Button onClick={handleDeconfirmSelected} disabled={isDeconfirming} className="flex-1" variant="destructive">
-                        {isDeconfirming ? 'Deconfirming...' : 'Deconfirm'}
+                        {isDeconfirming ? lt('Deconfirming...') : lt('Deconfirm')}
                       </Button>
                       <Button variant="outline" onClick={() => setIsDeconfirmOpen(false)} className="flex-1">
-                        Cancel
+                        {lt('Cancel')}
                       </Button>
                     </div>
                   </div>
@@ -2241,61 +2241,61 @@ export function SalaryAccrualsTable() {
               </Dialog>
             )}
             <Button variant="outline" onClick={handleExportXlsx} disabled={isExporting}>
-              {isExporting ? 'Exporting...' : 'Export XLSX'}
+              {isExporting ? lt('Exporting...') : lt('Export XLSX')}
             </Button>
             <Button variant="outline" onClick={handleDownloadSalaryTemplate}>
-              Salary Template
+              {lt('Salary Template')}
             </Button>
             <Button variant="outline" onClick={() => setIsSalaryUploadDialogOpen(true)}>
-              Upload Salary XLSX
+              {lt('Upload Salary XLSX')}
             </Button>
             <Button variant="outline" onClick={() => setIsSelfGeDialogOpen(true)}>
-              Upload Self.ge
+              {lt('Upload Self.ge')}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">
-                  Upload XLSX
+                  {lt('Upload XLSX')}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => setIsSalaryUploadDialogOpen(true)}>
-                  Salary Accruals (Period)
+                  {lt('Salary Accruals (Period)')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleDownloadSalaryTemplate}>
-                  Download Salary Template
+                  {lt('Download Salary Template')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setIsUploadDialogOpen(true)}>
-                  TBC Insurance
+                  {lt('TBC Insurance')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setIsSelfGeDialogOpen(true)}>
-                  Self.ge Compare
+                  {lt('Self.ge Compare')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Dialog open={isSalaryUploadDialogOpen} onOpenChange={setIsSalaryUploadDialogOpen}>
               <DialogContent className="max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Upload Salary Accruals by Period</DialogTitle>
+                  <DialogTitle>{lt('Upload Salary Accruals by Period')}</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-4 py-2">
                   <div className="grid gap-2">
-                    <Label htmlFor="salaryUploadInsider">Insider</Label>
+                    <Label htmlFor="salaryUploadInsider">{lt('Insider')}</Label>
                     <Combobox
                       options={insidersList}
                       value={uploadInsiderUuid}
                       onValueChange={setUploadInsiderUuid}
-                      placeholder="Select insider..."
-                      searchPlaceholder="Search insiders..."
+                      placeholder={lt('Select insider...')}
+                      searchPlaceholder={lt('Search insiders...')}
                       disabled={isInsiderFixed}
                       triggerClassName={isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}
                     />
                     {isInsiderFixed && fixedInsider?.label && (
-                      <p className="text-xs text-muted-foreground">Fixed by homepage selection: {fixedInsider.label}</p>
+                      <p className="text-xs text-muted-foreground">{lt('Fixed by homepage selection:')}{' '}{ltx(fixedInsider.label)}</p>
                     )}
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="salaryPeriodMonth">Period</Label>
+                    <Label htmlFor="salaryPeriodMonth">{lt('Period')}</Label>
                     <Input
                       id="salaryPeriodMonth"
                       type="month"
@@ -2304,7 +2304,7 @@ export function SalaryAccrualsTable() {
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="salaryPeriodFile">XLSX File</Label>
+                    <Label htmlFor="salaryPeriodFile">{lt('XLSX File')}</Label>
                     <Input
                       id="salaryPeriodFile"
                       type="file"
@@ -2314,14 +2314,14 @@ export function SalaryAccrualsTable() {
                   </div>
                   <div className="flex items-center justify-between">
                     <Button variant="outline" onClick={handleDownloadSalaryTemplate}>
-                      Download Template
+                      {lt('Download Template')}
                     </Button>
                     <div className="flex items-center gap-2">
                       <Button variant="outline" onClick={() => setIsSalaryUploadDialogOpen(false)}>
-                        Cancel
+                        {lt('Cancel')}
                       </Button>
                       <Button onClick={handleSalaryPeriodUpload} disabled={isSalaryUploading}>
-                        {isSalaryUploading ? 'Uploading...' : 'Upload'}
+                        {isSalaryUploading ? lt('Uploading...') : lt('Upload')}
                       </Button>
                     </div>
                   </div>
@@ -2331,26 +2331,26 @@ export function SalaryAccrualsTable() {
             <Dialog open={isSelfGeDialogOpen} onOpenChange={setIsSelfGeDialogOpen}>
               <DialogContent className="max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Upload Self.ge Salary File</DialogTitle>
+                  <DialogTitle>{lt('Upload Self.ge Salary File')}</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-4 py-2">
                   <div className="grid gap-2">
-                    <Label htmlFor="selfGeUploadInsider">Insider</Label>
+                    <Label htmlFor="selfGeUploadInsider">{lt('Insider')}</Label>
                     <Combobox
                       options={insidersList}
                       value={uploadInsiderUuid}
                       onValueChange={setUploadInsiderUuid}
-                      placeholder="Select insider..."
-                      searchPlaceholder="Search insiders..."
+                      placeholder={lt('Select insider...')}
+                      searchPlaceholder={lt('Search insiders...')}
                       disabled={isInsiderFixed}
                       triggerClassName={isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}
                     />
                     {isInsiderFixed && fixedInsider?.label && (
-                      <p className="text-xs text-muted-foreground">Fixed by homepage selection: {fixedInsider.label}</p>
+                      <p className="text-xs text-muted-foreground">{lt('Fixed by homepage selection:')}{' '}{ltx(fixedInsider.label)}</p>
                     )}
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="selfGeMonth">Period</Label>
+                    <Label htmlFor="selfGeMonth">{lt('Period')}</Label>
                     <Input
                       id="selfGeMonth"
                       type="month"
@@ -2359,7 +2359,7 @@ export function SalaryAccrualsTable() {
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="selfGeFile">Self.ge File</Label>
+                    <Label htmlFor="selfGeFile">{lt('Self.ge File')}</Label>
                     <Input
                       id="selfGeFile"
                       type="file"
@@ -2369,10 +2369,10 @@ export function SalaryAccrualsTable() {
                   </div>
                   <div className="flex items-center justify-end gap-2">
                     <Button variant="outline" onClick={() => setIsSelfGeDialogOpen(false)}>
-                      Cancel
+                      {lt('Cancel')}
                     </Button>
                     <Button onClick={handleSelfGePreview} disabled={isSelfGeUploading}>
-                      {isSelfGeUploading ? 'Comparing...' : 'Compare'}
+                      {isSelfGeUploading ? lt('Comparing...') : lt('Compare')}
                     </Button>
                   </div>
                 </div>
@@ -2381,39 +2381,39 @@ export function SalaryAccrualsTable() {
             <Dialog open={isSelfGeSummaryOpen} onOpenChange={setIsSelfGeSummaryOpen}>
               <DialogContent className="max-w-6xl max-h-[85vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Self.ge vs Salary Accruals Comparison</DialogTitle>
+                  <DialogTitle>{lt('Self.ge vs Salary Accruals Comparison')}</DialogTitle>
                 </DialogHeader>
                 {selfGeSummary ? (
                   <div className="space-y-4 text-sm">
                     <div className="grid gap-1">
-                      <div><span className="text-gray-600">Month:</span> {selfGeSummary.summary.month}</div>
-                      <div><span className="text-gray-600">Self.ge employees:</span> {selfGeSummary.summary.self_ge_employee_count}</div>
-                      <div><span className="text-gray-600">Salary employees:</span> {selfGeSummary.summary.salary_employee_count}</div>
-                      <div><span className="text-gray-600">Missing counteragents:</span> {selfGeSummary.summary.missing_counteragents_count}</div>
-                      <div><span className="text-gray-600">Counteragents not marked employee:</span> {selfGeSummary.summary.not_employee_counteragents_count}</div>
-                      <div><span className="text-gray-600">Missing in salary table:</span> {selfGeSummary.summary.missing_in_salary_count}</div>
-                      <div><span className="text-gray-600">Missing in Self.ge:</span> {selfGeSummary.summary.missing_in_self_ge_count}</div>
-                      <div><span className="text-gray-600">Net differences:</span> {selfGeSummary.summary.net_differences_count}</div>
-                      <div><span className="text-gray-600">Self.ge net total:</span> {formatValue(selfGeSummary.summary.total_self_ge_net_sum, 'currency')}</div>
-                      <div><span className="text-gray-600">Salary net total (for Self.ge IDs):</span> {formatValue(selfGeSummary.summary.total_salary_net_sum_for_self_ge_ids, 'currency')}</div>
-                      <div><span className="text-gray-600">Total net difference:</span> {formatValue(selfGeSummary.summary.total_net_difference, 'currency')}</div>
+                      <div><span className="text-gray-600">{lt('Month:')}</span> {selfGeSummary.summary.month}</div>
+                      <div><span className="text-gray-600">{lt('Self.ge employees:')}</span> {selfGeSummary.summary.self_ge_employee_count}</div>
+                      <div><span className="text-gray-600">{lt('Salary employees:')}</span> {selfGeSummary.summary.salary_employee_count}</div>
+                      <div><span className="text-gray-600">{lt('Missing counteragents:')}</span> {selfGeSummary.summary.missing_counteragents_count}</div>
+                      <div><span className="text-gray-600">{lt('Counteragents not marked employee:')}</span> {selfGeSummary.summary.not_employee_counteragents_count}</div>
+                      <div><span className="text-gray-600">{lt('Missing in salary table:')}</span> {selfGeSummary.summary.missing_in_salary_count}</div>
+                      <div><span className="text-gray-600">{lt('Missing in Self.ge:')}</span> {selfGeSummary.summary.missing_in_self_ge_count}</div>
+                      <div><span className="text-gray-600">{lt('Net differences:')}</span> {selfGeSummary.summary.net_differences_count}</div>
+                      <div><span className="text-gray-600">{lt('Self.ge net total:')}</span> {formatValue(selfGeSummary.summary.total_self_ge_net_sum, 'currency')}</div>
+                      <div><span className="text-gray-600">{lt('Salary net total (for Self.ge IDs):')}</span> {formatValue(selfGeSummary.summary.total_salary_net_sum_for_self_ge_ids, 'currency')}</div>
+                      <div><span className="text-gray-600">{lt('Total net difference:')}</span> {formatValue(selfGeSummary.summary.total_net_difference, 'currency')}</div>
                     </div>
 
                     {selfGeSummary.missing_counteragents.length > 0 && (
                       <div>
                         <div className="mb-2 flex items-center justify-between">
-                          <div className="font-medium text-amber-700">Missing Counteragents (not in counteragents table)</div>
+                          <div className="font-medium text-amber-700">{lt('Missing Counteragents (not in counteragents table)')}</div>
                           <Button onClick={handleCreateMissingCounteragents} disabled={isSelfGeApplying} variant="outline" size="sm">
-                            {isSelfGeApplying ? 'Applying...' : 'Add All'}
+                            {isSelfGeApplying ? lt('Applying...') : lt('Add All')}
                           </Button>
                         </div>
                         <div className="rounded-md border border-amber-200">
                           <div className="grid grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
-                            <div>Employee</div>
-                            <div>Personal ID</div>
+                            <div>{lt('Employee')}</div>
+                            <div>{lt('Personal ID')}</div>
                             <div>IBAN</div>
-                            <div>Self.ge Net</div>
-                            <div>Action</div>
+                            <div>{lt('Self.ge Net')}</div>
+                            <div>{lt('Action')}</div>
                           </div>
                           <div className="max-h-48 overflow-y-auto">
                             {selfGeSummary.missing_counteragents.map((item) => (
@@ -2442,17 +2442,17 @@ export function SalaryAccrualsTable() {
                     {selfGeSummary.not_employee_counteragents.length > 0 && (
                       <div>
                         <div className="mb-2 flex items-center justify-between">
-                          <div className="font-medium text-orange-700">Counteragents Found But Not Employee</div>
+                          <div className="font-medium text-orange-700">{lt('Counteragents Found But Not Employee')}</div>
                           <Button onClick={handleMarkSelfGeAsEmployees} disabled={isSelfGeApplying} variant="outline">
-                            {isSelfGeApplying ? 'Applying...' : 'Mark as Employee'}
+                            {isSelfGeApplying ? lt('Applying...') : lt('Mark as Employee')}
                           </Button>
                         </div>
                         <div className="rounded-md border border-orange-200">
                           <div className="grid grid-cols-4 gap-2 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-800">
-                            <div>Employee</div>
-                            <div>Counteragent</div>
-                            <div>Personal ID</div>
-                            <div>Self.ge Net</div>
+                            <div>{lt('Employee')}</div>
+                            <div>{lt('Counteragent')}</div>
+                            <div>{lt('Personal ID')}</div>
+                            <div>{lt('Self.ge Net')}</div>
                           </div>
                           <div className="max-h-48 overflow-y-auto">
                             {selfGeSummary.not_employee_counteragents.map((item) => (
@@ -2470,15 +2470,15 @@ export function SalaryAccrualsTable() {
 
                     {selfGeSummary.missing_in_salary.length > 0 && (
                       <div>
-                        <div className="mb-2 font-medium text-blue-700">Missing In Salary Accruals</div>
+                        <div className="mb-2 font-medium text-blue-700">{lt('Missing In Salary Accruals')}</div>
                         <div className="rounded-md border border-blue-200">
                           <div className="grid grid-cols-[1fr_1fr_1fr_1fr_1fr_auto] gap-2 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800">
-                            <div>Employee</div>
-                            <div>Counteragent</div>
-                            <div>Personal ID</div>
+                            <div>{lt('Employee')}</div>
+                            <div>{lt('Counteragent')}</div>
+                            <div>{lt('Personal ID')}</div>
                             <div>IBAN</div>
-                            <div>Self.ge Net</div>
-                            <div>Action</div>
+                            <div>{lt('Self.ge Net')}</div>
+                            <div>{lt('Action')}</div>
                           </div>
                           <div className="max-h-56 overflow-y-auto">
                             {selfGeSummary.missing_in_salary.map((item) => (
@@ -2496,10 +2496,10 @@ export function SalaryAccrualsTable() {
                                       onClick={() => handleAddToSalary(item)}
                                       disabled={isSelfGeApplying}
                                     >
-                                      Add to Salary
+                                      {lt('Add to Salary')}
                                     </Button>
                                   ) : (
-                                    <span className="text-xs text-gray-400">No counteragent</span>
+                                    <span className="text-xs text-gray-400">{lt('No counteragent')}</span>
                                   )}
                                 </div>
                               </div>
@@ -2511,15 +2511,15 @@ export function SalaryAccrualsTable() {
 
                     {selfGeSummary.net_differences.length > 0 && (
                       <div>
-                        <div className="mb-2 font-medium text-red-700">Net Sum Differences</div>
+                        <div className="mb-2 font-medium text-red-700">{lt('Net Sum Differences')}</div>
                         <div className="rounded-md border border-red-200">
                           <div className="grid grid-cols-6 gap-2 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">
-                            <div>Employee</div>
-                            <div>Counteragent</div>
-                            <div>Personal ID</div>
-                            <div>Self.ge Net</div>
-                            <div>Salary Net</div>
-                            <div>Difference</div>
+                            <div>{lt('Employee')}</div>
+                            <div>{lt('Counteragent')}</div>
+                            <div>{lt('Personal ID')}</div>
+                            <div>{lt('Self.ge Net')}</div>
+                            <div>{lt('Salary Net')}</div>
+                            <div>{lt('Difference')}</div>
                           </div>
                           <div className="max-h-56 overflow-y-auto">
                             {selfGeSummary.net_differences.map((item) => (
@@ -2541,14 +2541,14 @@ export function SalaryAccrualsTable() {
 
                     {selfGeSummary.missing_in_self_ge.length > 0 && (
                       <div>
-                        <div className="mb-2 font-medium text-purple-700">In Salary Accruals But Missing In Self.ge</div>
+                        <div className="mb-2 font-medium text-purple-700">{lt('In Salary Accruals But Missing In Self.ge')}</div>
                         <div className="rounded-md border border-purple-200">
                           <div className="grid grid-cols-6 gap-2 bg-purple-50 px-3 py-2 text-xs font-semibold text-purple-800">
-                            <div>Counteragent</div>
-                            <div>Personal ID</div>
-                            <div>Salary Net</div>
-                            <div>Accrual ID</div>
-                            <div className="col-span-2">Action</div>
+                            <div>{lt('Counteragent')}</div>
+                            <div>{lt('Personal ID')}</div>
+                            <div>{lt('Salary Net')}</div>
+                            <div>{lt('Accrual ID')}</div>
+                            <div className="col-span-2">{lt('Action')}</div>
                           </div>
                           <div className="max-h-56 overflow-y-auto">
                             {selfGeSummary.missing_in_self_ge.map((item) => (
@@ -2564,7 +2564,7 @@ export function SalaryAccrualsTable() {
                                     onClick={() => handleRemoveMissingInSelfGeAccrual(item.accrual_id)}
                                     disabled={isSelfGeApplying}
                                   >
-                                    Remove from Salary Table
+                                    {lt('Remove from Salary Table')}
                                   </Button>
                                 </div>
                               </div>
@@ -2576,12 +2576,12 @@ export function SalaryAccrualsTable() {
 
                     <div className="flex justify-end gap-2">
                       <Button variant="outline" onClick={() => setIsSelfGeSummaryOpen(false)}>
-                        Close
+                        {lt('Close')}
                       </Button>
                     </div>
                   </div>
                 ) : (
-                  <div className="text-sm text-gray-600">No comparison data available.</div>
+                  <div className="text-sm text-gray-600">{lt('No comparison data available.')}</div>
                 )}
               </DialogContent>
             </Dialog>
@@ -2589,65 +2589,65 @@ export function SalaryAccrualsTable() {
               <DialogTrigger asChild>
                 <Button onClick={() => handleOpenDialog()}>
                   <Plus className="h-4 w-4 mr-2" />
-                  Add Accrual
+                  {lt('Add Accrual')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>{editingId ? 'Edit' : 'Add'} Salary Accrual</DialogTitle>
+                  <DialogTitle>{editingId ? lt('Edit') : lt('Add')}{' '}{lt('Salary Accrual')}</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="insider">Insider *</Label>
+                    <Label htmlFor="insider">{lt('Insider *')}</Label>
                     <Combobox
                       options={insidersList}
                       value={selectedInsiderUuid}
                       onValueChange={setSelectedInsiderUuid}
-                      placeholder="Select insider..."
-                      searchPlaceholder="Search insiders..."
+                      placeholder={lt('Select insider...')}
+                      searchPlaceholder={lt('Search insiders...')}
                       disabled={isInsiderFixed}
                       triggerClassName={isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}
                     />
                     {isInsiderFixed && fixedInsider?.label && (
-                      <p className="text-xs text-muted-foreground">Fixed by homepage selection: {fixedInsider.label}</p>
+                      <p className="text-xs text-muted-foreground">{lt('Fixed by homepage selection:')}{' '}{ltx(fixedInsider.label)}</p>
                     )}
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="employee">Employee *</Label>
+                    <Label htmlFor="employee">{lt('Employee *')}</Label>
                     <Combobox
                       options={employees}
                       value={selectedEmployee}
                       onValueChange={setSelectedEmployee}
-                      placeholder="Select employee..."
-                      searchPlaceholder="Search employees..."
+                      placeholder={lt('Select employee...')}
+                      searchPlaceholder={lt('Search employees...')}
                     />
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="financialCode">Financial Code *</Label>
+                    <Label htmlFor="financialCode">{lt('Financial Code *')}</Label>
                     <Combobox
                       options={financialCodes}
                       value={selectedFinancialCode}
                       onValueChange={setSelectedFinancialCode}
-                      placeholder="Select financial code..."
-                      searchPlaceholder="Search financial codes..."
+                      placeholder={lt('Select financial code...')}
+                      searchPlaceholder={lt('Search financial codes...')}
                     />
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="currency">Currency *</Label>
+                    <Label htmlFor="currency">{lt('Currency *')}</Label>
                     <Combobox
                       options={currencies}
                       value={selectedCurrency}
                       onValueChange={setSelectedCurrency}
-                      placeholder="Select currency..."
-                      searchPlaceholder="Search currencies..."
+                      placeholder={lt('Select currency...')}
+                      searchPlaceholder={lt('Search currencies...')}
                     />
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="salaryMonth">Salary Month *</Label>
+                    <Label htmlFor="salaryMonth">{lt('Salary Month *')}</Label>
                     <Input
                       id="salaryMonth"
                       type="date"
@@ -2657,7 +2657,7 @@ export function SalaryAccrualsTable() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="netSum">Net Sum *</Label>
+                    <Label htmlFor="netSum">{lt('Net Sum *')}</Label>
                     <Input
                       id="netSum"
                       type="number"
@@ -2669,7 +2669,7 @@ export function SalaryAccrualsTable() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="surplusInsurance">Surplus Insurance</Label>
+                    <Label htmlFor="surplusInsurance">{lt('Surplus Insurance')}</Label>
                     <Input
                       id="surplusInsurance"
                       type="number"
@@ -2681,7 +2681,7 @@ export function SalaryAccrualsTable() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="deductedInsurance">Deducted Insurance</Label>
+                    <Label htmlFor="deductedInsurance">{lt('Deducted Insurance')}</Label>
                     <Input
                       id="deductedInsurance"
                       type="number"
@@ -2693,7 +2693,7 @@ export function SalaryAccrualsTable() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="deductedFitness">Deducted Fitness</Label>
+                    <Label htmlFor="deductedFitness">{lt('Deducted Fitness')}</Label>
                     <Input
                       id="deductedFitness"
                       type="number"
@@ -2705,7 +2705,7 @@ export function SalaryAccrualsTable() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="deductedFine">Deducted Fine</Label>
+                    <Label htmlFor="deductedFine">{lt('Deducted Fine')}</Label>
                     <Input
                       id="deductedFine"
                       type="number"
@@ -2720,11 +2720,11 @@ export function SalaryAccrualsTable() {
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
                     <X className="h-4 w-4 mr-2" />
-                    Cancel
+                    {lt('Cancel')}
                   </Button>
                   <Button onClick={handleSave}>
                     <Save className="h-4 w-4 mr-2" />
-                    Save
+                    {lt('Save')}
                   </Button>
                 </div>
               </DialogContent>
@@ -2733,7 +2733,7 @@ export function SalaryAccrualsTable() {
             <div className="relative">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search..."
+                placeholder={lt('Search...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8 w-64"
@@ -2746,17 +2746,17 @@ export function SalaryAccrualsTable() {
               className="gap-2"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
-              title="Refresh data"
+              title={lt('Refresh data')}
             >
               <span className={isRefreshing ? "animate-spin" : ""}>🔄</span>
-              {isRefreshing ? 'Refreshing...' : 'Refresh'}
+              {isRefreshing ? lt('Refreshing...') : lt('Refresh')}
             </Button>
             
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
                   <Filter className="w-4 h-4" />
-                  Conditions
+                  {lt('Conditions')}
                   {!selectedConditions.has('ALL') && (
                     <Badge variant="secondary" className="ml-1 h-4 px-1 text-xs">
                       {selectedConditions.size}
@@ -2766,7 +2766,7 @@ export function SalaryAccrualsTable() {
               </PopoverTrigger>
               <PopoverContent className="w-72 max-h-[500px] overflow-y-auto">
                 <div className="space-y-3">
-                  <h4 className="font-medium text-sm">Filter by Conditions</h4>
+                  <h4 className="font-medium text-sm">{lt('Filter by Conditions')}</h4>
                   
                   <div className="space-y-2">
                     {allConditions.map(condition => (
@@ -2820,7 +2820,7 @@ export function SalaryAccrualsTable() {
             {sortedAccruals.length > 0 && (
               <>
                 <div className="flex items-center gap-2 border-l pl-2">
-                  <span className="text-sm text-gray-600">Rows per page:</span>
+                  <span className="text-sm text-gray-600">{lt('Rows per page:')}</span>
                   <select
                     value={pageSize}
                     onChange={(e) => {
@@ -2838,7 +2838,7 @@ export function SalaryAccrualsTable() {
 
                 <div className="flex items-center gap-2 border-l pl-2">
                   <span className="text-sm text-gray-600">
-                    {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedAccruals.length)} of {sortedAccruals.length}
+                    {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedAccruals.length)}{' '}{lt('of')}{' '}{sortedAccruals.length}
                   </span>
                   <Button
                     variant="outline"
@@ -2869,7 +2869,7 @@ export function SalaryAccrualsTable() {
               </PopoverTrigger>
               <PopoverContent className="w-56">
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Toggle Columns</h4>
+                  <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                   {columns.map(col => (
                     <div key={col.key} className="flex items-center space-x-2">
                       <Checkbox
@@ -2894,31 +2894,31 @@ export function SalaryAccrualsTable() {
       <div className="sticky top-[60px] z-20 flex-shrink-0 bg-blue-50 border-b border-blue-200 px-4 py-2 border-t border-t-gray-200">
         <div className="flex items-center gap-6 text-sm flex-wrap">
           <div>
-            <span className="text-gray-600">Total Net Sum:</span>
+            <span className="text-gray-600">{lt('Total Net Sum:')}</span>
             <span className="ml-2 font-semibold text-blue-900">
             <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
               <DialogContent className="max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Upload TBC Insurance</DialogTitle>
+                  <DialogTitle>{lt('Upload TBC Insurance')}</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-4 py-2">
                   <div className="grid gap-2">
-                    <Label htmlFor="tbcUploadInsider">Insider</Label>
+                    <Label htmlFor="tbcUploadInsider">{lt('Insider')}</Label>
                     <Combobox
                       options={insidersList}
                       value={uploadInsiderUuid}
                       onValueChange={setUploadInsiderUuid}
-                      placeholder="Select insider..."
-                      searchPlaceholder="Search insiders..."
+                      placeholder={lt('Select insider...')}
+                      searchPlaceholder={lt('Search insiders...')}
                       disabled={isInsiderFixed}
                       triggerClassName={isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}
                     />
                     {isInsiderFixed && fixedInsider?.label && (
-                      <p className="text-xs text-muted-foreground">Fixed by homepage selection: {fixedInsider.label}</p>
+                      <p className="text-xs text-muted-foreground">{lt('Fixed by homepage selection:')}{' '}{ltx(fixedInsider.label)}</p>
                     )}
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="tbcMonth">Month</Label>
+                    <Label htmlFor="tbcMonth">{lt('Month')}</Label>
                     <Input
                       id="tbcMonth"
                       type="month"
@@ -2927,7 +2927,7 @@ export function SalaryAccrualsTable() {
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="tbcFile">XLSX File</Label>
+                    <Label htmlFor="tbcFile">{lt('XLSX File')}</Label>
                     <Input
                       id="tbcFile"
                       type="file"
@@ -2937,10 +2937,10 @@ export function SalaryAccrualsTable() {
                   </div>
                   <div className="flex items-center justify-end gap-2">
                     <Button variant="outline" onClick={() => setIsUploadDialogOpen(false)}>
-                      Cancel
+                      {lt('Cancel')}
                     </Button>
                     <Button onClick={() => handleUploadTbcInsurance('preview')} disabled={isUploading}>
-                      {isUploading ? 'Uploading...' : 'Preview'}
+                      {isUploading ? lt('Uploading...') : lt('Preview')}
                     </Button>
                   </div>
                 </div>
@@ -2950,45 +2950,45 @@ export function SalaryAccrualsTable() {
             </span>
           </div>
           <div>
-            <span className="text-gray-600">Total Paid:</span>
+            <span className="text-gray-600">{lt('Total Paid:')}</span>
             <span className="ml-2 font-semibold text-green-900">
             <Dialog open={isSummaryOpen} onOpenChange={setIsSummaryOpen}>
               <DialogContent className="max-w-5xl max-h-[80vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Insurance Upload Confirmation</DialogTitle>
+                  <DialogTitle>{lt('Insurance Upload Confirmation')}</DialogTitle>
                 </DialogHeader>
                 {uploadSummary ? (
                   <div className="space-y-4 text-sm">
                     <div className="grid gap-1">
-                      <div><span className="text-gray-600">Month:</span> {uploadSummary.month}</div>
+                      <div><span className="text-gray-600">{lt('Month:')}</span> {uploadSummary.month}</div>
                       <div><span className="text-gray-600">Rows in file (თანამშრომელი):</span> {uploadSummary.total_rows}</div>
                       {uploadSummary.skipped_non_employee > 0 && (
-                        <div><span className="text-gray-600">Skipped non-employee rows:</span> {uploadSummary.skipped_non_employee}</div>
+                        <div><span className="text-gray-600">{lt('Skipped non-employee rows:')}</span> {uploadSummary.skipped_non_employee}</div>
                       )}
-                      <div><span className="text-gray-600">Matched employees:</span> {uploadSummary.matched_employees}</div>
-                      <div><span className="text-gray-600">Updated records:</span> {uploadSummary.updated_records}</div>
-                      <div><span className="text-gray-600">Missing employees:</span> {uploadSummary.missing_employees?.length || 0}</div>
-                      <div><span className="text-gray-600">Negative deductions:</span> {uploadSummary.negative_results?.length || 0}</div>
-                      <div><span className="text-gray-600">Total insurance cost (file):</span> {formatValue(uploadSummary.summary_totals?.file_total_insurance_cost || 0, 'currency')}</div>
-                      <div><span className="text-gray-600">Matched cost total:</span> {formatValue(uploadSummary.summary_totals?.matched_total_insurance_cost || 0, 'currency')}</div>
-                      <div><span className="text-gray-600">Matched surplus total:</span> {formatValue(uploadSummary.summary_totals?.matched_total_surplus_insurance || 0, 'currency')}</div>
-                      <div><span className="text-gray-600">Matched deductable total:</span> {formatValue(uploadSummary.summary_totals?.matched_total_deducted_insurance || 0, 'currency')}</div>
+                      <div><span className="text-gray-600">{lt('Matched employees:')}</span> {uploadSummary.matched_employees}</div>
+                      <div><span className="text-gray-600">{lt('Updated records:')}</span> {uploadSummary.updated_records}</div>
+                      <div><span className="text-gray-600">{lt('Missing employees:')}</span> {uploadSummary.missing_employees?.length || 0}</div>
+                      <div><span className="text-gray-600">{lt('Negative deductions:')}</span> {uploadSummary.negative_results?.length || 0}</div>
+                      <div><span className="text-gray-600">{lt('Total insurance cost (file):')}</span> {formatValue(uploadSummary.summary_totals?.file_total_insurance_cost || 0, 'currency')}</div>
+                      <div><span className="text-gray-600">{lt('Matched cost total:')}</span> {formatValue(uploadSummary.summary_totals?.matched_total_insurance_cost || 0, 'currency')}</div>
+                      <div><span className="text-gray-600">{lt('Matched surplus total:')}</span> {formatValue(uploadSummary.summary_totals?.matched_total_surplus_insurance || 0, 'currency')}</div>
+                      <div><span className="text-gray-600">{lt('Matched deductable total:')}</span> {formatValue(uploadSummary.summary_totals?.matched_total_deducted_insurance || 0, 'currency')}</div>
                     </div>
                     <div>
-                      <div className="font-medium mb-2">Employees</div>
+                      <div className="font-medium mb-2">{lt('Employees')}</div>
                       <div className="rounded-md border border-gray-200">
                         <div className="grid grid-cols-6 gap-2 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600">
-                          <div>Employee</div>
+                          <div>{lt('Employee')}</div>
                           <div>ID</div>
-                          <div>Surplus</div>
-                          <div>Deductable</div>
-                          <div>Total</div>
-                          <div>Schedule</div>
+                          <div>{lt('Surplus')}</div>
+                          <div>{lt('Deductable')}</div>
+                          <div>{lt('Total')}</div>
+                          <div>{lt('Schedule')}</div>
                         </div>
                         <div className="max-h-[300px] overflow-y-auto">
                           {(uploadSummary.updated_details || []).map((item: any, idx: number) => (
                             <div key={`${item.counteragent_uuid}-${idx}`} className="grid grid-cols-6 gap-2 border-t border-gray-100 px-3 py-2 text-xs">
-                              <div className="font-medium">{item.counteragent_name || 'Unknown'}</div>
+                              <div className="font-medium">{item.counteragent_name || lt('Unknown')}</div>
                               <div>{item.personal_id}</div>
                               <div>{item.surplus_insurance}</div>
                               <div className={item.deducted_insurance < 0 ? 'text-red-600 font-semibold' : ''}>
@@ -3003,20 +3003,20 @@ export function SalaryAccrualsTable() {
                     </div>
                     {uploadSummary.negative_results?.length > 0 && (
                       <div>
-                        <div className="font-medium mb-2 text-red-600">Negative Deductions</div>
+                        <div className="font-medium mb-2 text-red-600">{lt('Negative Deductions')}</div>
                         <div className="rounded-md border border-red-200">
                           <div className="grid grid-cols-6 gap-2 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
-                            <div>Employee</div>
+                            <div>{lt('Employee')}</div>
                             <div>ID</div>
-                            <div>Surplus</div>
-                            <div>Deductable</div>
-                            <div>Total</div>
-                            <div>Schedule</div>
+                            <div>{lt('Surplus')}</div>
+                            <div>{lt('Deductable')}</div>
+                            <div>{lt('Total')}</div>
+                            <div>{lt('Schedule')}</div>
                           </div>
                           <div className="max-h-[200px] overflow-y-auto">
                             {uploadSummary.negative_results.map((item: any, idx: number) => (
                               <div key={`neg-${item.counteragent_uuid}-${idx}`} className="grid grid-cols-6 gap-2 border-t border-red-100 px-3 py-2 text-xs">
-                                <div className="font-medium">{item.counteragent_name || 'Unknown'}</div>
+                                <div className="font-medium">{item.counteragent_name || lt('Unknown')}</div>
                                 <div>{item.personal_id}</div>
                                 <div>{item.surplus_insurance}</div>
                                 <div className="text-red-600 font-semibold">{item.deducted_insurance}</div>
@@ -3030,7 +3030,7 @@ export function SalaryAccrualsTable() {
                     )}
                     {uploadSummary.missing_employees?.length > 0 && (
                       <div>
-                        <div className="font-medium mb-2">Missing IDs</div>
+                        <div className="font-medium mb-2">{lt('Missing IDs')}</div>
                         <div className="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-xs">
                           {uploadSummary.missing_employees.join(', ')}
                         </div>
@@ -3038,17 +3038,17 @@ export function SalaryAccrualsTable() {
                     )}
                     {uploadSummary.no_accrual_employees?.length > 0 && (
                       <div>
-                        <div className="font-medium mb-2 text-orange-600">Employees without salary accrual for this month</div>
+                        <div className="font-medium mb-2 text-orange-600">{lt('Employees without salary accrual for this month')}</div>
                         <div className="rounded-md border border-orange-200">
                           <div className="grid grid-cols-3 gap-2 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700">
-                            <div>Employee</div>
+                            <div>{lt('Employee')}</div>
                             <div>ID</div>
-                            <div>Insurance Cost</div>
+                            <div>{lt('Insurance Cost')}</div>
                           </div>
                           <div className="max-h-[200px] overflow-y-auto">
                             {uploadSummary.no_accrual_employees.map((item: any, idx: number) => (
                               <div key={`noacc-${item.personal_id}-${idx}`} className="grid grid-cols-3 gap-2 border-t border-orange-100 px-3 py-2 text-xs">
-                                <div className="font-medium">{item.counteragent_name || 'Unknown'}</div>
+                                <div className="font-medium">{item.counteragent_name || lt('Unknown')}</div>
                                 <div>{item.personal_id}</div>
                                 <div>{item.graph_amount}</div>
                               </div>
@@ -3059,15 +3059,15 @@ export function SalaryAccrualsTable() {
                     )}
                     <div className="flex justify-end gap-2">
                       <Button variant="outline" onClick={() => setIsSummaryOpen(false)}>
-                        Cancel
+                        {lt('Cancel')}
                       </Button>
                       <Button onClick={handleApplyTbcInsurance} disabled={isUploading}>
-                        {isUploading ? 'Applying...' : 'Confirm Apply'}
+                        {isUploading ? lt('Applying...') : lt('Confirm Apply')}
                       </Button>
                     </div>
                   </div>
                 ) : (
-                  <div className="text-sm text-gray-600">No summary data available.</div>
+                  <div className="text-sm text-gray-600">{lt('No summary data available.')}</div>
                 )}
               </DialogContent>
             </Dialog>
@@ -3075,37 +3075,37 @@ export function SalaryAccrualsTable() {
             </span>
           </div>
           <div>
-            <span className="text-gray-600">Total Balance:</span>
+            <span className="text-gray-600">{lt('Total Balance:')}</span>
             <span className={`ml-2 font-semibold ${totals.month_balance < 0 ? 'text-red-900' : 'text-blue-900'}`}>
               {formatValue(totals.month_balance, 'currency')}
             </span>
           </div>
           <div>
-            <span className="text-gray-600">Surplus Ins.:</span>
+            <span className="text-gray-600">{lt('Surplus Ins.:')}</span>
             <span className="ml-2 font-semibold text-blue-900">
               {formatValue(totals.surplus_insurance, 'currency')}
             </span>
           </div>
           <div>
-            <span className="text-gray-600">Ded Ins.:</span>
+            <span className="text-gray-600">{lt('Ded Ins.:')}</span>
             <span className="ml-2 font-semibold text-blue-900">
               {formatValue(totals.deducted_insurance, 'currency')}
             </span>
           </div>
           <div>
-            <span className="text-gray-600">Total Ins.:</span>
+            <span className="text-gray-600">{lt('Total Ins.:')}</span>
             <span className="ml-2 font-semibold text-blue-900">
               {formatValue(totals.total_insurance, 'currency')}
             </span>
           </div>
           <div>
-            <span className="text-gray-600">Total Ded. Fitness:</span>
+            <span className="text-gray-600">{lt('Total Ded. Fitness:')}</span>
             <span className="ml-2 font-semibold text-blue-900">
               {formatValue(totals.deducted_fitness, 'currency')}
             </span>
           </div>
           <div>
-            <span className="text-gray-600">Total Ded. Fine:</span>
+            <span className="text-gray-600">{lt('Total Ded. Fine:')}</span>
             <span className="ml-2 font-semibold text-blue-900">
               {formatValue(totals.deducted_fine, 'currency')}
             </span>
@@ -3191,7 +3191,7 @@ export function SalaryAccrualsTable() {
                           element: thElement
                         });
                       }}
-                      title="Drag to resize"
+                      title={lt('Drag to resize')}
                     >
                       <div className="absolute right-2 top-0 bottom-0 w-1 bg-gray-300 hover:bg-blue-500 transition-colors" />
                     </div>
@@ -3209,13 +3209,13 @@ export function SalaryAccrualsTable() {
               {loading ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 2} className="text-center py-8 px-4">
-                    Loading...
+                    {lt('Loading...')}
                   </td>
                 </tr>
               ) : sortedAccruals.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 2} className="text-center py-8 px-4 text-gray-500">
-                    No records found
+                    {lt('No records found')}
                   </td>
                 </tr>
               ) : (
@@ -3288,7 +3288,7 @@ export function SalaryAccrualsTable() {
                                   ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                   : 'text-gray-300 cursor-not-allowed'
                               }`}
-                              title="Open counteragent statement"
+                              title={lt('Open counteragent statement')}
                               aria-disabled={!accrual.counteragent_uuid}
                               onClick={(event) => {
                                 if (!accrual.counteragent_uuid) {
@@ -3307,7 +3307,7 @@ export function SalaryAccrualsTable() {
                                   ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                   : 'text-gray-300 cursor-not-allowed'
                               }`}
-                              title="Filter salary accruals by this counteragent"
+                              title={lt('Filter salary accruals by this counteragent')}
                               aria-disabled={!accrual.counteragent_uuid}
                               onClick={(event) => {
                                 if (!accrual.counteragent_uuid) {
@@ -3345,7 +3345,7 @@ export function SalaryAccrualsTable() {
                               window.open(url, '_blank', 'noopener,noreferrer');
                             }}
                             className="inline-flex items-center justify-center rounded p-1 text-blue-600 hover:bg-blue-50 hover:text-blue-800"
-                            title="View statement (opens in new tab)"
+                            title={lt('View statement (opens in new tab)')}
                           >
                             <FileText className="h-4 w-4" />
                           </button>
@@ -3364,8 +3364,8 @@ export function SalaryAccrualsTable() {
                           aria-disabled={!accrual.counteragent_uuid}
                           title={
                             accrual.hasUnboundCounteragentTransactions
-                              ? 'Counteragent has transactions without payment ID'
-                              : 'View counteragent statement (opens in new tab)'
+                              ? lt('Counteragent has transactions without payment ID')
+                              : lt('View counteragent statement (opens in new tab)')
                           }
                           onClick={(event) => {
                             if (!accrual.counteragent_uuid) {
@@ -3387,7 +3387,7 @@ export function SalaryAccrualsTable() {
                               ? 'text-purple-600 hover:bg-purple-50 hover:text-purple-800'
                               : 'text-gray-400 cursor-default'
                           }`}
-                          title="Salary report (opens in new tab)"
+                          title={lt('Salary report (opens in new tab)')}
                           disabled={!accrual.counteragent_uuid}
                         >
                           <BarChart3 className="h-4 w-4" />
@@ -3396,7 +3396,7 @@ export function SalaryAccrualsTable() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleOpenCopyDialog(accrual)}
-                          title="Copy to other months"
+                          title={lt('Copy to other months')}
                         >
                           <Copy className="h-4 w-4 text-green-600" />
                         </Button>
@@ -3422,20 +3422,20 @@ export function SalaryAccrualsTable() {
     <Dialog open={isCopyDialogOpen} onOpenChange={(open) => { setIsCopyDialogOpen(open); if (!open) { setCopySourceAccrual(null); setCopySelectedMonths(new Set()); } }}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Copy Salary Accrual</DialogTitle>
+          <DialogTitle>{lt('Copy Salary Accrual')}</DialogTitle>
         </DialogHeader>
         {copySourceAccrual && (
           <div className="space-y-4">
             <div className="rounded-md border border-gray-200 bg-gray-50 p-3 text-sm space-y-1">
-              <div><span className="text-gray-500">Employee:</span> <span className="font-medium">{copySourceAccrual.counteragent_name}</span></div>
-              <div><span className="text-gray-500">Financial Code:</span> <span className="font-medium">{copySourceAccrual.financial_code}</span></div>
-              <div><span className="text-gray-500">Net Sum:</span> <span className="font-medium">{Number(copySourceAccrual.net_sum).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span></div>
-              <div><span className="text-gray-500">Source Month:</span> <span className="font-medium">{(() => { const d = parseSalaryMonth(copySourceAccrual.salary_month); return d ? d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : copySourceAccrual.salary_month; })()}</span></div>
+              <div><span className="text-gray-500">{lt('Employee:')}</span> <span className="font-medium">{copySourceAccrual.counteragent_name}</span></div>
+              <div><span className="text-gray-500">{lt('Financial Code:')}</span> <span className="font-medium">{copySourceAccrual.financial_code}</span></div>
+              <div><span className="text-gray-500">{lt('Net Sum:')}</span> <span className="font-medium">{Number(copySourceAccrual.net_sum).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-gray-500">{lt('Source Month:')}</span> <span className="font-medium">{(() => { const d = parseSalaryMonth(copySourceAccrual.salary_month); return d ? d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : copySourceAccrual.salary_month; })()}</span></div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label className="text-sm font-medium">Select target months</Label>
+                <Label className="text-sm font-medium">{lt('Select target months')}</Label>
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
@@ -3446,7 +3446,7 @@ export function SalaryAccrualsTable() {
                       setCopySelectedMonths(new Set(nonExisting));
                     }}
                   >
-                    Select all new
+                    {lt('Select all new')}
                   </Button>
                   <Button
                     variant="outline"
@@ -3454,7 +3454,7 @@ export function SalaryAccrualsTable() {
                     className="h-6 px-2 text-xs"
                     onClick={() => setCopySelectedMonths(new Set())}
                   >
-                    Clear
+                    {lt('Clear')}
                   </Button>
                 </div>
               </div>
@@ -3478,8 +3478,8 @@ export function SalaryAccrualsTable() {
                       htmlFor={`copy-month-${month.key}`}
                       className={`text-sm cursor-pointer select-none ${month.exists ? 'text-gray-400 line-through' : ''}`}
                     >
-                      {month.label}
-                      {month.exists && <span className="ml-1 text-xs text-gray-400">(exists)</span>}
+                      {ltx(month.label)}
+                      {month.exists && <span className="ml-1 text-xs text-gray-400">{lt('(exists)')}</span>}
                     </label>
                   </div>
                 ))}
@@ -3488,13 +3488,13 @@ export function SalaryAccrualsTable() {
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setIsCopyDialogOpen(false)}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button
                 onClick={handleCopyAccrual}
                 disabled={copySelectedMonths.size === 0 || isCopying}
               >
-                {isCopying ? 'Copying...' : `Copy to ${copySelectedMonths.size} month(s)`}
+                {isCopying ? lt('Copying...') : lt('Copy to {v0} month(s)', { v0: copySelectedMonths.size })}
               </Button>
             </div>
           </div>

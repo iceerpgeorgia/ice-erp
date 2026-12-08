@@ -41,7 +41,7 @@ import { ClearFiltersButton } from "@/components/figma/shared/clear-filters-butt
 import { useTableFilters } from "@/components/figma/shared/use-table-filters";
 import type { ColumnFormat } from "@/components/figma/shared/table-filters";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, ltx } from '@/lib/i18n/client';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -335,7 +335,7 @@ export default function DocumentTypesPage() {
   const handleDelete = async (row: DocumentType) => {
     if (
       !confirm(
-        `Delete document type "${row.name}"?\n\nIf it is referenced by attachments, it will be deactivated instead.`
+        lt('Delete document type "{v0}"?\n\nIf it is referenced by attachments, it will be deactivated instead.', { v0: row.name })
       )
     ) {
       return;
@@ -344,10 +344,10 @@ export default function DocumentTypesPage() {
       const res = await fetch(`/api/document-types/${row.uuid}`, { method: "DELETE" });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Delete failed");
-      if (data?.deactivated) alert(data.message || "Document type deactivated.");
+      if (data?.deactivated) alert(data.message || lt('Document type deactivated.'));
       await fetchRows();
     } catch (e: any) {
-      alert(e?.message || "Delete failed");
+      alert(e?.message || lt('Delete failed'));
     }
   };
 
@@ -381,7 +381,7 @@ export default function DocumentTypesPage() {
     if (key === "isActive") {
       return (
         <Badge variant={row.isActive ? "success" : "error"} className="text-xs">
-          {row.isActive ? "Active" : "Inactive"}
+          {row.isActive ? lt('Active') : lt('Inactive')}
         </Badge>
       );
     }
@@ -404,7 +404,7 @@ export default function DocumentTypesPage() {
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Column Settings</DialogTitle>
+          <DialogTitle>{lt('Column Settings')}</DialogTitle>
           <DialogDescription>
             Configure which columns to show. Drag a column header in the table to reorder; drag the right edge to resize.
           </DialogDescription>
@@ -444,9 +444,9 @@ export default function DocumentTypesPage() {
               setIsSettingsOpen(false);
             }}
           >
-            Reset
+            {lt('Reset')}
           </Button>
-          <Button onClick={() => setIsSettingsOpen(false)}>Done</Button>
+          <Button onClick={() => setIsSettingsOpen(false)}>{lt('Done')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -457,7 +457,7 @@ export default function DocumentTypesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium text-foreground">Document Types</h1>
+          <h1 className="text-2xl font-medium text-foreground">{lt('Document Types')}</h1>
         </div>
         <div className="flex items-center gap-2">
           <label className="flex items-center gap-2 text-sm">
@@ -465,7 +465,7 @@ export default function DocumentTypesPage() {
               checked={showInactive}
               onCheckedChange={(v) => setShowInactive(v === true)}
             />
-            Show inactive
+            {lt('Show inactive')}
           </label>
           <Button
             variant="outline"
@@ -474,12 +474,12 @@ export default function DocumentTypesPage() {
             disabled={isExporting || sortedData.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? "Exporting..." : "Export XLSX"}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
           <ColumnSettings />
           <Button onClick={openAdd}>
             <Plus className="h-4 w-4 mr-2" />
-            Add Document Type
+            {lt('Add Document Type')}
           </Button>
         </div>
       </div>
@@ -495,7 +495,7 @@ export default function DocumentTypesPage() {
         <div className="flex items-center space-x-2 max-w-sm">
           <Search className="h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search across all fields..."
+            placeholder={lt('Search across all fields...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="flex-1"
@@ -503,11 +503,11 @@ export default function DocumentTypesPage() {
         </div>
         <div className="flex items-center gap-4">
           <div className="text-sm text-muted-foreground">
-            Showing {sortedData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}-
-            {Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length} records
+            {lt('Showing')}{' '}{sortedData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}-
+            {Math.min(currentPage * pageSize, sortedData.length)}{' '}{lt('of')}{' '}{sortedData.length}{' '}{lt('records')}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Rows per page:</span>
+            <span className="text-sm text-muted-foreground">{lt('Rows per page:')}</span>
             <select
               value={pageSize}
               onChange={(e) => setPageSize(Number(e.target.value))}
@@ -527,14 +527,14 @@ export default function DocumentTypesPage() {
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Page {currentPage} of {totalPages}
+            {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>
-              First
+              {lt('First')}
             </Button>
             <Button variant="outline" size="sm" onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>
-              Previous
+              {lt('Previous')}
             </Button>
             <Button
               variant="outline"
@@ -542,7 +542,7 @@ export default function DocumentTypesPage() {
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              Next
+              {lt('Next')}
             </Button>
             <Button
               variant="outline"
@@ -550,7 +550,7 @@ export default function DocumentTypesPage() {
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
             >
-              Last
+              {lt('Last')}
             </Button>
           </div>
         </div>
@@ -632,7 +632,7 @@ export default function DocumentTypesPage() {
                           });
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        title="Drag to resize column"
+                        title={lt('Drag to resize column')}
                       >
                         <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gray-300 hover:bg-blue-500 transition-colors" />
                       </div>
@@ -646,13 +646,13 @@ export default function DocumentTypesPage() {
               {loading ? (
                 <TableRow>
                   <TableCell colSpan={visibleColumns.length + 1} className="text-center py-8 text-muted-foreground">
-                    Loading…
+                    {lt('Loading…')}
                   </TableCell>
                 </TableRow>
               ) : paginatedData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={visibleColumns.length + 1} className="text-center py-8 text-muted-foreground">
-                    No document types found.
+                    {lt('No document types found.')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -675,7 +675,7 @@ export default function DocumentTypesPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => openEdit(row)}
-                          aria-label="Edit"
+                          aria-label={lt('Edit')}
                         >
                           <Edit2 className="h-4 w-4" />
                         </Button>
@@ -683,7 +683,7 @@ export default function DocumentTypesPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDelete(row)}
-                          aria-label="Delete"
+                          aria-label={lt('Delete')}
                         >
                           <Trash2 className="h-4 w-4 text-red-600" />
                         </Button>
@@ -701,10 +701,10 @@ export default function DocumentTypesPage() {
       <div className="flex items-center space-x-2 text-sm">
         {columnFilters.size > 0 && (
           <>
-            <span className="text-muted-foreground">Active filters:</span>
+            <span className="text-muted-foreground">{lt('Active filters:')}</span>
             {Array.from(columnFilters.entries()).map(([column, filter]) => (
               <Badge key={column} variant="secondary" className="text-xs">
-                {columns.find((c) => c.key === column)?.label}:{" "}
+                {ltx(columns.find((c) => c.key === column)?.label)}:{" "}
                 {filter.mode === "facet" ? filter.values.size : 1}
               </Badge>
             ))}
@@ -726,17 +726,17 @@ export default function DocumentTypesPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editing ? "Edit Document Type" : "Add Document Type"}
+              {editing ? lt('Edit Document Type') : lt('Add Document Type')}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="dt-name">Name</Label>
+              <Label htmlFor="dt-name">{lt('Name')}</Label>
               <Input
                 id="dt-name"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
-                placeholder="e.g. Contract"
+                placeholder={lt('e.g. Contract')}
                 autoFocus
               />
             </div>
@@ -745,10 +745,10 @@ export default function DocumentTypesPage() {
                 checked={formActive}
                 onCheckedChange={(v) => setFormActive(v === true)}
               />
-              Active
+              {lt('Active')}
             </label>
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Required Fields</Label>
+              <Label className="text-sm font-medium">{lt('Required Fields')}</Label>
               <div className="space-y-2 pl-1">
                 {([
                   { key: 'date',    label: 'Document Date',    state: formRequireDate,       set: setFormRequireDate },
@@ -759,7 +759,7 @@ export default function DocumentTypesPage() {
                 ] as Array<{ key: string; label: string; state: boolean; set: (v: boolean) => void }>).map(({ key, label, state, set }) => (
                   <label key={key} className="flex items-center gap-2 text-sm cursor-pointer">
                     <Checkbox checked={state} onCheckedChange={(v) => set(v === true)} />
-                    {label}
+                    {ltx(label)}
                   </label>
                 ))}
               </div>
@@ -768,10 +768,10 @@ export default function DocumentTypesPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>
-              Cancel
+              {lt('Cancel')}
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? "Saving…" : editing ? "Save Changes" : "Create"}
+              {saving ? lt('Saving…') : editing ? lt('Save Changes') : lt('Create')}
             </Button>
           </DialogFooter>
         </DialogContent>

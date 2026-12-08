@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ColumnFilterPopover } from '@/components/figma/shared/column-filter-popover';
 import { useTableFilters } from '@/components/figma/shared/use-table-filters';
 import type { ColumnFormat } from '@/components/figma/shared/table-filters';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, lt, ltx } from '@/lib/i18n/client';
 
 // A client-side grid for the ORIS Export page: per-column filters (the app's shared filter popover),
 // sorting, global search, column resizing, drag-to-reorder and show/hide. The layout (order, widths,
@@ -170,18 +170,18 @@ export function OrisExportGrid<K extends string, TRow extends Record<K, any>>({
         <Input
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search all columns…"
+          placeholder={lt('Search all columns…')}
           className="h-8 w-64"
         />
         {activeFilterCount > 0 && (
           <Button variant="outline" size="sm" className="h-8" onClick={clearFilters}>
-            Clear filters ({activeFilterCount})
+            {lt('Clear filters (')}{activeFilterCount})
           </Button>
         )}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="h-8 gap-1">
-              <Columns3 className="h-3.5 w-3.5" /> Columns
+              <Columns3 className="h-3.5 w-3.5" />{' '}{lt('Columns')}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-56 p-2" align="start">
@@ -194,7 +194,7 @@ export function OrisExportGrid<K extends string, TRow extends Record<K, any>>({
                       setLayout((current) => current.map((c) => (c.key === l.key ? { ...c, visible: checked === true } : c)))
                     }
                   />
-                  {byKey.get(l.key)?.label}
+                  {ltx(byKey.get(l.key)?.label)}
                 </label>
               ))}
             </div>
@@ -204,13 +204,13 @@ export function OrisExportGrid<K extends string, TRow extends Record<K, any>>({
           variant="ghost"
           size="sm"
           className="h-8 gap-1 text-muted-foreground"
-          title="Restore the default column order, widths and visibility"
+          title={lt('Restore the default column order, widths and visibility')}
           onClick={() => setLayout(columns.map((c) => ({ key: c.key, width: c.width, visible: true })))}
         >
-          <RotateCcw className="h-3.5 w-3.5" /> Reset layout
+          <RotateCcw className="h-3.5 w-3.5" />{' '}{lt('Reset layout')}
         </Button>
         <span className="ml-auto text-xs text-muted-foreground">
-          {sortedData.length.toLocaleString('en-US')} of {rows.length.toLocaleString('en-US')} rows
+          {sortedData.length.toLocaleString('en-US')}{' '}{lt('of')}{' '}{rows.length.toLocaleString('en-US')}{' '}{lt('rows')}
         </span>
       </div>
 
@@ -248,7 +248,7 @@ export function OrisExportGrid<K extends string, TRow extends Record<K, any>>({
                       overKey === l.key && dragKey !== l.key ? 'bg-primary/10' : ''
                     } ${dragKey === l.key ? 'opacity-50' : ''}`}
                     style={{ width: l.width }}
-                    title="Drag to move this column"
+                    title={lt('Drag to move this column')}
                   >
                     <div className={`flex items-center gap-1 ${column.align === 'right' ? 'justify-end' : ''}`}>
                       <button
@@ -279,7 +279,7 @@ export function OrisExportGrid<K extends string, TRow extends Record<K, any>>({
                       onMouseDown={(e) => startResize(e, l)}
                       draggable={false}
                       onDragStart={(e) => e.preventDefault()}
-                      title="Drag to resize"
+                      title={lt('Drag to resize')}
                     />
                   </th>
                 );
@@ -310,7 +310,7 @@ export function OrisExportGrid<K extends string, TRow extends Record<K, any>>({
             {paginatedData.length === 0 && (
               <tr>
                 <td colSpan={visible.length} className="px-2 py-6 text-center text-muted-foreground">
-                  No rows match the filters.
+                  {lt('No rows match the filters.')}
                 </td>
               </tr>
             )}
@@ -321,13 +321,13 @@ export function OrisExportGrid<K extends string, TRow extends Record<K, any>>({
       {totalPages > 1 && (
         <div className="flex items-center justify-end gap-2 text-xs">
           <Button variant="outline" size="sm" className="h-7" disabled={currentPage <= 1} onClick={() => setCurrentPage(currentPage - 1)}>
-            Previous
+            {lt('Previous')}
           </Button>
           <span>
-            Page {currentPage} of {totalPages}
+            {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
           </span>
           <Button variant="outline" size="sm" className="h-7" disabled={currentPage >= totalPages} onClick={() => setCurrentPage(currentPage + 1)}>
-            Next
+            {lt('Next')}
           </Button>
         </div>
       )}

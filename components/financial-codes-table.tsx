@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Download, Plus, Pencil, ChevronDown, ChevronRight } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
+import { lt } from '@/lib/i18n/client';
 
 type FinancialCode = {
   id: string; // API returns as string (serialized from BigInt)
@@ -273,7 +274,7 @@ export function FinancialCodesTable() {
           </td>
           <td className="px-4 py-3 text-center">
             <span className={code.isActive ? "text-green-600" : "text-red-600"}>
-              {code.isActive ? "✓" : "âœ—"}
+              {code.isActive ? "✓" : "✗"}
             </span>
           </td>
           <td className="px-4 py-3 text-center">
@@ -298,14 +299,14 @@ export function FinancialCodesTable() {
               <button
                 onClick={() => handleAdd(code)}
                 className="p-1.5 text-blue-600 hover:bg-blue-50 rounded"
-                title="Add child"
+                title={lt('Add child')}
               >
                 <Plus className="w-4 h-4" />
               </button>
               <button
                 onClick={() => handleEdit(code)}
                 className="p-1.5 text-slate-600 hover:bg-slate-100 rounded"
-                title="Edit"
+                title={lt('Edit')}
               >
                 <Pencil className="w-4 h-4" />
               </button>
@@ -318,17 +319,17 @@ export function FinancialCodesTable() {
   };
 
   if (loading) {
-    return <div className="p-8 text-center">Loading financial codes...</div>;
+    return <div className="p-8 text-center">{lt('Loading financial codes...')}</div>;
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Financial Codes</h1>
+          <h1 className="text-3xl font-bold text-slate-900">{lt('Financial Codes')}</h1>
           <p className="text-slate-600 mt-2">Hierarchical view of your structure of P&L and Cash Flow</p>
           <p className="text-xs text-slate-500 mt-1">
-            Note: You can use @project and @job_no placeholders in descriptions (e.g., áƒ®áƒ”áƒšáƒ¤áƒáƒ¡áƒ˜ + @project + @job_no).
+            {lt('Note: You can use @project and @job_no placeholders in descriptions (e.g., ხელფასი + @project + @job_no).')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -338,14 +339,14 @@ export function FinancialCodesTable() {
             className="flex items-center gap-2 px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50 transition"
           >
             <Download className="w-4 h-4" />
-            {isExporting ? 'Exporting...' : 'Export XLSX'}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </button>
           <button
             onClick={() => handleAdd()}
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
           >
             <Plus className="w-4 h-4" />
-            Add Root Code
+            {lt('Add Root Code')}
           </button>
         </div>
       </div>
@@ -354,19 +355,19 @@ export function FinancialCodesTable() {
         <table className="w-full">
           <thead className="bg-slate-50 border-b">
             <tr>
-              <th className="px-4 py-3 text-left font-semibold text-slate-700">Code</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-700">Name</th>
-              <th className="px-4 py-3 text-center font-semibold text-slate-700">Income</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-700">Validation</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-700">Description</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700">{lt('Code')}</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700">{lt('Name')}</th>
+              <th className="px-4 py-3 text-center font-semibold text-slate-700">{lt('Income')}</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700">{lt('Validation')}</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700">{lt('Description')}</th>
               <th className="px-4 py-3 text-center font-semibold text-slate-700">P&L</th>
               <th className="px-4 py-3 text-center font-semibold text-slate-700">CF</th>
-              <th className="px-4 py-3 text-center font-semibold text-slate-700">Active</th>
-              <th className="px-4 py-3 text-center font-semibold text-slate-700">Auto Payment</th>
-              <th className="px-4 py-3 text-center font-semibold text-slate-700">Bundle</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-700">Default Cost FC</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-700" title="Corresponding account for waybill items in the ORIS export">ORIS</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-700">Actions</th>
+              <th className="px-4 py-3 text-center font-semibold text-slate-700">{lt('Active')}</th>
+              <th className="px-4 py-3 text-center font-semibold text-slate-700">{lt('Auto Payment')}</th>
+              <th className="px-4 py-3 text-center font-semibold text-slate-700">{lt('Bundle')}</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700">{lt('Default Cost FC')}</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700" title={lt('Corresponding account for waybill items in the ORIS export')}>ORIS</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700">{lt('Actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -519,20 +520,20 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto m-4">
         <div className="p-6 border-b">
           <h2 className="text-2xl font-bold">
-            {code ? "Edit Account" : parent ? `Add Child to ${parent.code}` : "Add Root Code"}
+            {code ? lt('Edit Account') : parent ? lt('Add Child to {v0}', { v0: parent.code }) : lt('Add Root Code')}
           </h2>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {parent && (
             <div className="bg-slate-50 p-3 rounded text-sm">
-              Parent: <span className="font-mono font-semibold">{parent.code}.</span> - {parent.name}
+              {lt('Parent:')}{' '}<span className="font-mono font-semibold">{parent.code}.</span> - {parent.name}
             </div>
           )}
 
           <div>
             <label className="block text-sm font-medium mb-1">
-              Code Number {parent ? "(child number only)" : "(root number)"}
+              {lt('Code Number')}{' '}{parent ? lt('(child number only)') : lt('(root number)')}
             </label>
             <input
               type="text"
@@ -543,18 +544,18 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
                 setFormData({ ...formData, codeNumber: value });
               }}
               className="w-full px-3 py-2 border rounded-lg font-mono"
-              placeholder={parent ? "e.g., 1 (becomes " + parent.code + ".1)" : "e.g., 1, 2, 3"}
+              placeholder={parent ? lt('e.g., 1 (becomes ') + parent.code + ".1)" : "e.g., 1, 2, 3"}
             />
             {errors.code && <p className="text-red-600 text-sm mt-1">{errors.code}</p>}
             {parent && formData.codeNumber && (
               <p className="text-xs text-slate-600 mt-1">
-                Full code will be: <span className="font-mono font-semibold">{parent.code}.{formData.codeNumber}</span>
+                {lt('Full code will be:')}{' '}<span className="font-mono font-semibold">{parent.code}.{formData.codeNumber}</span>
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Name (Georgian)</label>
+            <label className="block text-sm font-medium mb-1">{lt('Name (Georgian)')}</label>
             <input
               type="text"
               value={formData.name}
@@ -565,7 +566,7 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Description</label>
+            <label className="block text-sm font-medium mb-1">{lt('Description')}</label>
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -576,13 +577,13 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
 
           <div>
             <label className="block text-sm font-medium mb-1">
-              Validation (Auto-generated)
+              {lt('Validation (Auto-generated)')}
             </label>
             <div className="w-full px-3 py-2 border rounded-lg bg-slate-50 text-slate-600 font-mono text-sm">
-              {validationPreview || "Will be generated based on code, income status, and name"}
+              {validationPreview || lt('Will be generated based on code, income status, and name')}
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Format: Code. + {formData.isIncome ? '"(+)"' : '"(-)"'} + Name
+              {lt('Format: Code. +')}{' '}{formData.isIncome ? '"(+)"' : '"(-)"'}{' '}{lt('+ Name')}
             </p>
           </div>
 
@@ -594,7 +595,7 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
                 onChange={(e) => setFormData({ ...formData, isIncome: e.target.checked, ...(!e.target.checked && { automatedPaymentId: false }) })}
                 className="rounded"
               />
-              <span className="text-sm font-medium">Is Income</span>
+              <span className="text-sm font-medium">{lt('Is Income')}</span>
             </label>
 
             <label className="flex items-center gap-2">
@@ -614,7 +615,7 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
                 onChange={(e) => setFormData({ ...formData, appliesToCF: e.target.checked })}
                 className="rounded"
               />
-              <span className="text-sm font-medium">Applies to Cash Flow Statement</span>
+              <span className="text-sm font-medium">{lt('Applies to Cash Flow Statement')}</span>
             </label>
 
             <label className="flex items-center gap-2">
@@ -624,7 +625,7 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
                 onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                 className="rounded"
               />
-              <span className="text-sm font-medium">Active</span>
+              <span className="text-sm font-medium">{lt('Active')}</span>
             </label>
 
             {formData.isIncome && (
@@ -635,8 +636,8 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
                   onChange={(e) => setFormData({ ...formData, automatedPaymentId: e.target.checked })}
                   className="rounded"
                 />
-                <span className="text-sm font-medium">Automated Payment ID</span>
-                <span className="text-xs text-slate-500">(auto-create payment when project uses this code)</span>
+                <span className="text-sm font-medium">{lt('Automated Payment ID')}</span>
+                <span className="text-xs text-slate-500">{lt('(auto-create payment when project uses this code)')}</span>
               </label>
             )}
 
@@ -648,8 +649,8 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
                   onChange={(e) => setFormData({ ...formData, isBundle: e.target.checked })}
                   className="rounded"
                 />
-                <span className="text-sm font-medium">Bundle</span>
-                <span className="text-xs text-slate-500">(auto-create one payment per child code when project opens)</span>
+                <span className="text-sm font-medium">{lt('Bundle')}</span>
+                <span className="text-xs text-slate-500">{lt('(auto-create one payment per child code when project opens)')}</span>
               </label>
             )}
           </div>
@@ -657,14 +658,14 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
           {formData.isIncome && (
             <div>
               <label className="block text-sm font-medium mb-1">
-                Default Cost FC for Waybills
+                {lt('Default Cost FC for Waybills')}
               </label>
               <select
                 value={formData.defaultCodeFc ?? ""}
                 onChange={(e) => setFormData({ ...formData, defaultCodeFc: e.target.value || null })}
                 className="w-full px-3 py-2 border rounded-lg bg-white"
               >
-                <option value="">— None —</option>
+                <option value="">{lt('— None —')}</option>
                 {costFCs.map((fc) => (
                   <option key={fc.uuid} value={fc.uuid}>
                     {fc.code} — {fc.name}
@@ -672,7 +673,7 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
                 ))}
               </select>
               <p className="text-xs text-slate-500 mt-1">
-                Waybill costs from this cost FC will appear in the Projects Report Waybills column.
+                {lt('Waybill costs from this cost FC will appear in the Projects Report Waybills column.')}
               </p>
             </div>
           )}
@@ -687,7 +688,7 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
               className="w-full px-3 py-2 border rounded-lg font-mono"
             />
             <p className="text-xs text-slate-500 mt-1">
-              Corresponding account for waybill items in the ORIS export.
+              {lt('Corresponding account for waybill items in the ORIS export.')}
             </p>
           </div>
 
@@ -699,14 +700,14 @@ function FinancialCodeDialog({ code, parent, onClose, onSuccess }: DialogProps) 
               onClick={onClose}
               className="px-4 py-2 border rounded-lg hover:bg-slate-50"
             >
-              Cancel
+              {lt('Cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              {submitting ? "Saving..." : code ? "Update" : "Create"}
+              {submitting ? lt('Saving...') : code ? lt('Update') : lt('Create')}
             </button>
           </div>
         </form>

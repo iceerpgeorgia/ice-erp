@@ -46,7 +46,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, ltx } from '@/lib/i18n/client';
 
 // FEATURE FLAG: Set to true to use new form, false to use old form
 const USE_NEW_FORM = true;
@@ -761,7 +761,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
             return;
           }
           
-          alert(`Failed to update: ${error.error || 'Unknown error'}`);
+          alert(lt('Failed to update: {v0}', { v0: error.error || 'Unknown error' }));
           return;
         }
         
@@ -777,7 +777,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
         setEditingEntityType(null);
       } catch (error) {
         console.error('[Edit] Network error:', error);
-        alert('Failed to update counteragent. Please try again.');
+        alert(lt('Failed to update counteragent. Please try again.'));
         return;
       }
     } else {
@@ -828,7 +828,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
             return;
           }
           
-          alert(`Failed to add: ${error.error || 'Unknown error'}`);
+          alert(lt('Failed to add: {v0}', { v0: error.error || 'Unknown error' }));
           return;
         }
         
@@ -843,7 +843,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
         setIsAddDialogOpen(false);
       } catch (error) {
         console.error('[Add] Network error:', error);
-        alert('Failed to add counteragent. Please try again.');
+        alert(lt('Failed to add counteragent. Please try again.'));
         return;
       }
     }
@@ -971,9 +971,9 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Column Settings</DialogTitle>
+          <DialogTitle>{lt('Column Settings')}</DialogTitle>
           <DialogDescription>
-            Configure which columns to show and their visibility.
+            {lt('Configure which columns to show and their visibility.')}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -1011,10 +1011,10 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
               setIsSettingsOpen(false);
             }}
           >
-            Reset
+            {lt('Reset')}
           </Button>
           <Button onClick={() => setIsSettingsOpen(false)}>
-            Done
+            {lt('Done')}
           </Button>
         </div>
       </DialogContent>
@@ -1035,7 +1035,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium text-foreground">Counteragents</h1>
+          <h1 className="text-2xl font-medium text-foreground">{lt('Counteragents')}</h1>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -1045,7 +1045,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
             disabled={isExporting || sortedCounterAgents.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? 'Exporting...' : 'Export XLSX'}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
           <ColumnSettings />
           
@@ -1055,7 +1055,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
               {/* New Form Dialog */}
               <Button onClick={() => { resetForm(); setIsAddDialogOpen(true); }}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Counteragent
+                {lt('Add Counteragent')}
               </Button>
               
               <CounteragentFormDialog
@@ -1123,20 +1123,20 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
             <DialogTrigger asChild>
               <Button onClick={resetForm}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Counteragent
+                {lt('Add Counteragent')}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Add New Counteragent</DialogTitle>
+                <DialogTitle>{lt('Add New Counteragent')}</DialogTitle>
                 <DialogDescription>
-                  Enter the details for the new counteragent. Fields marked with * are required.
+                  {lt('Enter the details for the new counteragent. Fields marked with * are required.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 {/* Name - always mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-name" className="text-right">Name *</Label>
+                  <Label htmlFor="add-name" className="text-right">{lt('Name *')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-name"
@@ -1153,11 +1153,11 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Entity Type - dropdown, always mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-entityType" className="text-right">Entity Type *</Label>
+                  <Label htmlFor="add-entityType" className="text-right">{lt('Entity Type *')}</Label>
                   <div className="col-span-3">
                     <Select value={formData.entityTypeUuid} onValueChange={handleEntityTypeChange}>
                       <SelectTrigger className={formErrors.entityType ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select entity type" />
+                        <SelectValue placeholder={lt('Select entity type')} />
                       </SelectTrigger>
                       <SelectContent>
                         {entityTypesList.map(et => (
@@ -1172,7 +1172,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 {/* ID Number - conditional mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-idNumber" className="text-right">
-                    ID Number {!isIdExempt ? '*' : ''}
+                    {lt('ID Number')}{' '}{!isIdExempt ? '*' : ''}
                   </Label>
                   <div className="col-span-3">
                     <Input
@@ -1191,7 +1191,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 {/* Birth or Incorporation Date - conditional mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-birthDate" className="text-right">
-                    Birth/Inc Date
+                    {lt('Birth/Inc Date')}
                   </Label>
                   <div className="col-span-3">
                     <div className="flex gap-2">
@@ -1213,7 +1213,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         type="date"
                         onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setFormData({...formData, birthOrIncorporationDate: `${d}.${m}.${y}`}); if (formErrors.birthOrIncorporationDate) setFormErrors({...formErrors, birthOrIncorporationDate: ''}); } }}
                         className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                        title="Pick date from calendar"
+                        title={lt('Pick date from calendar')}
                       />
                     </div>
                     {formErrors.birthOrIncorporationDate && <p className="text-xs text-red-500 mt-1">{formErrors.birthOrIncorporationDate}</p>}
@@ -1223,7 +1223,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 {/* Sex - conditional mandatory for natural persons */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-sex" className="text-right">
-                    Sex {isNaturalPerson ? '*' : ''}
+                    {lt('Sex')}{' '}{isNaturalPerson ? '*' : ''}
                   </Label>
                   <div className="col-span-3">
                     <Select 
@@ -1235,11 +1235,11 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       disabled={!isNaturalPerson}
                     >
                       <SelectTrigger className={formErrors.sex ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select sex" />
+                        <SelectValue placeholder={lt('Select sex')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Male">Male</SelectItem>
-                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="Male">{lt('Male')}</SelectItem>
+                        <SelectItem value="Female">{lt('Female')}</SelectItem>
                       </SelectContent>
                     </Select>
                     {formErrors.sex && <p className="text-xs text-red-500 mt-1">{formErrors.sex}</p>}
@@ -1249,7 +1249,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 {/* Pension Scheme - conditional mandatory for employees */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-pension" className="text-right">
-                    Pension Scheme {isNaturalPerson ? '*' : ''}
+                    {lt('Pension Scheme')}{' '}{isNaturalPerson ? '*' : ''}
                   </Label>
                   <div className="col-span-3">
                     <Select 
@@ -1261,11 +1261,11 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       disabled={!isNaturalPerson}
                     >
                       <SelectTrigger className={formErrors.pensionScheme ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select pension scheme" />
+                        <SelectValue placeholder={lt('Select pension scheme')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="true">True</SelectItem>
-                        <SelectItem value="false">False</SelectItem>
+                        <SelectItem value="true">{lt('True')}</SelectItem>
+                        <SelectItem value="false">{lt('False')}</SelectItem>
                       </SelectContent>
                     </Select>
                     {formErrors.pensionScheme && <p className="text-xs text-red-500 mt-1">{formErrors.pensionScheme}</p>}
@@ -1274,7 +1274,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Country - dropdown, always mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-country" className="text-right">Country *</Label>
+                  <Label htmlFor="add-country" className="text-right">{lt('Country *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={countriesList.map(c => ({
@@ -1284,9 +1284,9 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       }))}
                       value={formData.countryUuid}
                       onValueChange={handleCountryChange}
-                      placeholder="Select country"
-                      searchPlaceholder="Search countries..."
-                      emptyText="No country found."
+                      placeholder={lt('Select country')}
+                      searchPlaceholder={lt('Search countries...')}
+                      emptyText={lt('No country found.')}
                       triggerClassName={formErrors.country ? 'border-red-500' : ''}
                     />
                     {formErrors.country && <p className="text-xs text-red-500 mt-1">{formErrors.country}</p>}
@@ -1295,7 +1295,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Address Line 1 */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-addr1" className="text-right">Address Line 1</Label>
+                  <Label htmlFor="add-addr1" className="text-right">{lt('Address Line 1')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-addr1"
@@ -1307,7 +1307,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Address Line 2 */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-addr2" className="text-right">Address Line 2</Label>
+                  <Label htmlFor="add-addr2" className="text-right">{lt('Address Line 2')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-addr2"
@@ -1319,7 +1319,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* ZIP Code */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-zip" className="text-right">ZIP Code</Label>
+                  <Label htmlFor="add-zip" className="text-right">{lt('ZIP Code')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-zip"
@@ -1355,7 +1355,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Director */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-director" className="text-right">Director</Label>
+                  <Label htmlFor="add-director" className="text-right">{lt('Director')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-director"
@@ -1367,7 +1367,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Director ID */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-directorId" className="text-right">Director ID</Label>
+                  <Label htmlFor="add-directorId" className="text-right">{lt('Director ID')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-directorId"
@@ -1379,7 +1379,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Email */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-email" className="text-right">Email</Label>
+                  <Label htmlFor="add-email" className="text-right">{lt('Email')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-email"
@@ -1397,7 +1397,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Phone */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-phone" className="text-right">Phone</Label>
+                  <Label htmlFor="add-phone" className="text-right">{lt('Phone')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-phone"
@@ -1421,7 +1421,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Default Cost Code: waybills from this counteragent get it as their financial code */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-default-cost-fc" className="text-right">Default Cost Code</Label>
+                  <Label htmlFor="add-default-cost-fc" className="text-right">{lt('Default Cost Code')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={[
@@ -1430,14 +1430,14 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       ]}
                       value={formData.defaultCostFcUuid}
                       onValueChange={(value) => setFormData({...formData, defaultCostFcUuid: value})}
-                      placeholder="Select cost code"
+                      placeholder={lt('Select cost code')}
                     />
                   </div>
                 </div>
 
                 {/* Status */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-isActive" className="text-right">Status</Label>
+                  <Label htmlFor="add-isActive" className="text-right">{lt('Status')}</Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
                       <Switch
@@ -1446,7 +1446,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         onCheckedChange={(checked) => setFormData({...formData, isActive: checked})}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isActive ? 'Active' : 'Inactive'}
+                        {formData.isActive ? lt('Active') : lt('Inactive')}
                       </span>
                     </div>
                   </div>
@@ -1454,7 +1454,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Is Employee */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-isEmploye" className="text-right">Is Employee</Label>
+                  <Label htmlFor="add-isEmploye" className="text-right">{lt('Is Employee')}</Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
                       <Switch
@@ -1463,7 +1463,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         onCheckedChange={(checked) => setFormData({...formData, isEmploye: checked})}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isEmploye ? 'Yes' : 'No'}
+                        {formData.isEmploye ? lt('Yes') : lt('No')}
                       </span>
                     </div>
                   </div>
@@ -1471,7 +1471,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Was Employee */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-wasEmploye" className="text-right">Was Employee</Label>
+                  <Label htmlFor="add-wasEmploye" className="text-right">{lt('Was Employee')}</Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
                       <Switch
@@ -1480,15 +1480,15 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         onCheckedChange={(checked) => setFormData({...formData, wasEmploye: checked})}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.wasEmploye ? 'Yes' : 'No'}
+                        {formData.wasEmploye ? lt('Yes') : lt('No')}
                       </span>
                     </div>
                   </div>
                 </div>
               </div>
               <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancel</Button>
-                <Button onClick={handleSave}>Save Counteragent</Button>
+                <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>{lt('Cancel')}</Button>
+                <Button onClick={handleSave}>{lt('Save Counteragent')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -1497,15 +1497,15 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
           <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Edit Counteragent</DialogTitle>
+                <DialogTitle>{lt('Edit Counteragent')}</DialogTitle>
                 <DialogDescription>
-                  Update the details for {editingEntityType?.name}. Fields marked with * are required.
+                  {lt('Update the details for')}{' '}{editingEntityType?.name}{lt('. Fields marked with * are required.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 {/* Name - always mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-name" className="text-right">Name *</Label>
+                  <Label htmlFor="edit-name" className="text-right">{lt('Name *')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-name"
@@ -1522,11 +1522,11 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Entity Type - dropdown, always mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-entityType" className="text-right">Entity Type *</Label>
+                  <Label htmlFor="edit-entityType" className="text-right">{lt('Entity Type *')}</Label>
                   <div className="col-span-3">
                     <Select value={formData.entityTypeUuid} onValueChange={handleEntityTypeChange}>
                       <SelectTrigger className={formErrors.entityType ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select entity type" />
+                        <SelectValue placeholder={lt('Select entity type')} />
                       </SelectTrigger>
                       <SelectContent>
                         {entityTypesList.map(et => (
@@ -1541,7 +1541,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 {/* ID Number - conditional mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-idNumber" className="text-right">
-                    ID Number {!isIdExempt ? '*' : ''}
+                    {lt('ID Number')}{' '}{!isIdExempt ? '*' : ''}
                   </Label>
                   <div className="col-span-3">
                     <Input
@@ -1560,7 +1560,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 {/* Birth or Incorporation Date - conditional mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-birthDate" className="text-right">
-                    Birth/Inc Date
+                    {lt('Birth/Inc Date')}
                   </Label>
                   <div className="col-span-3">
                     <div className="flex gap-2">
@@ -1582,7 +1582,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         type="date"
                         onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setFormData({...formData, birthOrIncorporationDate: `${d}.${m}.${y}`}); if (formErrors.birthOrIncorporationDate) setFormErrors({...formErrors, birthOrIncorporationDate: ''}); } }}
                         className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                        title="Pick date from calendar"
+                        title={lt('Pick date from calendar')}
                       />
                     </div>
                     {formErrors.birthOrIncorporationDate && <p className="text-xs text-red-500 mt-1">{formErrors.birthOrIncorporationDate}</p>}
@@ -1592,7 +1592,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 {/* Sex - conditional mandatory for natural persons */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-sex" className="text-right">
-                    Sex {isNaturalPerson ? '*' : ''}
+                    {lt('Sex')}{' '}{isNaturalPerson ? '*' : ''}
                   </Label>
                   <div className="col-span-3">
                     <Select 
@@ -1604,11 +1604,11 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       disabled={!isNaturalPerson}
                     >
                       <SelectTrigger className={formErrors.sex ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select sex" />
+                        <SelectValue placeholder={lt('Select sex')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Male">Male</SelectItem>
-                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="Male">{lt('Male')}</SelectItem>
+                        <SelectItem value="Female">{lt('Female')}</SelectItem>
                       </SelectContent>
                     </Select>
                     {formErrors.sex && <p className="text-xs text-red-500 mt-1">{formErrors.sex}</p>}
@@ -1618,7 +1618,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 {/* Pension Scheme - conditional mandatory for employees */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-pension" className="text-right">
-                    Pension Scheme {isNaturalPerson ? '*' : ''}
+                    {lt('Pension Scheme')}{' '}{isNaturalPerson ? '*' : ''}
                   </Label>
                   <div className="col-span-3">
                     <Select 
@@ -1630,11 +1630,11 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       disabled={!isNaturalPerson}
                     >
                       <SelectTrigger className={formErrors.pensionScheme ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select pension scheme" />
+                        <SelectValue placeholder={lt('Select pension scheme')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="true">True</SelectItem>
-                        <SelectItem value="false">False</SelectItem>
+                        <SelectItem value="true">{lt('True')}</SelectItem>
+                        <SelectItem value="false">{lt('False')}</SelectItem>
                       </SelectContent>
                     </Select>
                     {formErrors.pensionScheme && <p className="text-xs text-red-500 mt-1">{formErrors.pensionScheme}</p>}
@@ -1643,7 +1643,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Country - dropdown, always mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-country" className="text-right">Country *</Label>
+                  <Label htmlFor="edit-country" className="text-right">{lt('Country *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={countriesList.map(c => ({
@@ -1653,9 +1653,9 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       }))}
                       value={formData.countryUuid}
                       onValueChange={handleCountryChange}
-                      placeholder="Select country"
-                      searchPlaceholder="Search countries..."
-                      emptyText="No country found."
+                      placeholder={lt('Select country')}
+                      searchPlaceholder={lt('Search countries...')}
+                      emptyText={lt('No country found.')}
                       triggerClassName={formErrors.country ? 'border-red-500' : ''}
                     />
                     {formErrors.country && <p className="text-xs text-red-500 mt-1">{formErrors.country}</p>}
@@ -1664,7 +1664,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Address Line 1 */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-addr1" className="text-right">Address Line 1</Label>
+                  <Label htmlFor="edit-addr1" className="text-right">{lt('Address Line 1')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-addr1"
@@ -1676,7 +1676,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Address Line 2 */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-addr2" className="text-right">Address Line 2</Label>
+                  <Label htmlFor="edit-addr2" className="text-right">{lt('Address Line 2')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-addr2"
@@ -1688,7 +1688,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* ZIP Code */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-zip" className="text-right">ZIP Code</Label>
+                  <Label htmlFor="edit-zip" className="text-right">{lt('ZIP Code')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-zip"
@@ -1724,7 +1724,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Director */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-director" className="text-right">Director</Label>
+                  <Label htmlFor="edit-director" className="text-right">{lt('Director')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-director"
@@ -1736,7 +1736,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Director ID */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-directorId" className="text-right">Director ID</Label>
+                  <Label htmlFor="edit-directorId" className="text-right">{lt('Director ID')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-directorId"
@@ -1748,7 +1748,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Email */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-email" className="text-right">Email</Label>
+                  <Label htmlFor="edit-email" className="text-right">{lt('Email')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-email"
@@ -1766,7 +1766,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Phone */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-phone" className="text-right">Phone</Label>
+                  <Label htmlFor="edit-phone" className="text-right">{lt('Phone')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-phone"
@@ -1790,7 +1790,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Default Cost Code: waybills from this counteragent get it as their financial code */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-default-cost-fc" className="text-right">Default Cost Code</Label>
+                  <Label htmlFor="edit-default-cost-fc" className="text-right">{lt('Default Cost Code')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={[
@@ -1799,14 +1799,14 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       ]}
                       value={formData.defaultCostFcUuid}
                       onValueChange={(value) => setFormData({...formData, defaultCostFcUuid: value})}
-                      placeholder="Select cost code"
+                      placeholder={lt('Select cost code')}
                     />
                   </div>
                 </div>
 
                 {/* Status */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-isActive" className="text-right">Status</Label>
+                  <Label htmlFor="edit-isActive" className="text-right">{lt('Status')}</Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
                       <Switch
@@ -1815,7 +1815,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         onCheckedChange={(checked) => setFormData({...formData, isActive: checked})}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isActive ? 'Active' : 'Inactive'}
+                        {formData.isActive ? lt('Active') : lt('Inactive')}
                       </span>
                     </div>
                   </div>
@@ -1823,7 +1823,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Is Employee */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-isEmploye" className="text-right">Is Employee</Label>
+                  <Label htmlFor="edit-isEmploye" className="text-right">{lt('Is Employee')}</Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
                       <Switch
@@ -1832,7 +1832,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         onCheckedChange={(checked) => setFormData({...formData, isEmploye: checked})}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isEmploye ? 'Yes' : 'No'}
+                        {formData.isEmploye ? lt('Yes') : lt('No')}
                       </span>
                     </div>
                   </div>
@@ -1840,7 +1840,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
 
                 {/* Was Employee */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-wasEmploye" className="text-right">Was Employee</Label>
+                  <Label htmlFor="edit-wasEmploye" className="text-right">{lt('Was Employee')}</Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
                       <Switch
@@ -1849,15 +1849,15 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         onCheckedChange={(checked) => setFormData({...formData, wasEmploye: checked})}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.wasEmploye ? 'Yes' : 'No'}
+                        {formData.wasEmploye ? lt('Yes') : lt('No')}
                       </span>
                     </div>
                   </div>
                 </div>
               </div>
               <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={cancelEdit}>Cancel</Button>
-                <Button onClick={handleSave}>Update Counteragent</Button>
+                <Button variant="outline" onClick={cancelEdit}>{lt('Cancel')}</Button>
+                <Button onClick={handleSave}>{lt('Update Counteragent')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -1869,19 +1869,19 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
           <Dialog open={isAuditDialogOpen} onOpenChange={setIsAuditDialogOpen}>
             <DialogContent className="max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
               <DialogHeader>
-                <DialogTitle>Audit History</DialogTitle>
+                <DialogTitle>{lt('Audit History')}</DialogTitle>
                 <DialogDescription>
-                  Change history for {editingEntityType?.name} (ID: {editingEntityType?.id})
+                  {lt('Change history for')}{' '}{editingEntityType?.name} (ID: {editingEntityType?.id})
                 </DialogDescription>
               </DialogHeader>
               <div className="flex-1 overflow-y-auto">
                 {loadingAudit ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="text-sm text-muted-foreground">Loading audit logs...</div>
+                    <div className="text-sm text-muted-foreground">{lt('Loading audit logs...')}</div>
                   </div>
                 ) : auditLogs.length === 0 ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="text-sm text-muted-foreground">No audit history found</div>
+                    <div className="text-sm text-muted-foreground">{lt('No audit history found')}</div>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -1898,7 +1898,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                             }>
                               {log.action.toUpperCase()}
                             </Badge>
-                            <span className="text-sm font-medium">{log.userEmail || 'Unknown user'}</span>
+                            <span className="text-sm font-medium">{log.userEmail || lt('Unknown user')}</span>
                           </div>
                           <span className="text-xs text-muted-foreground">
                             {new Date(log.createdAt).toLocaleString()}
@@ -1954,7 +1954,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                 )}
               </div>
               <div className="flex justify-end pt-4 border-t">
-                <Button onClick={() => setIsAuditDialogOpen(false)}>Close</Button>
+                <Button onClick={() => setIsAuditDialogOpen(false)}>{lt('Close')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -1966,7 +1966,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
         <div className="flex items-center space-x-2 max-w-sm">
           <Search className="h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search across all fields..."
+            placeholder={lt('Search across all fields...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="flex-1"
@@ -1974,10 +1974,10 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
         </div>
         <div className="flex items-center gap-4">
           <div className="text-sm text-muted-foreground">
-            Showing {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedCounterAgents.length)} of {sortedCounterAgents.length} records
+            {lt('Showing')}{' '}{((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedCounterAgents.length)}{' '}{lt('of')}{' '}{sortedCounterAgents.length}{' '}{lt('records')}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Rows per page:</span>
+            <span className="text-sm text-muted-foreground">{lt('Rows per page:')}</span>
             <select
               value={pageSize}
               onChange={(e) => setPageSize(Number(e.target.value))}
@@ -1995,7 +1995,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Page {currentPage} of {totalPages}
+            {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -2004,7 +2004,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
             >
-              First
+              {lt('First')}
             </Button>
             <Button
               variant="outline"
@@ -2012,7 +2012,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
-              Previous
+              {lt('Previous')}
             </Button>
             <Button
               variant="outline"
@@ -2020,7 +2020,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              Next
+              {lt('Next')}
             </Button>
             <Button
               variant="outline"
@@ -2028,7 +2028,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
             >
-              Last
+              {lt('Last')}
             </Button>
           </div>
         </div>
@@ -2113,7 +2113,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                           // Prevent click from bubbling to sort
                           e.stopPropagation();
                         }}
-                        title="Drag to resize column"
+                        title={lt('Drag to resize column')}
                       >
                         {/* Visual indicator line at center */}
                         <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gray-300 hover:bg-blue-500 transition-colors" />
@@ -2136,7 +2136,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                       <div className="py-1 overflow-hidden text-ellipsis whitespace-nowrap">
                         {column.key === 'isActive' ? (
                           <Badge variant={counteragent.isActive ? "success" : "error"} className="text-xs">
-                            {counteragent.isActive ? 'Active' : 'Inactive'}
+                            {counteragent.isActive ? lt('Active') : lt('Inactive')}
                           </Badge>
                         ) : column.key === 'id' ? (
                           <span className="text-sm">{counteragent.id}</span>
@@ -2194,15 +2194,15 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                           <span className="text-sm">{counteragent.internalNumber || '-'}</span>
                         ) : column.key === 'isEmploye' ? (
                           <Badge variant={counteragent.isEmploye ? "default" : "secondary"} className="text-xs">
-                            {counteragent.isEmploye ? 'Yes' : 'No'}
+                            {counteragent.isEmploye ? lt('Yes') : lt('No')}
                           </Badge>
                         ) : column.key === 'wasEmploye' ? (
                           <Badge variant={counteragent.wasEmploye ? "default" : "secondary"} className="text-xs">
-                            {counteragent.wasEmploye ? 'Yes' : 'No'}
+                            {counteragent.wasEmploye ? lt('Yes') : lt('No')}
                           </Badge>
                         ) : column.key === 'insider' ? (
                           <Badge variant={counteragent.insider ? "default" : "secondary"} className="text-xs">
-                            {counteragent.insider ? 'Yes' : 'No'}
+                            {counteragent.insider ? lt('Yes') : lt('No')}
                           </Badge>
                         ) : column.key === 'insiderName' ? (
                           <span className="text-sm">{counteragent.insiderName || '-'}</span>
@@ -2221,7 +2221,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         variant="outline"
                         onClick={() => startEdit(counteragent)}
                         className="h-7 w-7 p-0"
-                        title="Edit counteragent"
+                        title={lt('Edit counteragent')}
                       >
                         <Edit2 className="h-3 w-3" />
                       </Button>
@@ -2230,7 +2230,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                         variant="outline"
                         onClick={() => viewAuditLog(counteragent)}
                         className="h-7 w-7 p-0"
-                        title="View audit history"
+                        title={lt('View audit history')}
                       >
                         <Info className="h-3 w-3" />
                       </Button>
@@ -2249,13 +2249,13 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
           <div className="text-muted-foreground">
             {searchTerm || columnFilters.size > 0 ? (
               <>
-                <p className="text-lg font-medium mb-2">No entityTypes found</p>
-                <p className="text-sm">Try adjusting your search or filters</p>
+                <p className="text-lg font-medium mb-2">{lt('No entityTypes found')}</p>
+                <p className="text-sm">{lt('Try adjusting your search or filters')}</p>
               </>
             ) : (
               <>
-                <p className="text-lg font-medium mb-2">No entityTypes added yet</p>
-                <p className="text-sm">Get started by adding your first counteragent</p>
+                <p className="text-lg font-medium mb-2">{lt('No entityTypes added yet')}</p>
+                <p className="text-sm">{lt('Get started by adding your first counteragent')}</p>
               </>
             )}
           </div>
@@ -2266,10 +2266,10 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
       <div className="flex items-center space-x-2 text-sm">
         {columnFilters.size > 0 && (
           <>
-            <span className="text-muted-foreground">Active filters:</span>
+            <span className="text-muted-foreground">{lt('Active filters:')}</span>
             {Array.from(columnFilters.entries()).map(([column, filter]) => (
                 <Badge key={column} variant="secondary" className="text-xs">
-                  {columns.find(c => c.key === column)?.label}: {filter.mode === 'facet' ? filter.values.size : 1}
+                  {ltx(columns.find(c => c.key === column)?.label)}: {filter.mode === 'facet' ? filter.values.size : 1}
                 </Badge>
             ))}
           </>

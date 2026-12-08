@@ -49,7 +49,7 @@ import {
   TableRow 
 } from './ui/table';
 import type { BrandType } from '@/types/brand';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, plS } from '@/lib/i18n/client';
 
 // Brand type alias for brand selection dropdown
 export type Brand = BrandType;
@@ -424,7 +424,7 @@ export function JobsTable() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this job?')) return;
+    if (!confirm(lt('Are you sure you want to delete this job?'))) return;
 
     try {
       const res = await fetch(`/api/jobs?id=${id}`, {
@@ -615,7 +615,7 @@ export function JobsTable() {
   };
 
   if (loading) {
-    return <div className="p-8 text-center">Loading jobs...</div>;
+    return <div className="p-8 text-center">{lt('Loading jobs...')}</div>;
   }
 
   return (
@@ -623,10 +623,10 @@ export function JobsTable() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Jobs</h1>
+          <h1 className="text-2xl font-bold">{lt('Jobs')}</h1>
           <RequiredInsiderBadge className="mt-2" />
           <p className="text-sm text-muted-foreground">
-            {sortedJobs.length} bindings ({new Set(sortedJobs.map(j => j.jobUuid)).size} jobs)
+            {sortedJobs.length}{' '}{lt('bindings (')}{new Set(sortedJobs.map(j => j.jobUuid)).size}{' '}{lt('jobs)')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -638,14 +638,14 @@ export function JobsTable() {
                 onClick={() => { setBulkProjectUuids([]); setIsBulkBindOpen(true); }}
               >
                 <Link className="h-4 w-4 mr-2" />
-                Bind {selectedJobUuids.size} to Projects
+                {lt('Bind')}{' '}{selectedJobUuids.size}{' '}{lt('to Projects')}
               </Button>
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={() => { setBulkServiceState('Active'); setIsBulkServiceStateOpen(true); }}
               >
-                Edit Service State ({selectedJobUuids.size})
+                {lt('Edit Service State (')}{selectedJobUuids.size})
               </Button>
             </>
           )}
@@ -656,19 +656,19 @@ export function JobsTable() {
             disabled={isExporting || sortedJobs.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? 'Exporting...' : 'Export XLSX'}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button onClick={() => { resetForm(); setIsAddDialogOpen(true); }}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Job
+                {lt('Add Job')}
               </Button>
             </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Add New Job</DialogTitle>
-              <DialogDescription>Create a new job entry</DialogDescription>
+              <DialogTitle>{lt('Add New Job')}</DialogTitle>
+              <DialogDescription>{lt('Create a new job entry')}</DialogDescription>
             </DialogHeader>
             <JobForm
               formData={formData}
@@ -691,7 +691,7 @@ export function JobsTable() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search jobs..."
+            placeholder={lt('Search jobs...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -716,7 +716,7 @@ export function JobsTable() {
           </PopoverTrigger>
           <PopoverContent className="w-64">
             <div className="space-y-2">
-              <div className="font-medium text-sm mb-2">Toggle columns</div>
+              <div className="font-medium text-sm mb-2">{lt('Toggle columns')}</div>
               {columns.map(col => (
                 <div key={col.key} className="flex items-center space-x-2">
                   <Checkbox
@@ -739,10 +739,10 @@ export function JobsTable() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="25">25 rows</SelectItem>
-            <SelectItem value="50">50 rows</SelectItem>
-            <SelectItem value="100">100 rows</SelectItem>
-            <SelectItem value="200">200 rows</SelectItem>
+            <SelectItem value="25">{lt('25 rows')}</SelectItem>
+            <SelectItem value="50">{lt('50 rows')}</SelectItem>
+            <SelectItem value="100">{lt('100 rows')}</SelectItem>
+            <SelectItem value="200">{lt('200 rows')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -834,7 +834,7 @@ export function JobsTable() {
                         });
                       }}
                       onClick={(e) => e.stopPropagation()}
-                      title="Drag to resize column"
+                      title={lt('Drag to resize column')}
                     >
                       <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gray-300 hover:bg-blue-500 transition-colors" />
                     </div>
@@ -860,10 +860,10 @@ export function JobsTable() {
                         </Badge>
                       ) : column.key === 'isActive' ? (
                         <Badge variant={job.isActive ? 'default' : 'secondary'}>
-                          {job.isActive ? 'Active' : 'Inactive'}
+                          {job.isActive ? lt('Active') : lt('Inactive')}
                         </Badge>
                       ) : column.key === 'floors' ? (
-                        <span>{job.floors == null ? '-' : `${job.floors} Floors`}</span>
+                        <span>{job.floors == null ? '-' : lt('{v0} Floors', { v0: job.floors })}</span>
                       ) : column.key === 'weight' ? (
                         <span>{job.weight == null ? '-' : `${job.weight} kg`}</span>
                       ) : column.key === 'insiderName' ? (
@@ -913,7 +913,7 @@ export function JobsTable() {
       {/* Pagination */}
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, sortedJobs.length)} of {sortedJobs.length}
+          {lt('Showing')}{' '}{((currentPage - 1) * pageSize) + 1}{' '}{lt('to')}{' '}{Math.min(currentPage * pageSize, sortedJobs.length)}{' '}{lt('of')}{' '}{sortedJobs.length}
         </div>
         <div className="flex gap-2">
           <Button
@@ -922,11 +922,11 @@ export function JobsTable() {
             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
           >
-            Previous
+            {lt('Previous')}
           </Button>
           <div className="flex items-center gap-2">
             <span className="text-sm">
-              Page {currentPage} of {totalPages}
+              {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
             </span>
           </div>
           <Button
@@ -935,7 +935,7 @@ export function JobsTable() {
             onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
           >
-            Next
+            {lt('Next')}
           </Button>
         </div>
       </div>
@@ -944,8 +944,8 @@ export function JobsTable() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit Job</DialogTitle>
-            <DialogDescription>Update job information</DialogDescription>
+            <DialogTitle>{lt('Edit Job')}</DialogTitle>
+            <DialogDescription>{lt('Update job information')}</DialogDescription>
           </DialogHeader>
           <JobForm
             formData={formData}
@@ -965,14 +965,14 @@ export function JobsTable() {
       <Dialog open={isBulkBindOpen} onOpenChange={setIsBulkBindOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Bulk Bind to Projects</DialogTitle>
+            <DialogTitle>{lt('Bulk Bind to Projects')}</DialogTitle>
             <DialogDescription>
-              Add {selectedJobUuids.size} selected job{selectedJobUuids.size !== 1 ? 's' : ''} to projects
+              {lt('Add')}{' '}{selectedJobUuids.size}{' '}{lt('selected job')}{selectedJobUuids.size !== 1 ? plS() : ''}{' '}{lt('to projects')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Select Projects to Add</Label>
+              <Label>{lt('Select Projects to Add')}</Label>
               <MultiCombobox
                 options={projects.map(p => ({
                   value: p.projectUuid,
@@ -981,18 +981,18 @@ export function JobsTable() {
                 }))}
                 value={bulkProjectUuids}
                 onValueChange={setBulkProjectUuids}
-                placeholder="Select one or more projects..."
-                searchPlaceholder="Search projects..."
-                emptyText="No project found."
+                placeholder={lt('Select one or more projects...')}
+                searchPlaceholder={lt('Search projects...')}
+                emptyText={lt('No project found.')}
               />
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setIsBulkBindOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setIsBulkBindOpen(false)}>{lt('Cancel')}</Button>
               <Button
                 onClick={handleBulkBind}
                 disabled={isBulkBinding || bulkProjectUuids.length === 0}
               >
-                {isBulkBinding ? 'Binding...' : `Bind to ${bulkProjectUuids.length} Project${bulkProjectUuids.length !== 1 ? 's' : ''}`}
+                {isBulkBinding ? lt('Binding...') : lt('Bind to {v0} Project{v1}', { v0: bulkProjectUuids.length, v1: bulkProjectUuids.length !== 1 ? plS() : '' })}
               </Button>
             </div>
           </div>
@@ -1003,36 +1003,36 @@ export function JobsTable() {
       <Dialog open={isBulkServiceStateOpen} onOpenChange={setIsBulkServiceStateOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Change Service State</DialogTitle>
+            <DialogTitle>{lt('Change Service State')}</DialogTitle>
             <DialogDescription>
-              Update service state for {selectedJobUuids.size} selected job{selectedJobUuids.size !== 1 ? 's' : ''}
+              {lt('Update service state for')}{' '}{selectedJobUuids.size}{' '}{lt('selected job')}{selectedJobUuids.size !== 1 ? plS() : ''}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="service-state-select">New Service State</Label>
+              <Label htmlFor="service-state-select">{lt('New Service State')}</Label>
               <Select value={bulkServiceState} onValueChange={setBulkServiceState}>
                 <SelectTrigger id="service-state-select">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Conversion">Conversion</SelectItem>
-                  <SelectItem value="Free">Free</SelectItem>
-                  <SelectItem value="Others">Others</SelectItem>
-                  <SelectItem value="Recovery">Recovery</SelectItem>
+                  <SelectItem value="Active">{lt('Active')}</SelectItem>
+                  <SelectItem value="Conversion">{lt('Conversion')}</SelectItem>
+                  <SelectItem value="Free">{lt('Free')}</SelectItem>
+                  <SelectItem value="Others">{lt('Others')}</SelectItem>
+                  <SelectItem value="Recovery">{lt('Recovery')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setIsBulkServiceStateOpen(false)}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button
                 onClick={handleBulkServiceStateUpdate}
                 disabled={isBulkServiceStateUpdating || !bulkServiceState}
               >
-                {isBulkServiceStateUpdating ? 'Updating...' : 'Update Service State'}
+                {isBulkServiceStateUpdating ? lt('Updating...') : lt('Update Service State')}
               </Button>
             </div>
           </div>
@@ -1074,25 +1074,25 @@ export function JobForm({
     >
       {/* Insider Selection */}
       <div>
-        <Label htmlFor="insider">Insider *</Label>
+        <Label htmlFor="insider">{lt('Insider *')}</Label>
         <Combobox
           options={insiderOptions}
           value={formData.insiderUuid}
           onValueChange={(value: string) => setFormData({ ...formData, insiderUuid: value })}
           disabled={isInsiderFixed}
-          placeholder="Select insider"
-          searchPlaceholder="Search insiders..."
-          emptyText="No insider found."
+          placeholder={lt('Select insider')}
+          searchPlaceholder={lt('Search insiders...')}
+          emptyText={lt('No insider found.')}
           triggerClassName={isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}
         />
         {isInsiderFixed && fixedInsiderName && (
-          <p className="text-xs text-muted-foreground mt-1">Fixed by homepage selection: {fixedInsiderName}</p>
+          <p className="text-xs text-muted-foreground mt-1">{lt('Fixed by homepage selection:')}{' '}{fixedInsiderName}</p>
         )}
       </div>
 
       {/* Project Selection */}
       <div>
-        <Label htmlFor="project">Project *</Label>
+        <Label htmlFor="project">{lt('Project *')}</Label>
         <MultiCombobox
           options={projects.map(p => ({
             value: p.projectUuid,
@@ -1101,42 +1101,42 @@ export function JobForm({
           }))}
           value={formData.projectUuids || []}
           onValueChange={(values: string[]) => setFormData({ ...formData, projectUuids: values, projectUuid: values[0] || '' })}
-          placeholder="Select one or more projects..."
-          searchPlaceholder="Search projects..."
-          emptyText="No project found."
+          placeholder={lt('Select one or more projects...')}
+          searchPlaceholder={lt('Search projects...')}
+          emptyText={lt('No project found.')}
         />
       </div>
 
       {/* Job Name */}
       <div>
-        <Label htmlFor="jobName">Job Name *</Label>
+        <Label htmlFor="jobName">{lt('Job Name *')}</Label>
         <Input
           id="jobName"
           value={formData.jobName}
           onChange={(e) => setFormData({ ...formData, jobName: e.target.value })}
-          placeholder="Enter job name"
+          placeholder={lt('Enter job name')}
         />
       </div>
 
       <div>
-        <Label htmlFor="factoryNo">Factory No</Label>
+        <Label htmlFor="factoryNo">{lt('Factory No')}</Label>
         <Input
           id="factoryNo"
           value={formData.factoryNo}
           onChange={(e) => setFormData({ ...formData, factoryNo: e.target.value })}
-          placeholder="Enter factory number"
+          placeholder={lt('Enter factory number')}
         />
       </div>
 
       {/* Brand Selection */}
       <div>
-        <Label htmlFor="brand">Brand *</Label>
+        <Label htmlFor="brand">{lt('Brand *')}</Label>
         <Select
           value={formData.brandUuid}
           onValueChange={(value) => setFormData({ ...formData, brandUuid: value })}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Select brand..." />
+            <SelectValue placeholder={lt('Select brand...')} />
           </SelectTrigger>
           <SelectContent>
             {(brands as Brand[]).map((brand) => (
@@ -1150,7 +1150,7 @@ export function JobForm({
 
       {/* Floors */}
       <div>
-        <Label htmlFor="floors">Floors *</Label>
+        <Label htmlFor="floors">{lt('Floors *')}</Label>
         <Input
           id="floors"
           type="number"
@@ -1161,13 +1161,13 @@ export function JobForm({
               floors: e.target.value === '' ? '' : e.target.value,
             })
           }
-          placeholder="Enter number of floors"
+          placeholder={lt('Enter number of floors')}
         />
       </div>
 
       {/* Weight */}
       <div>
-        <Label htmlFor="weight">Weight (kg) *</Label>
+        <Label htmlFor="weight">{lt('Weight (kg) *')}</Label>
         <Input
           id="weight"
           type="number"
@@ -1178,13 +1178,13 @@ export function JobForm({
               weight: e.target.value === '' ? '' : e.target.value,
             })
           }
-          placeholder="Enter weight in kg"
+          placeholder={lt('Enter weight in kg')}
         />
       </div>
 
       {/* Selling Price */}
       <div>
-        <Label htmlFor="sellingPrice">Selling Price</Label>
+        <Label htmlFor="sellingPrice">{lt('Selling Price')}</Label>
         <Input
           id="sellingPrice"
           type="number"
@@ -1197,26 +1197,26 @@ export function JobForm({
               sellingPrice: e.target.value === '' ? '' : e.target.value,
             })
           }
-          placeholder="Enter selling price"
+          placeholder={lt('Enter selling price')}
         />
       </div>
 
       {/* Service State */}
       <div>
-        <Label htmlFor="serviceState">Service State</Label>
+        <Label htmlFor="serviceState">{lt('Service State')}</Label>
         <Select
           value={formData.serviceState}
           onValueChange={(value) => setFormData({ ...formData, serviceState: value })}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Select service state..." />
+            <SelectValue placeholder={lt('Select service state...')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="Active">Active</SelectItem>
-            <SelectItem value="Conversion">Conversion</SelectItem>
-            <SelectItem value="Free">Free</SelectItem>
-            <SelectItem value="Others">Others</SelectItem>
-            <SelectItem value="Recovery">Recovery</SelectItem>
+            <SelectItem value="Active">{lt('Active')}</SelectItem>
+            <SelectItem value="Conversion">{lt('Conversion')}</SelectItem>
+            <SelectItem value="Free">{lt('Free')}</SelectItem>
+            <SelectItem value="Others">{lt('Others')}</SelectItem>
+            <SelectItem value="Recovery">{lt('Recovery')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -1228,17 +1228,17 @@ export function JobForm({
           checked={formData.isFf}
           onCheckedChange={(checked) => setFormData({ ...formData, isFf: checked })}
         />
-        <Label htmlFor="isFf">FF (firefighter)</Label>
+        <Label htmlFor="isFf">{lt('FF (firefighter)')}</Label>
       </div>
 
       {/* Actions */}
       <div className="flex justify-end gap-2 pt-4">
         <Button variant="outline" onClick={onCancel}>
-          Cancel
+          {lt('Cancel')}
         </Button>
         <Button type="submit">
           <Check className="h-4 w-4 mr-2" />
-          Save
+          {lt('Save')}
         </Button>
       </div>
     </form>

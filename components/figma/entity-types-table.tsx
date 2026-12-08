@@ -33,7 +33,7 @@ import { ColumnFilterPopover } from './shared/column-filter-popover';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import { useTableFilters } from './shared/use-table-filters';
 import type { ColumnFormat } from './shared/table-filters';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, ltx } from '@/lib/i18n/client';
 
 
 
@@ -376,7 +376,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
         if (!response.ok) {
           const error = await response.json();
           console.error('[Edit] API error:', error);
-          alert(`Failed to update: ${error.error || 'Unknown error'}`);
+          alert(lt('Failed to update: {v0}', { v0: error.error || 'Unknown error' }));
           return;
         }
         
@@ -392,7 +392,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
         setEditingEntityType(null);
       } catch (error) {
         console.error('[Edit] Network error:', error);
-        alert('Failed to update entity type. Please try again.');
+        alert(lt('Failed to update entity type. Please try again.'));
         return;
       }
     } else {
@@ -413,7 +413,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
         if (!response.ok) {
           const error = await response.json();
           console.error('[Add] API error:', error);
-          alert(`Failed to add: ${error.error || 'Unknown error'}`);
+          alert(lt('Failed to add: {v0}', { v0: error.error || 'Unknown error' }));
           return;
         }
         
@@ -428,7 +428,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
         setIsAddDialogOpen(false);
       } catch (error) {
         console.error('[Add] Network error:', error);
-        alert('Failed to add entity type. Please try again.');
+        alert(lt('Failed to add entity type. Please try again.'));
         return;
       }
     }
@@ -503,9 +503,9 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Column Settings</DialogTitle>
+          <DialogTitle>{lt('Column Settings')}</DialogTitle>
           <DialogDescription>
-            Configure which columns to show and their visibility.
+            {lt('Configure which columns to show and their visibility.')}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -543,10 +543,10 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
               setIsSettingsOpen(false);
             }}
           >
-            Reset
+            {lt('Reset')}
           </Button>
           <Button onClick={() => setIsSettingsOpen(false)}>
-            Done
+            {lt('Done')}
           </Button>
         </div>
       </DialogContent>
@@ -567,7 +567,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium text-foreground">EntityTypes</h1>
+          <h1 className="text-2xl font-medium text-foreground">{lt('EntityTypes')}</h1>
         </div>
         <div className="flex items-center gap-2">
           <ColumnSettings />
@@ -575,20 +575,20 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
             <DialogTrigger asChild>
               <Button onClick={resetForm}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add EntityType
+                {lt('Add EntityType')}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader>
-                <DialogTitle>Add New EntityType</DialogTitle>
+                <DialogTitle>{lt('Add New EntityType')}</DialogTitle>
                 <DialogDescription>
-                  Enter the details for the new entityType. All fields are required.
+                  {lt('Enter the details for the new entityType. All fields are required.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-nameEn" className="text-right">
-                    Name EN
+                    {lt('Name EN')}
                   </Label>
                   <div className="col-span-3">
                     <Input
@@ -607,7 +607,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-nameKa" className="text-right">
-                    Name GE
+                    {lt('Name GE')}
                   </Label>
                   <div className="col-span-3">
                     <Input
@@ -626,7 +626,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-isActive" className="text-right">
-                    Status
+                    {lt('Status')}
                   </Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
@@ -636,14 +636,14 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                         onCheckedChange={(checked) => setFormData({...formData, isActive: checked})}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isActive ? 'Active' : 'Inactive'}
+                        {formData.isActive ? lt('Active') : lt('Inactive')}
                       </span>
                     </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-isNaturalPerson" className="text-right">
-                    Natural Person
+                    {lt('Natural Person')}
                   </Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
@@ -653,14 +653,14 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                         onCheckedChange={(checked) => setFormData({ ...formData, isNaturalPerson: checked })}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isNaturalPerson ? 'Yes' : 'No'}
+                        {formData.isNaturalPerson ? lt('Yes') : lt('No')}
                       </span>
                     </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-isIdExempt" className="text-right">
-                    ID Exempt
+                    {lt('ID Exempt')}
                   </Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
@@ -670,7 +670,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                         onCheckedChange={(checked) => setFormData({ ...formData, isIdExempt: checked })}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isIdExempt ? 'Yes' : 'No'}
+                        {formData.isIdExempt ? lt('Yes') : lt('No')}
                       </span>
                     </div>
                   </div>
@@ -678,9 +678,9 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
               </div>
               <div className="flex justify-end space-x-2">
                 <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-                  Cancel
+                  {lt('Cancel')}
                 </Button>
-                <Button onClick={handleSave}>Save EntityType</Button>
+                <Button onClick={handleSave}>{lt('Save EntityType')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -689,15 +689,15 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
           <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <DialogContent className="max-w-lg">
               <DialogHeader>
-                <DialogTitle>Edit EntityType</DialogTitle>
+                <DialogTitle>{lt('Edit EntityType')}</DialogTitle>
                 <DialogDescription>
-                  Update the details for {editingEntityType?.nameEn}. All fields are required.
+                  {lt('Update the details for')}{' '}{editingEntityType?.nameEn}{lt('. All fields are required.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-nameEn" className="text-right">
-                    Name EN
+                    {lt('Name EN')}
                   </Label>
                   <div className="col-span-3">
                     <Input
@@ -716,7 +716,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-nameKa" className="text-right">
-                    Name GE
+                    {lt('Name GE')}
                   </Label>
                   <div className="col-span-3">
                     <Input
@@ -735,7 +735,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-isActive" className="text-right">
-                    Status
+                    {lt('Status')}
                   </Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
@@ -745,14 +745,14 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                         onCheckedChange={(checked) => setFormData({...formData, isActive: checked})}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isActive ? 'Active' : 'Inactive'}
+                        {formData.isActive ? lt('Active') : lt('Inactive')}
                       </span>
                     </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-isNaturalPerson" className="text-right">
-                    Natural Person
+                    {lt('Natural Person')}
                   </Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
@@ -762,14 +762,14 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                         onCheckedChange={(checked) => setFormData({ ...formData, isNaturalPerson: checked })}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isNaturalPerson ? 'Yes' : 'No'}
+                        {formData.isNaturalPerson ? lt('Yes') : lt('No')}
                       </span>
                     </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="edit-isIdExempt" className="text-right">
-                    ID Exempt
+                    {lt('ID Exempt')}
                   </Label>
                   <div className="col-span-3">
                     <div className="flex items-center space-x-2">
@@ -779,7 +779,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                         onCheckedChange={(checked) => setFormData({ ...formData, isIdExempt: checked })}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formData.isIdExempt ? 'Yes' : 'No'}
+                        {formData.isIdExempt ? lt('Yes') : lt('No')}
                       </span>
                     </div>
                   </div>
@@ -787,9 +787,9 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
               </div>
               <div className="flex justify-end space-x-2">
                 <Button variant="outline" onClick={cancelEdit}>
-                  Cancel
+                  {lt('Cancel')}
                 </Button>
-                <Button onClick={handleSave}>Update EntityType</Button>
+                <Button onClick={handleSave}>{lt('Update EntityType')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -798,19 +798,19 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
           <Dialog open={isAuditDialogOpen} onOpenChange={setIsAuditDialogOpen}>
             <DialogContent className="max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
               <DialogHeader>
-                <DialogTitle>Audit History</DialogTitle>
+                <DialogTitle>{lt('Audit History')}</DialogTitle>
                 <DialogDescription>
-                  Change history for {editingEntityType?.nameEn} (ID: {editingEntityType?.id})
+                  {lt('Change history for')}{' '}{editingEntityType?.nameEn} (ID: {editingEntityType?.id})
                 </DialogDescription>
               </DialogHeader>
               <div className="flex-1 overflow-y-auto">
                 {loadingAudit ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="text-sm text-muted-foreground">Loading audit logs...</div>
+                    <div className="text-sm text-muted-foreground">{lt('Loading audit logs...')}</div>
                   </div>
                 ) : auditLogs.length === 0 ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="text-sm text-muted-foreground">No audit history found</div>
+                    <div className="text-sm text-muted-foreground">{lt('No audit history found')}</div>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -827,7 +827,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                             }>
                               {log.action.toUpperCase()}
                             </Badge>
-                            <span className="text-sm font-medium">{log.userEmail || 'Unknown user'}</span>
+                            <span className="text-sm font-medium">{log.userEmail || lt('Unknown user')}</span>
                           </div>
                           <span className="text-xs text-muted-foreground">
                             {new Date(log.createdAt).toLocaleString()}
@@ -851,7 +851,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                 )}
               </div>
               <div className="flex justify-end pt-4 border-t">
-                <Button onClick={() => setIsAuditDialogOpen(false)}>Close</Button>
+                <Button onClick={() => setIsAuditDialogOpen(false)}>{lt('Close')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -863,7 +863,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
         <div className="flex items-center space-x-2 max-w-sm">
           <Search className="h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search across all fields..."
+            placeholder={lt('Search across all fields...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="flex-1"
@@ -871,10 +871,10 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
         </div>
         <div className="flex items-center gap-4">
           <div className="text-sm text-muted-foreground">
-            Showing {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedEntityTypes.length)} of {sortedEntityTypes.length} records
+            {lt('Showing')}{' '}{((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedEntityTypes.length)}{' '}{lt('of')}{' '}{sortedEntityTypes.length}{' '}{lt('records')}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Rows per page:</span>
+            <span className="text-sm text-muted-foreground">{lt('Rows per page:')}</span>
             <select
               value={pageSize}
               onChange={(e) => setPageSize(Number(e.target.value))}
@@ -892,7 +892,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Page {currentPage} of {totalPages}
+            {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -901,7 +901,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
             >
-              First
+              {lt('First')}
             </Button>
             <Button
               variant="outline"
@@ -909,7 +909,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
-              Previous
+              {lt('Previous')}
             </Button>
             <Button
               variant="outline"
@@ -917,7 +917,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              Next
+              {lt('Next')}
             </Button>
             <Button
               variant="outline"
@@ -925,7 +925,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
             >
-              Last
+              {lt('Last')}
             </Button>
           </div>
         </div>
@@ -1010,7 +1010,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                           // Prevent click from bubbling to sort
                           e.stopPropagation();
                         }}
-                        title="Drag to resize column"
+                        title={lt('Drag to resize column')}
                       >
                         {/* Visual indicator line at center */}
                         <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gray-300 hover:bg-blue-500 transition-colors" />
@@ -1033,7 +1033,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                       <div className="py-1 overflow-hidden text-ellipsis whitespace-nowrap">
                         {column.key === 'isActive' ? (
                           <Badge variant={entityType.isActive ? "success" : "error"} className="text-xs">
-                            {entityType.isActive ? 'Active' : 'Inactive'}
+                            {entityType.isActive ? lt('Active') : lt('Inactive')}
                           </Badge>
                         ) : column.key === 'id' ? (
                           <span className="text-sm">{entityType.id}</span>
@@ -1051,11 +1051,11 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                           <span className="text-sm">{entityType.nameKa}</span>
                         ) : column.key === 'isNaturalPerson' ? (
                           <Badge variant={entityType.isNaturalPerson ? "success" : "secondary"} className="text-xs">
-                            {entityType.isNaturalPerson ? 'Yes' : 'No'}
+                            {entityType.isNaturalPerson ? lt('Yes') : lt('No')}
                           </Badge>
                         ) : column.key === 'isIdExempt' ? (
                           <Badge variant={entityType.isIdExempt ? "success" : "secondary"} className="text-xs">
-                            {entityType.isIdExempt ? 'Yes' : 'No'}
+                            {entityType.isIdExempt ? lt('Yes') : lt('No')}
                           </Badge>
                         ) : (
                           <span className="text-sm">-</span>
@@ -1070,7 +1070,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                         variant="outline"
                         onClick={() => startEdit(entityType)}
                         className="h-7 w-7 p-0"
-                        title="Edit entityType"
+                        title={lt('Edit entityType')}
                       >
                         <Edit2 className="h-3 w-3" />
                       </Button>
@@ -1079,7 +1079,7 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
                         variant="outline"
                         onClick={() => viewAuditLog(entityType)}
                         className="h-7 w-7 p-0"
-                        title="View audit history"
+                        title={lt('View audit history')}
                       >
                         <Info className="h-3 w-3" />
                       </Button>
@@ -1098,13 +1098,13 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
           <div className="text-muted-foreground">
             {searchTerm || activeFilterCount > 0 ? (
               <>
-                <p className="text-lg font-medium mb-2">No entityTypes found</p>
-                <p className="text-sm">Try adjusting your search or filters</p>
+                <p className="text-lg font-medium mb-2">{lt('No entityTypes found')}</p>
+                <p className="text-sm">{lt('Try adjusting your search or filters')}</p>
               </>
             ) : (
               <>
-                <p className="text-lg font-medium mb-2">No entityTypes added yet</p>
-                <p className="text-sm">Get started by adding your first entityType</p>
+                <p className="text-lg font-medium mb-2">{lt('No entityTypes added yet')}</p>
+                <p className="text-sm">{lt('Get started by adding your first entityType')}</p>
               </>
             )}
           </div>
@@ -1115,10 +1115,10 @@ export function EntityTypesTable({ data }: { data?: EntityType[] }) {
       <div className="flex items-center space-x-2 text-sm">
         {activeFilterCount > 0 && (
           <>
-            <span className="text-muted-foreground">Active filters:</span>
+            <span className="text-muted-foreground">{lt('Active filters:')}</span>
             {Array.from(filters.entries()).map(([column, filter]) => (
                 <Badge key={column} variant="secondary" className="text-xs">
-                  {columns.find(c => c.key === column)?.label}: {filter.mode === 'facet' ? filter.values.size : 1}
+                  {ltx(columns.find(c => c.key === column)?.label)}: {filter.mode === 'facet' ? filter.values.size : 1}
                 </Badge>
             ))}
           </>

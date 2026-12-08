@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { normalizeToIsoDate, toDisplayDate, toDateSortTimestamp } from '@/lib/date-normalization';
 import * as XLSX from 'xlsx';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 // Lazy-load the heavy (~150 KB) bank transactions table; only fetched when this page mounts.
 const BankTransactionsTable = dynamic(
@@ -25,7 +25,7 @@ const BankTransactionsTable = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Loading transactions...</p>
+        <p className="text-muted-foreground">{lt('Loading transactions...')}</p>
       </div>
     ),
   },
@@ -659,7 +659,7 @@ export default function PaymentStatementPage() {
 
   const handleSaveAddLedger = async () => {
     if (!statementData?.payment?.paymentId) {
-      alert('Payment ID is missing');
+      alert(lt('Payment ID is missing'));
       return;
     }
 
@@ -667,7 +667,7 @@ export default function PaymentStatementPage() {
     const orderValue = addOrder ? parseFloat(addOrder) : null;
 
     if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
-      alert('Either Accrual or Order must be provided and cannot be zero');
+      alert(lt('Either Accrual or Order must be provided and cannot be zero'));
       return;
     }
 
@@ -727,7 +727,7 @@ export default function PaymentStatementPage() {
       handleCloseAddLedger();
     } catch (error: any) {
       console.error('Error adding ledger entry:', error);
-      alert(error.message || 'Failed to add ledger entry');
+      alert(error.message || lt('Failed to add ledger entry'));
     } finally {
       setIsAddingLedger(false);
     }
@@ -780,7 +780,7 @@ export default function PaymentStatementPage() {
 
   const handleSaveAdjustment = async () => {
     if (!statementData?.payment?.paymentId) {
-      alert('Payment ID is missing');
+      alert(lt('Payment ID is missing'));
       return;
     }
 
@@ -789,7 +789,7 @@ export default function PaymentStatementPage() {
     if (!useFaceCurrency) {
       const amountValue = adjAmount ? parseFloat(adjAmount) : null;
       if (!amountValue || amountValue === 0) {
-        alert('Amount is required and cannot be zero (or provide face currency + face amount)');
+        alert(lt('Amount is required and cannot be zero (or provide face currency + face amount)'));
         return;
       }
     }
@@ -868,14 +868,14 @@ export default function PaymentStatementPage() {
       handleCloseAdjustmentDialog();
     } catch (error: any) {
       console.error('Error saving adjustment:', error);
-      alert(error.message || 'Failed to save adjustment');
+      alert(error.message || lt('Failed to save adjustment'));
     } finally {
       setIsSavingAdjustment(false);
     }
   };
 
   const handleDeleteAdjustment = async (adjustmentId: number) => {
-    if (!confirm('Delete this adjustment?')) return;
+    if (!confirm(lt('Delete this adjustment?'))) return;
     try {
       const response = await fetch(`/api/adjustments?id=${adjustmentId}`, { method: 'DELETE' });
       if (!response.ok) {
@@ -890,13 +890,13 @@ export default function PaymentStatementPage() {
       }
     } catch (error: any) {
       console.error('Error deleting adjustment:', error);
-      alert(error.message || 'Failed to delete adjustment');
+      alert(error.message || lt('Failed to delete adjustment'));
     }
   };
 
   const handleAddAccrualOrderFromPayments = async () => {
     if (!statementData?.payment?.paymentId) {
-      alert('Payment ID is missing');
+      alert(lt('Payment ID is missing'));
       return;
     }
 
@@ -905,7 +905,7 @@ export default function PaymentStatementPage() {
     );
 
     if (selectedRows.length === 0) {
-      alert('Select at least one payment row for accrual/order');
+      alert(lt('Select at least one payment row for accrual/order'));
       return;
     }
 
@@ -931,7 +931,7 @@ export default function PaymentStatementPage() {
       }
 
       if (entries.length === 0) {
-        alert('No valid A/O rows selected');
+        alert(lt('No valid A/O rows selected'));
         return;
       }
 
@@ -964,7 +964,7 @@ export default function PaymentStatementPage() {
       setSelectedOrderIds(new Set());
     } catch (error: any) {
       console.error('Error adding accrual/order entries:', error);
-      alert(error.message || 'Failed to add accrual/order entries');
+      alert(error.message || lt('Failed to add accrual/order entries'));
     } finally {
       setIsAoSubmitting(false);
     }
@@ -1009,12 +1009,12 @@ export default function PaymentStatementPage() {
 
     // Validate date format before saving
     if (!newDate) {
-      alert('Effective Date is required');
+      alert(lt('Effective Date is required'));
       return;
     }
     const dateMatch = newDate.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
     if (!dateMatch) {
-      alert('Effective Date must be in dd.mm.yyyy format');
+      alert(lt('Effective Date must be in dd.mm.yyyy format'));
       return;
     }
 
@@ -1095,7 +1095,7 @@ export default function PaymentStatementPage() {
       setEditingEntry(null);
     } catch (error: any) {
       console.error('Error updating ledger entry:', error);
-      alert(error.message || 'Failed to update entry');
+      alert(error.message || lt('Failed to update entry'));
     } finally {
       setIsSaving(false);
     }
@@ -1103,7 +1103,7 @@ export default function PaymentStatementPage() {
 
   const handleDeleteEntry = async () => {
     if (!editingEntry) return;
-    if (!confirm('Delete this ledger entry? This will hide it from reports and statements.')) {
+    if (!confirm(lt('Delete this ledger entry? This will hide it from reports and statements.'))) {
       return;
     }
     setIsDeleting(true);
@@ -1138,7 +1138,7 @@ export default function PaymentStatementPage() {
       setEditingEntry(null);
     } catch (error: any) {
       console.error('Error deleting ledger entry:', error);
-      alert(error.message || 'Failed to delete ledger entry');
+      alert(error.message || lt('Failed to delete ledger entry'));
     } finally {
       setIsDeleting(false);
     }
@@ -1170,7 +1170,7 @@ export default function PaymentStatementPage() {
       const result = await response.json();
       setViewingLedgerRecord(result);
     } catch (error: any) {
-      alert(error?.message || 'Failed to fetch ledger record');
+      alert(error?.message || lt('Failed to fetch ledger record'));
       setIsLedgerRecordDialogOpen(false);
     } finally {
       setLoadingLedgerRecord(false);
@@ -1272,7 +1272,7 @@ export default function PaymentStatementPage() {
         setBankEditId(Number(mapped[0].id));
       }
     } catch (error: any) {
-      alert(error?.message || 'Failed to fetch bank transaction');
+      alert(error?.message || lt('Failed to fetch bank transaction'));
       setIsBankEditDialogOpen(false);
     } finally {
       setBankEditLoading(false);
@@ -1292,7 +1292,7 @@ export default function PaymentStatementPage() {
       const result = await response.json();
       setViewingBankRecord(result);
     } catch (error: any) {
-      alert(error?.message || 'Failed to fetch bank record');
+      alert(error?.message || lt('Failed to fetch bank record'));
       setIsBankRecordDialogOpen(false);
     } finally {
       setLoadingBankRecord(false);
@@ -1317,7 +1317,7 @@ export default function PaymentStatementPage() {
         parsing_lock: checked,
       }));
     } catch (error: any) {
-      alert(error?.message || 'Failed to update parsing lock');
+      alert(error?.message || lt('Failed to update parsing lock'));
     } finally {
       setIsBankLockUpdating(false);
     }
@@ -1337,7 +1337,7 @@ export default function PaymentStatementPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-lg">Loading statement...</div>
+        <div className="text-lg">{lt('Loading statement...')}</div>
       </div>
     );
   }
@@ -1353,7 +1353,7 @@ export default function PaymentStatementPage() {
   if (!statementData) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-500">No data available</div>
+        <div className="text-gray-500">{lt('No data available')}</div>
       </div>
     );
   }
@@ -1433,8 +1433,8 @@ export default function PaymentStatementPage() {
           {/* Header */}
           <div className="border-b pb-4 flex items-start justify-between">
             <div>
-              <h1 className="text-2xl font-bold">Payment Statement</h1>
-              <p className="text-gray-600 mt-1">Payment ID: {statementData.payment.paymentId}</p>
+              <h1 className="text-2xl font-bold">{lt('Payment Statement')}</h1>
+              <p className="text-gray-600 mt-1">{lt('Payment ID:')}{' '}{statementData.payment.paymentId}</p>
             </div>
             <Button variant="outline" size="sm" onClick={handleExportXlsx}>
               <T k="toolbar.exportXlsx" />
@@ -1443,43 +1443,43 @@ export default function PaymentStatementPage() {
 
           {/* Payment Info */}
           <div className="bg-gray-50 p-4 rounded-lg">
-            <h3 className="font-semibold mb-3 text-lg">Payment Information</h3>
+            <h3 className="font-semibold mb-3 text-lg">{lt('Payment Information')}</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
               <div>
-                <span className="text-gray-600 block">Payment ID</span>
+                <span className="text-gray-600 block">{lt('Payment ID')}</span>
                 <span className="font-medium">{statementData.payment.paymentId}</span>
               </div>
               <div>
-                <span className="text-gray-600 block">Project</span>
+                <span className="text-gray-600 block">{lt('Project')}</span>
                 <span className="font-medium">{statementData.payment.project || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-600 block">Counteragent</span>
+                <span className="text-gray-600 block">{lt('Counteragent')}</span>
                 <span className="font-medium">{statementData.payment.counteragent || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-600 block">Counteragent ID</span>
+                <span className="text-gray-600 block">{lt('Counteragent ID')}</span>
                 <span className="font-medium">{statementData.payment.counteragentId || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-600 block">Financial Code</span>
+                <span className="text-gray-600 block">{lt('Financial Code')}</span>
                 <span className="font-medium">{statementData.payment.financialCode || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-600 block">Job</span>
+                <span className="text-gray-600 block">{lt('Job')}</span>
                 <span className="font-medium">{statementData.payment.job || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-600 block">Floors</span>
+                <span className="text-gray-600 block">{lt('Floors')}</span>
                 <span className="font-medium">{statementData.payment.floors}</span>
               </div>
               <div>
-                <span className="text-gray-600 block">Currency</span>
+                <span className="text-gray-600 block">{lt('Currency')}</span>
                 <span className="font-medium">{statementData.payment.currency || '-'}</span>
               </div>
               <div>
-                <span className="text-gray-600 block">Income Tax</span>
-                <span className="font-medium">{statementData.payment.incomeTax ? '✓ Yes' : '✗ No'}</span>
+                <span className="text-gray-600 block">{lt('Income Tax')}</span>
+                <span className="font-medium">{statementData.payment.incomeTax ? lt('✓ Yes') : lt('✗ No')}</span>
               </div>
             </div>
           </div>
@@ -1488,7 +1488,7 @@ export default function PaymentStatementPage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-lg">
-                Payment Transactions 
+                {lt('Payment Transactions')} 
                 <span className="ml-2 text-sm font-normal text-gray-600">
                   ({filteredTransactions.length}{filters.size > 0 ? ` of ${mergedTransactions.length}` : ''} {filteredTransactions.length === 1 ? 'entry' : 'entries'})
                 </span>
@@ -1497,27 +1497,27 @@ export default function PaymentStatementPage() {
                 <button
                   onClick={handleOpenAddLedger}
                   className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
-                  title="Add ledger entry"
+                  title={lt('Add ledger entry')}
                 >
                   <Plus className="h-4 w-4" />
-                  Add Ledger
+                  {lt('Add Ledger')}
                 </button>
                 <button
                   onClick={handleOpenAddAdjustment}
                   className="flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors"
-                  title="Add adjustment"
+                  title={lt('Add adjustment')}
                 >
                   <Plus className="h-4 w-4" />
-                  Add Adjustment
+                  {lt('Add Adjustment')}
                 </button>
                 <button
                   onClick={handleAddAccrualOrderFromPayments}
                   className="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors"
                   disabled={isAoSubmitting}
-                  title="Add accrual/order from selected payment rows"
+                  title={lt('Add accrual/order from selected payment rows')}
                 >
                   <Plus className="h-4 w-4" />
-                  {isAoSubmitting ? 'Adding...' : '+A&O'}
+                  {isAoSubmitting ? lt('Adding...') : '+A&O'}
                 </button>
               </div>
             </div>
@@ -1536,7 +1536,7 @@ export default function PaymentStatementPage() {
                   </PopoverTrigger>
                   <PopoverContent className="w-56">
                     <div className="space-y-2">
-                      <h4 className="font-medium text-sm">Toggle Columns</h4>
+                      <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                       {columns.map((col) => (
                         <div key={col.key} className="flex items-center space-x-2">
                           <Checkbox
@@ -1576,7 +1576,7 @@ export default function PaymentStatementPage() {
                               <th
                                 className="px-2 py-3 font-semibold text-center bg-red-100 text-red-700"
                                 style={{ width: '70px' }}
-                                title="Accrual selector"
+                                title={lt('Accrual selector')}
                               >
                                 <div className="flex items-center justify-center gap-2">
                                   A
@@ -1594,7 +1594,7 @@ export default function PaymentStatementPage() {
                               <th
                                 className="px-2 py-3 font-semibold text-center bg-yellow-100 text-yellow-800"
                                 style={{ width: '70px' }}
-                                title="Order selector"
+                                title={lt('Order selector')}
                               >
                                 <div className="flex items-center justify-center gap-2">
                                   O
@@ -1655,10 +1655,10 @@ export default function PaymentStatementPage() {
                           </th>
                         ))}
                         <th className="px-4 py-3 font-semibold text-left" style={{ width: '70px' }}>
-                          View
+                          {lt('View')}
                         </th>
                         <th className="px-4 py-3 font-semibold text-left" style={{ width: '70px' }}>
-                          Logs
+                          {lt('Logs')}
                         </th>
                         <th className="px-4 py-3 font-semibold text-left" style={{ width: '90px' }}>
                           <ColumnName label="Actions" />
@@ -1751,7 +1751,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => viewLedgerRecord(row.ledgerId as number)}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="View ledger record"
+                                title={lt('View ledger record')}
                               >
                                 <Eye className="h-4 w-4 text-gray-700" />
                               </button>
@@ -1760,7 +1760,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => viewBankRecord(row.bankUuid as string)}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="View bank transaction"
+                                title={lt('View bank transaction')}
                               >
                                 <Eye className="h-4 w-4 text-gray-700" />
                               </button>
@@ -1771,7 +1771,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => viewAuditLog('payments_ledger', row.ledgerId as number, 'Ledger Audit Log')}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="View ledger audit log"
+                                title={lt('View ledger audit log')}
                               >
                                 <Info className="h-4 w-4 text-gray-700" />
                               </button>
@@ -1780,7 +1780,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => viewBankAuditLog(row.bankId as number)}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="View bank audit log"
+                                title={lt('View bank audit log')}
                               >
                                 <Info className="h-4 w-4 text-gray-700" />
                               </button>
@@ -1789,7 +1789,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => viewAuditLog('payment_adjustments', row.adjustmentId as number, 'Adjustment Audit Log')}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="View adjustment audit log"
+                                title={lt('View adjustment audit log')}
                               >
                                 <Info className="h-4 w-4 text-gray-700" />
                               </button>
@@ -1800,7 +1800,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => handleEditEntry(row)}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="Edit entry"
+                                title={lt('Edit entry')}
                               >
                                 <Edit2 className="h-4 w-4 text-blue-600" />
                               </button>
@@ -1809,7 +1809,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => openBankEditDialog(row.bankUuid as string)}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="Edit bank transaction"
+                                title={lt('Edit bank transaction')}
                               >
                                 <Edit2 className="h-4 w-4 text-blue-600" />
                               </button>
@@ -1818,7 +1818,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => handleOpenEditAdjustment(row.adjustmentId as number)}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="Edit adjustment"
+                                title={lt('Edit adjustment')}
                               >
                                 <Edit2 className="h-4 w-4 text-blue-600" />
                               </button>
@@ -1827,7 +1827,7 @@ export default function PaymentStatementPage() {
                               <button
                                 onClick={() => handleDeleteAdjustment(row.adjustmentId as number)}
                                 className="p-1 hover:bg-gray-200 rounded"
-                                title="Delete adjustment"
+                                title={lt('Delete adjustment')}
                               >
                                 <X className="h-4 w-4 text-red-600" />
                               </button>
@@ -1887,7 +1887,7 @@ export default function PaymentStatementPage() {
                 </div>
               </div>
             ) : (
-              <div className="text-center py-8 text-gray-500 border rounded-lg">No transactions found</div>
+              <div className="text-center py-8 text-gray-500 border rounded-lg">{lt('No transactions found')}</div>
             )}
           </div>
 
@@ -1897,7 +1897,7 @@ export default function PaymentStatementPage() {
               onClick={() => window.print()}
               className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
             >
-              Print Statement
+              {lt('Print Statement')}
             </button>
           </div>
         </div>
@@ -1908,7 +1908,7 @@ export default function PaymentStatementPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold">Add Ledger</h2>
+              <h2 className="text-xl font-bold">{lt('Add Ledger')}</h2>
               <button
                 onClick={handleCloseAddLedger}
                 className="p-1 hover:bg-gray-100 rounded"
@@ -1921,7 +1921,7 @@ export default function PaymentStatementPage() {
             <div className="p-6 space-y-4">
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Payment ID (Locked)
+                  {lt('Payment ID (Locked)')}
                 </label>
                 <input
                   value={statementData?.payment?.paymentId || ''}
@@ -1932,7 +1932,7 @@ export default function PaymentStatementPage() {
 
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Effective Date
+                  {lt('Effective Date')}
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -1957,16 +1957,16 @@ export default function PaymentStatementPage() {
                     })()}
                     onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setAddEffectiveDate(`${d}.${m}.${y}`); } }}
                     className="border border-gray-300 rounded-md px-3 cursor-pointer w-12 flex-shrink-0"
-                    title="Pick date from calendar"
+                    title={lt('Pick date from calendar')}
                   />
                 </div>
-                <p className="text-xs text-gray-500">Optional. Defaults to today if not set. Format: dd.mm.yyyy</p>
+                <p className="text-xs text-gray-500">{lt('Optional. Defaults to today if not set. Format: dd.mm.yyyy')}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">
-                    Accrual Amount
+                    {lt('Accrual Amount')}
                   </label>
                   <input
                     type="number"
@@ -1979,7 +1979,7 @@ export default function PaymentStatementPage() {
                 </div>
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">
-                    Order Amount
+                    {lt('Order Amount')}
                   </label>
                   <input
                     type="number"
@@ -1994,12 +1994,12 @@ export default function PaymentStatementPage() {
 
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Comment
+                  {lt('Comment')}
                 </label>
                 <textarea
                   value={addComment}
                   onChange={(e) => setAddComment(e.target.value)}
-                  placeholder="Enter comment..."
+                  placeholder={lt('Enter comment...')}
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
@@ -2011,14 +2011,14 @@ export default function PaymentStatementPage() {
                   className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
                   disabled={isAddingLedger}
                 >
-                  Cancel
+                  {lt('Cancel')}
                 </button>
                 <button
                   onClick={handleSaveAddLedger}
                   className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   disabled={isAddingLedger}
                 >
-                  {isAddingLedger ? 'Saving...' : 'Add Entry'}
+                  {isAddingLedger ? lt('Saving...') : lt('Add Entry')}
                 </button>
               </div>
             </div>
@@ -2031,7 +2031,7 @@ export default function PaymentStatementPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold">{editingAdjustmentId ? 'Edit Adjustment' : 'Add Adjustment'}</h2>
+              <h2 className="text-xl font-bold">{editingAdjustmentId ? lt('Edit Adjustment') : lt('Add Adjustment')}</h2>
               <button
                 onClick={handleCloseAdjustmentDialog}
                 className="p-1 hover:bg-gray-100 rounded"
@@ -2044,7 +2044,7 @@ export default function PaymentStatementPage() {
             <div className="p-6 space-y-4">
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Payment ID (Locked)
+                  {lt('Payment ID (Locked)')}
                 </label>
                 <input
                   value={statementData?.payment?.paymentId || ''}
@@ -2055,7 +2055,7 @@ export default function PaymentStatementPage() {
 
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Effective Date
+                  {lt('Effective Date')}
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -2080,30 +2080,30 @@ export default function PaymentStatementPage() {
                     })()}
                     onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setAdjEffectiveDate(`${d}.${m}.${y}`); } }}
                     className="border border-gray-300 rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                    title="Pick date from calendar"
+                    title={lt('Pick date from calendar')}
                   />
                 </div>
               </div>
 
               {/* Face Currency Section */}
               <div className="border border-gray-200 rounded-md p-4 space-y-3 bg-gray-50">
-                <p className="text-sm font-medium text-gray-700">Face Currency (optional — auto-converts to nominal)</p>
+                <p className="text-sm font-medium text-gray-700">{lt('Face Currency (optional — auto-converts to nominal)')}</p>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="block text-xs text-gray-500">Currency</label>
+                    <label className="block text-xs text-gray-500">{lt('Currency')}</label>
                     <select
                       value={adjFaceCurrency}
                       onChange={(e) => setAdjFaceCurrency(e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                     >
-                      <option value="">— none —</option>
+                      <option value="">{lt('— none —')}</option>
                       {['GEL','USD','EUR','GBP','CNY','TRY','AED','KZT','RUB'].map(c => (
                         <option key={c} value={c}>{c}</option>
                       ))}
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-xs text-gray-500">Face Amount</label>
+                    <label className="block text-xs text-gray-500">{lt('Face Amount')}</label>
                     <input
                       type="number"
                       value={adjFaceAmount}
@@ -2114,7 +2114,7 @@ export default function PaymentStatementPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-xs text-gray-500">Manual Rate (opt.)</label>
+                    <label className="block text-xs text-gray-500">{lt('Manual Rate (opt.)')}</label>
                     <input
                       type="number"
                       value={adjManualRate}
@@ -2131,19 +2131,19 @@ export default function PaymentStatementPage() {
               {adjNominalPreview && (
                 <div className="rounded-md border border-purple-200 bg-purple-50 px-4 py-2 flex items-center justify-between">
                   <div className="text-sm text-purple-800">
-                    <span className="font-medium">Nominal Amount:</span>{' '}
+                    <span className="font-medium">{lt('Nominal Amount:')}</span>{' '}
                     <span className="font-bold text-lg">{adjNominalPreview.nominalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>{' '}
                     <span className="font-medium">{adjNominalPreview.nominalCurrency}</span>
                   </div>
                   <div className="text-xs text-purple-600">
-                    Rate: {adjNominalPreview.rate} ({adjNominalPreview.rateSource === 'manual' ? 'manual' : 'NBG'})
+                    {lt('Rate:')}{' '}{adjNominalPreview.rate} ({adjNominalPreview.rateSource === 'manual' ? 'manual' : 'NBG'})
                   </div>
                 </div>
               )}
 
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Amount (nominal — used if no face currency)
+                  {lt('Amount (nominal — used if no face currency)')}
                 </label>
                 <input
                   type="number"
@@ -2158,12 +2158,12 @@ export default function PaymentStatementPage() {
 
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Comment
+                  {lt('Comment')}
                 </label>
                 <textarea
                   value={adjComment}
                   onChange={(e) => setAdjComment(e.target.value)}
-                  placeholder="Enter comment..."
+                  placeholder={lt('Enter comment...')}
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
@@ -2175,14 +2175,14 @@ export default function PaymentStatementPage() {
                   className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
                   disabled={isSavingAdjustment}
                 >
-                  Cancel
+                  {lt('Cancel')}
                 </button>
                 <button
                   onClick={handleSaveAdjustment}
                   className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700"
                   disabled={isSavingAdjustment}
                 >
-                  {isSavingAdjustment ? 'Saving...' : (editingAdjustmentId ? 'Save Changes' : 'Add Adjustment')}
+                  {isSavingAdjustment ? lt('Saving...') : (editingAdjustmentId ? lt('Save Changes') : lt('Add Adjustment'))}
                 </button>
               </div>
             </div>
@@ -2195,7 +2195,7 @@ export default function PaymentStatementPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold">Edit Ledger Entry</h2>
+              <h2 className="text-xl font-bold">{lt('Edit Ledger Entry')}</h2>
               <button
                 onClick={handleCancelEdit}
                 className="p-1 hover:bg-gray-100 rounded"
@@ -2208,7 +2208,7 @@ export default function PaymentStatementPage() {
             <div className="p-6 space-y-4">
               {/* Payment ID Selection with Combobox */}
               <div className="space-y-2">
-                <Label>Payment ID <span className="text-red-500">*</span></Label>
+                <Label>{lt('Payment ID')}{' '}<span className="text-red-500">*</span></Label>
                 <Combobox
                   value={newPaymentId}
                   onValueChange={(value) => {
@@ -2260,63 +2260,63 @@ export default function PaymentStatementPage() {
                       keywords: searchKeywords
                     };
                   })}
-                  placeholder="Select payment..."
-                  searchPlaceholder="Search by payment ID, project, job..."
+                  placeholder={lt('Select payment...')}
+                  searchPlaceholder={lt('Search by payment ID, project, job...')}
                 />
               </div>
 
               {/* Payment Details Display */}
               {paymentDetails && (
                 <div className="bg-gray-50 rounded-lg p-4 space-y-3 border border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-700">Payment Details</h3>
+                  <h3 className="text-sm font-semibold text-gray-700">{lt('Payment Details')}</h3>
                   
                   <div className="grid grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Payment ID</Label>
+                      <Label className="text-xs text-gray-600">{lt('Payment ID')}</Label>
                       <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                         <span className="font-bold" style={{ color: '#000' }}>{newPaymentId}</span>
                       </div>
                     </div>
                     
                     <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Currency</Label>
+                      <Label className="text-xs text-gray-600">{lt('Currency')}</Label>
                       <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                         <span className="font-bold" style={{ color: '#000' }}>{paymentDetails.currency}</span>
                       </div>
                     </div>
                     
                     <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Income Tax</Label>
+                      <Label className="text-xs text-gray-600">{lt('Income Tax')}</Label>
                       <div className="flex items-center h-9 px-3 border-2 border-gray-300 rounded-md bg-gray-100">
                         <Checkbox checked={paymentDetails.incomeTax} disabled />
-                        <span className="ml-2 text-sm font-bold" style={{ color: '#000' }}>{paymentDetails.incomeTax ? 'Yes' : 'No'}</span>
+                        <span className="ml-2 text-sm font-bold" style={{ color: '#000' }}>{paymentDetails.incomeTax ? lt('Yes') : lt('No')}</span>
                       </div>
                     </div>
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Counteragent</Label>
+                    <Label className="text-xs text-gray-600">{lt('Counteragent')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>{paymentDetails.counteragent}</span>
                     </div>
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Project</Label>
+                    <Label className="text-xs text-gray-600">{lt('Project')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>{paymentDetails.project}</span>
                     </div>
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Job</Label>
+                    <Label className="text-xs text-gray-600">{lt('Job')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>{paymentDetails.job}</span>
                     </div>
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Financial Code</Label>
+                    <Label className="text-xs text-gray-600">{lt('Financial Code')}</Label>
                     <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                       <span className="font-bold" style={{ color: '#000' }}>{paymentDetails.financialCode}</span>
                     </div>
@@ -2327,7 +2327,7 @@ export default function PaymentStatementPage() {
               {/* Date Field */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Effective Date <span className="text-red-500">*</span>
+                  {lt('Effective Date')}{' '}<span className="text-red-500">*</span>
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -2352,7 +2352,7 @@ export default function PaymentStatementPage() {
                     })()}
                     onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setNewDate(`${d}.${m}.${y}`); } }}
                     className="border border-gray-300 rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                    title="Pick date from calendar"
+                    title={lt('Pick date from calendar')}
                   />
                 </div>
               </div>
@@ -2360,12 +2360,12 @@ export default function PaymentStatementPage() {
               {/* Comment Field */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Comment
+                  {lt('Comment')}
                 </label>
                 <textarea
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
-                  placeholder="Enter comment..."
+                  placeholder={lt('Enter comment...')}
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
@@ -2375,7 +2375,7 @@ export default function PaymentStatementPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">
-                    Accrual Amount
+                    {lt('Accrual Amount')}
                   </label>
                   <input
                     type="number"
@@ -2388,7 +2388,7 @@ export default function PaymentStatementPage() {
                 </div>
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">
-                    Order Amount
+                    {lt('Order Amount')}
                   </label>
                   <input
                     type="number"
@@ -2403,13 +2403,13 @@ export default function PaymentStatementPage() {
 
               {/* Current Entry Info */}
               <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                <h3 className="text-sm font-semibold text-gray-700">Current Entry</h3>
+                <h3 className="text-sm font-semibold text-gray-700">{lt('Current Entry')}</h3>
                 <div className="text-sm text-gray-600">
-                  <div>Original Payment ID: <span className="font-medium">{editingEntry?.paymentId}</span></div>
-                  <div>Original Date: <span className="font-medium">{editingEntry?.date}</span></div>
-                  <div>Original Accrual: <span className="font-medium">{editingEntry?.accrual.toFixed(2)}</span></div>
-                  <div>Original Order: <span className="font-medium">{editingEntry?.order.toFixed(2)}</span></div>
-                  <div>Original Comment: <span className="font-medium">{editingEntry?.comment || '(none)'}</span></div>
+                  <div>{lt('Original Payment ID:')}{' '}<span className="font-medium">{editingEntry?.paymentId}</span></div>
+                  <div>{lt('Original Date:')}{' '}<span className="font-medium">{editingEntry?.date}</span></div>
+                  <div>{lt('Original Accrual:')}{' '}<span className="font-medium">{editingEntry?.accrual.toFixed(2)}</span></div>
+                  <div>{lt('Original Order:')}{' '}<span className="font-medium">{editingEntry?.order.toFixed(2)}</span></div>
+                  <div>{lt('Original Comment:')}{' '}<span className="font-medium">{editingEntry?.comment || lt('(none)')}</span></div>
                 </div>
               </div>
             </div>
@@ -2420,21 +2420,21 @@ export default function PaymentStatementPage() {
                 disabled={isSaving || isDeleting}
                 className="px-4 py-2 border border-red-300 text-red-700 rounded-md hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isDeleting ? 'Deleting...' : 'Delete'}
+                {isDeleting ? lt('Deleting...') : lt('Delete')}
               </button>
               <button
                 onClick={handleCancelEdit}
                 disabled={isSaving || isDeleting}
                 className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Cancel
+                {lt('Cancel')}
               </button>
               <button
                 onClick={() => setShowConfirmation(true)}
                 disabled={isSaving || isDeleting || !newPaymentId}
                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isSaving ? 'Saving...' : 'Save Changes'}
+                {isSaving ? lt('Saving...') : lt('Save Changes')}
               </button>
             </div>
           </div>
@@ -2448,17 +2448,17 @@ export default function PaymentStatementPage() {
             <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 rounded-t-lg">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
                 <span className="text-2xl">⚠️</span>
-                Confirm Changes
+                {lt('Confirm Changes')}
               </h2>
             </div>
             
             <div className="p-6">
-              <p className="text-gray-700 mb-4 font-medium">You are about to update the following fields:</p>
+              <p className="text-gray-700 mb-4 font-medium">{lt('You are about to update the following fields:')}</p>
               
               <div className="bg-amber-50 border-2 border-amber-400 rounded-lg p-4 space-y-3">
                 {newPaymentId !== editingEntry?.paymentId && (
                   <div className="flex items-center gap-2 bg-white rounded p-3 border border-amber-200">
-                    <span className="font-semibold text-gray-700 min-w-[120px]">Payment ID:</span>
+                    <span className="font-semibold text-gray-700 min-w-[120px]">{lt('Payment ID:')}</span>
                     <span className="text-red-600 line-through">{editingEntry?.paymentId}</span>
                     <span className="text-gray-400 text-xl">→</span>
                     <span className="text-green-600 font-bold">{newPaymentId}</span>
@@ -2466,7 +2466,7 @@ export default function PaymentStatementPage() {
                 )}
                 {normalizeToIsoDate(newDate) !== normalizeToIsoDate(editingEntry?.date) && (
                   <div className="flex items-center gap-2 bg-white rounded p-3 border border-amber-200">
-                    <span className="font-semibold text-gray-700 min-w-[120px]">Date:</span>
+                    <span className="font-semibold text-gray-700 min-w-[120px]">{lt('Date:')}</span>
                     <span className="text-red-600 line-through">{editingEntry?.date}</span>
                     <span className="text-gray-400 text-xl">→</span>
                     <span className="text-green-600 font-bold">{newDate}</span>
@@ -2474,7 +2474,7 @@ export default function PaymentStatementPage() {
                 )}
                 {parseFloat(newAccrual) !== editingEntry?.accrual && (
                   <div className="flex items-center gap-2 bg-white rounded p-3 border border-amber-200">
-                    <span className="font-semibold text-gray-700 min-w-[120px]">Accrual:</span>
+                    <span className="font-semibold text-gray-700 min-w-[120px]">{lt('Accrual:')}</span>
                     <span className="text-red-600 line-through">{editingEntry?.accrual.toFixed(2)}</span>
                     <span className="text-gray-400 text-xl">→</span>
                     <span className="text-green-600 font-bold">{parseFloat(newAccrual || '0').toFixed(2)}</span>
@@ -2482,7 +2482,7 @@ export default function PaymentStatementPage() {
                 )}
                 {parseFloat(newOrder) !== editingEntry?.order && (
                   <div className="flex items-center gap-2 bg-white rounded p-3 border border-amber-200">
-                    <span className="font-semibold text-gray-700 min-w-[120px]">Order:</span>
+                    <span className="font-semibold text-gray-700 min-w-[120px]">{lt('Order:')}</span>
                     <span className="text-red-600 line-through">{editingEntry?.order.toFixed(2)}</span>
                     <span className="text-gray-400 text-xl">→</span>
                     <span className="text-green-600 font-bold">{parseFloat(newOrder || '0').toFixed(2)}</span>
@@ -2490,18 +2490,18 @@ export default function PaymentStatementPage() {
                 )}
                 {newComment !== editingEntry?.comment && (
                   <div className="flex items-start gap-2 bg-white rounded p-3 border border-amber-200">
-                    <span className="font-semibold text-gray-700 min-w-[120px]">Comment:</span>
+                    <span className="font-semibold text-gray-700 min-w-[120px]">{lt('Comment:')}</span>
                     <div className="flex-1 space-y-1">
-                      <div className="text-red-600 line-through">{editingEntry?.comment || '(none)'}</div>
+                      <div className="text-red-600 line-through">{editingEntry?.comment || lt('(none)')}</div>
                       <span className="text-gray-400 text-xl">↓</span>
-                      <div className="text-green-600 font-bold">{newComment || '(none)'}</div>
+                      <div className="text-green-600 font-bold">{newComment || lt('(none)')}</div>
                     </div>
                   </div>
                 )}
               </div>
               
               <p className="text-sm text-gray-600 mt-4 italic">
-                These changes will be saved immediately and cannot be undone.
+                {lt('These changes will be saved immediately and cannot be undone.')}
               </p>
             </div>
             
@@ -2510,7 +2510,7 @@ export default function PaymentStatementPage() {
                 onClick={() => setShowConfirmation(false)}
                 className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100"
               >
-                Cancel
+                {lt('Cancel')}
               </button>
               <button
                 onClick={handleSaveEdit}
@@ -2528,7 +2528,7 @@ export default function PaymentStatementPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60]">
           <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold">Bank Transaction Record</h2>
+              <h2 className="text-xl font-bold">{lt('Bank Transaction Record')}</h2>
               <button
                 onClick={() => setIsBankRecordDialogOpen(false)}
                 className="p-1 hover:bg-gray-100 rounded"
@@ -2541,7 +2541,7 @@ export default function PaymentStatementPage() {
             <div className="p-6 space-y-4">
               {loadingBankRecord ? (
                 <div className="flex items-center justify-center py-8">
-                  <span className="text-gray-600">Loading...</span>
+                  <span className="text-gray-600">{lt('Loading...')}</span>
                 </div>
               ) : viewingBankRecord ? (
                 <div className="space-y-4">
@@ -2552,7 +2552,7 @@ export default function PaymentStatementPage() {
                         onCheckedChange={(checked) => updateBankRecordParsingLock(Boolean(checked))}
                         disabled={isBankLockUpdating}
                       />
-                      <Label className="text-sm">Parsing lock (skip during backparse)</Label>
+                      <Label className="text-sm">{lt('Parsing lock (skip during backparse)')}</Label>
                     </div>
                   )}
                   <div className="grid grid-cols-1 gap-2 max-h-[60vh] overflow-y-auto border rounded p-4">
@@ -2569,7 +2569,7 @@ export default function PaymentStatementPage() {
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">No data available</div>
+                <div className="text-center py-8 text-gray-500">{lt('No data available')}</div>
               )}
             </div>
           </div>
@@ -2581,7 +2581,7 @@ export default function PaymentStatementPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60]">
           <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold">Ledger Record</h2>
+              <h2 className="text-xl font-bold">{lt('Ledger Record')}</h2>
               <button
                 onClick={() => setIsLedgerRecordDialogOpen(false)}
                 className="p-1 hover:bg-gray-100 rounded"
@@ -2594,7 +2594,7 @@ export default function PaymentStatementPage() {
             <div className="p-6 space-y-4">
               {loadingLedgerRecord ? (
                 <div className="flex items-center justify-center py-8">
-                  <span className="text-gray-600">Loading...</span>
+                  <span className="text-gray-600">{lt('Loading...')}</span>
                 </div>
               ) : viewingLedgerRecord ? (
                 <div className="grid grid-cols-1 gap-2 max-h-[60vh] overflow-y-auto border rounded p-4">
@@ -2610,7 +2610,7 @@ export default function PaymentStatementPage() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">No data available</div>
+                <div className="text-center py-8 text-gray-500">{lt('No data available')}</div>
               )}
             </div>
           </div>
@@ -2622,7 +2622,7 @@ export default function PaymentStatementPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60]">
           <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold">{auditTitle || 'Audit Log'}</h2>
+              <h2 className="text-xl font-bold">{auditTitle || lt('Audit Log')}</h2>
               <button
                 onClick={() => setIsAuditDialogOpen(false)}
                 className="p-1 hover:bg-gray-100 rounded"
@@ -2635,18 +2635,18 @@ export default function PaymentStatementPage() {
             <div className="p-6 space-y-4">
               {loadingAudit ? (
                 <div className="flex items-center justify-center py-8">
-                  <span className="text-gray-600">Loading...</span>
+                  <span className="text-gray-600">{lt('Loading...')}</span>
                 </div>
               ) : auditLogs.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">No audit logs found</div>
+                <div className="text-center py-8 text-gray-500">{lt('No audit logs found')}</div>
               ) : (
                 <div className="space-y-3">
                   {auditLogs.map((log) => (
                     <div key={log.id} className="border rounded-lg p-4 bg-gray-50">
                       <div className="flex flex-wrap gap-4 text-sm text-gray-700">
-                        <div><span className="font-semibold">Action:</span> {log.action}</div>
-                        <div><span className="font-semibold">User:</span> {log.userEmail || '-'}</div>
-                        <div><span className="font-semibold">At:</span> {new Date(log.createdAt).toLocaleString()}</div>
+                        <div><span className="font-semibold">{lt('Action:')}</span> {log.action}</div>
+                        <div><span className="font-semibold">{lt('User:')}</span> {log.userEmail || '-'}</div>
+                        <div><span className="font-semibold">{lt('At:')}</span> {new Date(log.createdAt).toLocaleString()}</div>
                       </div>
                       {log.changes && (
                         <pre className="mt-3 text-xs bg-white border rounded p-3 overflow-x-auto">
@@ -2667,7 +2667,7 @@ export default function PaymentStatementPage() {
           {bankEditLoading ? (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
               <div className="bg-white rounded-lg shadow-xl px-6 py-4">
-                <span className="text-gray-600">Loading...</span>
+                <span className="text-gray-600">{lt('Loading...')}</span>
               </div>
             </div>
           ) : (

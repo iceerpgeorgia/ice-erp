@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { updateEntityType, deleteEntityType } from "../../actions";
 import DeleteButton from "../../DeleteButton";
+import { LT } from '@/lib/i18n/client';
 
 export default async function EditEntityTypePage({ params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -16,25 +17,25 @@ export default async function EditEntityTypePage({ params }: { params: { id: str
 
   return (
     <div style={{ maxWidth: 480 }}>
-      <h1 className="text-2xl font-semibold mb-4">Edit entity type #{item.id.toString()}</h1>
+      <h1 className="text-2xl font-semibold mb-4"><LT en={'Edit entity type #'} />{item.id.toString()}</h1>
 
       <form action={updateEntityType.bind(null, params.id)} className="grid gap-3">
         <label className="grid gap-1">
-          <span className="text-sm">Name (EN)</span>
+          <span className="text-sm"><LT en={'Name (EN)'} /></span>
           <input name="name_en" defaultValue={item.name_en} required className="border rounded px-3 py-2" />
         </label>
         <label className="grid gap-1">
-          <span className="text-sm">Name (KA)</span>
+          <span className="text-sm"><LT en={'Name (KA)'} /></span>
           <input name="name_ka" defaultValue={item.name_ka} required className="border rounded px-3 py-2" />
         </label>
         <label className="inline-flex items-center gap-2">
           <input type="checkbox" name="is_active" defaultChecked={item.is_active} />
-          <span className="text-sm">Active</span>
+          <span className="text-sm"><LT en={'Active'} /></span>
         </label>
 
         <div className="flex gap-2 mt-2 items-center">
-          <button type="submit" className="border rounded px-3 py-2 hover:bg-gray-50">Save</button>
-          <Link href="/dictionaries/entity-types" className="border rounded px-3 py-2 hover:bg-gray-50">Cancel</Link>
+          <button type="submit" className="border rounded px-3 py-2 hover:bg-gray-50"><LT en={'Save'} /></button>
+          <Link href="/dictionaries/entity-types" className="border rounded px-3 py-2 hover:bg-gray-50"><LT en={'Cancel'} /></Link>
           <DeleteButton
             className="ml-auto border rounded px-3 py-2 text-red-700 hover:bg-red-50"
             action={deleteEntityType.bind(null, params.id)}

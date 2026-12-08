@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { updateCountry, deleteCountry } from "../../actions";
 import DeleteButton from "../../DeleteButton";
 import Link from "next/link";
+import { LT } from '@/lib/i18n/client';
 
 export default async function EditCountryPage({ params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -17,14 +18,14 @@ export default async function EditCountryPage({ params }: { params: { id: string
 
   return (
     <>
-      <h1>Edit country #{c.id.toString()}</h1>
+      <h1><LT en={'Edit country #'} />{c.id.toString()}</h1>
       <form action={updateCountry.bind(null, params.id)} style={{display:"grid", gap:12, maxWidth:420}}>
         <label>
-          Name (EN)
+          <LT en={'Name (EN)'} />
           <input name="name_en" defaultValue={c.name_en} required />
         </label>
         <label>
-          Name (KA)
+          <LT en={'Name (KA)'} />
           <input name="name_ka" defaultValue={c.name_ka} required />
         </label>
         <label>
@@ -36,12 +37,12 @@ export default async function EditCountryPage({ params }: { params: { id: string
           <input name="iso3" defaultValue={c.iso3} required maxLength={3} />
         </label>
         <label>
-          UN code
+          <LT en={'UN code'} />
           <input name="un_code" type="number" defaultValue={c.un_code ?? undefined} />
         </label>
         <div style={{display:"flex", gap:8, alignItems: "center"}}>
-          <button type="submit">Save</button>
-          <Link href="/dictionaries/countries">Cancel</Link>
+          <button type="submit"><LT en={'Save'} /></button>
+          <Link href="/dictionaries/countries"><LT en={'Cancel'} /></Link>
           <DeleteButton
             action={deleteCountry.bind(null, params.id)}
             label="Delete"
@@ -51,7 +52,7 @@ export default async function EditCountryPage({ params }: { params: { id: string
         </div>
       </form>
       <p style={{marginTop:12, color:"#666"}}>
-        <b>Label</b> (read-only, maintained by trigger): {c.country ?? ""}
+        <b><LT en={'Label'} /></b>{' '}<LT en={'(read-only, maintained by trigger):'} />{' '}{c.country ?? ""}
       </p>
     </>
   );

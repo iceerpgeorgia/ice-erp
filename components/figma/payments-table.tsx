@@ -35,7 +35,7 @@ import { Checkbox } from './ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
 import { PaymentAttachments } from './payment-attachments';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, plS } from '@/lib/i18n/client';
 
 export type Payment = {
   id: number;
@@ -681,13 +681,13 @@ export function PaymentsTable() {
     if (!selectedCurrencyUuid) missingFields.push('Currency');
     
     if (missingFields.length > 0) {
-      alert(`Missing required fields: ${missingFields.join(', ')}\n\nDebug info:\n- Counteragent UUID: ${selectedCounteragentUuid || 'MISSING'}\n- Financial Code UUID: ${selectedFinancialCodeUuid || 'MISSING'}\n- Currency UUID: ${selectedCurrencyUuid || 'MISSING'}`);
+      alert(lt('Missing required fields: {v0}\n\nDebug info:\n- Counteragent UUID: {v1}\n- Financial Code UUID: {v2}\n- Currency UUID: {v3}', { v0: missingFields.join(', '), v1: selectedCounteragentUuid || 'MISSING', v2: selectedFinancialCodeUuid || 'MISSING', v3: selectedCurrencyUuid || 'MISSING' }));
       return;
     }
 
     // Prevent creating duplicate if matches exist and no payment ID selected
     if (duplicateCount > 0 && !selectedPaymentId) {
-      alert(`Cannot create duplicate payment. ${duplicateCount} matching payment(s) already exist with these exact parameters. Please select one of the existing payments from the Payment ID dropdown.`);
+      alert(lt('Cannot create duplicate payment. {v0} matching payment(s) already exist with these exact parameters. Please select one of the existing payments from the Payment ID dropdown.', { v0: duplicateCount }));
       return;
     }
 
@@ -750,7 +750,7 @@ export function PaymentsTable() {
       resetForm();
     } catch (error: any) {
       console.error('Error adding payment:', error);
-      alert(error.message || 'Failed to add payment');
+      alert(error.message || lt('Failed to add payment'));
     }
   };
 
@@ -789,7 +789,7 @@ export function PaymentsTable() {
     if (!editCurrencyUuid) missingFields.push('Currency');
 
     if (missingFields.length > 0) {
-      alert(`Missing required fields: ${missingFields.join(', ')}`);
+      alert(lt('Missing required fields: {v0}', { v0: missingFields.join(', ') }));
       return;
     }
 
@@ -818,7 +818,7 @@ export function PaymentsTable() {
       if (duplicateData?.count > 0) {
         const existingIds = (duplicateData.matches || []).map((m: any) => m.payment_id || m.paymentId).filter(Boolean);
         alert(
-          `Duplicate payment exists with the same fields.\n\nExisting Payment ID(s): ${existingIds.join(', ') || 'Unknown'}`
+          lt('Duplicate payment exists with the same fields.\n\nExisting Payment ID(s): {v0}', { v0: existingIds.join(', ') || 'Unknown' })
         );
         return;
       }
@@ -844,7 +844,7 @@ export function PaymentsTable() {
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
         if (response.status === 409 && error?.code === 'PAYMENT_HAS_LEDGER_ACTIVITY') {
-          alert(error?.error || 'This payment cannot be set inactive because it has accrual/order entries in Payments Ledger.');
+          alert(error?.error || lt('This payment cannot be set inactive because it has accrual/order entries in Payments Ledger.'));
           return;
         }
         throw new Error(error?.error || 'Failed to update payment');
@@ -853,7 +853,7 @@ export function PaymentsTable() {
       setEditDialogOpen(false);
     } catch (error) {
       console.error('Error updating payment:', error);
-      alert(error instanceof Error ? error.message : 'Failed to update payment');
+      alert(error instanceof Error ? error.message : lt('Failed to update payment'));
     }
   };
 
@@ -991,7 +991,7 @@ export function PaymentsTable() {
   };
 
   if (loading) {
-    return <div className="p-8 text-center">Loading payments...</div>;
+    return <div className="p-8 text-center">{lt('Loading payments...')}</div>;
   }
 
   return (
@@ -1000,14 +1000,14 @@ export function PaymentsTable() {
       <div className="sticky top-0 z-20 flex-shrink-0 bg-white border-b border-gray-200 px-4 py-3 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h1 className="text-lg font-semibold">Payments</h1>
+            <h1 className="text-lg font-semibold">{lt('Payments')}</h1>
             <RequiredInsiderBadge />
             <Badge variant="secondary">
-              {sortedData.length} records
+              {sortedData.length}{' '}{lt('records')}
             </Badge>
             {totalPages > 1 && (
               <span className="text-sm text-gray-500">
-                Page {currentPage} of {totalPages}
+                {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
               </span>
             )}
           </div>
@@ -1020,7 +1020,7 @@ export function PaymentsTable() {
               className="flex items-center gap-2"
             >
               <Download className="h-4 w-4" />
-              {isExporting ? 'Exporting...' : 'Export XLSX'}
+              {isExporting ? lt('Exporting...') : lt('Export XLSX')}
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={(open) => {
               setIsDialogOpen(open);
@@ -1035,36 +1035,36 @@ export function PaymentsTable() {
               <DialogTrigger asChild>
                 <Button className="flex items-center gap-2">
                   <Plus className="h-4 w-4" />
-                  Add Payment
+                  {lt('Add Payment')}
                 </Button>
               </DialogTrigger>
           <DialogContent className="max-w-4xl">
             <DialogHeader>
-              <DialogTitle>Add New Payment</DialogTitle>
+              <DialogTitle>{lt('Add New Payment')}</DialogTitle>
               <DialogDescription>
-                Fill fields in order to create a payment record
+                {lt('Fill fields in order to create a payment record')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Insider <span className="text-red-500">*</span></Label>
+                <Label>{lt('Insider')}{' '}<span className="text-red-500">*</span></Label>
                 <Combobox
                   value={selectedInsiderUuid}
                   onValueChange={setSelectedInsiderUuid}
                   options={insiderOptions}
-                  placeholder="Select insider..."
-                  searchPlaceholder="Search insiders..."
+                  placeholder={lt('Select insider...')}
+                  searchPlaceholder={lt('Search insiders...')}
                   disabled={isInsiderFixed}
                   triggerClassName={isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}
                 />
                 {isInsiderFixed && fixedInsider?.insiderName && (
-                  <p className="text-xs text-muted-foreground">Fixed by homepage selection: {fixedInsider.insiderName}</p>
+                  <p className="text-xs text-muted-foreground">{lt('Fixed by homepage selection:')}{' '}{fixedInsider.insiderName}</p>
                 )}
               </div>
 
               {/* 1. Counteragent - Always active */}
               <div className="space-y-2">
-                <Label>Counteragent <span className="text-red-500">*</span></Label>
+                <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                 <Combobox
                   value={selectedCounteragentUuid}
                   onValueChange={setSelectedCounteragentUuid}
@@ -1072,8 +1072,8 @@ export function PaymentsTable() {
                     value: ca.counteragentUuid,
                     label: `${ca.name}${ca.identificationNumber ? ` (ს.კ. ${ca.identificationNumber})` : ''}${ca.entityType ? ` - ${ca.entityType}` : ''}`
                   }))}
-                  placeholder="Select counteragent..."
-                  searchPlaceholder="Search counteragents..."
+                  placeholder={lt('Select counteragent...')}
+                  searchPlaceholder={lt('Search counteragents...')}
                   filter={regexFilter}
                 />
               </div>
@@ -1081,7 +1081,7 @@ export function PaymentsTable() {
               {/* 2. Financial Code - Active after counteragent */}
               <div className="space-y-2">
                 <Label className={!selectedCounteragentUuid ? 'text-muted-foreground' : ''}>
-                  Financial Code <span className="text-red-500">*</span>
+                  {lt('Financial Code')}{' '}<span className="text-red-500">*</span>
                 </Label>
                 {selectedCounteragentUuid ? (
                   <Combobox
@@ -1091,20 +1091,20 @@ export function PaymentsTable() {
                       value: fc.uuid,
                       label: fc.validation
                     }))}
-                    placeholder="Select financial code..."
-                    searchPlaceholder="Search financial codes..."
+                    placeholder={lt('Select financial code...')}
+                    searchPlaceholder={lt('Search financial codes...')}
                     filter={regexFilter}
                   />
                 ) : (
-                  <Input value="" placeholder="Select counteragent first" disabled className="bg-muted" />
+                  <Input value="" placeholder={lt('Select counteragent first')} disabled className="bg-muted" />
                 )}
               </div>
 
               {/* 3. Currency - Active after financial code */}
               <div className="space-y-2">
                 <Label className={!selectedFinancialCodeUuid ? 'text-muted-foreground' : ''}>
-                  Currency <span className="text-red-500">*</span>
-                  {!selectedFinancialCodeUuid && <span className="ml-2 text-xs font-normal text-amber-600">(Select financial code first)</span>}
+                  {lt('Currency')}{' '}<span className="text-red-500">*</span>
+                  {!selectedFinancialCodeUuid && <span className="ml-2 text-xs font-normal text-amber-600">{lt('(Select financial code first)')}</span>}
                 </Label>
                 {selectedFinancialCodeUuid ? (
                   <Combobox
@@ -1114,13 +1114,13 @@ export function PaymentsTable() {
                       value: c.uuid,
                       label: c.code
                     }))}
-                    placeholder={currencies.length === 0 ? "Loading currencies..." : "Select currency..."}
-                    searchPlaceholder="Search currencies..."
+                    placeholder={currencies.length === 0 ? lt('Loading currencies...') : lt('Select currency...')}
+                    searchPlaceholder={lt('Search currencies...')}
                     disabled={currencies.length === 0}
                     filter={regexFilter}
                   />
                 ) : (
-                  <Input value="" placeholder="⚠️ Select financial code first" disabled className="bg-muted" />
+                  <Input value="" placeholder={lt('⚠️ Select financial code first')} disabled className="bg-muted" />
                 )}
               </div>
 
@@ -1137,7 +1137,7 @@ export function PaymentsTable() {
                     htmlFor="income-tax-switch" 
                     className={`cursor-pointer ${!selectedCurrencyUuid ? 'text-muted-foreground' : ''}`}
                   >
-                    Income Tax
+                    {lt('Income Tax')}
                   </Label>
                 </div>
               </div>
@@ -1154,9 +1154,9 @@ export function PaymentsTable() {
                   <Label
                     htmlFor="is-recurring-switch"
                     className={`cursor-pointer ${!selectedCurrencyUuid ? 'text-muted-foreground' : ''}`}
-                    title="On the last day of each month, auto-create a payments_ledger entry equal to the previous month's accrual+order total. Skipped if a recurring entry for the current month already exists."
+                    title={lt('On the last day of each month, auto-create a payments_ledger entry equal to the previous month\'s accrual+order total. Skipped if a recurring entry for the current month already exists.')}
                   >
-                    Recurring (auto monthly ledger)
+                    {lt('Recurring (auto monthly ledger)')}
                   </Label>
                 </div>
               </div>
@@ -1164,7 +1164,7 @@ export function PaymentsTable() {
               {/* 5. Project - Active after currency (optional) */}
               <div className="space-y-2">
                 <Label className={!selectedCurrencyUuid ? 'text-muted-foreground' : ''}>
-                  Project (Optional)
+                  {lt('Project (Optional)')}
                 </Label>
                 {selectedCurrencyUuid ? (
                   <Combobox
@@ -1174,19 +1174,19 @@ export function PaymentsTable() {
                       value: p.projectUuid,
                       label: p.projectIndex || p.projectName
                     }))}
-                    placeholder="Select project..."
-                    searchPlaceholder="Search projects..."
+                    placeholder={lt('Select project...')}
+                    searchPlaceholder={lt('Search projects...')}
                     filter={regexFilter}
                   />
                 ) : (
-                  <Input value="" placeholder="Select currency first" disabled className="bg-muted" />
+                  <Input value="" placeholder={lt('Select currency first')} disabled className="bg-muted" />
                 )}
               </div>
 
               {/* 6. Job - Active after project (optional) */}
               <div className="space-y-2">
                 <Label className={!selectedProjectUuid ? 'text-muted-foreground' : ''}>
-                  Job (Optional)
+                  {lt('Job (Optional)')}
                 </Label>
                 {selectedProjectUuid ? (
                   <Combobox
@@ -1196,21 +1196,21 @@ export function PaymentsTable() {
                       value: job.jobUuid,
                       label: job.jobDisplay || job.jobIndex || job.jobName
                     }))}
-                    placeholder="Select job..."
-                    searchPlaceholder="Search jobs..."
+                    placeholder={lt('Select job...')}
+                    searchPlaceholder={lt('Search jobs...')}
                     filter={regexFilter}
                   />
                 ) : (
-                  <Input value="" placeholder="Select project first" disabled className="bg-muted" />
+                  <Input value="" placeholder={lt('Select project first')} disabled className="bg-muted" />
                 )}
               </div>
 
               <div className="space-y-2">
-                <Label>Label (Optional)</Label>
+                <Label>{lt('Label (Optional)')}</Label>
                 <Input
                   value={selectedLabel}
                   onChange={(e) => setSelectedLabel(e.target.value)}
-                  placeholder="Payment label"
+                  placeholder={lt('Payment label')}
                 />
               </div>
 
@@ -1222,12 +1222,12 @@ export function PaymentsTable() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <div className="flex-1">
-                      <h4 className="font-semibold text-blue-800 text-sm">Similar Payments Found</h4>
+                      <h4 className="font-semibold text-blue-800 text-sm">{lt('Similar Payments Found')}</h4>
                       <p className="text-xs text-blue-700 mt-1">
-                        <strong>{filteredPaymentOptions.length}</strong> existing payment{filteredPaymentOptions.length !== 1 ? 's' : ''} match some of your selections
+                        <strong>{filteredPaymentOptions.length}</strong>{' '}{lt('existing payment')}{filteredPaymentOptions.length !== 1 ? plS() : ''}{' '}{lt('match some of your selections')}
                       </p>
                       <div className="mt-2">
-                        <Label className="text-xs text-blue-800">You can link to an existing payment:</Label>
+                        <Label className="text-xs text-blue-800">{lt('You can link to an existing payment:')}</Label>
                         <Combobox
                           value={selectedPaymentId}
                           onValueChange={handlePaymentIdChange}
@@ -1235,8 +1235,8 @@ export function PaymentsTable() {
                             value: opt.paymentId,
                             label: `${opt.paymentId} - ${opt.projectName || 'No Project'} | ${opt.jobDisplay || opt.jobName || 'No Job'} | ${opt.financialCodeValidation} | ${opt.currencyCode}`
                           }))}
-                          placeholder="Link to existing payment..."
-                          searchPlaceholder="Search payment IDs..."
+                          placeholder={lt('Link to existing payment...')}
+                          searchPlaceholder={lt('Search payment IDs...')}
                         />
                       </div>
                     </div>
@@ -1252,17 +1252,17 @@ export function PaymentsTable() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                     <div className="flex-1">
-                      <h4 className="font-semibold text-red-800 text-sm">Cannot Create - Duplicate Exists</h4>
+                      <h4 className="font-semibold text-red-800 text-sm">{lt('Cannot Create - Duplicate Exists')}</h4>
                       <p className="text-xs text-red-700 mt-1">
-                        This exact combination already exists in the database.
+                        {lt('This exact combination already exists in the database.')}
                       </p>
                       {duplicatePaymentIds.length > 0 && (
                         <p className="text-xs text-red-600 mt-1 font-medium">
-                          Existing Payment ID(s): {duplicatePaymentIds.join(', ')}
+                          {lt('Existing Payment ID(s):')}{' '}{duplicatePaymentIds.join(', ')}
                         </p>
                       )}
                       <p className="text-xs text-red-700 mt-2">
-                        Please change your field selections to create a different payment record.
+                        {lt('Please change your field selections to create a different payment record.')}
                       </p>
                     </div>
                   </div>
@@ -1275,10 +1275,10 @@ export function PaymentsTable() {
                 disabled={duplicateCount > 0}
               >
                 {duplicateCount > 0 
-                  ? `Cannot Create - Duplicate Exists` 
+                  ? lt('Cannot Create - Duplicate Exists') 
                   : selectedPaymentId 
-                    ? 'Link to Existing Payment' 
-                    : 'Create Payment'
+                    ? lt('Link to Existing Payment') 
+                    : lt('Create Payment')
                 }
               </Button>
             </div>
@@ -1288,7 +1288,7 @@ export function PaymentsTable() {
             <div className="relative">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search..."
+                placeholder={lt('Search...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8 w-64"
@@ -1307,7 +1307,7 @@ export function PaymentsTable() {
             {sortedData.length > 0 && (
               <>
                 <div className="flex items-center gap-2 border-l pl-2">
-                  <span className="text-sm text-gray-600">Rows per page:</span>
+                  <span className="text-sm text-gray-600">{lt('Rows per page:')}</span>
                   <select
                     value={pageSize}
                     onChange={(e) => {
@@ -1324,7 +1324,7 @@ export function PaymentsTable() {
 
                 <div className="flex items-center gap-2 border-l pl-2">
                   <span className="text-sm text-gray-600">
-                    {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length}
+                    {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedData.length)}{' '}{lt('of')}{' '}{sortedData.length}
                   </span>
                   <Button
                     variant="outline"
@@ -1355,7 +1355,7 @@ export function PaymentsTable() {
               </PopoverTrigger>
               <PopoverContent className="w-56">
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Toggle Columns</h4>
+                  <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                   {columnConfig.map(col => (
                     <div key={col.key} className="flex items-center space-x-2">
                       <Checkbox
@@ -1447,7 +1447,7 @@ export function PaymentsTable() {
                           element: thElement
                         });
                       }}
-                      title="Drag to resize"
+                      title={lt('Drag to resize')}
                     >
                       <div className="absolute right-2 top-0 bottom-0 w-1 bg-gray-300 hover:bg-blue-500 transition-colors" />
                     </div>
@@ -1465,7 +1465,7 @@ export function PaymentsTable() {
               {sortedData.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 1} className="text-center py-8 px-4 text-gray-500">
-                    No records found
+                    {lt('No records found')}
                   </td>
                 </tr>
               ) : (
@@ -1484,23 +1484,23 @@ export function PaymentsTable() {
                         <div className="truncate">
                           {col.key === 'isActive' ? (
                             <Badge variant={payment.isActive ? 'default' : 'secondary'}>
-                              {payment.isActive ? 'Active' : 'Inactive'}
+                              {payment.isActive ? lt('Active') : lt('Inactive')}
                             </Badge>
                           ) : col.key === 'isProjectDerived' ? (
                             payment.isProjectDerived ? (
-                              <Badge variant="outline" className="text-blue-600 border-blue-300">Project</Badge>
+                              <Badge variant="outline" className="text-blue-600 border-blue-300">{lt('Project')}</Badge>
                             ) : (
-                              <span className="text-muted-foreground text-xs">Manual</span>
+                              <span className="text-muted-foreground text-xs">{lt('Manual')}</span>
                             )
                           ) : col.key === 'incomeTax' ? (
                             <span className="text-muted-foreground">
-                              {payment.incomeTax ? 'Yes' : 'No'}
+                              {payment.incomeTax ? lt('Yes') : lt('No')}
                             </span>
                           ) : col.key === 'isRecurring' ? (
                             payment.isRecurring ? (
-                              <Badge variant="outline" className="text-green-700 border-green-300">Recurring</Badge>
+                              <Badge variant="outline" className="text-green-700 border-green-300">{lt('Recurring')}</Badge>
                             ) : (
-                              <span className="text-muted-foreground text-xs">No</span>
+                              <span className="text-muted-foreground text-xs">{lt('No')}</span>
                             )
                           ) : col.key === 'insiderName' ? (
                             (requiredInsiderName || '-')
@@ -1514,8 +1514,8 @@ export function PaymentsTable() {
                       <div className="flex items-center gap-1">
                         <PaymentAttachments paymentId={payment.paymentId} initialCount={attachmentCounts[payment.paymentId] ?? 0} />
                         {payment.isProjectDerived ? (
-                          <span className="text-xs text-muted-foreground" title="Project-derived — edit via project">
-                            Auto
+                          <span className="text-xs text-muted-foreground" title={lt('Project-derived — edit via project')}>
+                            {lt('Auto')}
                           </span>
                         ) : (
                           <Button
@@ -1540,32 +1540,32 @@ export function PaymentsTable() {
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Payment</DialogTitle>
+            <DialogTitle>{lt('Edit Payment')}</DialogTitle>
             <DialogDescription>
-              Update payment fields and save changes
+              {lt('Update payment fields and save changes')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {editingPayment && (
               <>
                 <div className="space-y-2">
-                  <Label>Insider <span className="text-red-500">*</span></Label>
+                  <Label>{lt('Insider')}{' '}<span className="text-red-500">*</span></Label>
                   <Combobox
                     value={editInsiderUuid}
                     onValueChange={setEditInsiderUuid}
                     options={insiderOptions}
-                    placeholder="Select insider..."
-                    searchPlaceholder="Search insiders..."
+                    placeholder={lt('Select insider...')}
+                    searchPlaceholder={lt('Search insiders...')}
                     disabled={isInsiderFixed}
                     triggerClassName={isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}
                   />
                   {isInsiderFixed && fixedInsider?.insiderName && (
-                    <p className="text-xs text-muted-foreground">Fixed by homepage selection: {fixedInsider.insiderName}</p>
+                    <p className="text-xs text-muted-foreground">{lt('Fixed by homepage selection:')}{' '}{fixedInsider.insiderName}</p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Counteragent <span className="text-red-500">*</span></Label>
+                  <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                   <Combobox
                     value={editCounteragentUuid}
                     onValueChange={setEditCounteragentUuid}
@@ -1573,14 +1573,14 @@ export function PaymentsTable() {
                       value: ca.counteragentUuid,
                       label: `${ca.name}${ca.identificationNumber ? ` (ს.კ. ${ca.identificationNumber})` : ''}${ca.entityType ? ` - ${ca.entityType}` : ''}`
                     }))}
-                    placeholder="Select counteragent..."
-                    searchPlaceholder="Search counteragents..."
+                    placeholder={lt('Select counteragent...')}
+                    searchPlaceholder={lt('Search counteragents...')}
                     filter={regexFilter}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Financial Code <span className="text-red-500">*</span></Label>
+                  <Label>{lt('Financial Code')}{' '}<span className="text-red-500">*</span></Label>
                   <Combobox
                     value={editFinancialCodeUuid}
                     onValueChange={setEditFinancialCodeUuid}
@@ -1588,14 +1588,14 @@ export function PaymentsTable() {
                       value: fc.uuid,
                       label: fc.validation
                     }))}
-                    placeholder="Select financial code..."
-                    searchPlaceholder="Search financial codes..."
+                    placeholder={lt('Select financial code...')}
+                    searchPlaceholder={lt('Search financial codes...')}
                     filter={regexFilter}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Currency <span className="text-red-500">*</span></Label>
+                  <Label>{lt('Currency')}{' '}<span className="text-red-500">*</span></Label>
                   <Combobox
                     value={editCurrencyUuid}
                     onValueChange={setEditCurrencyUuid}
@@ -1603,8 +1603,8 @@ export function PaymentsTable() {
                       value: c.uuid,
                       label: c.code
                     }))}
-                    placeholder={currencies.length === 0 ? "Loading currencies..." : "Select currency..."}
-                    searchPlaceholder="Search currencies..."
+                    placeholder={currencies.length === 0 ? lt('Loading currencies...') : lt('Select currency...')}
+                    searchPlaceholder={lt('Search currencies...')}
                     disabled={currencies.length === 0}
                     filter={regexFilter}
                   />
@@ -1617,7 +1617,7 @@ export function PaymentsTable() {
                     id="edit-income-tax"
                   />
                   <Label htmlFor="edit-income-tax" className="cursor-pointer font-semibold">
-                    Income Tax
+                    {lt('Income Tax')}
                   </Label>
                 </div>
 
@@ -1630,14 +1630,14 @@ export function PaymentsTable() {
                   <Label
                     htmlFor="edit-is-recurring"
                     className="cursor-pointer font-semibold"
-                    title="On the last day of each month, auto-create a payments_ledger entry equal to the previous month's accrual+order total. Skipped if a recurring entry for the current month already exists."
+                    title={lt('On the last day of each month, auto-create a payments_ledger entry equal to the previous month\'s accrual+order total. Skipped if a recurring entry for the current month already exists.')}
                   >
-                    Recurring (auto monthly ledger)
+                    {lt('Recurring (auto monthly ledger)')}
                   </Label>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Project (Optional)</Label>
+                  <Label>{lt('Project (Optional)')}</Label>
                   <Combobox
                     value={editProjectUuid}
                     onValueChange={setEditProjectUuid}
@@ -1645,14 +1645,14 @@ export function PaymentsTable() {
                       value: p.projectUuid,
                       label: p.projectIndex || p.projectName
                     }))}
-                    placeholder="Select project..."
-                    searchPlaceholder="Search projects..."
+                    placeholder={lt('Select project...')}
+                    searchPlaceholder={lt('Search projects...')}
                     filter={regexFilter}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Job (Optional)</Label>
+                  <Label>{lt('Job (Optional)')}</Label>
                   <Combobox
                     value={editJobUuid}
                     onValueChange={setEditJobUuid}
@@ -1660,37 +1660,37 @@ export function PaymentsTable() {
                       value: job.jobUuid,
                       label: job.jobDisplay || job.jobIndex || job.jobName
                     }))}
-                    placeholder={editProjectUuid ? "Select job..." : "Select project first"}
-                    searchPlaceholder="Search jobs..."
+                    placeholder={editProjectUuid ? lt('Select job...') : lt('Select project first')}
+                    searchPlaceholder={lt('Search jobs...')}
                     filter={regexFilter}
                     disabled={!editProjectUuid}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Payment ID</Label>
+                  <Label>{lt('Payment ID')}</Label>
                   <Input
                     value={editPaymentId}
                     onChange={(e) => setEditPaymentId(e.target.value)}
-                    placeholder="Payment ID"
+                    placeholder={lt('Payment ID')}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Label (Optional)</Label>
+                  <Label>{lt('Label (Optional)')}</Label>
                   <Input
                     value={editLabel}
                     onChange={(e) => setEditLabel(e.target.value)}
-                    placeholder="Payment label"
+                    placeholder={lt('Payment label')}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Accrual Source (Optional)</Label>
+                  <Label>{lt('Accrual Source (Optional)')}</Label>
                   <Input
                     value={editAccrualSource}
                     onChange={(e) => setEditAccrualSource(e.target.value)}
-                    placeholder="Accrual source"
+                    placeholder={lt('Accrual source')}
                   />
                 </div>
 
@@ -1701,7 +1701,7 @@ export function PaymentsTable() {
                     id="edit-is-active"
                   />
                   <Label htmlFor="edit-is-active" className="cursor-pointer font-semibold">
-                    Active
+                    {lt('Active')}
                   </Label>
                 </div>
                 <div className="flex gap-2 pt-4">
@@ -1709,14 +1709,14 @@ export function PaymentsTable() {
                     onClick={handleSavePaymentEdit}
                     className="flex-1"
                   >
-                    Save Changes
+                    {lt('Save Changes')}
                   </Button>
                   <Button 
                     variant="outline" 
                     onClick={() => setEditDialogOpen(false)}
                     className="flex-1"
                   >
-                    Cancel
+                    {lt('Cancel')}
                   </Button>
                 </div>
               </>

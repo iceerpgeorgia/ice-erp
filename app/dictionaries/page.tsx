@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { FolderPlus, Pencil, Trash2, FolderOpen, ExternalLink, GripVertical, Check, X, Save } from 'lucide-react';
+import { lt, ltx } from '@/lib/i18n/client';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -350,16 +351,16 @@ export default function NavOrganizerPage() {
           <button
             onClick={e => { e.stopPropagation(); setPickerTarget({ kind: 'page', routeKey }); }}
             className="flex h-6 w-6 items-center justify-center rounded hover:bg-accent transition-colors shrink-0"
-            title="Change icon"
+            title={lt('Change icon')}
           >
             <Icon className="h-3.5 w-3.5 text-foreground" />
           </button>
-          <span className="text-sm text-foreground flex-1 truncate">{master.label}</span>
+          <span className="text-sm text-foreground flex-1 truncate">{ltx(master.label)}</span>
           <Link
             href={routeKey}
             onClick={e => e.stopPropagation()}
             className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground shrink-0"
-            title="Open page"
+            title={lt('Open page')}
           >
             <ExternalLink className="h-3 w-3" />
           </Link>
@@ -390,13 +391,13 @@ export default function NavOrganizerPage() {
       {/* Header */}
       <div className="border-b border-border pb-5 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Navigation Organizer</h1>
+          <h1 className="text-2xl font-semibold text-foreground">{lt('Navigation Organizer')}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Drag folders to reorder them. Drag pages to reorder within a folder or move between folders. Click any icon to change it.
+            {lt('Drag folders to reorder them. Drag pages to reorder within a folder or move between folders. Click any icon to change it.')}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0 pt-1">
-          {isDirty && <span className="text-xs text-muted-foreground">Unsaved changes</span>}
+          {isDirty && <span className="text-xs text-muted-foreground">{lt('Unsaved changes')}</span>}
           <Button
             onClick={handleSave}
             disabled={!isDirty || saving}
@@ -404,13 +405,13 @@ export default function NavOrganizerPage() {
             className="gap-1.5"
           >
             <Save className="h-3.5 w-3.5" />
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? lt('Saving…') : lt('Save')}
           </Button>
         </div>
       </div>
 
       {loading ? (
-        <div className="text-sm text-muted-foreground">Loading…</div>
+        <div className="text-sm text-muted-foreground">{lt('Loading…')}</div>
       ) : (
         <div className="space-y-2">
 
@@ -447,7 +448,7 @@ export default function NavOrganizerPage() {
                     <button
                       onClick={e => { e.stopPropagation(); setPickerTarget({ kind: 'folder', id: folder.id }); }}
                       className="flex h-6 w-6 items-center justify-center rounded hover:bg-accent transition-colors shrink-0"
-                      title="Change folder icon"
+                      title={lt('Change folder icon')}
                     >
                       <FolderIcon className="h-4 w-4 text-foreground" />
                     </button>
@@ -462,21 +463,21 @@ export default function NavOrganizerPage() {
                         <span
                           className="text-sm font-semibold text-foreground flex-1 cursor-text"
                           onClick={e => { e.stopPropagation(); setEditingFolder(folder.id); }}
-                          title="Click to rename"
+                          title={lt('Click to rename')}
                         >
                           {folder.name}
                         </span>
                         <button
                           onClick={e => { e.stopPropagation(); setEditingFolder(folder.id); }}
                           className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
-                          title="Rename"
+                          title={lt('Rename')}
                         >
                           <Pencil className="h-3 w-3" />
                         </button>
                         <button
                           onClick={e => { e.stopPropagation(); deleteFolder(folder.id); }}
                           className="p-1 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
-                          title="Delete folder"
+                          title={lt('Delete folder')}
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -493,7 +494,7 @@ export default function NavOrganizerPage() {
                         onDrop={e => { e.preventDefault(); if (dragging?.kind === 'page') dropPageIntoFolder(folder.id); }}
                         className="flex items-center justify-center py-4 rounded-lg border border-dashed border-muted-foreground/20 text-xs text-muted-foreground/60"
                       >
-                        Drop a page here
+                        {lt('Drop a page here')}
                       </div>
                     )}
                   </div>
@@ -507,15 +508,15 @@ export default function NavOrganizerPage() {
           {creatingFolder ? (
             <div className="flex items-center gap-2 px-1 py-1">
               <Input
-                placeholder="Folder name…"
+                placeholder={lt('Folder name…')}
                 value={newFolderName}
                 onChange={e => setNewFolderName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') createFolder(); if (e.key === 'Escape') { setCreatingFolder(false); setNewFolderName(''); } }}
                 className="h-8 w-48 text-sm"
                 autoFocus
               />
-              <Button size="sm" onClick={createFolder} className="h-8">Create</Button>
-              <Button size="sm" variant="ghost" onClick={() => { setCreatingFolder(false); setNewFolderName(''); }} className="h-8">Cancel</Button>
+              <Button size="sm" onClick={createFolder} className="h-8">{lt('Create')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => { setCreatingFolder(false); setNewFolderName(''); }} className="h-8">{lt('Cancel')}</Button>
             </div>
           ) : (
             <button
@@ -523,7 +524,7 @@ export default function NavOrganizerPage() {
               className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-muted-foreground/25 px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:border-muted-foreground/50 transition-colors"
             >
               <FolderPlus className="h-4 w-4" />
-              New Folder
+              {lt('New Folder')}
             </button>
           )}
 
@@ -540,8 +541,8 @@ export default function NavOrganizerPage() {
             >
               <div className="flex items-center gap-2 px-3 py-2.5 border-b border-border">
                 <FolderOpen className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-semibold text-foreground">Default</span>
-                <span className="text-xs text-muted-foreground">(unassigned — drag to a folder above to assign)</span>
+                <span className="text-sm font-semibold text-foreground">{lt('Default')}</span>
+                <span className="text-xs text-muted-foreground">{lt('(unassigned — drag to a folder above to assign)')}</span>
               </div>
               <div className="p-2 space-y-1">
                 {defaultGroups.map(group => {

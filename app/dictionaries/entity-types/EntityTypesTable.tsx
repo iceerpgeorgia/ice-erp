@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as XLSX from "xlsx";
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, lt } from '@/lib/i18n/client';
 
 type Row = {
   id: number;
@@ -91,21 +91,21 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
       cols.push({ field: '__actions', label: 'Actions', width: 160, align: 'left', render: (r: Row) => (
         <div className="whitespace-nowrap">
           {actions.includes('edit') && (
-            <a className="text-blue-600 hover:underline mr-2" href={`/dictionaries/entity-types/${r.id}/edit`}>Edit</a>
+            <a className="text-blue-600 hover:underline mr-2" href={`/dictionaries/entity-types/${r.id}/edit`}>{lt('Edit')}</a>
           )}
           {actions.includes('history') && (
-            <a className="text-gray-700 hover:underline mr-2" href={`/dictionaries/entity-types/${r.id}/history`}>History</a>
+            <a className="text-gray-700 hover:underline mr-2" href={`/dictionaries/entity-types/${r.id}/history`}>{lt('History')}</a>
           )}
           {actions.includes('delete') && (
             r.is_active ? (
               <button
                 className="text-red-700 hover:underline"
                 onClick={async () => {
-                  if (!confirm('Deactivate this entity type?')) return;
+                  if (!confirm(lt('Deactivate this entity type?'))) return;
                   await fetch(`/dictionaries/entity-types/api?id=${r.id}`, { method: 'DELETE' });
                   router.refresh();
                 }}
-              >Deactivate</button>
+              >{lt('Deactivate')}</button>
             ) : (
               <button
                 className="text-green-700 hover:underline"
@@ -113,7 +113,7 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
                   await fetch(`/dictionaries/entity-types/api?id=${r.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: true }) });
                   router.refresh();
                 }}
-              >Activate</button>
+              >{lt('Activate')}</button>
             )
           )}
         </div>
@@ -141,11 +141,11 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
       {/* toolbar */}
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <div className="text-sm text-gray-600">
-          Showing {total ? `${start + 1}–${Math.min(start + rowsPerPage, total)}` : "0"} of {total}
+          {lt('Showing')}{' '}{total ? `${start + 1}–${Math.min(start + rowsPerPage, total)}` : "0"}{' '}{lt('of')}{' '}{total}
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <label className="text-sm">Rows per page</label>
+          <label className="text-sm">{lt('Rows per page')}</label>
           <select
             className="border rounded px-2 py-1 text-sm"
             value={rowsPerPage}
@@ -168,7 +168,7 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
               ‹
             </button>
             <div className="px-3 py-1 text-sm border-l border-r">
-              Page {safePage} / {totalPages}
+              {lt('Page')}{' '}{safePage} / {totalPages}
             </div>
             <button
               className="px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40"
@@ -182,9 +182,9 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
           <button
             className="border rounded px-3 py-1 text-sm hover:bg-gray-50"
             onClick={exportXlsxAllFiltered}
-            title="Export all filtered rows"
+            title={lt('Export all filtered rows')}
           >
-            Export XLSX (all filtered)
+            {lt('Export XLSX (all filtered)')}
           </button>
         </div>
       </div>
@@ -201,10 +201,10 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
             ) : (
               <>
                 <th className="border px-2 py-1 text-left w-20">ID</th>
-                <th className="border px-2 py-1 text-left">Name (EN)</th>
-                <th className="border px-2 py-1 text-left">Name (KA)</th>
-                <th className="border px-2 py-1 text-left w-24">Active</th>
-                <th className="border px-2 py-1 text-left w-40">Updated By</th>
+                <th className="border px-2 py-1 text-left">{lt('Name (EN)')}</th>
+                <th className="border px-2 py-1 text-left">{lt('Name (KA)')}</th>
+                <th className="border px-2 py-1 text-left w-24">{lt('Active')}</th>
+                <th className="border px-2 py-1 text-left w-40">{lt('Updated By')}</th>
                 <th className="border px-2 py-1 text-left w-24"><ColumnName label="Actions" /></th>
               </>
             )}
@@ -214,7 +214,7 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
             <th className="border px-2 py-1">
               <input
                 className="w-full border rounded px-2 py-1 text-sm"
-                placeholder="Filter EN…"
+                placeholder={lt('Filter EN…')}
                 value={fNameEn}
                 onChange={(e) => { setFNameEn(e.target.value); setPage(1); }}
               />
@@ -222,7 +222,7 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
             <th className="border px-2 py-1">
               <input
                 className="w-full border rounded px-2 py-1 text-sm"
-                placeholder="Filter KA…"
+                placeholder={lt('Filter KA…')}
                 value={fNameKa}
                 onChange={(e) => { setFNameKa(e.target.value); setPage(1); }}
               />
@@ -233,9 +233,9 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
                 value={fActive}
                 onChange={(e) => { setFActive(e.target.value as "" | "yes" | "no"); setPage(1); }}
               >
-                <option value="">Any</option>
-                <option value="yes">Active</option>
-                <option value="no">Inactive</option>
+                <option value="">{lt('Any')}</option>
+                <option value="yes">{lt('Active')}</option>
+                <option value="no">{lt('Inactive')}</option>
               </select>
             </th>
             <th className="border px-2 py-1"></th>
@@ -255,21 +255,21 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
                   <td className="border px-2 py-1">{r.id}</td>
                   <td className="border px-2 py-1">{r.name_en}</td>
                   <td className="border px-2 py-1">{r.name_ka}</td>
-                  <td className="border px-2 py-1">{r.is_active ? "Yes" : "No"}</td>
+                  <td className="border px-2 py-1">{r.is_active ? lt('Yes') : lt('No')}</td>
                   <td className="border px-2 py-1">{r.updatedBy ?? ""}</td>
                   <td className="border px-2 py-1">
-                    <a className="text-blue-600 hover:underline mr-2" href={`/dictionaries/entity-types/${r.id}/edit`}>Edit</a>
-                    <a className="text-gray-700 hover:underline mr-2" href={`/dictionaries/entity-types/${r.id}/history`}>History</a>
+                    <a className="text-blue-600 hover:underline mr-2" href={`/dictionaries/entity-types/${r.id}/edit`}>{lt('Edit')}</a>
+                    <a className="text-gray-700 hover:underline mr-2" href={`/dictionaries/entity-types/${r.id}/history`}>{lt('History')}</a>
                     {r.is_active ? (
                       <button
                         className="text-red-700 hover:underline"
                         onClick={async () => {
-                          if (!confirm('Deactivate this entity type?')) return;
+                          if (!confirm(lt('Deactivate this entity type?'))) return;
                           await fetch(`/dictionaries/entity-types/api?id=${r.id}`, { method: 'DELETE' });
                           router.refresh();
                         }}
                       >
-                        Deactivate
+                        {lt('Deactivate')}
                       </button>
                     ) : (
                       <button
@@ -279,7 +279,7 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
                           router.refresh();
                         }}
                       >
-                        Activate
+                        {lt('Activate')}
                       </button>
                     )}
                   </td>
@@ -290,7 +290,7 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
           {pageRows.length === 0 && (
             <tr>
               <td className="border px-2 py-6 text-center text-gray-500" colSpan={6}>
-                No rows
+                {lt('No rows')}
               </td>
             </tr>
           )}

@@ -27,7 +27,7 @@ import {
 import { Badge } from '../ui/badge';
 import { Combobox } from '../ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 type User = {
   id: string;
@@ -264,7 +264,7 @@ export default function UsersManagementTable() {
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUser.email) {
-      alert('Email is required');
+      alert(lt('Email is required'));
       return;
     }
 
@@ -281,21 +281,21 @@ export default function UsersManagementTable() {
         setUsers([...users, createdUser]);
         setNewUser({ email: '', name: '', role: 'user' });
         setShowAddForm(false);
-        alert('User added successfully!');
+        alert(lt('User added successfully!'));
       } else {
         const error = await response.json();
-        alert(error.error || 'Failed to add user');
+        alert(error.error || lt('Failed to add user'));
       }
     } catch (error) {
       console.error('Failed to add user:', error);
-      alert('Failed to add user');
+      alert(lt('Failed to add user'));
     } finally {
       setAddingUser(false);
     }
   };
 
   const handleDeleteUser = async (userId: string) => {
-    if (!confirm('Are you sure you want to delete this user?')) {
+    if (!confirm(lt('Are you sure you want to delete this user?'))) {
       return;
     }
 
@@ -306,14 +306,14 @@ export default function UsersManagementTable() {
 
       if (response.ok) {
         setUsers(users.filter(u => u.id !== userId));
-        alert('User deleted successfully!');
+        alert(lt('User deleted successfully!'));
       } else {
         const error = await response.json();
-        alert(error.error || 'Failed to delete user');
+        alert(error.error || lt('Failed to delete user'));
       }
     } catch (error) {
       console.error('Failed to delete user:', error);
-      alert('Failed to delete user');
+      alert(lt('Failed to delete user'));
     }
   };
 
@@ -331,7 +331,7 @@ export default function UsersManagementTable() {
       }
     } catch (error) {
       console.error('Failed to update authorization:', error);
-      alert('Failed to update user authorization');
+      alert(lt('Failed to update user authorization'));
     }
   };
 
@@ -349,7 +349,7 @@ export default function UsersManagementTable() {
       }
     } catch (error) {
       console.error('Failed to update role:', error);
-      alert('Failed to update user role');
+      alert(lt('Failed to update user role'));
     }
   };
 
@@ -386,7 +386,7 @@ export default function UsersManagementTable() {
             user.id === userId ? { ...user, paymentNotifications: currentStatus } : user
           )
         );
-        alert(error?.error || 'Failed to update payment notifications');
+        alert(error?.error || lt('Failed to update payment notifications'));
       }
     } catch (error) {
       console.error('Failed to update payment notifications:', error);
@@ -395,7 +395,7 @@ export default function UsersManagementTable() {
           user.id === userId ? { ...user, paymentNotifications: currentStatus } : user
         )
       );
-      alert('Failed to update payment notifications');
+      alert(lt('Failed to update payment notifications'));
     } finally {
       setUpdatingPaymentNotificationIds((currentIds) => {
         const nextIds = new Set(currentIds);
@@ -421,14 +421,14 @@ export default function UsersManagementTable() {
         setUsers((current) => current.map((u) => (u.id === userId ? updatedUser : u)));
       } else {
         const err = await response.json().catch(() => null);
-        alert(err?.error || 'Failed to update counteragent binding');
+        alert(err?.error || lt('Failed to update counteragent binding'));
         setUsers((current) =>
           current.map((u) => (u.id === userId ? { ...u, counteragentUuid: u.counteragentUuid } : u))
         );
       }
     } catch (error) {
       console.error('Failed to update counteragent binding:', error);
-      alert('Failed to update counteragent binding');
+      alert(lt('Failed to update counteragent binding'));
     } finally {
       setUpdatingCounterAgentIds((ids) => { const next = new Set(ids); next.delete(userId); return next; });
     }
@@ -515,10 +515,10 @@ export default function UsersManagementTable() {
       await Promise.all([...grantPromises, ...revokePromises]);
       
       setShowModulesDialog(false);
-      alert('Feature access updated successfully!');
+      alert(lt('Feature access updated successfully!'));
     } catch (error) {
       console.error('Failed to update feature access:', error);
-      alert('Failed to update feature access');
+      alert(lt('Failed to update feature access'));
     } finally {
       setSavingModules(false);
     }
@@ -534,7 +534,7 @@ export default function UsersManagementTable() {
     if (!editingUser) return;
     
     if (!editForm.email.trim()) {
-      alert('Email is required');
+      alert(lt('Email is required'));
       return;
     }
 
@@ -553,14 +553,14 @@ export default function UsersManagementTable() {
         const updatedUser = await response.json();
         setUsers(users.map(u => u.id === editingUser.id ? updatedUser : u));
         setShowEditDialog(false);
-        alert('User updated successfully!');
+        alert(lt('User updated successfully!'));
       } else {
         const error = await response.json();
-        alert(error.error || 'Failed to update user');
+        alert(error.error || lt('Failed to update user'));
       }
     } catch (error) {
       console.error('Failed to update user:', error);
-      alert('Failed to update user');
+      alert(lt('Failed to update user'));
     } finally {
       setSavingEdit(false);
     }
@@ -574,22 +574,22 @@ export default function UsersManagementTable() {
   if (session?.user?.role !== 'system_admin') {
     return (
       <div className="p-8 text-center">
-        <p className="text-destructive">Access denied. System Administrator role required.</p>
+        <p className="text-destructive">{lt('Access denied. System Administrator role required.')}</p>
       </div>
     );
   }
 
   if (loading) {
-    return <div className="p-8 text-center">Loading users...</div>;
+    return <div className="p-8 text-center">{lt('Loading users...')}</div>;
   }
 
   return (
     <div className="space-y-4 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">User Management</h1>
+          <h1 className="text-2xl font-bold">{lt('User Management')}</h1>
           <p className="text-sm text-muted-foreground">
-            Manage user access and roles for the application
+            {lt('Manage user access and roles for the application')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -600,10 +600,10 @@ export default function UsersManagementTable() {
             disabled={isExporting || filteredUsers.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? 'Exporting...' : 'Export XLSX'}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
           <Button onClick={() => setShowAddForm(!showAddForm)}>
-            {showAddForm ? 'Cancel' : 'Add User'}
+            {showAddForm ? lt('Cancel') : lt('Add User')}
           </Button>
         </div>
       </div>
@@ -613,28 +613,28 @@ export default function UsersManagementTable() {
           <form onSubmit={handleAddUser} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email *</Label>
+                <Label htmlFor="email">{lt('Email *')}</Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="user@example.com"
+                  placeholder={lt('user@example.com')}
                   value={newUser.email}
                   onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="name">Name (Optional)</Label>
+                <Label htmlFor="name">{lt('Name (Optional)')}</Label>
                 <Input
                   id="name"
                   type="text"
-                  placeholder="John Doe"
+                  placeholder={lt('John Doe')}
                   value={newUser.name}
                   onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="role">Role</Label>
+                <Label htmlFor="role">{lt('Role')}</Label>
                 <Select
                   value={newUser.role}
                   onValueChange={(value) => setNewUser({ ...newUser, role: value })}
@@ -643,15 +643,15 @@ export default function UsersManagementTable() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="user">User</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="system_admin">System Admin</SelectItem>
+                    <SelectItem value="user">{lt('User')}</SelectItem>
+                    <SelectItem value="admin">{lt('Admin')}</SelectItem>
+                    <SelectItem value="system_admin">{lt('System Admin')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <Button type="submit" disabled={addingUser}>
-              {addingUser ? 'Adding...' : 'Add User'}
+              {addingUser ? lt('Adding...') : lt('Add User')}
             </Button>
           </form>
         </div>
@@ -659,7 +659,7 @@ export default function UsersManagementTable() {
 
       <div className="flex items-center gap-2 flex-wrap">
         <Input
-          placeholder="Search by email or name..."
+          placeholder={lt('Search by email or name...')}
           value={searchTerm}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
           className="max-w-sm"
@@ -673,7 +673,7 @@ export default function UsersManagementTable() {
           </PopoverTrigger>
           <PopoverContent className="w-52">
             <div className="space-y-2">
-              <h4 className="font-medium text-sm">Toggle Columns</h4>
+              <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
               {userColumns.map(col => (
                 <div key={col.key} className="flex items-center space-x-2">
                   <Checkbox
@@ -757,8 +757,8 @@ export default function UsersManagementTable() {
                               keywords: `${ca.counteragent} ${ca.name}`.toLowerCase()
                             }))
                           ]}
-                          placeholder="Select counteragent..."
-                          searchPlaceholder="Search counteragents..."
+                          placeholder={lt('Select counteragent...')}
+                          searchPlaceholder={lt('Search counteragents...')}
                           disabled={updatingCounterAgentIds.has(user.id)}
                           className="w-[200px]"
                           triggerClassName="w-[200px]"
@@ -777,9 +777,9 @@ export default function UsersManagementTable() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="user">User</SelectItem>
-                            <SelectItem value="admin">Admin</SelectItem>
-                            <SelectItem value="system_admin">System Admin</SelectItem>
+                            <SelectItem value="user">{lt('User')}</SelectItem>
+                            <SelectItem value="admin">{lt('Admin')}</SelectItem>
+                            <SelectItem value="system_admin">{lt('System Admin')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </TableCell>
@@ -794,9 +794,9 @@ export default function UsersManagementTable() {
                             disabled={session?.user?.email === user.email}
                           />
                           {user.isAuthorized ? (
-                            <Badge variant="default">Authorized</Badge>
+                            <Badge variant="default">{lt('Authorized')}</Badge>
                           ) : (
-                            <Badge variant="destructive">Unauthorized</Badge>
+                            <Badge variant="destructive">{lt('Unauthorized')}</Badge>
                           )}
                         </div>
                       </TableCell>
@@ -810,7 +810,7 @@ export default function UsersManagementTable() {
                             onClick={() => handlePaymentNotificationsToggle(user.id, user.paymentNotifications)}
                             disabled={!canTogglePaymentNotifications || isUpdatingPaymentNotifications}
                             className="flex items-center space-x-2 disabled:cursor-not-allowed disabled:opacity-60"
-                            aria-label={user.paymentNotifications ? 'Disable payment notifications' : 'Enable payment notifications'}
+                            aria-label={user.paymentNotifications ? lt('Disable payment notifications') : lt('Enable payment notifications')}
                           >
                             {user.paymentNotifications ? (
                               <Bell className="h-4 w-4 text-green-600" />
@@ -819,17 +819,17 @@ export default function UsersManagementTable() {
                             )}
                             {user.paymentNotifications ? (
                               <Badge variant="default" className="text-xs">
-                                {isUpdatingPaymentNotifications ? 'Saving...' : 'Enabled'}
+                                {isUpdatingPaymentNotifications ? lt('Saving...') : lt('Enabled')}
                               </Badge>
                             ) : (
                               <Badge variant="outline" className="text-xs">
                                 {isUpdatingPaymentNotifications
-                                  ? 'Saving...'
+                                  ? lt('Saving...')
                                   : !user.isAuthorized
-                                    ? 'Requires Authorization'
+                                    ? lt('Requires Authorization')
                                     : !user.email
-                                      ? 'No Email'
-                                      : 'Disabled'}
+                                      ? lt('No Email')
+                                      : lt('Disabled')}
                               </Badge>
                             )}
                           </button>
@@ -864,10 +864,10 @@ export default function UsersManagementTable() {
                       size="sm"
                       onClick={() => handleOpenEditDialog(user)}
                       disabled={session?.user?.email === user.email}
-                      title="Edit user name and email"
+                      title={lt('Edit user name and email')}
                     >
                       <Edit2 className="h-3 w-3 mr-1" />
-                      Edit
+                      {lt('Edit')}
                     </Button>
                     <Button
                       variant="outline"
@@ -876,17 +876,17 @@ export default function UsersManagementTable() {
                       disabled={!user.isAuthorized}
                     >
                       <Shield className="h-3 w-3 mr-1" />
-                      Features
+                      {lt('Features')}
                     </Button>
                     {session?.user?.email === user.email ? (
-                      <span className="text-xs text-muted-foreground">(You)</span>
+                      <span className="text-xs text-muted-foreground">{lt('(You)')}</span>
                     ) : (
                       <Button
                         variant="destructive"
                         size="sm"
                         onClick={() => handleDeleteUser(user.id)}
                       >
-                        Delete
+                        {lt('Delete')}
                       </Button>
                     )}
                   </div>
@@ -900,7 +900,7 @@ export default function UsersManagementTable() {
       </div>
 
       <div className="text-sm text-muted-foreground">
-        Total users: {filteredUsers.length}
+        {lt('Total users:')}{' '}{filteredUsers.length}
       </div>
 
       {/* Module Access Dialog */}
@@ -908,15 +908,15 @@ export default function UsersManagementTable() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-4xl max-h-[80vh] overflow-y-auto">
             <div className="mb-6">
-              <h2 className="text-xl font-semibold">Feature Access Control</h2>
+              <h2 className="text-xl font-semibold">{lt('Feature Access Control')}</h2>
               <p className="text-sm text-muted-foreground mt-2">
-                Select which features <strong>{selectedUser.name || selectedUser.email}</strong> can use
+                {lt('Select which features')}{' '}<strong>{selectedUser.name || selectedUser.email}</strong>{' '}{lt('can use')}
               </p>
             </div>
 
             {modules.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
-                No modules/features available. Create modules first in the Module Management page.
+                {lt('No modules/features available. Create modules first in the Module Management page.')}
               </div>
             ) : (
               <div className="space-y-6">
@@ -948,7 +948,7 @@ export default function UsersManagementTable() {
 
             <div className="flex justify-between items-center mt-8 pt-6 border-t">
               <div className="text-sm text-gray-600">
-                {selectedModules.size} feature(s) enabled
+                {selectedModules.size}{' '}{lt('feature(s) enabled')}
               </div>
               <div className="flex gap-2">
                 <Button
@@ -956,13 +956,13 @@ export default function UsersManagementTable() {
                   onClick={() => setShowModulesDialog(false)}
                   disabled={savingModules}
                 >
-                  Cancel
+                  {lt('Cancel')}
                 </Button>
                 <Button
                   onClick={handleSaveModuleAccess}
                   disabled={savingModules}
                 >
-                  {savingModules ? 'Saving...' : 'Save'}
+                  {savingModules ? lt('Saving...') : lt('Save')}
                 </Button>
               </div>
             </div>
@@ -975,29 +975,29 @@ export default function UsersManagementTable() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <div className="mb-6">
-              <h2 className="text-xl font-semibold">Edit User</h2>
+              <h2 className="text-xl font-semibold">{lt('Edit User')}</h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Update user parameters
+                {lt('Update user parameters')}
               </p>
             </div>
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="edit-name">Name</Label>
+                <Label htmlFor="edit-name">{lt('Name')}</Label>
                 <Input
                   id="edit-name"
                   type="text"
-                  placeholder="User name"
+                  placeholder={lt('User name')}
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-email">Email *</Label>
+                <Label htmlFor="edit-email">{lt('Email *')}</Label>
                 <Input
                   id="edit-email"
                   type="email"
-                  placeholder="user@example.com"
+                  placeholder={lt('user@example.com')}
                   value={editForm.email}
                   onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
                 />
@@ -1010,13 +1010,13 @@ export default function UsersManagementTable() {
                 onClick={() => setShowEditDialog(false)}
                 disabled={savingEdit}
               >
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button
                 onClick={handleSaveUserEdit}
                 disabled={savingEdit}
               >
-                {savingEdit ? 'Saving...' : 'Save Changes'}
+                {savingEdit ? lt('Saving...') : lt('Save Changes')}
               </Button>
             </div>
           </div>

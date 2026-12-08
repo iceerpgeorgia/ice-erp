@@ -25,7 +25,7 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Combobox } from '@/components/ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, plS } from '@/lib/i18n/client';
 
 type ParsingSchemeRule = {
   id: number;
@@ -603,7 +603,7 @@ export function ParsingSchemeRulesTable() {
     const hasCounteragent = !!formData.counteragentUuid;
     
     if (!hasPaymentId && !hasCounteragent) {
-      alert('You must provide either:\n- Payment ID\nOR\n- Counteragent (Financial Code and Currency are optional)');
+      alert(lt('You must provide either:\n- Payment ID\nOR\n- Counteragent (Financial Code and Currency are optional)'));
       return;
     }
     
@@ -614,7 +614,7 @@ export function ParsingSchemeRulesTable() {
       // Check if validation failed
       // Check if validation already failed
       if (formulaValidation && !formulaValidation.valid) {
-        alert(`Cannot save: Formula validation failed\n\n${formulaValidation.error || 'Unknown error'}`);
+        alert(lt('Cannot save: Formula validation failed\n\n{v0}', { v0: formulaValidation.error || 'Unknown error' }));
         return;
       }
       
@@ -632,11 +632,11 @@ export function ParsingSchemeRulesTable() {
           
           const result = await response.json();
           if (!result.valid) {
-            alert(`Cannot save: Formula validation failed\n\n${result.error || 'Unknown error'}`);
+            alert(lt('Cannot save: Formula validation failed\n\n{v0}', { v0: result.error || 'Unknown error' }));
             return;
           }
         } catch (error) {
-          alert('Cannot save: Formula validation check failed');
+          alert(lt('Cannot save: Formula validation check failed'));
           return;
         }
       }
@@ -673,7 +673,7 @@ export function ParsingSchemeRulesTable() {
       setIsDialogOpen(false);
     } catch (error) {
       console.error('Error saving rule:', error);
-      alert(`Failed to save rule: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      alert(lt('Failed to save rule: {v0}', { v0: error instanceof Error ? error.message : 'Unknown error' }));
     }
   };
 
@@ -707,13 +707,13 @@ export function ParsingSchemeRulesTable() {
         setIsTestDialogOpen(true);
       } else {
         // Rule was applied
-        alert(`Successfully applied rule to ${result.matchCount} records`);
+        alert(lt('Successfully applied rule to {v0} records', { v0: result.matchCount }));
         setIsTestDialogOpen(false);
         await fetchData();
       }
     } catch (error) {
       console.error('Error testing/applying rule:', error);
-      alert(`Failed to test/apply rule: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      alert(lt('Failed to test/apply rule: {v0}', { v0: error instanceof Error ? error.message : 'Unknown error' }));
     }
   };
 
@@ -737,15 +737,15 @@ export function ParsingSchemeRulesTable() {
       const result = await response.json();
       
       if (result.success) {
-        alert(`Successfully processed ${result.results.length} rules:\n${result.results.map((r: any) => `Rule ${r.ruleId}: ${r.matchedRecords} records`).join('\n')}`);
+        alert(lt('Successfully processed {v0} rules:\n{v1}', { v0: result.results.length, v1: result.results.map((r: any) => `Rule ${r.ruleId}: ${r.matchedRecords} records`).join('\n') }));
         setSelectedRules(new Set()); // Clear selection
         fetchData(); // Refresh data
       } else {
-        alert(`Error: ${result.message}`);
+        alert(lt('Error: {v0}', { v0: result.message }));
       }
     } catch (error) {
       console.error('Batch run error:', error);
-      alert('Failed to run batch operation');
+      alert(lt('Failed to run batch operation'));
     } finally {
       setIsRunningBatch(false);
     }
@@ -779,7 +779,7 @@ export function ParsingSchemeRulesTable() {
       {/* Header */}
       <div className="sticky top-0 z-30 flex-shrink-0 bg-white border-b shadow-sm">
         <div className="flex items-center justify-between px-4 py-3">
-          <h1 className="text-2xl font-bold text-gray-900">Parsing Scheme Rules</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{lt('Parsing Scheme Rules')}</h1>
           
           <div className="flex items-center gap-3">
             <Button
@@ -790,7 +790,7 @@ export function ParsingSchemeRulesTable() {
               className="gap-2"
             >
               <Download className="w-4 h-4" />
-              {isExporting ? 'Exporting...' : 'Export XLSX'}
+              {isExporting ? lt('Exporting...') : lt('Export XLSX')}
             </Button>
             {selectedRules.size > 0 && (
               <Button 
@@ -799,33 +799,33 @@ export function ParsingSchemeRulesTable() {
                 className="gap-2 bg-purple-600 hover:bg-purple-700"
               >
                 <Play className="w-4 h-4" />
-                {isRunningBatch ? `Running ${selectedRules.size} rules...` : `Run ${selectedRules.size} Selected Rules`}
+                {isRunningBatch ? lt('Running {v0} rules...', { v0: selectedRules.size }) : lt('Run {v0} Selected Rules', { v0: selectedRules.size })}
               </Button>
             )}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button onClick={openAddDialog} className="gap-2 bg-green-600 hover:bg-green-700">
                   <Plus className="w-4 h-4" />
-                  Add Rule
+                  {lt('Add Rule')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="w-[1400px] max-w-[95vw] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>{isEditMode ? 'Edit Rule' : 'Add Rule'}</DialogTitle>
+                  <DialogTitle>{isEditMode ? lt('Edit Rule') : lt('Add Rule')}</DialogTitle>
                   <DialogDescription>
-                    {isEditMode ? 'Update parsing rule details' : 'Create a new parsing rule'}
+                    {isEditMode ? lt('Update parsing rule details') : lt('Create a new parsing rule')}
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <Label>Parsing Scheme <span className="text-red-500">*</span></Label>
+                    <Label>{lt('Parsing Scheme')}{' '}<span className="text-red-500">*</span></Label>
                     <Select
                       value={formData.schemeUuid}
                       onValueChange={(value) => setFormData({ ...formData, schemeUuid: value })}
                       required
                     >
                       <SelectTrigger className="border-2 border-gray-400">
-                        <SelectValue placeholder="Select scheme" />
+                        <SelectValue placeholder={lt('Select scheme')} />
                       </SelectTrigger>
                       <SelectContent>
                         {schemes.map((scheme) => (
@@ -839,7 +839,7 @@ export function ParsingSchemeRulesTable() {
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label>Condition Formula <span className="text-red-500">*</span></Label>
+                      <Label>{lt('Condition Formula')}{' '}<span className="text-red-500">*</span></Label>
                       <Button
                         type="button"
                         variant="ghost"
@@ -847,24 +847,24 @@ export function ParsingSchemeRulesTable() {
                         onClick={() => setShowExamples(!showExamples)}
                         className="text-xs text-blue-600 hover:text-blue-800"
                       >
-                        {showExamples ? 'Hide' : 'Show'} Examples
+                        {showExamples ? lt('Hide') : lt('Show')}{' '}{lt('Examples')}
                       </Button>
                     </div>
                     
                     {showExamples && (
                       <div className="p-3 bg-gray-50 border border-gray-200 rounded text-xs space-y-2">
-                        <p className="font-semibold text-gray-700">Formula Examples (Type <span className="font-mono bg-white px-1 border">@</span> for columns):</p>
+                        <p className="font-semibold text-gray-700">{lt('Formula Examples (Type')}{' '}<span className="font-mono bg-white px-1 border">@</span>{' '}{lt('for columns):')}</p>
                         <div className="space-y-1 font-mono text-gray-600">
-                          <p><strong>Type @:</strong> Shows all available columns</p>
-                          <p><strong>Type @doc:</strong> Shows columns starting with &quot;doc&quot;</p>
-                          <p><strong>Single column:</strong> SEARCH(&quot;გიორგი&quot;, <span className="bg-blue-200 px-1">@docsendername</span>)</p>
-                          <p><strong>Multiple columns:</strong> OR(SEARCH(&quot;salary&quot;, <span className="bg-blue-200 px-1">@docinformation</span>), SEARCH(&quot;ხელფასი&quot;, <span className="bg-blue-200 px-1">@docsendername</span>))</p>
-                          <p><strong>Amount + currency:</strong> AND(<span className="bg-blue-200 px-1">@docsrcamt</span> &gt; 1000, <span className="bg-blue-200 px-1">@docsrcccy</span> = &quot;GEL&quot;)</p>
-                          <p><strong>Literal @ in string:</strong> <span className="bg-blue-200 px-1">@docinformation</span> = &quot;@company.com&quot;</p>
+                          <p><strong>{lt('Type @:')}</strong>{' '}{lt('Shows all available columns')}</p>
+                          <p><strong>{lt('Type @doc:')}</strong> Shows columns starting with &quot;doc&quot;</p>
+                          <p><strong>{lt('Single column:')}</strong> SEARCH(&quot;გიორგი&quot;, <span className="bg-blue-200 px-1">@docsendername</span>)</p>
+                          <p><strong>{lt('Multiple columns:')}</strong> OR(SEARCH(&quot;salary&quot;, <span className="bg-blue-200 px-1">@docinformation</span>), SEARCH(&quot;ხელფასი&quot;, <span className="bg-blue-200 px-1">@docsendername</span>))</p>
+                          <p><strong>{lt('Amount + currency:')}</strong> AND(<span className="bg-blue-200 px-1">@docsrcamt</span> &gt; 1000, <span className="bg-blue-200 px-1">@docsrcccy</span> = &quot;GEL&quot;)</p>
+                          <p><strong>{lt('Literal @ in string:')}</strong> <span className="bg-blue-200 px-1">@docinformation</span> = &quot;@company.com&quot;</p>
                         </div>
                         <p className="text-gray-600 pt-1">
-                          <strong>Supported:</strong> OR, AND, NOT, SEARCH, EXACT, LEN, LEFT, RIGHT, UPPER, LOWER, ISBLANK, ISEMPTY<br/>
-                          <strong>Note:</strong> @ inside quotes (&quot;@&quot;) is treated as literal text
+                          <strong>{lt('Supported:')}</strong> OR, AND, NOT, SEARCH, EXACT, LEN, LEFT, RIGHT, UPPER, LOWER, ISBLANK, ISEMPTY<br/>
+                          <strong>{lt('Note:')}</strong> @ inside quotes (&quot;@&quot;) is treated as literal text
                         </p>
                       </div>
                     )}
@@ -884,7 +884,7 @@ export function ParsingSchemeRulesTable() {
                             }
                           }, 200);
                         }}
-                        placeholder="Type @ to insert column names..."
+                        placeholder={lt('Type @ to insert column names...')}
                         required
                         rows={3}
                         className="relative w-full border-2 border-gray-400 rounded px-3 py-2 font-mono text-sm"
@@ -935,7 +935,7 @@ export function ParsingSchemeRulesTable() {
                           }}
                         >
                           <div className="px-2 py-1 bg-blue-50 border-b border-blue-200 text-xs text-blue-700 font-semibold">
-                            Select Column ({autocompleteSuggestions.length})
+                            {lt('Select Column (')}{autocompleteSuggestions.length})
                           </div>
                           {autocompleteSuggestions.map((suggestion, index) => (
                             <div
@@ -965,12 +965,12 @@ export function ParsingSchemeRulesTable() {
                     
                     {availableColumns.length > 0 && (
                       <p className="text-xs text-blue-600 flex items-center gap-1">
-                        <span className="font-bold">@</span> Type <span className="font-mono bg-gray-100 px-1 rounded">@</span> to insert column names • Selected columns appear highlighted
+                        <span className="font-bold">@</span>{' '}{lt('Type')}{' '}<span className="font-mono bg-gray-100 px-1 rounded">@</span>{' '}{lt('to insert column names • Selected columns appear highlighted')}
                       </p>
                     )}
                     
                     {validatingFormula && (
-                      <p className="text-xs text-blue-600">Validating formula...</p>
+                      <p className="text-xs text-blue-600">{lt('Validating formula...')}</p>
                     )}
                     
                     {formulaValidation && !validatingFormula && (
@@ -981,32 +981,32 @@ export function ParsingSchemeRulesTable() {
                       }`}>
                         {formulaValidation.valid ? (
                           <div>
-                            <p className="font-semibold">✓ Valid formula</p>
+                            <p className="font-semibold">{lt('✓ Valid formula')}</p>
                             {formulaValidation.sqlPreview && (
                               <p className="mt-1 font-mono text-xs">SQL: {formulaValidation.sqlPreview}</p>
                             )}
                           </div>
                         ) : (
-                          <p><strong>✗ Error:</strong> {formulaValidation.error}</p>
+                          <p><strong>{lt('✗ Error:')}</strong> {formulaValidation.error}</p>
                         )}
                       </div>
                     )}
                     
                     <p className="text-xs text-gray-500">
-                      Excel-style formula to match transaction records. Use column names from the selected scheme.
+                      {lt('Excel-style formula to match transaction records. Use column names from the selected scheme.')}
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Assignment (choose one option)</Label>
+                    <Label>{lt('Assignment (choose one option)')}</Label>
                     <p className="text-xs text-gray-500 mb-3">
-                      Priority 1: Payment ID (if provided, UUIDs are ignored)<br/>
-                      Priority 2: Counteragent + Financial Code (currency optional)
+                      {lt('Priority 1: Payment ID (if provided, UUIDs are ignored)')}<br/>
+                      {lt('Priority 2: Counteragent + Financial Code (currency optional)')}
                     </p>
                     
                     <div className="space-y-4 border p-4 rounded">
                       <div>
-                        <Label>Payment ID</Label>
+                        <Label>{lt('Payment ID')}</Label>
                         <Combobox
                           value={formData.paymentId}
                           onValueChange={(value: string) => setFormData({ ...formData, paymentId: value })}
@@ -1015,11 +1015,11 @@ export function ParsingSchemeRulesTable() {
                             label: `${payment.paymentId} | ${payment.counteragentName || '-'} | ${payment.currencyCode || '-'} | ${payment.projectIndex || '-'}${payment.jobName ? ` | ${payment.jobName}` : ''} | ${payment.financialCodeValidation || '-'}`,
                             keywords: `${payment.paymentId} ${payment.counteragentName} ${payment.projectIndex} ${payment.jobName}`.toLowerCase()
                           }))}
-                          placeholder="Select payment ID..."
-                          searchPlaceholder="Search payments..."
+                          placeholder={lt('Select payment ID...')}
+                          searchPlaceholder={lt('Search payments...')}
                         />
                         <p className="text-xs text-gray-500 mt-1">
-                          The payment ID to assign when this rule matches
+                          {lt('The payment ID to assign when this rule matches')}
                         </p>
                       </div>
 
@@ -1027,7 +1027,7 @@ export function ParsingSchemeRulesTable() {
 
                       <div className="space-y-3">
                         <div>
-                          <Label>Counteragent <span className="text-red-500">*</span></Label>
+                          <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                           <Combobox
                             value={formData.counteragentUuid}
                             onValueChange={(value: string) => setFormData({ ...formData, counteragentUuid: value })}
@@ -1037,13 +1037,13 @@ export function ParsingSchemeRulesTable() {
                               keywords: `${ca.counteragent} ${ca.name} ${ca.identification_number || ''}`.toLowerCase(),
                               displayLabel: `${ca.counteragent || ca.name}${ca.identification_number ? ` (ს.კ. ${ca.identification_number})` : ''}`
                             }))}
-                            placeholder="Select counteragent..."
-                            searchPlaceholder="Search counteragents..."
+                            placeholder={lt('Select counteragent...')}
+                            searchPlaceholder={lt('Search counteragents...')}
                           />
                         </div>
 
                         <div>
-                          <Label>Financial Code <span className="text-gray-400">(optional)</span></Label>
+                          <Label>{lt('Financial Code')}{' '}<span className="text-gray-400">{lt('(optional)')}</span></Label>
                           <Combobox
                             value={formData.financialCodeUuid}
                             onValueChange={(value: string) => setFormData({ ...formData, financialCodeUuid: value })}
@@ -1051,13 +1051,13 @@ export function ParsingSchemeRulesTable() {
                               value: fc.uuid,
                               label: `${fc.validation} (${fc.code})`
                             }))}
-                            placeholder="Select financial code (optional)..."
-                            searchPlaceholder="Search financial codes..."
+                            placeholder={lt('Select financial code (optional)...')}
+                            searchPlaceholder={lt('Search financial codes...')}
                           />
                         </div>
 
                         <div>
-                          <Label>Nominal Currency <span className="text-gray-400">(optional)</span></Label>
+                          <Label>{lt('Nominal Currency')}{' '}<span className="text-gray-400">{lt('(optional)')}</span></Label>
                           <Combobox
                             value={formData.nominalCurrencyUuid}
                             onValueChange={(value: string) => setFormData({ ...formData, nominalCurrencyUuid: value })}
@@ -1065,12 +1065,12 @@ export function ParsingSchemeRulesTable() {
                               value: c.uuid,
                               label: `${c.name} (${c.code})`
                             }))}
-                            placeholder="Select currency (optional)..."
-                            searchPlaceholder="Search currencies..."
+                            placeholder={lt('Select currency (optional)...')}
+                            searchPlaceholder={lt('Search currencies...')}
                           />
                         </div>
                         <p className="text-xs text-gray-500">
-                          Counteragent is required. Financial Code and Currency are optional.
+                          {lt('Counteragent is required. Financial Code and Currency are optional.')}
                         </p>
                       </div>
                     </div>
@@ -1078,7 +1078,7 @@ export function ParsingSchemeRulesTable() {
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label>Active</Label>
+                      <Label>{lt('Active')}</Label>
                       <div className="flex items-center gap-2">
                         <span className={`text-xs ${formData.active ? 'text-green-600' : 'text-gray-400'}`}>
                           {formData.active ? 'ON' : 'OFF'}
@@ -1099,16 +1099,16 @@ export function ParsingSchemeRulesTable() {
                       </div>
                     </div>
                     <p className="text-xs text-gray-500">
-                      Only active rules are applied during processing.
+                      {lt('Only active rules are applied during processing.')}
                     </p>
                   </div>
 
                   <DialogFooter>
                     <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                      Cancel
+                      {lt('Cancel')}
                     </Button>
                     <Button type="submit" className="bg-green-600 hover:bg-green-700">
-                      {isEditMode ? 'Update' : 'Create'}
+                      {isEditMode ? lt('Update') : lt('Create')}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -1118,7 +1118,7 @@ export function ParsingSchemeRulesTable() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search..."
+                placeholder={lt('Search...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9 w-64"
@@ -1134,7 +1134,7 @@ export function ParsingSchemeRulesTable() {
               </PopoverTrigger>
               <PopoverContent className="w-56">
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Toggle Columns</h4>
+                  <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                   {columns.map(col => (
                     <div key={col.key} className="flex items-center space-x-2">
                       <Checkbox
@@ -1169,7 +1169,7 @@ export function ParsingSchemeRulesTable() {
             size="sm"
             onClick={() => setSelectedSchemeFilter('')}
           >
-            All Schemes
+            {lt('All Schemes')}
           </Button>
           {schemes.map((scheme) => (
             <Button
@@ -1253,7 +1253,7 @@ export function ParsingSchemeRulesTable() {
                           element: thElement
                         });
                       }}
-                      title="Drag to resize"
+                      title={lt('Drag to resize')}
                     >
                       <div className="absolute right-2 top-0 bottom-0 w-1 bg-gray-300 hover:bg-blue-500 transition-colors" />
                     </div>
@@ -1271,13 +1271,13 @@ export function ParsingSchemeRulesTable() {
               {loading ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 2} className="text-center py-8 px-4">
-                    Loading...
+                    {lt('Loading...')}
                   </td>
                 </tr>
               ) : sortedRules.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 2} className="text-center py-8 px-4 text-gray-500">
-                    No rules found
+                    {lt('No rules found')}
                   </td>
                 </tr>
               ) : (
@@ -1347,14 +1347,14 @@ export function ParsingSchemeRulesTable() {
                         <button
                           onClick={() => handleTestRule(row)}
                           className="text-purple-600 hover:text-purple-800 hover:bg-purple-50 p-1 rounded transition-colors"
-                          title="Test and apply rule"
+                          title={lt('Test and apply rule')}
                         >
                           <Play className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => openEditDialog(row)}
                           className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 p-1 rounded transition-colors"
-                          title="Edit"
+                          title={lt('Edit')}
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -1372,9 +1372,9 @@ export function ParsingSchemeRulesTable() {
       <div className="sticky bottom-0 z-20 flex-shrink-0 bg-white border-t px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="text-sm text-gray-600">
-            Showing {sortedRules.length === 0 ? 0 : (currentPage - 1) * pageSize + 1} to{' '}
-            {Math.min(currentPage * pageSize, sortedRules.length)} of{' '}
-            {sortedRules.length} rules
+            {lt('Showing')}{' '}{sortedRules.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}{' '}{lt('to')}{' '}
+            {Math.min(currentPage * pageSize, sortedRules.length)}{' '}{lt('of')}{' '}
+            {sortedRules.length}{' '}{lt('rules')}
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -1386,7 +1386,7 @@ export function ParsingSchemeRulesTable() {
               <ChevronLeft className="w-4 h-4" />
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {totalPages || 1}
+              {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages || 1}
             </span>
             <Button
               variant="outline"
@@ -1452,19 +1452,19 @@ export function ParsingSchemeRulesTable() {
           return (<>
         <DialogContent className="w-[1600px] max-w-[98vw] max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
-            <DialogTitle>Rule Preview: {testRuleData.matchCount} Matching Records</DialogTitle>
+            <DialogTitle>{lt('Rule Preview:')}{' '}{testRuleData.matchCount}{' '}{lt('Matching Records')}</DialogTitle>
             <DialogDescription>
-              Found {testRuleData.matchCount} records where <span className="font-mono">{testRuleData.column}</span> = "{testRuleData.value}"
+              {lt('Found')}{' '}{testRuleData.matchCount}{' '}{lt('records where')}{' '}<span className="font-mono">{testRuleData.column}</span> = "{testRuleData.value}"
             </DialogDescription>
             <div className="mt-4 flex gap-4 items-center">
               <Input
-                placeholder="Search in results..."
+                placeholder={lt('Search in results...')}
                 value={testDialogSearch}
                 onChange={(e) => { setTestDialogSearch(e.target.value); setTestDialogPage(1); }}
                 className="max-w-sm"
               />
               <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Records per page:</span>
+                <span className="text-sm text-gray-600">{lt('Records per page:')}</span>
                 <Select value={testDialogPageSize.toString()} onValueChange={(val) => { setTestDialogPageSize(Number(val)); setTestDialogPage(1); }}>
                   <SelectTrigger className="w-24">
                     <SelectValue />
@@ -1479,7 +1479,7 @@ export function ParsingSchemeRulesTable() {
               </div>
               {testDialogSearch && (
                 <div className="text-sm text-gray-600">
-                  {filteredRecords.length} result{filteredRecords.length !== 1 ? 's' : ''}
+                  {filteredRecords.length}{' '}{lt('result')}{filteredRecords.length !== 1 ? plS() : ''}
                 </div>
               )}
             </div>
@@ -1489,20 +1489,20 @@ export function ParsingSchemeRulesTable() {
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-gray-100 border-b">
                 <tr>
-                  <th className="px-2 py-2 text-left font-semibold">Date</th>
-                  <th className="px-2 py-2 text-right font-semibold">Debit</th>
-                  <th className="px-2 py-2 text-right font-semibold">Credit</th>
-                  <th className="px-2 py-2 text-left font-semibold">Description</th>
-                  <th className="px-2 py-2 text-left font-semibold">Sender</th>
-                  <th className="px-2 py-2 text-left font-semibold">Beneficiary</th>
-                  <th className="px-2 py-2 text-left font-semibold">Case</th>
+                  <th className="px-2 py-2 text-left font-semibold">{lt('Date')}</th>
+                  <th className="px-2 py-2 text-right font-semibold">{lt('Debit')}</th>
+                  <th className="px-2 py-2 text-right font-semibold">{lt('Credit')}</th>
+                  <th className="px-2 py-2 text-left font-semibold">{lt('Description')}</th>
+                  <th className="px-2 py-2 text-left font-semibold">{lt('Sender')}</th>
+                  <th className="px-2 py-2 text-left font-semibold">{lt('Beneficiary')}</th>
+                  <th className="px-2 py-2 text-left font-semibold">{lt('Case')}</th>
                 </tr>
               </thead>
               <tbody>
                 {paginatedRecords.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-2 py-8 text-center text-gray-500">
-                      {testDialogSearch ? 'No records match your search' : 'No matching records found'}
+                      {testDialogSearch ? lt('No records match your search') : lt('No matching records found')}
                     </td>
                   </tr>
                 ) : (
@@ -1542,7 +1542,7 @@ export function ParsingSchemeRulesTable() {
                           record.processing_case?.includes('Case 1') ? 'bg-green-100 text-green-700' :
                           'bg-gray-100 text-gray-700'
                         }`}>
-                          {record.processing_case || 'Unknown'}
+                          {record.processing_case || lt('Unknown')}
                         </span>
                       </td>
                     </tr>
@@ -1557,7 +1557,7 @@ export function ParsingSchemeRulesTable() {
               <div className="text-sm text-gray-600">
                 {filteredRecords.length > 0 && (
                   <span>
-                    Showing {startIndex + 1}-{Math.min(endIndex, filteredRecords.length)} of {filteredRecords.length} records
+                    {lt('Showing')}{' '}{startIndex + 1}-{Math.min(endIndex, filteredRecords.length)}{' '}{lt('of')}{' '}{filteredRecords.length}{' '}{lt('records')}
                     {testDialogSearch && ' (filtered)'}
                   </span>
                 )}
@@ -1574,7 +1574,7 @@ export function ParsingSchemeRulesTable() {
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
                   <span className="text-sm">
-                    Page {testDialogPage} of {totalPages}
+                    {lt('Page')}{' '}{testDialogPage}{' '}{lt('of')}{' '}{totalPages}
                   </span>
                   <Button
                     type="button"
@@ -1590,7 +1590,7 @@ export function ParsingSchemeRulesTable() {
             </div>
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => setIsTestDialogOpen(false)}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button 
                 type="button" 
@@ -1598,7 +1598,7 @@ export function ParsingSchemeRulesTable() {
                 onClick={handleApplyRule}
                 disabled={testRuleData.matchCount === 0}
               >
-                Apply Rule to All {testRuleData.matchCount} Records
+                {lt('Apply Rule to All')}{' '}{testRuleData.matchCount}{' '}{lt('Records')}
               </Button>
             </div>
           </DialogFooter>

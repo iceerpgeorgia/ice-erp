@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import { lt, ltx } from '@/lib/i18n/client';
 
 type VoiceIntent = "get_payments" | "get_counteragents" | "create_counteragent";
 
@@ -136,37 +137,37 @@ export default function VoiceMobilePage() {
 
   return (
     <main style={{ maxWidth: 720, margin: "0 auto", padding: "16px 14px 40px" }}>
-      <h1 style={{ fontSize: 24, marginBottom: 8 }}>Voice Commands</h1>
+      <h1 style={{ fontSize: 24, marginBottom: 8 }}>{lt('Voice Commands')}</h1>
       <p style={{ marginTop: 0, marginBottom: 16 }}>
-        Mobile-friendly voice command page. Default language is Georgian.
+        {lt('Mobile-friendly voice command page. Default language is Georgian.')}
       </p>
 
       <form onSubmit={submitCommand} style={{ display: "grid", gap: 12 }}>
         <label style={{ display: "grid", gap: 6 }}>
-          <span>Recognition language</span>
+          <span>{lt('Recognition language')}</span>
           <select value={language} onChange={(e) => setLanguage(e.target.value)} style={{ minHeight: 40 }}>
             {LANGUAGES.map((lang) => (
               <option key={lang.value} value={lang.value}>
-                {lang.label}
+                {ltx(lang.label)}
               </option>
             ))}
           </select>
         </label>
 
         <label style={{ display: "grid", gap: 6 }}>
-          <span>Intent (optional)</span>
+          <span>{lt('Intent (optional)')}</span>
           <select value={intent} onChange={(e) => setIntent(e.target.value as VoiceIntent | "auto")} style={{ minHeight: 40 }}>
-            <option value="auto">Auto detect from transcript</option>
+            <option value="auto">{lt('Auto detect from transcript')}</option>
             {INTENTS.map((entry) => (
               <option key={entry.value} value={entry.value}>
-                {entry.label}
+                {ltx(entry.label)}
               </option>
             ))}
           </select>
         </label>
 
         <label style={{ display: "grid", gap: 6 }}>
-          <span>Transcript</span>
+          <span>{lt('Transcript')}</span>
           <textarea
             value={transcript}
             onChange={(e) => setTranscript(e.target.value)}
@@ -182,23 +183,23 @@ export default function VoiceMobilePage() {
             checked={confirmWrite}
             onChange={(e) => setConfirmWrite(e.target.checked)}
           />
-          <span>Confirm write actions (required for create commands)</span>
+          <span>{lt('Confirm write actions (required for create commands)')}</span>
         </label>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button type="button" onClick={handleStartListening} disabled={!speechAvailable || listening || loading}>
-            {listening ? "Listening..." : "Start voice"}
+            {listening ? lt('Listening...') : lt('Start voice')}
           </button>
           <button type="submit" disabled={loading}>
-            {loading ? "Sending..." : "Send command"}
+            {loading ? lt('Sending...') : lt('Send command')}
           </button>
         </div>
       </form>
 
       <section style={{ marginTop: 18, border: "1px solid #ddd", borderRadius: 8, padding: 12 }}>
-        <div><b>Status:</b> {status}</div>
+        <div><b>{lt('Status:')}</b> {status}</div>
         <div style={{ marginTop: 8 }}>
-          <b>Quick Georgian examples:</b>
+          <b>{lt('Quick Georgian examples:')}</b>
           <ul style={{ marginTop: 6 }}>
             <li>"იპოვე გადახდა a1b2c3_4d_9f8e7d"</li>
             <li>"მაჩვენე კონტრაგენტი სახელად ალფა"</li>
@@ -209,7 +210,7 @@ export default function VoiceMobilePage() {
 
       {response ? (
         <section style={{ marginTop: 18 }}>
-          <h2 style={{ fontSize: 18, marginBottom: 8 }}>Response</h2>
+          <h2 style={{ fontSize: 18, marginBottom: 8 }}>{lt('Response')}</h2>
           <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", border: "1px solid #ddd", borderRadius: 8, padding: 12 }}>
             {JSON.stringify(response, null, 2)}
           </pre>

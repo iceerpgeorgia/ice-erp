@@ -26,7 +26,7 @@ import {
   resolvePaymentInfo,
   type PaymentLookupEntry,
 } from '@/lib/handovers-job-distributions';
-import { ColumnName, T, useT } from '@/lib/i18n/client';
+import { ColumnName, T, useT, lt, plS } from '@/lib/i18n/client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -724,7 +724,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
           </PopoverTrigger>
           <PopoverContent className="w-52">
             <div className="space-y-2">
-              <h4 className="font-medium text-sm">Toggle Columns</h4>
+              <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
               {columns.map(col => (
                 <div key={col.key} className="flex items-center space-x-2">
                   <Checkbox
@@ -748,15 +748,15 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
           size="sm"
           onClick={fetchData}
           disabled={loading}
-          title="Refresh transactions"
+          title={lt('Refresh transactions')}
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
         </Button>
 
         <span className="text-sm text-muted-foreground">
           {loading
-            ? 'Loading…'
-            : `${sortedData.length} transaction${sortedData.length !== 1 ? 's' : ''}`}
+            ? lt('Loading…')
+            : lt('{v0} transaction{v1}', { v0: sortedData.length, v1: sortedData.length !== 1 ? plS() : '' })}
         </span>
       </div>
 
@@ -767,7 +767,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
         </div>
       ) : sortedData.length === 0 ? (
         <div className="rounded-lg border bg-white p-6 text-center text-muted-foreground">
-          No matching bank transactions for this project.
+          {lt('No matching bank transactions for this project.')}
         </div>
       ) : (
         <div className="rounded-lg border bg-white overflow-hidden">
@@ -790,7 +790,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                       onDragEnd={handleDragEnd}
                     >
                       <div className="flex items-center gap-2 pr-4 overflow-hidden">
-                        <span className="truncate font-medium">{column.label || defaultBankTxColumns.find(c => c.key === column.key)?.label || 'Actions'}</span>
+                        <span className="truncate font-medium">{column.label || defaultBankTxColumns.find(c => c.key === column.key)?.label || lt('Actions')}</span>
                         {column.sortable && (
                           <button
                             onClick={() => handleSort(column.key)}
@@ -969,7 +969,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                     if (index === 0) {
                       return (
                         <td key="totals-label" className="px-4 py-3 text-sm font-semibold" style={{ width: column.width }}>
-                          Total
+                          {lt('Total')}
                         </td>
                       );
                     }

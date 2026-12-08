@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { lt } from '@/lib/i18n/client';
 
 // Country type matches Figma table columns
 type Country = {
@@ -50,18 +51,18 @@ export const CountriesTable: React.FC = () => {
   });
 
   const handleAddCountry = () => {
-    alert("Add Country clicked");
+    alert(lt('Add Country clicked'));
   };
 
   const handleEdit = (country: Country) => {
-    alert(`Edit ${country.englishName}`);
+    alert(lt('Edit {v0}', { v0: country.englishName }));
   };
 
   return (
     <div className="max-w-5xl mx-auto mt-8 p-6 bg-white rounded-lg shadow">
-      <h2 className="text-2xl font-bold mb-2">Countries</h2>
+      <h2 className="text-2xl font-bold mb-2">{lt('Countries')}</h2>
       <div className="text-gray-600 mb-4">
-        Records loaded:{" "}
+        {lt('Records loaded:')}{" "}
         <span className="font-semibold">
           {countries.length} / {countries.length}
         </span>
@@ -71,11 +72,11 @@ export const CountriesTable: React.FC = () => {
           onClick={handleAddCountry}
           className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition font-medium"
         >
-          + Add Country
+          {lt('+ Add Country')}
         </button>
         <input
           type="text"
-          placeholder="Search countries or ISO code"
+          placeholder={lt('Search countries or ISO code')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="border border-gray-300 rounded-lg px-3 py-2 w-64 focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -85,7 +86,7 @@ export const CountriesTable: React.FC = () => {
         <thead className="bg-gray-50">
           <tr>
             <th className="px-4 py-2 font-semibold text-left border-b">
-              English name{" "}
+              {lt('English name')}{" "}
               <button className="ml-2 p-1 rounded hover:bg-gray-200">
                 <svg
                   width="16"
@@ -99,7 +100,7 @@ export const CountriesTable: React.FC = () => {
               </button>
             </th>
             <th className="px-4 py-2 font-semibold text-left border-b">
-              Georgian name{" "}
+              {lt('Georgian name')}{" "}
               <button className="ml-2 p-1 rounded hover:bg-gray-200">
                 <svg
                   width="16"
@@ -141,7 +142,7 @@ export const CountriesTable: React.FC = () => {
               </button>
             </th>
             <th className="px-4 py-2 font-semibold text-left border-b">
-              UN code{" "}
+              {lt('UN code')}{" "}
               <button className="ml-2 p-1 rounded hover:bg-gray-200">
                 <svg
                   width="16"
@@ -155,7 +156,7 @@ export const CountriesTable: React.FC = () => {
               </button>
             </th>
             <th className="px-4 py-2 font-semibold text-left border-b">
-              Status{" "}
+              {lt('Status')}{" "}
               <button className="ml-2 p-1 rounded hover:bg-gray-200">
                 <svg
                   width="16"
@@ -169,7 +170,7 @@ export const CountriesTable: React.FC = () => {
               </button>
             </th>
             <th className="px-4 py-2 font-semibold text-left border-b">
-              Actions
+              {lt('Actions')}
             </th>
           </tr>
         </thead>
@@ -195,7 +196,7 @@ export const CountriesTable: React.FC = () => {
                   >
                     <path d="M2 12.5V14h1.5l8.1-8.1-1.5-1.5L2 12.5z" />
                   </svg>
-                  Edit
+                  {lt('Edit')}
                 </button>
               </td>
             </tr>

@@ -28,7 +28,7 @@ import { ClearFiltersButton } from '../../../components/figma/shared/clear-filte
 import type { FilterState, ColumnFilter, ColumnFormat } from '../../../components/figma/shared/table-filters';
 import { matchesFilter, buildFacetBaseData, buildUniqueValuesCache } from '../../../components/figma/shared/table-filters';
 import { normalizeToIsoDate, toDateInputValue, toDateSortTimestamp, toDisplayDate } from '../../../lib/date-normalization';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 const formatDate = (date: string | Date): string => {
   return toDisplayDate(date);
@@ -904,7 +904,7 @@ export default function CounteragentStatementPage() {
     if (isSubmitting) return;
 
     if (!selectedPaymentId) {
-      alert('Please select a payment');
+      alert(lt('Please select a payment'));
       return;
     }
 
@@ -912,7 +912,7 @@ export default function CounteragentStatementPage() {
     const orderValue = order ? parseFloat(order) : null;
 
     if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
-      alert('Either Accrual or Order must be provided and cannot be zero');
+      alert(lt('Either Accrual or Order must be provided and cannot be zero'));
       return;
     }
 
@@ -924,7 +924,7 @@ export default function CounteragentStatementPage() {
         const [, day, month, year] = match;
         isoDate = `${year}-${month}-${day}`;
       } else {
-        alert('Please enter date in dd.mm.yyyy format (e.g., 07.01.2026)');
+        alert(lt('Please enter date in dd.mm.yyyy format (e.g., 07.01.2026)'));
         return;
       }
     }
@@ -989,7 +989,7 @@ export default function CounteragentStatementPage() {
       resetForm();
     } catch (error: any) {
       console.error('Error adding ledger entry:', error);
-      alert(error.message || 'Failed to add ledger entry');
+      alert(error.message || lt('Failed to add ledger entry'));
     } finally {
       setIsSubmitting(false);
     }
@@ -1016,7 +1016,7 @@ export default function CounteragentStatementPage() {
 
   const handleCreatePayment = async () => {
     if (!selectedCounteragentUuid || !selectedFinancialCodeUuid || !selectedCurrencyUuid) {
-      alert('Please fill Counteragent, Financial Code, and Currency');
+      alert(lt('Please fill Counteragent, Financial Code, and Currency'));
       return;
     }
 
@@ -1070,7 +1070,7 @@ export default function CounteragentStatementPage() {
       setAddLedgerStep('ledger');
     } catch (error: any) {
       console.error('Error creating payment:', error);
-      alert(error.message || 'Failed to create payment');
+      alert(error.message || lt('Failed to create payment'));
     } finally {
       setIsCreatingPayment(false);
     }
@@ -1143,7 +1143,7 @@ export default function CounteragentStatementPage() {
 
   const handleBulkBind = async () => {
     if (!bulkPaymentId) {
-      alert('Please select a payment');
+      alert(lt('Please select a payment'));
       return;
     }
 
@@ -1206,14 +1206,14 @@ export default function CounteragentStatementPage() {
       });
 
       if (result.batchSkipped?.length) {
-        alert(`Updated ${result.updatedCount} transactions. ${result.batchSkipped.length} batch partitions were skipped.`);
+        alert(lt('Updated {v0} transactions. {v1} batch partitions were skipped.', { v0: result.updatedCount, v1: result.batchSkipped.length }));
       }
 
       setSelectedBankIds(new Set());
       setIsBulkEditOpen(false);
       setBulkPaymentId('');
     } catch (error: any) {
-      alert(error.message || 'Failed to update selected transactions');
+      alert(error.message || lt('Failed to update selected transactions'));
     } finally {
       setIsBulkSaving(false);
     }
@@ -1230,7 +1230,7 @@ export default function CounteragentStatementPage() {
   };
 
   const handleDeleteAdjustment = async (adjustmentId: number) => {
-    if (!confirm('Delete this adjustment?')) return;
+    if (!confirm(lt('Delete this adjustment?'))) return;
     try {
       const response = await fetch(`/api/adjustments?id=${adjustmentId}`, { method: 'DELETE' });
       if (!response.ok) {
@@ -1245,13 +1245,13 @@ export default function CounteragentStatementPage() {
       }
     } catch (error: any) {
       console.error('Error deleting adjustment:', error);
-      alert(error.message || 'Failed to delete adjustment');
+      alert(error.message || lt('Failed to delete adjustment'));
     }
   };
 
   const deleteLedgerEntry = async () => {
     if (!editingLedgerId) return;
-    if (!confirm('Delete this ledger entry? This cannot be undone.')) return;
+    if (!confirm(lt('Delete this ledger entry? This cannot be undone.'))) return;
     setIsLedgerDeleting(true);
     try {
       const response = await fetch(`/api/payments-ledger/${editingLedgerId}`, { method: 'DELETE' });
@@ -1271,7 +1271,7 @@ export default function CounteragentStatementPage() {
       setIsLedgerEditOpen(false);
       setEditingLedgerId(null);
     } catch (err: any) {
-      alert(err.message || 'Failed to delete ledger entry');
+      alert(err.message || lt('Failed to delete ledger entry'));
     } finally {
       setIsLedgerDeleting(false);
     }
@@ -1347,7 +1347,7 @@ export default function CounteragentStatementPage() {
       setIsLedgerEditOpen(false);
       setEditingLedgerId(null);
     } catch (err: any) {
-      alert(err.message || 'Failed to update ledger entry');
+      alert(err.message || lt('Failed to update ledger entry'));
     } finally {
       setIsLedgerSaving(false);
     }
@@ -1410,7 +1410,7 @@ export default function CounteragentStatementPage() {
         setBankEditId(Number(mapped[0].id));
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to fetch bank transaction');
+      alert(err.message || lt('Failed to fetch bank transaction'));
       setIsBankEditDialogOpen(false);
     } finally {
       setBankEditLoading(false);
@@ -1431,7 +1431,7 @@ export default function CounteragentStatementPage() {
       const result = await response.json();
       setLedgerViewRecord(result);
     } catch (err: any) {
-      alert(err.message || 'Failed to fetch ledger record');
+      alert(err.message || lt('Failed to fetch ledger record'));
       setIsLedgerViewOpen(false);
     } finally {
       setLoadingLedgerView(false);
@@ -1452,7 +1452,7 @@ export default function CounteragentStatementPage() {
       const result = await response.json();
       setBankViewRecord(result);
     } catch (err: any) {
-      alert(err.message || 'Failed to fetch bank record');
+      alert(err.message || lt('Failed to fetch bank record'));
       setIsBankViewOpen(false);
     } finally {
       setLoadingBankView(false);
@@ -1462,7 +1462,7 @@ export default function CounteragentStatementPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-lg">Loading counteragent statement...</div>
+        <div className="text-lg">{lt('Loading counteragent statement...')}</div>
       </div>
     );
   }
@@ -1478,7 +1478,7 @@ export default function CounteragentStatementPage() {
   if (!statement) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-500">No data available</div>
+        <div className="text-gray-500">{lt('No data available')}</div>
       </div>
     );
   }
@@ -1497,10 +1497,10 @@ export default function CounteragentStatementPage() {
       <div className="w-full space-y-6">
         <div className="border-b pb-4 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Counteragent Statement</h1>
+            <h1 className="text-2xl font-bold">{lt('Counteragent Statement')}</h1>
             <p className="text-gray-600 mt-1">{counteragentName}</p>
             <p className="text-xs text-orange-600 mt-1">
-              Debug: uuid={counteragentUuid?.substring(0,8)}… | API: {debugCounts.paymentIds} paymentIds, {debugCounts.ledger} ledger, {debugCounts.bank} bank → {debugCounts.rows} rows, {debugCounts.filteredRows} filtered
+              Debug: uuid={counteragentUuid?.substring(0,8)}… | API: {debugCounts.paymentIds}{' '}{lt('paymentIds,')}{' '}{debugCounts.ledger}{' '}{lt('ledger,')}{' '}{debugCounts.bank}{' '}{lt('bank →')}{' '}{debugCounts.rows}{' '}{lt('rows,')}{' '}{debugCounts.filteredRows}{' '}{lt('filtered')}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -1519,25 +1519,25 @@ export default function CounteragentStatementPage() {
               }}>
                 <DialogTrigger asChild>
                   <Button variant="default">
-                    Bulk Edit ({selectedBankIds.size})
+                    {lt('Bulk Edit (')}{selectedBankIds.size})
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-lg">
                   <DialogHeader>
-                    <DialogTitle>Bulk Bind Bank Transactions</DialogTitle>
+                    <DialogTitle>{lt('Bulk Bind Bank Transactions')}</DialogTitle>
                     <DialogDescription>
-                      Bind selected bank transactions to a payment ID for this counteragent.
+                      {lt('Bind selected bank transactions to a payment ID for this counteragent.')}
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label>Payment</Label>
+                      <Label>{lt('Payment')}</Label>
                       <Combobox
                         value={bulkPaymentId}
                         onValueChange={setBulkPaymentId}
                         options={bulkPaymentOptions}
-                        placeholder="Select payment..."
-                        searchPlaceholder="Search by payment ID, project, job..."
+                        placeholder={lt('Select payment...')}
+                        searchPlaceholder={lt('Search by payment ID, project, job...')}
                         filter={(value, search) => {
                           if (!search) return 1;
                           try {
@@ -1555,7 +1555,7 @@ export default function CounteragentStatementPage() {
                       onClick={handleBulkBind}
                       disabled={isBulkSaving || !bulkPaymentId}
                     >
-                      {isBulkSaving ? 'Saving...' : bulkPaymentId === '__none__' ? `Clear Payment from ${selectedBankIds.size} Transactions` : `Bind ${selectedBankIds.size} Transactions`}
+                      {isBulkSaving ? lt('Saving...') : bulkPaymentId === '__none__' ? lt('Clear Payment from {v0} Transactions', { v0: selectedBankIds.size }) : lt('Bind {v0} Transactions', { v0: selectedBankIds.size })}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
@@ -1566,29 +1566,29 @@ export default function CounteragentStatementPage() {
               <DialogTrigger asChild>
                 <Button variant="default">
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Ledger
+                  {lt('Add Ledger')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="w-[80%] max-w-6xl">
                 <DialogHeader>
                   <DialogTitle>
-                    {addLedgerStep === 'payment' ? 'Add Payment' : 'Add Ledger Entry'}
+                    {addLedgerStep === 'payment' ? lt('Add Payment') : lt('Add Ledger Entry')}
                   </DialogTitle>
                   <DialogDescription>
                     {addLedgerStep === 'payment'
-                      ? 'Create a payment first, or skip to add a ledger entry to an existing payment.'
-                      : 'Add a new entry to the payments ledger.'}
+                      ? lt('Create a payment first, or skip to add a ledger entry to an existing payment.')
+                      : lt('Add a new entry to the payments ledger.')}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   {addLedgerStep === 'payment' ? (
                     <>
                       <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-                        Create a payment first, or skip to add a ledger entry to an existing payment.
+                        {lt('Create a payment first, or skip to add a ledger entry to an existing payment.')}
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Counteragent <span className="text-red-500">*</span></Label>
+                        <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                         <Combobox
                           value={selectedCounteragentUuid}
                           onValueChange={setSelectedCounteragentUuid}
@@ -1603,14 +1603,14 @@ export default function CounteragentStatementPage() {
                               };
                             })
                             .filter((opt): opt is { value: string; label: string } => Boolean(opt))}
-                          placeholder="Select counteragent..."
-                          searchPlaceholder="Search counteragents..."
+                          placeholder={lt('Select counteragent...')}
+                          searchPlaceholder={lt('Search counteragents...')}
                         />
                       </div>
 
                       <div className="space-y-2">
                         <Label className={!selectedCounteragentUuid ? 'text-muted-foreground' : ''}>
-                          Financial Code <span className="text-red-500">*</span>
+                          {lt('Financial Code')}{' '}<span className="text-red-500">*</span>
                         </Label>
                         <Combobox
                           value={selectedFinancialCodeUuid}
@@ -1619,15 +1619,15 @@ export default function CounteragentStatementPage() {
                             value: fc.uuid,
                             label: fc.validation
                           }))}
-                          placeholder="Select financial code..."
-                          searchPlaceholder="Search financial codes..."
+                          placeholder={lt('Select financial code...')}
+                          searchPlaceholder={lt('Search financial codes...')}
                           disabled={!selectedCounteragentUuid}
                         />
                       </div>
 
                       <div className="space-y-2">
                         <Label className={!selectedFinancialCodeUuid ? 'text-muted-foreground' : ''}>
-                          Currency <span className="text-red-500">*</span>
+                          {lt('Currency')}{' '}<span className="text-red-500">*</span>
                         </Label>
                         <Combobox
                           value={selectedCurrencyUuid}
@@ -1636,8 +1636,8 @@ export default function CounteragentStatementPage() {
                             value: c.uuid,
                             label: c.code
                           }))}
-                          placeholder="Select currency..."
-                          searchPlaceholder="Search currencies..."
+                          placeholder={lt('Select currency...')}
+                          searchPlaceholder={lt('Search currencies...')}
                           disabled={!selectedFinancialCodeUuid}
                         />
                       </div>
@@ -1647,11 +1647,11 @@ export default function CounteragentStatementPage() {
                           checked={selectedIncomeTax}
                           onCheckedChange={(checked) => setSelectedIncomeTax(checked as boolean)}
                         />
-                        <Label>Income Tax</Label>
+                        <Label>{lt('Income Tax')}</Label>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className={!selectedCurrencyUuid ? 'text-muted-foreground' : ''}>Project (Optional)</Label>
+                        <Label className={!selectedCurrencyUuid ? 'text-muted-foreground' : ''}>{lt('Project (Optional)')}</Label>
                         <Combobox
                           value={selectedProjectUuid}
                           onValueChange={setSelectedProjectUuid}
@@ -1663,14 +1663,14 @@ export default function CounteragentStatementPage() {
                               return { value, label };
                             })
                             .filter((opt): opt is { value: string; label: string } => Boolean(opt))}
-                          placeholder="Select project..."
-                          searchPlaceholder="Search projects..."
+                          placeholder={lt('Select project...')}
+                          searchPlaceholder={lt('Search projects...')}
                           disabled={!selectedCurrencyUuid}
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className={!selectedProjectUuid ? 'text-muted-foreground' : ''}>Job (Optional)</Label>
+                        <Label className={!selectedProjectUuid ? 'text-muted-foreground' : ''}>{lt('Job (Optional)')}</Label>
                         <Combobox
                           value={selectedJobUuid}
                           onValueChange={setSelectedJobUuid}
@@ -1678,8 +1678,8 @@ export default function CounteragentStatementPage() {
                             value: job.jobUuid,
                             label: job.jobDisplay || job.jobName
                           }))}
-                          placeholder="Select job..."
-                          searchPlaceholder="Search jobs..."
+                          placeholder={lt('Select job...')}
+                          searchPlaceholder={lt('Search jobs...')}
                           disabled={!selectedProjectUuid}
                         />
                       </div>
@@ -1690,14 +1690,14 @@ export default function CounteragentStatementPage() {
                           className="flex-1"
                           disabled={isCreatingPayment || !selectedCounteragentUuid || !selectedFinancialCodeUuid || !selectedCurrencyUuid}
                         >
-                          {isCreatingPayment ? 'Creating...' : 'Create Payment & Continue'}
+                          {isCreatingPayment ? lt('Creating...') : lt('Create Payment & Continue')}
                         </Button>
                         <Button
                           variant="outline"
                           className="flex-1"
                           onClick={handleSkipToLedger}
                         >
-                          Skip - Use Existing Payment
+                          {lt('Skip - Use Existing Payment')}
                         </Button>
                       </div>
                     </>
@@ -1706,48 +1706,48 @@ export default function CounteragentStatementPage() {
                       {preSelectedPaymentId && selectedPaymentDetails ? (
                         <div className="space-y-4">
                           <div className="bg-gray-50 rounded-lg p-4 space-y-3 border border-gray-200">
-                            <h3 className="text-sm font-semibold text-gray-700 mb-3">Payment Details</h3>
+                            <h3 className="text-sm font-semibold text-gray-700 mb-3">{lt('Payment Details')}</h3>
                             <div className="grid grid-cols-3 gap-3">
                               <div className="space-y-1">
-                                <Label className="text-xs text-gray-600">Payment ID</Label>
+                                <Label className="text-xs text-gray-600">{lt('Payment ID')}</Label>
                                 <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                   <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.paymentId}</span>
                                 </div>
                               </div>
                               <div className="space-y-1">
-                                <Label className="text-xs text-gray-600">Currency</Label>
+                                <Label className="text-xs text-gray-600">{lt('Currency')}</Label>
                                 <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                   <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.currency}</span>
                                 </div>
                               </div>
                               <div className="space-y-1">
-                                <Label className="text-xs text-gray-600">Income Tax</Label>
+                                <Label className="text-xs text-gray-600">{lt('Income Tax')}</Label>
                                 <div className="flex items-center h-9 px-3 border-2 border-gray-300 rounded-md bg-gray-100">
                                   <Checkbox checked={selectedPaymentDetails.incomeTax} disabled />
-                                  <span className="ml-2 text-sm font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.incomeTax ? 'Yes' : 'No'}</span>
+                                  <span className="ml-2 text-sm font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.incomeTax ? lt('Yes') : lt('No')}</span>
                                 </div>
                               </div>
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-xs text-gray-600">Counteragent</Label>
+                              <Label className="text-xs text-gray-600">{lt('Counteragent')}</Label>
                               <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                 <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.counteragent}</span>
                               </div>
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-xs text-gray-600">Project</Label>
+                              <Label className="text-xs text-gray-600">{lt('Project')}</Label>
                               <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                 <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.project}</span>
                               </div>
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-xs text-gray-600">Job</Label>
+                              <Label className="text-xs text-gray-600">{lt('Job')}</Label>
                               <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                 <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.job}</span>
                               </div>
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-xs text-gray-600">Financial Code</Label>
+                              <Label className="text-xs text-gray-600">{lt('Financial Code')}</Label>
                               <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                 <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.financialCode}</span>
                               </div>
@@ -1756,7 +1756,7 @@ export default function CounteragentStatementPage() {
                         </div>
                       ) : (
                         <div className="space-y-2">
-                          <Label>Payment</Label>
+                          <Label>{lt('Payment')}</Label>
                           <Combobox
                             value={selectedPaymentId}
                             onValueChange={(value) => {
@@ -1808,14 +1808,14 @@ export default function CounteragentStatementPage() {
                                 keywords: searchKeywords
                               };
                             })}
-                            placeholder="Select payment..."
-                            searchPlaceholder="Search by payment ID, project, job..."
+                            placeholder={lt('Select payment...')}
+                            searchPlaceholder={lt('Search by payment ID, project, job...')}
                           />
                         </div>
                       )}
 
                       <div className="space-y-2">
-                        <Label>Effective Date</Label>
+                        <Label>{lt('Effective Date')}</Label>
                         <div className="relative flex gap-2">
                           <Input
                             type="text"
@@ -1849,17 +1849,17 @@ export default function CounteragentStatementPage() {
                               }
                             }}
                             className="border-2 border-gray-400 rounded-md px-3 cursor-pointer w-12 flex-shrink-0"
-                            title="Pick date from calendar"
+                            title={lt('Pick date from calendar')}
                           />
                         </div>
-                        <p className="text-xs text-gray-500">Optional. Defaults to today if not set. Format: dd.mm.yyyy (e.g., 07.01.2026)</p>
+                        <p className="text-xs text-gray-500">{lt('Optional. Defaults to today if not set. Format: dd.mm.yyyy (e.g., 07.01.2026)')}</p>
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Amount <span className="text-red-500">*</span></Label>
+                        <Label>{lt('Amount')}{' '}<span className="text-red-500">*</span></Label>
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <Label className="text-xs text-gray-600 mb-1 block">Accrual</Label>
+                            <Label className="text-xs text-gray-600 mb-1 block">{lt('Accrual')}</Label>
                             <Input
                               type="number"
                               step="0.01"
@@ -1870,7 +1870,7 @@ export default function CounteragentStatementPage() {
                             />
                           </div>
                           <div>
-                            <Label className="text-xs text-gray-600 mb-1 block">Order</Label>
+                            <Label className="text-xs text-gray-600 mb-1 block">{lt('Order')}</Label>
                             <Input
                               type="number"
                               step="0.01"
@@ -1881,15 +1881,15 @@ export default function CounteragentStatementPage() {
                             />
                           </div>
                         </div>
-                        <p className="text-xs text-gray-500">Enter at least one amount (Accrual or Order).</p>
+                        <p className="text-xs text-gray-500">{lt('Enter at least one amount (Accrual or Order).')}</p>
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Comment</Label>
+                        <Label>{lt('Comment')}</Label>
                         <textarea
                           value={comment}
                           onChange={(e) => setComment(e.target.value)}
-                          placeholder="Optional notes or description"
+                          placeholder={lt('Optional notes or description')}
                           className="flex min-h-[240px] w-full rounded-md border-[3px] border-gray-400 bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                           rows={10}
                         />
@@ -1900,7 +1900,7 @@ export default function CounteragentStatementPage() {
                         className="w-full"
                         disabled={isSubmitting}
                       >
-                        {isSubmitting ? 'Creating...' : 'Create Entry'}
+                        {isSubmitting ? lt('Creating...') : lt('Create Entry')}
                       </Button>
                     </>
                   )}
@@ -1921,7 +1921,7 @@ export default function CounteragentStatementPage() {
               </PopoverTrigger>
               <PopoverContent className="w-56">
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Toggle Columns</h4>
+                  <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                   {columns.map((col) => (
                     <div key={col.key} className="flex items-center space-x-2">
                       <Checkbox
@@ -1946,27 +1946,27 @@ export default function CounteragentStatementPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-white px-4 py-2 text-sm text-gray-700">
-          <span className="font-semibold">Subtotal (filtered)</span>
+          <span className="font-semibold">{lt('Subtotal (filtered)')}</span>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500">Accrual:</span>
+            <span className="text-gray-500">{lt('Accrual:')}</span>
             <span className="font-semibold text-gray-900">
               {filteredTotals.accrual.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500">Order:</span>
+            <span className="text-gray-500">{lt('Order:')}</span>
             <span className="font-semibold text-gray-900">
               {filteredTotals.order.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500">Payment (signed):</span>
+            <span className="text-gray-500">{lt('Payment (signed):')}</span>
             <span className="font-semibold text-gray-900">
               {filteredTotals.payment.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500">PPC (signed):</span>
+            <span className="text-gray-500">{lt('PPC (signed):')}</span>
             <span className="font-semibold text-gray-900">
               {filteredTotals.ppc.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
@@ -1974,27 +1974,27 @@ export default function CounteragentStatementPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-white px-4 py-2 text-sm text-gray-700">
-          <span className="font-semibold">Subtotal (checked)</span>
+          <span className="font-semibold">{lt('Subtotal (checked)')}</span>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500">Accrual:</span>
+            <span className="text-gray-500">{lt('Accrual:')}</span>
             <span className="font-semibold text-gray-900">
               {checkedTotals.accrual.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500">Order:</span>
+            <span className="text-gray-500">{lt('Order:')}</span>
             <span className="font-semibold text-gray-900">
               {checkedTotals.order.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500">Payment (signed):</span>
+            <span className="text-gray-500">{lt('Payment (signed):')}</span>
             <span className="font-semibold text-gray-900">
               {checkedTotals.payment.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500">PPC (signed):</span>
+            <span className="text-gray-500">{lt('PPC (signed):')}</span>
             <span className="font-semibold text-gray-900">
               {checkedTotals.ppc.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
@@ -2045,10 +2045,10 @@ export default function CounteragentStatementPage() {
                     </th>
                   ))}
                   <th className="px-4 py-3 font-semibold text-left sticky top-0 z-10 bg-gray-50" style={{ width: 70 }}>
-                    View
+                    {lt('View')}
                   </th>
                   <th className="px-4 py-3 font-semibold text-left sticky top-0 z-10 bg-gray-50" style={{ width: 70 }}>
-                    Edit
+                    {lt('Edit')}
                   </th>
                 </tr>
               </thead>
@@ -2056,7 +2056,7 @@ export default function CounteragentStatementPage() {
                 {filteredRows.length === 0 ? (
                   <tr>
                     <td colSpan={columns.filter((col) => col.visible).length + 3} className="text-center py-6 text-gray-500">
-                      No data found
+                      {lt('No data found')}
                     </td>
                   </tr>
                 ) : (
@@ -2098,7 +2098,7 @@ export default function CounteragentStatementPage() {
                               <button
                                 type="button"
                                 className="text-[#2e7d7d] hover:underline font-medium"
-                                title="Open waybill details"
+                                title={lt('Open waybill details')}
                                 onClick={() => setWaybillDialogRsId(value.replace('WB-', ''))}
                               >
                                 {displayValue}
@@ -2114,7 +2114,7 @@ export default function CounteragentStatementPage() {
                           <button
                             onClick={() => viewLedgerRecord(row.ledgerId)}
                             className="p-1 hover:bg-gray-200 rounded"
-                            title="View ledger record"
+                            title={lt('View ledger record')}
                           >
                             <Eye className="h-4 w-4 text-gray-700" />
                           </button>
@@ -2123,7 +2123,7 @@ export default function CounteragentStatementPage() {
                           <button
                             onClick={() => viewBankRecord(row.bankUuid)}
                             className="p-1 hover:bg-gray-200 rounded"
-                            title="View bank transaction"
+                            title={lt('View bank transaction')}
                           >
                             <Eye className="h-4 w-4 text-gray-700" />
                           </button>
@@ -2134,7 +2134,7 @@ export default function CounteragentStatementPage() {
                           <button
                             onClick={() => openLedgerEditDialog(row)}
                             className="p-1 hover:bg-gray-200 rounded"
-                            title="Edit ledger entry"
+                            title={lt('Edit ledger entry')}
                           >
                             <Edit2 className="h-4 w-4 text-blue-600" />
                           </button>
@@ -2143,7 +2143,7 @@ export default function CounteragentStatementPage() {
                           <button
                             onClick={() => openBankEditDialog(row.bankUuid)}
                             className="p-1 hover:bg-gray-200 rounded"
-                            title="Edit bank transaction"
+                            title={lt('Edit bank transaction')}
                           >
                             <Edit2 className="h-4 w-4 text-blue-600" />
                           </button>
@@ -2152,7 +2152,7 @@ export default function CounteragentStatementPage() {
                           <button
                             onClick={() => handleDeleteAdjustment(row.adjustmentId as number)}
                             className="p-1 hover:bg-gray-200 rounded"
-                            title="Delete adjustment"
+                            title={lt('Delete adjustment')}
                           >
                             <X className="h-4 w-4 text-red-600" />
                           </button>
@@ -2170,11 +2170,11 @@ export default function CounteragentStatementPage() {
       <Dialog open={isLedgerEditOpen} onOpenChange={setIsLedgerEditOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit Ledger Entry</DialogTitle>
+            <DialogTitle>{lt('Edit Ledger Entry')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <label className="text-sm font-medium">Payment ID</label>
+              <label className="text-sm font-medium">{lt('Payment ID')}</label>
               <Input
                 value={editPaymentId}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditPaymentId(e.target.value)}
@@ -2182,7 +2182,7 @@ export default function CounteragentStatementPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Effective Date</label>
+              <label className="text-sm font-medium">{lt('Effective Date')}</label>
               <div className="flex gap-2 mt-1">
                 <Input
                   type="text"
@@ -2206,13 +2206,13 @@ export default function CounteragentStatementPage() {
                   })()}
                   onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setEditEffectiveDate(`${d}.${m}.${y}`); } }}
                   className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                  title="Pick date from calendar"
+                  title={lt('Pick date from calendar')}
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-sm font-medium">Accrual</label>
+                <label className="text-sm font-medium">{lt('Accrual')}</label>
                 <Input
                   value={editAccrual}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditAccrual(e.target.value)}
@@ -2220,7 +2220,7 @@ export default function CounteragentStatementPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">Order</label>
+                <label className="text-sm font-medium">{lt('Order')}</label>
                 <Input
                   value={editOrder}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditOrder(e.target.value)}
@@ -2229,7 +2229,7 @@ export default function CounteragentStatementPage() {
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium">Comment</label>
+              <label className="text-sm font-medium">{lt('Comment')}</label>
               <Input
                 value={editComment}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditComment(e.target.value)}
@@ -2244,21 +2244,21 @@ export default function CounteragentStatementPage() {
               disabled={isLedgerSaving || isLedgerDeleting}
               className="mr-auto"
             >
-              {isLedgerDeleting ? 'Deleting...' : <><Trash2 className="h-4 w-4 mr-1" />Delete</>}
+              {isLedgerDeleting ? lt('Deleting...') : <><Trash2 className="h-4 w-4 mr-1" />{lt('Delete')}</>}
             </Button>
             <Button
               variant="outline"
               onClick={() => setIsLedgerEditOpen(false)}
               disabled={isLedgerSaving || isLedgerDeleting}
             >
-              Cancel
+              {lt('Cancel')}
             </Button>
             <Button
               onClick={saveLedgerEdit}
               disabled={isLedgerSaving || isLedgerDeleting}
               className="bg-blue-600 hover:bg-blue-700"
             >
-              {isLedgerSaving ? 'Saving...' : 'Save'}
+              {isLedgerSaving ? lt('Saving...') : lt('Save')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2267,10 +2267,10 @@ export default function CounteragentStatementPage() {
       <Dialog open={isLedgerViewOpen} onOpenChange={setIsLedgerViewOpen}>
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Ledger Base Record</DialogTitle>
+            <DialogTitle>{lt('Ledger Base Record')}</DialogTitle>
           </DialogHeader>
           {loadingLedgerView ? (
-            <div className="py-6 text-center text-gray-600">Loading...</div>
+            <div className="py-6 text-center text-gray-600">{lt('Loading...')}</div>
           ) : ledgerViewRecord ? (
             <div className="grid grid-cols-1 gap-2 max-h-[60vh] overflow-y-auto border rounded p-4">
               {Object.entries(ledgerViewRecord).map(([key, value]) => (
@@ -2283,7 +2283,7 @@ export default function CounteragentStatementPage() {
               ))}
             </div>
           ) : (
-            <div className="py-6 text-center text-gray-500">No data available</div>
+            <div className="py-6 text-center text-gray-500">{lt('No data available')}</div>
           )}
         </DialogContent>
       </Dialog>
@@ -2291,10 +2291,10 @@ export default function CounteragentStatementPage() {
       <Dialog open={isBankViewOpen} onOpenChange={setIsBankViewOpen}>
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Bank Base Record</DialogTitle>
+            <DialogTitle>{lt('Bank Base Record')}</DialogTitle>
           </DialogHeader>
           {loadingBankView ? (
-            <div className="py-6 text-center text-gray-600">Loading...</div>
+            <div className="py-6 text-center text-gray-600">{lt('Loading...')}</div>
           ) : bankViewRecord ? (
             <div className="grid grid-cols-1 gap-2 max-h-[60vh] overflow-y-auto border rounded p-4">
               {Object.entries(bankViewRecord).map(([key, value]) => (
@@ -2307,7 +2307,7 @@ export default function CounteragentStatementPage() {
               ))}
             </div>
           ) : (
-            <div className="py-6 text-center text-gray-500">No data available</div>
+            <div className="py-6 text-center text-gray-500">{lt('No data available')}</div>
           )}
         </DialogContent>
       </Dialog>
@@ -2317,7 +2317,7 @@ export default function CounteragentStatementPage() {
           {bankEditLoading ? (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
               <div className="bg-white rounded-lg shadow-xl px-6 py-4">
-                <span className="text-gray-600">Loading...</span>
+                <span className="text-gray-600">{lt('Loading...')}</span>
               </div>
             </div>
           ) : (

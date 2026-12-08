@@ -5,6 +5,7 @@ import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { lt, ltx } from '@/lib/i18n/client';
 
 type Person = { id: string; email: string; name: string | null };
 type MailingList = { uuid: string; name: string; description: string | null; isActive: boolean; members: Person[] };
@@ -119,7 +120,7 @@ export default function MailingListsAdmin() {
   }, [users, memberFilter]);
 
   const createList = async () => {
-    const name = window.prompt('Name of the new mailing list');
+    const name = window.prompt(lt('Name of the new mailing list'));
     if (!name?.trim()) return;
     try {
       const { uuid } = await api<{ uuid: string }>('/api/mailing-lists', {
@@ -130,7 +131,7 @@ export default function MailingListsAdmin() {
       setSelectedUuid(uuid);
       await load();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to create the list');
+      alert(err instanceof Error ? err.message : lt('Failed to create the list'));
     }
   };
 
@@ -145,7 +146,7 @@ export default function MailingListsAdmin() {
       });
       await load();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save');
+      alert(err instanceof Error ? err.message : lt('Failed to save'));
     } finally {
       setSaving(false);
     }
@@ -155,13 +156,13 @@ export default function MailingListsAdmin() {
     if (!selected) return;
     const usedBy = emailTypes.filter((t) => t.listUuid === selected.uuid).map((t) => t.label);
     const warning = usedBy.length ? `\n\nIt is used by: ${usedBy.join(', ')}. Those emails will go to nobody until you choose another list.` : '';
-    if (!window.confirm(`Delete the mailing list "${selected.name}"?${warning}`)) return;
+    if (!window.confirm(lt('Delete the mailing list "{v0}"?{v1}', { v0: selected.name, v1: warning }))) return;
     try {
       await api(`/api/mailing-lists/${selected.uuid}`, { method: 'DELETE' });
       setSelectedUuid(null);
       await load();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete');
+      alert(err instanceof Error ? err.message : lt('Failed to delete'));
     }
   };
 
@@ -174,7 +175,7 @@ export default function MailingListsAdmin() {
         body: JSON.stringify({ type, listUuid }),
       });
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save');
+      alert(err instanceof Error ? err.message : lt('Failed to save'));
       void load();
     }
   };
@@ -183,11 +184,11 @@ export default function MailingListsAdmin() {
     <div>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Mailing Lists</h1>
-          <p className="mt-1 text-muted-foreground">Who gets which emails, and the payment reports that were sent</p>
+          <h1 className="text-3xl font-bold">{lt('Mailing Lists')}</h1>
+          <p className="mt-1 text-muted-foreground">{lt('Who gets which emails, and the payment reports that were sent')}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />{' '}{lt('Refresh')}
         </Button>
       </div>
 
@@ -199,7 +200,7 @@ export default function MailingListsAdmin() {
             onClick={() => setTab(key)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === key ? 'border-primary font-medium' : 'border-transparent text-muted-foreground'}`}
           >
-            {label}
+            {ltx(label)}
           </button>
         ))}
       </div>
@@ -210,13 +211,13 @@ export default function MailingListsAdmin() {
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div className="rounded-lg border">
             <div className="flex items-center justify-between border-b px-3 py-2">
-              <span className="text-sm font-medium">Lists</span>
+              <span className="text-sm font-medium">{lt('Lists')}</span>
               <Button size="sm" variant="outline" onClick={() => void createList()}>
-                <Plus className="mr-1 h-4 w-4" /> New list
+                <Plus className="mr-1 h-4 w-4" />{' '}{lt('New list')}
               </Button>
             </div>
             {lists.length === 0 ? (
-              <div className="p-4 text-sm text-muted-foreground">{loading ? 'Loading…' : 'No lists yet.'}</div>
+              <div className="p-4 text-sm text-muted-foreground">{loading ? lt('Loading…') : lt('No lists yet.')}</div>
             ) : (
               lists.map((list) => (
                 <button
@@ -227,10 +228,10 @@ export default function MailingListsAdmin() {
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{list.name}</span>
-                    {!list.isActive && <span className="rounded border px-1 text-xs text-muted-foreground">inactive</span>}
-                    <span className="ml-auto text-xs text-muted-foreground">{list.members.length} members</span>
+                    {!list.isActive && <span className="rounded border px-1 text-xs text-muted-foreground">{lt('inactive')}</span>}
+                    <span className="ml-auto text-xs text-muted-foreground">{list.members.length}{' '}{lt('members')}</span>
                   </div>
-                  {list.description && <div className="truncate text-xs text-muted-foreground">{list.description}</div>}
+                  {list.description && <div className="truncate text-xs text-muted-foreground">{ltx(list.description)}</div>}
                 </button>
               ))
             )}
@@ -238,30 +239,30 @@ export default function MailingListsAdmin() {
 
           <div className="rounded-lg border p-4">
             {!selected || !draft ? (
-              <p className="text-sm text-muted-foreground">Select a list, or create one.</p>
+              <p className="text-sm text-muted-foreground">{lt('Select a list, or create one.')}</p>
             ) : (
               <div className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-sm">
-                    <span className="mb-1 block font-medium">Name</span>
+                    <span className="mb-1 block font-medium">{lt('Name')}</span>
                     <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
                   </label>
                   <label className="text-sm">
-                    <span className="mb-1 block font-medium">Description</span>
+                    <span className="mb-1 block font-medium">{lt('Description')}</span>
                     <Input value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
                   </label>
                 </div>
                 <label className="flex items-center gap-2 text-sm">
                   <Checkbox checked={draft.isActive} onCheckedChange={(v) => setDraft({ ...draft, isActive: Boolean(v) })} />
-                  Active (inactive lists receive no emails and cannot be chosen when sending a report)
+                  {lt('Active (inactive lists receive no emails and cannot be chosen when sending a report)')}
                 </label>
 
                 <div>
                   <div className="mb-1 flex items-center justify-between">
-                    <span className="text-sm font-medium">Members ({draft.memberIds.size})</span>
+                    <span className="text-sm font-medium">{lt('Members (')}{draft.memberIds.size})</span>
                     <Input
                       className="h-8 w-56"
-                      placeholder="Search users…"
+                      placeholder={lt('Search users…')}
                       value={memberFilter}
                       onChange={(e) => setMemberFilter(e.target.value)}
                     />
@@ -282,20 +283,20 @@ export default function MailingListsAdmin() {
                         {user.name && <span className="truncate text-xs text-muted-foreground">{user.email}</span>}
                       </label>
                     ))}
-                    {filteredUsers.length === 0 && <div className="p-3 text-sm text-muted-foreground">No users match.</div>}
+                    {filteredUsers.length === 0 && <div className="p-3 text-sm text-muted-foreground">{lt('No users match.')}</div>}
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">Only authorized users with an email can be members.</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{lt('Only authorized users with an email can be members.')}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Button size="sm" disabled={!dirty || saving || !draft.name.trim()} onClick={() => void saveList()}>
-                    Save
+                    {lt('Save')}
                   </Button>
                   <Button size="sm" variant="outline" disabled={!dirty || saving} onClick={() => setSelectedUuid(selected.uuid)}>
-                    Discard changes
+                    {lt('Discard changes')}
                   </Button>
                   <Button size="sm" variant="outline" className="ml-auto text-destructive" onClick={() => void removeList()}>
-                    <Trash2 className="mr-1 h-4 w-4" /> Delete list
+                    <Trash2 className="mr-1 h-4 w-4" />{' '}{lt('Delete list')}
                   </Button>
                 </div>
               </div>
@@ -309,7 +310,7 @@ export default function MailingListsAdmin() {
           {emailTypes.map((t) => (
             <div key={t.type} className="flex flex-wrap items-center gap-3 border-b px-4 py-3 last:border-b-0">
               <div className="min-w-0 flex-1">
-                <div className="font-medium">{t.label}</div>
+                <div className="font-medium">{ltx(t.label)}</div>
                 <div className="text-xs text-muted-foreground">{t.note}</div>
               </div>
               <select
@@ -317,10 +318,10 @@ export default function MailingListsAdmin() {
                 value={t.listUuid ?? ''}
                 onChange={(e) => void assignList(t.type, e.target.value || null)}
               >
-                <option value="">Nobody</option>
+                <option value="">{lt('Nobody')}</option>
                 {lists.map((l) => (
                   <option key={l.uuid} value={l.uuid}>
-                    {l.name} ({l.members.length}){l.isActive ? '' : ' — inactive'}
+                    {l.name} ({l.members.length}){l.isActive ? '' : lt(' — inactive')}
                   </option>
                 ))}
               </select>
@@ -332,7 +333,7 @@ export default function MailingListsAdmin() {
       {tab === 'log' && (
         <div className="rounded-lg border">
           {sends.length === 0 ? (
-            <div className="p-4 text-sm text-muted-foreground">No payment reports sent yet. They are sent from the Payments Report (select payments, then Send report).</div>
+            <div className="p-4 text-sm text-muted-foreground">{lt('No payment reports sent yet. They are sent from the Payments Report (select payments, then Send report).')}</div>
           ) : (
             sends.map((send) => (
               <div key={send.id} className="border-b last:border-b-0">
@@ -343,22 +344,22 @@ export default function MailingListsAdmin() {
                 >
                   <span className="text-muted-foreground">#{send.id}</span>
                   <span>{formatDateTime(send.sentAt)}</span>
-                  <span className="font-medium">{send.sentBy ?? 'Unknown'}</span>
-                  <span className="text-muted-foreground">{send.paymentIds.length} payments → {send.lists.map((l) => l.name).join(', ')}</span>
+                  <span className="font-medium">{send.sentBy ?? lt('Unknown')}</span>
+                  <span className="text-muted-foreground">{send.paymentIds.length}{' '}{lt('payments →')}{' '}{send.lists.map((l) => l.name).join(', ')}</span>
                   {(send.bankExports ?? []).length > 0 && (
-                    <span className="rounded border px-1.5 text-xs text-muted-foreground">bank file sent</span>
+                    <span className="rounded border px-1.5 text-xs text-muted-foreground">{lt('bank file sent')}</span>
                   )}
                   <span className={`ml-auto rounded border px-1.5 text-xs ${STATUS_STYLE[send.status]}`}>
-                    {send.status === 'sent' ? 'Sent' : send.status === 'partial' ? 'Partly sent' : 'Failed'} ·{' '}
+                    {send.status === 'sent' ? lt('Sent') : send.status === 'partial' ? lt('Partly sent') : lt('Failed')} ·{' '}
                     {send.recipients.filter((r) => r.status === 'sent').length}/{send.recipients.length}
                   </span>
                 </button>
                 {openSendId === send.id && (
                   <div className="space-y-3 bg-muted/20 px-4 py-3 text-sm">
-                    {send.maxDate && <div>Figures up to {send.maxDate}</div>}
+                    {send.maxDate && <div>{lt('Figures up to')}{' '}{send.maxDate}</div>}
                     {send.message && <div className="whitespace-pre-wrap border-l-2 pl-3">{send.message}</div>}
                     <div>
-                      <div className="mb-1 font-medium">Recipients</div>
+                      <div className="mb-1 font-medium">{lt('Recipients')}</div>
                       <ul className="space-y-0.5">
                         {send.recipients.map((r) => (
                           <li key={r.email}>
@@ -370,17 +371,17 @@ export default function MailingListsAdmin() {
                     </div>
                     {(send.bankExports ?? []).length > 0 && (
                       <div>
-                        <div className="mb-1 font-medium">Bank files after confirmation</div>
+                        <div className="mb-1 font-medium">{lt('Bank files after confirmation')}</div>
                         <ul className="space-y-1">
                           {send.bankExports!.map((b) => (
                             <li key={b.id}>
-                              {formatDateTime(b.sentAt)} · {b.sentBy ?? 'Unknown'} ·{' '}
+                              {formatDateTime(b.sentAt)} · {b.sentBy ?? lt('Unknown')} ·{' '}
                               <span className={`rounded border px-1 text-xs ${STATUS_STYLE[b.status]}`}>
-                                {b.recipients.filter((r) => r.status === 'sent').length}/{b.recipients.length} sent
+                                {b.recipients.filter((r) => r.status === 'sent').length}/{b.recipients.length}{' '}{lt('sent')}
                               </span>
                               <ul className="ml-4 text-xs text-muted-foreground">
                                 {b.files.map((f) => (
-                                  <li key={f.fileName}>{f.insiderName}: {f.payments} payments ({f.fileName})</li>
+                                  <li key={f.fileName}>{f.insiderName}: {f.payments}{' '}{lt('payments (')}{f.fileName})</li>
                                 ))}
                               </ul>
                             </li>
@@ -392,14 +393,14 @@ export default function MailingListsAdmin() {
                       <table className="text-xs">
                         <thead>
                           <tr className="text-left text-muted-foreground">
-                            <th className="pr-3">Payment ID</th>
-                            <th className="pr-3">Counteragent</th>
-                            <th className="pr-3">Currency</th>
-                            <th className="pr-3 text-right">Accrual</th>
-                            <th className="pr-3 text-right">Order</th>
-                            <th className="pr-3 text-right">Payment</th>
-                            <th className="pr-3 text-right">Due</th>
-                            <th className="text-right">Balance</th>
+                            <th className="pr-3">{lt('Payment ID')}</th>
+                            <th className="pr-3">{lt('Counteragent')}</th>
+                            <th className="pr-3">{lt('Currency')}</th>
+                            <th className="pr-3 text-right">{lt('Accrual')}</th>
+                            <th className="pr-3 text-right">{lt('Order')}</th>
+                            <th className="pr-3 text-right">{lt('Payment')}</th>
+                            <th className="pr-3 text-right">{lt('Due')}</th>
+                            <th className="text-right">{lt('Balance')}</th>
                           </tr>
                         </thead>
                         <tbody>

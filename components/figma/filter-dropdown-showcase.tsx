@@ -5,6 +5,7 @@ import { Input } from './ui/input';
 import { Checkbox } from './ui/checkbox';
 import { Label } from './ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { lt } from '@/lib/i18n/client';
 
 // Standalone Filter Dropdown Component for Export
 export function FilterDropdownShowcase() {
@@ -75,23 +76,23 @@ export function FilterDropdownShowcase() {
               <div className="flex items-center justify-between border-b pb-2">
                 <div className="font-medium text-sm">ISO2</div>
                 <div className="text-xs text-muted-foreground">
-                  Displaying 6
+                  {lt('Displaying 6')}
                 </div>
               </div>
 
               {/* Sort Options */}
               <div className="space-y-1">
                 <button className="w-full text-left text-sm py-1 px-2 hover:bg-muted rounded">
-                  Sort A to Z
+                  {lt('Sort A to Z')}
                 </button>
                 <button className="w-full text-left text-sm py-1 px-2 hover:bg-muted rounded">
-                  Sort Z to A
+                  {lt('Sort Z to A')}
                 </button>
               </div>
 
               {/* Filter by values section */}
               <div className="border-t pt-3">
-                <div className="font-medium text-sm mb-2">Filter by values</div>
+                <div className="font-medium text-sm mb-2">{lt('Filter by values')}</div>
                 
                 {/* Select All / Clear controls */}
                 <div className="flex items-center justify-between mb-2">
@@ -100,14 +101,14 @@ export function FilterDropdownShowcase() {
                       onClick={handleSelectAll}
                       className="text-xs text-blue-600 hover:underline"
                     >
-                      Select all 6
+                      {lt('Select all 6')}
                     </button>
                     <span className="text-xs text-muted-foreground">·</span>
                     <button
                       onClick={handleClearAll}
                       className="text-xs text-blue-600 hover:underline"
                     >
-                      Clear
+                      {lt('Clear')}
                     </button>
                   </div>
                 </div>
@@ -116,7 +117,7 @@ export function FilterDropdownShowcase() {
                 <div className="relative mb-3">
                   <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-3 w-3 text-muted-foreground" />
                   <Input
-                    placeholder="Search values..."
+                    placeholder={lt('Search values...')}
                     value={filterSearchTerm}
                     onChange={(e) => setFilterSearchTerm(e.target.value)}
                     className="pl-7 h-8 text-sm"
@@ -149,7 +150,7 @@ export function FilterDropdownShowcase() {
               {/* Action buttons - matching your exact styling */}
               <div className="flex justify-end space-x-2 pt-2 border-t">
                 <Button variant="outline" size="sm">
-                  Cancel
+                  {lt('Cancel')}
                 </Button>
                 <Button size="sm" className="bg-green-600 hover:bg-green-700">
                   OK

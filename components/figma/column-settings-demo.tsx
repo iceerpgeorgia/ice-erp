@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Badge } from './ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { getResponsiveClass } from './column-settings-dialog';
+import { LT } from '@/lib/i18n/client';
 
 // Sample data for demonstration
 const sampleCountries = [
@@ -94,9 +95,9 @@ export function ColumnSettingsDemo() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Column Settings Demo</CardTitle>
+              <CardTitle><LT en={'Column Settings Demo'} /></CardTitle>
               <CardDescription>
-                Interactive demonstration of the column visibility dialog
+                <LT en={'Interactive demonstration of the column visibility dialog'} />
               </CardDescription>
             </div>
             <ColumnSettingsDialog
@@ -113,20 +114,20 @@ export function ColumnSettingsDemo() {
             {/* Stats */}
             <div className="flex items-center justify-between text-sm text-muted-foreground">
               <span>
-                Showing {visibleColumns.length} of {columns.length} columns
+                <LT en={'Showing'} />{' '}{visibleColumns.length}{' '}<LT en={'of'} />{' '}{columns.length}{' '}<LT en={'columns'} />
               </span>
               <span>
-                {sampleCountries.length} sample records
+                {sampleCountries.length}{' '}<LT en={'sample records'} />
               </span>
             </div>
 
             {/* Responsive Breakpoint Info */}
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="text-muted-foreground">Responsive breakpoints:</span>
-              <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded border">SM (640px+)</span>
-              <span className="px-2 py-1 bg-green-100 text-green-800 rounded border">MD (768px+)</span>
-              <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded border">LG (1024px+)</span>
-              <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded border">XL (1280px+)</span>
+              <span className="text-muted-foreground"><LT en={'Responsive breakpoints:'} /></span>
+              <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded border"><LT en={'SM (640px+)'} /></span>
+              <span className="px-2 py-1 bg-green-100 text-green-800 rounded border"><LT en={'MD (768px+)'} /></span>
+              <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded border"><LT en={'LG (1024px+)'} /></span>
+              <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded border"><LT en={'XL (1280px+)'} /></span>
             </div>
           </div>
         </CardContent>
@@ -135,9 +136,9 @@ export function ColumnSettingsDemo() {
       {/* Live Table Preview */}
       <Card>
         <CardHeader>
-          <CardTitle>Live Table Preview</CardTitle>
+          <CardTitle><LT en={'Live Table Preview'} /></CardTitle>
           <CardDescription>
-            This table updates immediately when you change column visibility settings
+            <LT en={'This table updates immediately when you change column visibility settings'} />
           </CardDescription>
         </CardHeader>
         
@@ -194,9 +195,9 @@ export function ColumnSettingsDemo() {
       {/* Column Configuration Summary */}
       <Card>
         <CardHeader>
-          <CardTitle>Current Column Configuration</CardTitle>
+          <CardTitle><LT en={'Current Column Configuration'} /></CardTitle>
           <CardDescription>
-            Summary of all columns and their current settings
+            <LT en={'Summary of all columns and their current settings'} />
           </CardDescription>
         </CardHeader>
         

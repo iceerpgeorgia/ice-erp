@@ -1,6 +1,7 @@
 'use client';
 
 import React, { ReactNode } from 'react';
+import { lt } from '@/lib/i18n/client';
 
 interface Props {
   children: ReactNode;
@@ -39,7 +40,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
       return (
         <div className="rounded-lg border border-red-200 bg-red-50 p-6">
-          <h3 className="text-lg font-semibold text-red-900 mb-2">Something went wrong</h3>
+          <h3 className="text-lg font-semibold text-red-900 mb-2">{lt('Something went wrong')}</h3>
           <p className="text-sm text-red-800 mb-4 font-mono break-all">
             {this.state.error.message}
           </p>
@@ -47,7 +48,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             onClick={this.retry}
             className="px-3 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700"
           >
-            Try again
+            {lt('Try again')}
           </button>
         </div>
       );

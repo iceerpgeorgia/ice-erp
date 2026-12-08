@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { PlusIcon, TrashIcon, CheckIcon, XIcon, EditIcon } from 'lucide-react';
+import { lt } from '@/lib/i18n/client';
 
 interface CalculationTemplate {
   uuid: string;
@@ -149,7 +150,7 @@ export default function CalculationsPage() {
   };
 
   const handleDelete = async (uuid: string) => {
-    if (!window.confirm('Are you sure you want to delete this calculation template?')) return;
+    if (!window.confirm(lt('Are you sure you want to delete this calculation template?'))) return;
 
     try {
       setLoading(true);
@@ -181,13 +182,13 @@ export default function CalculationsPage() {
   return (
     <div className="p-6 space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Calculation Templates</h1>
+        <h1 className="text-3xl font-bold">{lt('Calculation Templates')}</h1>
         <button
           onClick={() => setShowForm(!showForm)}
           className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
         >
           <PlusIcon size={20} />
-          Add Template
+          {lt('Add Template')}
         </button>
       </div>
 
@@ -200,18 +201,18 @@ export default function CalculationsPage() {
       {showForm && (
         <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
           <h2 className="text-xl font-bold">
-            {editingId ? 'Edit' : 'Create'} Calculation Template
+            {editingId ? lt('Edit') : lt('Create')}{' '}{lt('Calculation Template')}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2">Financial Code *</label>
+              <label className="block text-sm font-medium mb-2">{lt('Financial Code *')}</label>
               <select
                 value={formData.financial_code_uuid}
                 onChange={(e) => setFormData({ ...formData, financial_code_uuid: e.target.value })}
                 className="w-full border border-gray-300 rounded px-3 py-2"
                 required
               >
-                <option value="">Select Financial Code</option>
+                <option value="">{lt('Select Financial Code')}</option>
                 {financialCodes.map((fc) => (
                   <option key={fc.uuid} value={fc.uuid}>
                     {fc.code} - {fc.name}
@@ -221,7 +222,7 @@ export default function CalculationsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Template *</label>
+              <label className="block text-sm font-medium mb-2">{lt('Template *')}</label>
               <select
                 value={formData.template_uuid}
                 onChange={(e) => {
@@ -235,7 +236,7 @@ export default function CalculationsPage() {
                 className="w-full border border-gray-300 rounded px-3 py-2"
                 required
               >
-                <option value="">Select Template</option>
+                <option value="">{lt('Select Template')}</option>
                 {templates.map((t) => (
                   <option key={t.uuid} value={t.uuid}>
                     {t.operation_type} - {t.file_name}
@@ -245,7 +246,7 @@ export default function CalculationsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Template Name *</label>
+              <label className="block text-sm font-medium mb-2">{lt('Template Name *')}</label>
               <input
                 type="text"
                 value={formData.template_name}
@@ -264,7 +265,7 @@ export default function CalculationsPage() {
                 className="rounded"
               />
               <label htmlFor="is_active" className="text-sm font-medium">
-                Active
+                {lt('Active')}
               </label>
             </div>
 
@@ -274,14 +275,14 @@ export default function CalculationsPage() {
                 disabled={loading}
                 className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:opacity-50"
               >
-                {loading ? 'Saving...' : editingId ? 'Update' : 'Create'}
+                {loading ? lt('Saving...') : editingId ? lt('Update') : lt('Create')}
               </button>
               <button
                 type="button"
                 onClick={handleCancel}
                 className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700"
               >
-                Cancel
+                {lt('Cancel')}
               </button>
             </div>
           </form>
@@ -292,25 +293,25 @@ export default function CalculationsPage() {
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b">
             <tr>
-              <th className="px-6 py-3 text-left font-medium">Financial Code</th>
-              <th className="px-6 py-3 text-left font-medium">Template</th>
-              <th className="px-6 py-3 text-left font-medium">Template Name</th>
-              <th className="px-6 py-3 text-left font-medium">Status</th>
-              <th className="px-6 py-3 text-left font-medium">Created</th>
-              <th className="px-6 py-3 text-left font-medium">Actions</th>
+              <th className="px-6 py-3 text-left font-medium">{lt('Financial Code')}</th>
+              <th className="px-6 py-3 text-left font-medium">{lt('Template')}</th>
+              <th className="px-6 py-3 text-left font-medium">{lt('Template Name')}</th>
+              <th className="px-6 py-3 text-left font-medium">{lt('Status')}</th>
+              <th className="px-6 py-3 text-left font-medium">{lt('Created')}</th>
+              <th className="px-6 py-3 text-left font-medium">{lt('Actions')}</th>
             </tr>
           </thead>
           <tbody>
             {loading && calculations.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-4 text-center">
-                  Loading...
+                  {lt('Loading...')}
                 </td>
               </tr>
             ) : calculations.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-4 text-center text-gray-500">
-                  No calculation templates found
+                  {lt('No calculation templates found')}
                 </td>
               </tr>
             ) : (
@@ -330,7 +331,7 @@ export default function CalculationsPage() {
                         ? 'bg-green-100 text-green-800'
                         : 'bg-gray-100 text-gray-800'
                     }`}>
-                      {calc.is_active ? 'Active' : 'Inactive'}
+                      {calc.is_active ? lt('Active') : lt('Inactive')}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-xs text-gray-600">

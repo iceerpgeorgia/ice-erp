@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { ltx } from '@/lib/i18n/client';
 
 type Props = {
   action: (formData: FormData) => Promise<void> | void;
@@ -28,7 +29,7 @@ export default function DeleteButton({
       onClick={onClick}
       className={className}
     >
-      {label}
+      {ltx(label)}
     </button>
   );
 }

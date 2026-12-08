@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Download, FileSpreadsheet, Printer } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import { T } from '@/lib/i18n/client';
+import { T, lt } from '@/lib/i18n/client';
 
 type SalaryRow = {
   id: string;
@@ -233,7 +233,7 @@ export default function SalaryReportPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-500 text-lg">Loading salary report...</div>
+        <div className="text-gray-500 text-lg">{lt('Loading salary report...')}</div>
       </div>
     );
   }
@@ -253,7 +253,7 @@ export default function SalaryReportPage() {
   if (noData && !ca) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-500">No salary data available for this counteragent</div>
+        <div className="text-gray-500">{lt('No salary data available for this counteragent')}</div>
       </div>
     );
   }
@@ -265,14 +265,14 @@ export default function SalaryReportPage() {
           {/* Header */}
           <div className="border-b pb-4 flex items-center justify-between print:border-b-0">
             <div>
-              <h1 className="text-2xl font-bold">Salary Report</h1>
+              <h1 className="text-2xl font-bold">{lt('Salary Report')}</h1>
               <p className="text-gray-600 mt-1">{ca?.name}</p>
             </div>
             <div className="flex items-center gap-2 print:hidden">
               <button
                 onClick={handleExportXlsx}
                 className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors text-sm"
-                title="Export to XLSX"
+                title={lt('Export to XLSX')}
               >
                 <FileSpreadsheet className="h-4 w-4" />
                 <T k="toolbar.exportXlsx" />
@@ -280,10 +280,10 @@ export default function SalaryReportPage() {
               <button
                 onClick={handleExportPdf}
                 className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm"
-                title="Export to PDF (Print)"
+                title={lt('Export to PDF (Print)')}
               >
                 <Printer className="h-4 w-4" />
-                Export PDF
+                {lt('Export PDF')}
               </button>
             </div>
           </div>
@@ -298,7 +298,7 @@ export default function SalaryReportPage() {
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
-              Total Payments
+              {lt('Total Payments')}
             </button>
             <button
               onClick={() => setMode('all')}
@@ -308,37 +308,37 @@ export default function SalaryReportPage() {
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
-              All Payments
+              {lt('All Payments')}
             </button>
           </div>
 
           {/* Counteragent Info */}
           {ca && (
             <div className="bg-gray-50 p-4 rounded-lg print:bg-white print:border print:border-gray-300">
-              <h3 className="font-semibold mb-3 text-lg">Counteragent Details</h3>
+              <h3 className="font-semibold mb-3 text-lg">{lt('Counteragent Details')}</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-600 block">Name</span>
+                  <span className="text-gray-600 block">{lt('Name')}</span>
                   <span className="font-medium">{ca.name || '-'}</span>
                 </div>
                 <div>
-                  <span className="text-gray-600 block">ID Number</span>
+                  <span className="text-gray-600 block">{lt('ID Number')}</span>
                   <span className="font-medium">{ca.identification_number || '-'}</span>
                 </div>
                 <div>
-                  <span className="text-gray-600 block">Sex</span>
+                  <span className="text-gray-600 block">{lt('Sex')}</span>
                   <span className="font-medium">{ca.sex || '-'}</span>
                 </div>
                 <div>
-                  <span className="text-gray-600 block">Pension Scheme</span>
-                  <span className="font-medium">{ca.pension_scheme ? '✓ Yes' : '✗ No'}</span>
+                  <span className="text-gray-600 block">{lt('Pension Scheme')}</span>
+                  <span className="font-medium">{ca.pension_scheme ? lt('✓ Yes') : lt('✗ No')}</span>
                 </div>
                 <div>
                   <span className="text-gray-600 block">IBAN</span>
                   <span className="font-medium">{ca.iban || '-'}</span>
                 </div>
                 <div>
-                  <span className="text-gray-600 block">Currency</span>
+                  <span className="text-gray-600 block">{lt('Currency')}</span>
                   <span className="font-medium">{currentData?.currency || '-'}</span>
                 </div>
               </div>
@@ -346,7 +346,7 @@ export default function SalaryReportPage() {
           )}
 
           {noData ? (
-            <div className="text-center py-12 text-gray-500">No data available for this view</div>
+            <div className="text-center py-12 text-gray-500">{lt('No data available for this view')}</div>
           ) : mode === 'total' && totalData ? (
             <TotalPaymentsTable data={totalData} />
           ) : mode === 'all' && allData ? (
@@ -394,7 +394,7 @@ function TotalPaymentsTable({ data }: { data: TotalReportData }) {
   return (
     <div>
       <h3 className="font-semibold text-lg mb-3">
-        Total Payments by Period
+        {lt('Total Payments by Period')}
         <span className="ml-2 text-sm font-normal text-gray-600">
           ({data.rows.length} {data.rows.length === 1 ? 'period' : 'periods'})
         </span>
@@ -404,18 +404,18 @@ function TotalPaymentsTable({ data }: { data: TotalReportData }) {
           <thead>
             <tr className="bg-gray-100 print:bg-gray-200">
               <th className="px-3 py-2 text-left border-b font-semibold w-10">#</th>
-              <th className="px-3 py-2 text-left border-b font-semibold min-w-[100px]">Period</th>
-              <th className="px-3 py-2 text-left border-b font-semibold min-w-[130px]">Payment ID</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">Net Sum</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">Surplus Ins.</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[120px]">Ded. Ins.</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">Ded. Fitness</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[100px]">Ded. Fine</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">Payment</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[120px]">Month Bal.</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">Cumul. Accrual</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">Cumul. Payment</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">Cumul. Balance</th>
+              <th className="px-3 py-2 text-left border-b font-semibold min-w-[100px]">{lt('Period')}</th>
+              <th className="px-3 py-2 text-left border-b font-semibold min-w-[130px]">{lt('Payment ID')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">{lt('Net Sum')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">{lt('Surplus Ins.')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[120px]">{lt('Ded. Ins.')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">{lt('Ded. Fitness')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[100px]">{lt('Ded. Fine')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">{lt('Payment')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[120px]">{lt('Month Bal.')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">{lt('Cumul. Accrual')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">{lt('Cumul. Payment')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">{lt('Cumul. Balance')}</th>
             </tr>
           </thead>
           <tbody>
@@ -427,7 +427,7 @@ function TotalPaymentsTable({ data }: { data: TotalReportData }) {
                 <td className="px-3 py-2 border-b text-gray-500">{idx + 1}</td>
                 <td className="px-3 py-2 border-b font-medium">
                   {formatPeriod(row.salary_month)}
-                  {row.projected && <span className="ml-1 text-xs not-italic text-amber-600">(projected)</span>}
+                  {row.projected && <span className="ml-1 text-xs not-italic text-amber-600">{lt('(projected)')}</span>}
                 </td>
                 <td className="px-3 py-2 border-b text-gray-700">{row.payment_id || '-'}</td>
                 <td className="px-3 py-2 border-b text-right">{formatCurrency(row.net_sum)}</td>
@@ -479,7 +479,7 @@ function AllPaymentsTable({ data }: { data: AllReportData }) {
   return (
     <div>
       <h3 className="font-semibold text-lg mb-3">
-        All Payments — Chronological Ledger
+        {lt('All Payments — Chronological Ledger')}
         <span className="ml-2 text-sm font-normal text-gray-600">
           ({data.ledgerRows.length} {data.ledgerRows.length === 1 ? 'entry' : 'entries'})
         </span>
@@ -489,18 +489,18 @@ function AllPaymentsTable({ data }: { data: AllReportData }) {
           <thead>
             <tr className="bg-gray-100 print:bg-gray-200">
               <th className="px-3 py-2 text-left border-b font-semibold w-10">#</th>
-              <th className="px-3 py-2 text-left border-b font-semibold min-w-[100px]">Date</th>
-              <th className="px-3 py-2 text-center border-b font-semibold min-w-[80px]">Type</th>
-              <th className="px-3 py-2 text-left border-b font-semibold min-w-[130px]">Payment ID</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">Accrual</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[120px]">Surplus Ins.</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">Ded. Ins.</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">Ded. Fitness</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[100px]">Ded. Fine</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">Payment</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">Cumul. Accrual</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">Cumul. Payment</th>
-              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">Cumul. Balance</th>
+              <th className="px-3 py-2 text-left border-b font-semibold min-w-[100px]">{lt('Date')}</th>
+              <th className="px-3 py-2 text-center border-b font-semibold min-w-[80px]">{lt('Type')}</th>
+              <th className="px-3 py-2 text-left border-b font-semibold min-w-[130px]">{lt('Payment ID')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">{lt('Accrual')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[120px]">{lt('Surplus Ins.')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">{lt('Ded. Ins.')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">{lt('Ded. Fitness')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[100px]">{lt('Ded. Fine')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[110px]">{lt('Payment')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">{lt('Cumul. Accrual')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">{lt('Cumul. Payment')}</th>
+              <th className="px-3 py-2 text-right border-b font-semibold min-w-[130px]">{lt('Cumul. Balance')}</th>
             </tr>
           </thead>
           <tbody>
@@ -524,7 +524,7 @@ function AllPaymentsTable({ data }: { data: AllReportData }) {
                         ? (row as any).projected ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'
                         : 'bg-green-100 text-green-700'
                     }`}>
-                      {isAccrual ? ((row as any).projected ? 'Projected' : 'Accrual') : 'Payment'}
+                      {isAccrual ? ((row as any).projected ? lt('Projected') : lt('Accrual')) : lt('Payment')}
                     </span>
                   </td>
                   <td className="px-3 py-2 border-b text-gray-700">{row.payment_id || '-'}</td>

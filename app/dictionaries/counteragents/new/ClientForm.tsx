@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { lt, ltx } from '@/lib/i18n/client';
 
 type Opt = { id: string; label: string; isNaturalPerson?: boolean; isIdExempt?: boolean };
 type ClientProps = { entityOptions: Opt[]; countryOptions: Opt[] };
@@ -72,10 +73,10 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
             setEntityType({ id, label: opt?.label ?? null });
           }}
         >
-          <option value="">Select</option>
+          <option value="">{lt('Select')}</option>
           {entityOptions.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.label}
+              {ltx(o.label)}
             </option>
           ))}
         </select>
@@ -88,9 +89,9 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
       disabled: !isSexRequired,
       render: (p) => (
         <select {...p} disabled={!isSexRequired} value={sexValue} onChange={(e) => setSexValue(e.target.value)}>
-          <option value="">Select</option>
-          <option value="Male">Male</option>
-          <option value="Female">Female</option>
+          <option value="">{lt('Select')}</option>
+          <option value="Male">{lt('Male')}</option>
+          <option value="Female">{lt('Female')}</option>
         </select>
       ),
     },
@@ -101,9 +102,9 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
       disabled: !isPensionRequired,
       render: (p) => (
         <select {...p} disabled={!isPensionRequired} value={pensionValue} onChange={(e) => setPensionValue(e.target.value)}>
-          <option value="">Select</option>
-          <option value="True">True</option>
-          <option value="False">False</option>
+          <option value="">{lt('Select')}</option>
+          <option value="True">{lt('True')}</option>
+          <option value="False">{lt('False')}</option>
         </select>
       ),
     },
@@ -121,10 +122,10 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
             setCountry({ id, label: opt?.label ?? null });
           }}
         >
-          <option value="">Select</option>
+          <option value="">{lt('Select')}</option>
           {countryOptions.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.label}
+              {ltx(o.label)}
             </option>
           ))}
         </select>
@@ -135,9 +136,9 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
       label: "Was Employee",
       render: (p) => (
         <select {...p} defaultValue="">
-          <option value="">Select</option>
-          <option value="True">True</option>
-          <option value="False">False</option>
+          <option value="">{lt('Select')}</option>
+          <option value="True">{lt('True')}</option>
+          <option value="False">{lt('False')}</option>
         </select>
       ),
     },
@@ -162,9 +163,9 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
       label: "Is Employee",
       render: (p) => (
         <select {...p} defaultValue="">
-          <option value="">Select</option>
-          <option value="True">True</option>
-          <option value="False">False</option>
+          <option value="">{lt('Select')}</option>
+          <option value="True">{lt('True')}</option>
+          <option value="False">{lt('False')}</option>
         </select>
       ),
     },
@@ -241,7 +242,7 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
     return (
       <label key={f.name} className="block mb-4">
         <span className="block text-sm font-medium mb-1">
-          {f.label}
+          {ltx(f.label)}
           {f.required ? " *" : ""}
         </span>
         {f.render ? f.render(commonProps) : <input {...commonProps} />}
@@ -267,7 +268,7 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
           className="px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-50"
           disabled={saving === "saving"}
         >
-          {saving === "saving" ? "Saving..." : "Save"}
+          {saving === "saving" ? lt('Saving...') : lt('Save')}
         </button>
 
         <button
@@ -276,11 +277,11 @@ export default function ClientForm({ entityOptions, countryOptions }: ClientProp
           className="px-4 py-2 rounded bg-gray-700 text-white disabled:opacity-50"
           disabled={saving === "saving"}
         >
-          {saving === "saving" ? "Saving..." : "Save and New"}
+          {saving === "saving" ? lt('Saving...') : lt('Save and New')}
         </button>
 
         <a href="/dictionaries/counteragents" className="ml-4 text-blue-600 hover:underline">
-          Back
+          {lt('Back')}
         </a>
         {msg && <span className="ml-3 text-sm">{msg}</span>}
       </div>

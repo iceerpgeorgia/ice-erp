@@ -17,6 +17,7 @@ import {
   Loader2,
   Users,
 } from "lucide-react";
+import { lt, ltx } from '@/lib/i18n/client';
 
 type InsiderOption = {
   insiderUuid: string;
@@ -127,11 +128,11 @@ export default function HomePage() {
             <span className="text-2xl font-bold text-white">IC</span>
           </div>
           <h1 className="text-2xl font-semibold text-foreground mb-1">ICE ERP</h1>
-          <p className="text-sm text-muted-foreground">Financial Management System</p>
+          <p className="text-sm text-muted-foreground">{lt('Financial Management System')}</p>
         </div>
         <Button onClick={() => signIn("google")} className="gap-2 min-w-[160px]">
           <LogIn className="h-4 w-4" />
-          Sign in with Google
+          {lt('Sign in with Google')}
         </Button>
       </div>
     );
@@ -153,7 +154,7 @@ export default function HomePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-foreground">
-            Welcome back{session?.user?.name ? `, ${session.user.name.split(' ')[0]}` : ''}
+            {lt('Welcome back')}{session?.user?.name ? `, ${session.user.name.split(' ')[0]}` : ''}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">{session?.user?.email}</p>
         </div>
@@ -165,7 +166,7 @@ export default function HomePage() {
       {/* Quick access */}
       <section>
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Quick Access
+          {lt('Quick Access')}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {QUICK_LINKS.map(({ label, href, icon: Icon, description }) => (
@@ -178,8 +179,8 @@ export default function HomePage() {
                 <Icon className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground leading-tight">{label}</p>
-                <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{description}</p>
+                <p className="text-sm font-medium text-foreground leading-tight">{ltx(label)}</p>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{ltx(description)}</p>
               </div>
             </Link>
           ))}
@@ -190,9 +191,9 @@ export default function HomePage() {
       <section className="rounded-xl border border-border bg-card shadow-xs p-5">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <h2 className="text-sm font-semibold text-foreground">Insider View</h2>
+            <h2 className="text-sm font-semibold text-foreground">{lt('Insider View')}</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Select which insiders to include in insider-filtered tables.
+              {lt('Select which insiders to include in insider-filtered tables.')}
             </p>
           </div>
           {!loadingSelection && insiderOptions.length > 0 && (
@@ -202,7 +203,7 @@ export default function HomePage() {
                 className="text-xs text-primary hover:underline"
                 type="button"
               >
-                All
+                {lt('All')}
               </button>
               <span className="text-xs text-muted-foreground">·</span>
               <button
@@ -210,7 +211,7 @@ export default function HomePage() {
                 className="text-xs text-muted-foreground hover:text-foreground"
                 type="button"
               >
-                None
+                {lt('None')}
               </button>
             </div>
           )}
@@ -219,10 +220,10 @@ export default function HomePage() {
         {loadingSelection ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            Loading…
+            {lt('Loading…')}
           </div>
         ) : insiderOptions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No insiders configured.</p>
+          <p className="text-sm text-muted-foreground">{lt('No insiders configured.')}</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
             {insiderOptions.map((option) => (
@@ -249,7 +250,7 @@ export default function HomePage() {
               className="min-w-[120px]"
             >
               {savingSelection ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : null}
-              {savingSelection ? 'Saving…' : saved ? 'Saved ✓' : 'Save selection'}
+              {savingSelection ? lt('Saving…') : saved ? lt('Saved ✓') : lt('Save selection')}
             </Button>
             {!allSelected && selectedUuids.size === 0 && (
               <p className="text-xs text-muted-foreground">Saving with none checked = all insiders shown.</p>

@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { lt, ltx } from '@/lib/i18n/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -93,16 +94,16 @@ function AuthErrorContent() {
         {/* Error Message */}
         <div className="space-y-2 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            {errorInfo.title}
+            {ltx(errorInfo.title)}
           </h1>
-          <p className="text-sm text-muted-foreground">{errorInfo.description}</p>
+          <p className="text-sm text-muted-foreground">{ltx(errorInfo.description)}</p>
         </div>
 
         {/* Error Code */}
         {error && (
           <div className="rounded-md bg-muted p-3 text-center">
             <p className="text-xs text-muted-foreground">
-              Error Code: <span className="font-mono font-medium">{error}</span>
+              {lt('Error Code:')}{' '}<span className="font-mono font-medium">{error}</span>
             </p>
           </div>
         )}
@@ -113,19 +114,19 @@ function AuthErrorContent() {
             href="/auth/signin"
             className="block w-full rounded-md bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Try Again
+            {lt('Try Again')}
           </Link>
           <Link
             href="/"
             className="block w-full rounded-md border border-border px-4 py-2 text-center text-sm font-medium text-foreground hover:bg-accent"
           >
-            Back to Home
+            {lt('Back to Home')}
           </Link>
         </div>
 
         {/* Help Text */}
         <div className="text-center text-xs text-muted-foreground">
-          If the problem persists, please contact your system administrator.
+          {lt('If the problem persists, please contact your system administrator.')}
         </div>
       </div>
     </div>
@@ -136,7 +137,7 @@ export default function AuthErrorPage() {
   return (
     <Suspense fallback={
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-muted-foreground">Loading...</div>
+        <div className="text-muted-foreground">{lt('Loading...')}</div>
       </div>
     }>
       <AuthErrorContent />

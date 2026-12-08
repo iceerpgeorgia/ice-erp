@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { CounteragentFormDialog } from './CounteragentFormDialog';
 import { getApiErrorMessage, mapCounteragentData, normalizeCountry, normalizeEntityType } from '@/lib/counteragents/form-mapping';
+import { lt } from '@/lib/i18n/client';
 
 // Opens the standard counteragent form from any page: add a new counteragent (counteragentUuid null)
 // or edit an existing one. Loads the form's lists when opened and saves through /api/counteragents,
@@ -52,7 +53,7 @@ export function CounteragentEditDialog({
         if (counteragentUuid) {
           const row = rows.find((ca) => ca.counteragent_uuid === counteragentUuid);
           if (!row) {
-            alert('Counteragent not found');
+            alert(lt('Counteragent not found'));
             onOpenChange(false);
             return;
           }
@@ -63,7 +64,7 @@ export function CounteragentEditDialog({
         setReady(true);
       } catch (error) {
         if (!cancelled) {
-          alert(error instanceof Error ? error.message : 'Failed to load the counteragent form');
+          alert(error instanceof Error ? error.message : lt('Failed to load the counteragent form'));
           onOpenChange(false);
         }
       }

@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { OrisExportGrid, type GridColumn } from '@/components/oris-export-grid';
+import { lt, ltx } from '@/lib/i18n/client';
 
 type Entry = {
   kind: 'goods' | 'expense' | 'project_in' | 'project_out' | 'vat';
@@ -177,22 +178,22 @@ export function OrisExport() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
-          <span className="block text-muted-foreground mb-1">From (activation date)</span>
+          <span className="block text-muted-foreground mb-1">{lt('From (activation date)')}</span>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-44" />
         </label>
         <label className="text-sm">
-          <span className="block text-muted-foreground mb-1">To</span>
+          <span className="block text-muted-foreground mb-1">{lt('To')}</span>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-44" />
         </label>
         <Button onClick={() => void load()} disabled={loading || !from || !to}>
-          {loading ? 'Loading…' : 'Preview'}
+          {loading ? lt('Loading…') : lt('Preview')}
         </Button>
         {preview && preview.totals.entries > 0 ? (
           <Button asChild variant="outline">
-            <a href={`/api/oris-export?from=${preview.period.from}&to=${preview.period.to}&format=xlsx`}>Download for ORIS (.xlsx)</a>
+            <a href={`/api/oris-export?from=${preview.period.from}&to=${preview.period.to}&format=xlsx`}>{lt('Download for ORIS (.xlsx)')}</a>
           </Button>
         ) : (
-          <Button variant="outline" disabled>Download for ORIS (.xlsx)</Button>
+          <Button variant="outline" disabled>{lt('Download for ORIS (.xlsx)')}</Button>
         )}
       </div>
 
@@ -218,8 +219,8 @@ export function OrisExport() {
           </div>
 
           <div className="flex gap-2 border-b">
-            <TabButton active={tab === 'entries'} onClick={() => setTab('entries')}>Entries ({preview.entries.length})</TabButton>
-            <TabButton active={tab === 'problems'} onClick={() => setTab('problems')}>Not exported ({preview.notExported.length})</TabButton>
+            <TabButton active={tab === 'entries'} onClick={() => setTab('entries')}>{lt('Entries (')}{preview.entries.length})</TabButton>
+            <TabButton active={tab === 'problems'} onClick={() => setTab('problems')}>{lt('Not exported (')}{preview.notExported.length})</TabButton>
           </div>
 
           {tab === 'entries' ? (
@@ -242,9 +243,9 @@ export function OrisExport() {
                       className={`rounded border px-2 py-1 text-amber-900 underline-offset-2 hover:underline ${
                         fixing === problem ? 'border-amber-500 bg-amber-200' : 'border-amber-400 bg-amber-100'
                       }`}
-                      title="Fill the missing data from an Excel file"
+                      title={lt('Fill the missing data from an Excel file')}
                     >
-                      {problem}: <b>{n}</b> · fill from Excel
+                      {problem}: <b>{n}</b>{' '}{lt('· fill from Excel')}
                     </button>
                   ) : (
                     <span key={problem} className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-amber-800">
@@ -312,15 +313,14 @@ function SupplierOrisPanel({ period, onDone }: { period: { from: string; to: str
     <div className="rounded border border-amber-300 bg-amber-50/50 p-3 text-sm space-y-2">
       <div className="text-muted-foreground">
         1. Download the suppliers of this period that have no ORIS ID. 2. Type each supplier&apos;s ORIS ID in the
-        <b> ORIS ID</b> column (leave it empty to skip). 3. Upload the file: the ORIS IDs are saved on the counteragents.
-        Suppliers that already have an ORIS ID are not changed.
+        <b> ORIS ID</b>{' '}{lt('column (leave it empty to skip). 3. Upload the file: the ORIS IDs are saved on the counteragents. Suppliers that already have an ORIS ID are not changed.')}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild variant="outline" size="sm">
-          <a href={`/api/oris-export/supplier-oris?from=${period.from}&to=${period.to}`}>Download suppliers (.xlsx)</a>
+          <a href={`/api/oris-export/supplier-oris?from=${period.from}&to=${period.to}`}>{lt('Download suppliers (.xlsx)')}</a>
         </Button>
         <Button size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
-          {uploading ? 'Uploading…' : 'Upload filled file'}
+          {uploading ? lt('Uploading…') : lt('Upload filled file')}
         </Button>
         <input
           ref={fileRef}
@@ -337,15 +337,15 @@ function SupplierOrisPanel({ period, onDone }: { period: { from: string; to: str
       {result && (
         <div className="space-y-1">
           <div>
-            Saved <b>{result.updated}</b> ORIS IDs
-            {result.unchanged > 0 && <>, {result.unchanged} already had the same ID</>}
-            {result.skipped.length > 0 && <>, <b className="text-red-700">{result.skipped.length} not saved</b></>}.
+            {lt('Saved')}{' '}<b>{result.updated}</b>{' '}{lt('ORIS IDs')}
+            {result.unchanged > 0 && <>, {result.unchanged}{' '}{lt('already had the same ID')}</>}
+            {result.skipped.length > 0 && <>, <b className="text-red-700">{result.skipped.length}{' '}{lt('not saved')}</b></>}.
           </div>
           {result.skipped.length > 0 && (
             <ul className="max-h-40 overflow-auto text-xs text-red-700 list-disc pl-5">
               {result.skipped.map((s) => (
                 <li key={`${s.row}-${s.reason}`}>
-                  Row {s.row}{s.supplier ? ` (${s.supplier})` : ''}: {s.reason}
+                  {lt('Row')}{' '}{s.row}{s.supplier ? ` (${s.supplier})` : ''}: {s.reason}
                 </li>
               ))}
             </ul>
@@ -408,7 +408,7 @@ function OrganisationsUpload({ onDone }: { onDone: () => void }) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
-          {busy && result === null ? 'Reading…' : 'Upload ORIS organisations file'}
+          {busy && result === null ? lt('Reading…') : lt('Upload ORIS organisations file')}
         </Button>
         {file && <span className="text-xs text-muted-foreground">{file.name}</span>}
         <input
@@ -431,37 +431,37 @@ function OrganisationsUpload({ onDone }: { onDone: () => void }) {
         <div className="space-y-1">
           {result.dryRun ? (
             <div>
-              {result.organisations.toLocaleString('en-US')} organisations in the file. <b>{result.changes.length}</b> counteragents get an ORIS ID;{' '}
-              {result.unchanged.toLocaleString('en-US')} already have it.
+              {result.organisations.toLocaleString('en-US')}{' '}{lt('organisations in the file.')}{' '}<b>{result.changes.length}</b> counteragents get an ORIS ID;{' '}
+              {result.unchanged.toLocaleString('en-US')}{' '}{lt('already have it.')}
             </div>
           ) : (
             <div className="text-green-700">
-              Saved <b>{result.applied}</b> ORIS IDs.
+              {lt('Saved')}{' '}<b>{result.applied}</b>{' '}{lt('ORIS IDs.')}
             </div>
           )}
-          <ResultList title="Will be set" show={result.dryRun} items={result.changes.map((c) => `${c.counteragent}: ${c.to}`)} />
+          <ResultList title={lt('Will be set')} show={result.dryRun} items={result.changes.map((c) => `${c.counteragent}: ${c.to}`)} />
           <ResultList
-            title="Not changed: the counteragent has another ORIS ID than the file"
+            title={lt('Not changed: the counteragent has another ORIS ID than the file')}
             items={result.differs.map((d) => `${d.counteragent}: ${d.current} (file: ${d.codes.join(' / ')})`)}
           />
           <ResultList
-            title="Not set: ORIS has several organisations with this tax ID (set it on the Counteragents page)"
+            title={lt('Not set: ORIS has several organisations with this tax ID (set it on the Counteragents page)')}
             items={result.ambiguous.map((a) => `${a.counteragent}: ${a.codes.join(' / ')}`)}
             warn
           />
           <ResultList
-            title="Not set: the code already belongs to a counteragent with another tax ID"
+            title={lt('Not set: the code already belongs to a counteragent with another tax ID')}
             items={result.conflicts.map((c) => `${c.counteragent}: ${c.code} belongs to ${c.owner}`)}
             warn
           />
           <ResultList
-            title="Tax ID has no counteragent"
+            title={lt('Tax ID has no counteragent')}
             items={result.noCounteragent.map((r) => `${r.code} · ${r.taxId} · ${r.name}`)}
           />
-          <ResultList title="No tax ID in the row" items={result.noTaxId.map((r) => `${r.code} · ${r.name}`)} />
+          <ResultList title={lt('No tax ID in the row')} items={result.noTaxId.map((r) => `${r.code} · ${r.name}`)} />
           {result.dryRun && file && result.changes.length > 0 && (
             <Button size="sm" disabled={busy} onClick={() => void send(file, false)}>
-              {busy ? 'Saving…' : `Save ${result.changes.length} ORIS IDs`}
+              {busy ? lt('Saving…') : lt('Save {v0} ORIS IDs', { v0: result.changes.length })}
             </Button>
           )}
         </div>
@@ -475,7 +475,7 @@ function ResultList({ title, items, warn, show = true }: { title: string; items:
   return (
     <details className="text-xs">
       <summary className={`cursor-pointer ${warn ? 'text-red-700' : ''}`}>
-        {title}: <b>{items.length}</b>
+        {ltx(title)}: <b>{items.length}</b>
       </summary>
       <ul className="max-h-48 overflow-auto list-disc pl-5 mt-1">
         {items.map((item, i) => (
@@ -489,7 +489,7 @@ function ResultList({ title, items, warn, show = true }: { title: string; items:
 function Stat({ label, value, warn }: { label: string; value: number; warn?: boolean }) {
   return (
     <div className={`rounded border px-3 py-2 ${warn ? 'border-amber-300 bg-amber-50' : ''}`}>
-      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{ltx(label)}</div>
       <div className="text-xl font-semibold tabular-nums">{value.toLocaleString('en-US')}</div>
     </div>
   );

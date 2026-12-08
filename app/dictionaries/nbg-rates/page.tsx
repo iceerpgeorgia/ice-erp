@@ -24,7 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Pencil, Trash2, Settings, Eye, EyeOff, RefreshCw, Download } from "lucide-react";
 import * as XLSX from "xlsx";
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 interface NBGRate {
   id: number;
@@ -169,7 +169,7 @@ export default function NBGRatesPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this exchange rate record?")) return;
+    if (!confirm(lt('Are you sure you want to delete this exchange rate record?'))) return;
 
     try {
       const response = await fetch(`/api/exchange-rates?id=${id}`, {
@@ -234,7 +234,7 @@ export default function NBGRatesPage() {
   };
 
   const handleUpdateFromNBG = async () => {
-    if (!confirm("This will fetch the latest rates from NBG API. Continue?")) return;
+    if (!confirm(lt('This will fetch the latest rates from NBG API. Continue?'))) return;
 
     try {
       setLoading(true);
@@ -251,9 +251,9 @@ export default function NBGRatesPage() {
       const stored = (body.stored || []).map((s: any) => `${s.date} (USD ${s.usd ?? '-'})`).join(', ');
       const failed = (body.errors || []).map((e: any) => `${e.date}: ${e.error}`).join('\n');
       alert(
-        (stored ? `Stored NBG rates for: ${stored}` : 'All dates of the last two weeks already had their rates.') +
-          (body.notPublished?.length ? `\nNot published by NBG (yet): ${body.notPublished.join(', ')}` : '') +
-          (failed ? `\n\nCould not fetch:\n${failed}` : '')
+        (stored ? lt('Stored NBG rates for: {v0}', { v0: stored }) : lt('All dates of the last two weeks already had their rates.')) +
+          (body.notPublished?.length ? lt('\nNot published by NBG (yet): {v0}', { v0: body.notPublished.join(', ') }) : '') +
+          (failed ? lt('\n\nCould not fetch:\n{v0}', { v0: failed }) : '')
       );
       await fetchRates();
     } catch (err: any) {
@@ -364,7 +364,7 @@ export default function NBGRatesPage() {
     <div className="container mx-auto py-8">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold">NBG Exchange Rates</h1>
+          <h1 className="text-3xl font-bold">{lt('NBG Exchange Rates')}</h1>
           <p className="text-gray-600 mt-1">
             National Bank of Georgia exchange rates (1 unit = X GEL)
           </p>
@@ -372,7 +372,7 @@ export default function NBGRatesPage() {
         <div className="flex gap-2">
           <Button onClick={handleUpdateFromNBG} variant="outline" size="sm">
             <RefreshCw className="h-4 w-4 mr-2" />
-            Update from NBG
+            {lt('Update from NBG')}
           </Button>
           <Button onClick={handleExportXlsx} variant="outline" size="sm">
             <Download className="h-4 w-4 mr-2" />
@@ -380,7 +380,7 @@ export default function NBGRatesPage() {
           </Button>
           <Button onClick={handleAddNew}>
             <Plus className="h-4 w-4 mr-2" />
-            Add Rate
+            {lt('Add Rate')}
           </Button>
         </div>
       </div>
@@ -395,7 +395,7 @@ export default function NBGRatesPage() {
         <div className="flex-1">
           <Input
             type="text"
-            placeholder="Search by date (dd.mm.yyyy)..."
+            placeholder={lt('Search by date (dd.mm.yyyy)...')}
             value={searchDate}
             onChange={(e) => {
               let v = e.target.value.replace(/[^\d.]/g, '');
@@ -415,9 +415,9 @@ export default function NBGRatesPage() {
           </DialogTrigger>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Column Settings</DialogTitle>
+              <DialogTitle>{lt('Column Settings')}</DialogTitle>
               <DialogDescription>
-                Configure which columns to show and their visibility.
+                {lt('Configure which columns to show and their visibility.')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
@@ -458,16 +458,16 @@ export default function NBGRatesPage() {
                   setIsSettingsOpen(false);
                 }}
               >
-                Reset
+                {lt('Reset')}
               </Button>
-              <Button onClick={() => setIsSettingsOpen(false)}>Done</Button>
+              <Button onClick={() => setIsSettingsOpen(false)}>{lt('Done')}</Button>
             </div>
           </DialogContent>
         </Dialog>
       </div>
 
       {loading ? (
-        <div className="text-center py-8">Loading...</div>
+        <div className="text-center py-8">{lt('Loading...')}</div>
       ) : (
         <>
           <div className="border rounded-lg overflow-hidden">
@@ -487,7 +487,7 @@ export default function NBGRatesPage() {
                       colSpan={visibleColumns.length + 1}
                       className="text-center py-8 text-gray-500"
                     >
-                      No exchange rates found
+                      {lt('No exchange rates found')}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -531,10 +531,10 @@ export default function NBGRatesPage() {
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
               >
-                Previous
+                {lt('Previous')}
               </Button>
               <span className="px-4 py-2 text-sm">
-                Page {currentPage} of {totalPages}
+                {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
               </span>
               <Button
                 variant="outline"
@@ -542,7 +542,7 @@ export default function NBGRatesPage() {
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
               >
-                Next
+                {lt('Next')}
               </Button>
             </div>
           )}
@@ -553,7 +553,7 @@ export default function NBGRatesPage() {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {editingRate ? "Edit Exchange Rate" : "Add Exchange Rate"}
+              {editingRate ? lt('Edit Exchange Rate') : lt('Add Exchange Rate')}
             </DialogTitle>
             <DialogDescription>
               Enter exchange rates (how many GEL = 1 unit of currency)
@@ -562,7 +562,7 @@ export default function NBGRatesPage() {
           <form onSubmit={handleSubmit}>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="date">Date *</Label>
+                <Label htmlFor="date">{lt('Date *')}</Label>
                 <div className="flex gap-2">
                   <Input
                     id="date"
@@ -582,7 +582,7 @@ export default function NBGRatesPage() {
                     type="date"
                     onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setFormData({ ...formData, date: `${d}.${m}.${y}` }); } }}
                     className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                    title="Pick date from calendar"
+                    title={lt('Pick date from calendar')}
                   />
                 </div>
                 {formErrors.date && (
@@ -592,7 +592,7 @@ export default function NBGRatesPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="usd">USD Rate</Label>
+                  <Label htmlFor="usd">{lt('USD Rate')}</Label>
                   <Input
                     id="usd"
                     type="number"
@@ -609,7 +609,7 @@ export default function NBGRatesPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="eur">EUR Rate</Label>
+                  <Label htmlFor="eur">{lt('EUR Rate')}</Label>
                   <Input
                     id="eur"
                     type="number"
@@ -626,7 +626,7 @@ export default function NBGRatesPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="gbp">GBP Rate</Label>
+                  <Label htmlFor="gbp">{lt('GBP Rate')}</Label>
                   <Input
                     id="gbp"
                     type="number"
@@ -643,7 +643,7 @@ export default function NBGRatesPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="rub">RUB Rate</Label>
+                  <Label htmlFor="rub">{lt('RUB Rate')}</Label>
                   <Input
                     id="rub"
                     type="number"
@@ -660,7 +660,7 @@ export default function NBGRatesPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="cny">CNY Rate</Label>
+                  <Label htmlFor="cny">{lt('CNY Rate')}</Label>
                   <Input
                     id="cny"
                     type="number"
@@ -677,7 +677,7 @@ export default function NBGRatesPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="try">TRY Rate</Label>
+                  <Label htmlFor="try">{lt('TRY Rate')}</Label>
                   <Input
                     id="try"
                     type="number"
@@ -694,7 +694,7 @@ export default function NBGRatesPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="aed">AED Rate</Label>
+                  <Label htmlFor="aed">{lt('AED Rate')}</Label>
                   <Input
                     id="aed"
                     type="number"
@@ -711,7 +711,7 @@ export default function NBGRatesPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="kzt">KZT Rate</Label>
+                  <Label htmlFor="kzt">{lt('KZT Rate')}</Label>
                   <Input
                     id="kzt"
                     type="number"
@@ -735,10 +735,10 @@ export default function NBGRatesPage() {
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
               >
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button type="submit">
-                {editingRate ? "Save Changes" : "Add Rate"}
+                {editingRate ? lt('Save Changes') : lt('Add Rate')}
               </Button>
             </DialogFooter>
           </form>

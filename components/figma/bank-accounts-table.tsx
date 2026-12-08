@@ -28,7 +28,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Combobox } from '@/components/ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
 import { RequiredInsiderBadge } from './shared/required-insider-badge';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt } from '@/lib/i18n/client';
 
 type BankAccount = {
   id: number;
@@ -473,7 +473,7 @@ export function BankAccountsTable() {
       case 'number':
         return typeof value === 'number' ? value.toLocaleString('en-US') : value;
       case 'boolean':
-        return value ? <span className="text-green-600 font-semibold">✓ Active</span> : <span className="text-red-600">✗ Inactive</span>;
+        return value ? <span className="text-green-600 font-semibold">{lt('✓ Active')}</span> : <span className="text-red-600">{lt('✗ Inactive')}</span>;
       case 'date':
         if (!value) return '-';
         try {
@@ -498,8 +498,8 @@ export function BankAccountsTable() {
     if (!isWarning) return text;
 
     return (
-      <span className="inline-flex items-center gap-1 font-semibold text-amber-700" title={`As of ${row.balanceAsOfDate || 'today'}`}>
-        <span>Drift</span>
+      <span className="inline-flex items-center gap-1 font-semibold text-amber-700" title={lt('As of {v0}', { v0: row.balanceAsOfDate || 'today' })}>
+        <span>{lt('Drift')}</span>
         <span>{text}</span>
       </span>
     );
@@ -633,12 +633,12 @@ export function BankAccountsTable() {
       setIsDialogOpen(false);
     } catch (error) {
       console.error('Error saving bank account:', error);
-      alert('Failed to save bank account');
+      alert(lt('Failed to save bank account'));
     }
   };
 
   const handleDelete = async (uuid: string) => {
-    if (!confirm('Are you sure you want to delete this bank account?')) return;
+    if (!confirm(lt('Are you sure you want to delete this bank account?'))) return;
 
     try {
       const response = await fetch(`/api/bank-accounts/${uuid}`, {
@@ -650,7 +650,7 @@ export function BankAccountsTable() {
       await fetchData();
     } catch (error) {
       console.error('Error deleting bank account:', error);
-      alert('Failed to delete bank account');
+      alert(lt('Failed to delete bank account'));
     }
   };
 
@@ -660,7 +660,7 @@ export function BankAccountsTable() {
       <div className="sticky top-0 z-30 flex-shrink-0 bg-white border-b shadow-sm">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-gray-900">Bank Accounts</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{lt('Bank Accounts')}</h1>
             <RequiredInsiderBadge />
           </div>
           
@@ -673,42 +673,42 @@ export function BankAccountsTable() {
               className="gap-2"
             >
               <Download className="h-4 w-4" />
-              {isExporting ? 'Exporting...' : 'Export XLSX'}
+              {isExporting ? lt('Exporting...') : lt('Export XLSX')}
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button onClick={openAddDialog} className="gap-2 bg-green-600 hover:bg-green-700">
                   <Plus className="w-4 h-4" />
-                  Add Account
+                  {lt('Add Account')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>{isEditMode ? 'Edit Bank Account' : 'Add Bank Account'}</DialogTitle>
+                  <DialogTitle>{isEditMode ? lt('Edit Bank Account') : lt('Add Bank Account')}</DialogTitle>
                   <DialogDescription>
-                    {isEditMode ? 'Update bank account details' : 'Create a new bank account'}
+                    {isEditMode ? lt('Update bank account details') : lt('Create a new bank account')}
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <Label>Insider <span className="text-red-500">*</span></Label>
+                    <Label>{lt('Insider')}{' '}<span className="text-red-500">*</span></Label>
                     <Combobox
                       options={insiderOptions}
                       value={formData.insiderUuid}
                       onValueChange={(value: string) => setFormData({ ...formData, insiderUuid: value })}
-                      placeholder="Select insider"
-                      searchPlaceholder="Search insiders..."
-                      emptyText="No insider found."
+                      placeholder={lt('Select insider')}
+                      searchPlaceholder={lt('Search insiders...')}
+                      emptyText={lt('No insider found.')}
                       disabled={isInsiderFixed}
                       triggerClassName={isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : ''}
                     />
                     {isInsiderFixed && fixedInsider?.insiderName && (
-                      <p className="text-xs text-muted-foreground">Fixed by homepage selection: {fixedInsider.insiderName}</p>
+                      <p className="text-xs text-muted-foreground">{lt('Fixed by homepage selection:')}{' '}{fixedInsider.insiderName}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Account Number <span className="text-red-500">*</span></Label>
+                    <Label>{lt('Account Number')}{' '}<span className="text-red-500">*</span></Label>
                     <Input
                       value={formData.accountNumber}
                       onChange={(e) => setFormData({ ...formData, accountNumber: e.target.value })}
@@ -718,14 +718,14 @@ export function BankAccountsTable() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Bank <span className="text-red-500">*</span></Label>
+                    <Label>{lt('Bank')}{' '}<span className="text-red-500">*</span></Label>
                     <Select
                       value={formData.bankUuid}
                       onValueChange={(value) => setFormData({ ...formData, bankUuid: value })}
                       required
                     >
                       <SelectTrigger className="border-2 border-gray-400">
-                        <SelectValue placeholder="Select bank" />
+                        <SelectValue placeholder={lt('Select bank')} />
                       </SelectTrigger>
                       <SelectContent>
                         {banks.map((bank) => (
@@ -738,14 +738,14 @@ export function BankAccountsTable() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Currency <span className="text-red-500">*</span></Label>
+                    <Label>{lt('Currency')}{' '}<span className="text-red-500">*</span></Label>
                     <Select
                       value={formData.currencyUuid}
                       onValueChange={(value) => setFormData({ ...formData, currencyUuid: value })}
                       required
                     >
                       <SelectTrigger className="border-2 border-gray-400">
-                        <SelectValue placeholder="Select currency" />
+                        <SelectValue placeholder={lt('Select currency')} />
                       </SelectTrigger>
                       <SelectContent>
                         {currencies.map((currency) => (
@@ -758,7 +758,7 @@ export function BankAccountsTable() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Balance</Label>
+                    <Label>{lt('Balance')}</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -769,7 +769,7 @@ export function BankAccountsTable() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Balance Date</Label>
+                    <Label>{lt('Balance Date')}</Label>
                     <div className="flex gap-2">
                       <Input
                         type="text"
@@ -788,19 +788,19 @@ export function BankAccountsTable() {
                         type="date"
                         onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setFormData({ ...formData, balanceDate: `${d}.${m}.${y}` }); } }}
                         className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                        title="Pick date from calendar"
+                        title={lt('Pick date from calendar')}
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Parsing Scheme</Label>
+                    <Label>{lt('Parsing Scheme')}</Label>
                     <Select
                       value={formData.parsingSchemeUuid}
                       onValueChange={(value) => setFormData({ ...formData, parsingSchemeUuid: value })}
                     >
                       <SelectTrigger className="border-2 border-gray-400">
-                        <SelectValue placeholder="Select parsing scheme" />
+                        <SelectValue placeholder={lt('Select parsing scheme')} />
                       </SelectTrigger>
                       <SelectContent>
                         {parsingSchemes.map((scheme) => (
@@ -813,24 +813,24 @@ export function BankAccountsTable() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Raw Data Table Name</Label>
+                    <Label>{lt('Raw Data Table Name')}</Label>
                     <Input
                       value={formData.rawTableName}
                       onChange={(e) => setFormData({ ...formData, rawTableName: e.target.value })}
-                      placeholder="e.g., bog_gel_raw_893486000"
+                      placeholder={lt('e.g., bog_gel_raw_893486000')}
                       className="border-2 border-gray-400"
                     />
                     <p className="text-xs text-gray-500">
-                      The database table name where raw transaction data is stored for this account
+                      {lt('The database table name where raw transaction data is stored for this account')}
                     </p>
                   </div>
 
                   <DialogFooter>
                     <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                      Cancel
+                      {lt('Cancel')}
                     </Button>
                     <Button type="submit" className="bg-green-600 hover:bg-green-700">
-                      {isEditMode ? 'Update' : 'Create'}
+                      {isEditMode ? lt('Update') : lt('Create')}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -841,26 +841,26 @@ export function BankAccountsTable() {
               <DialogTrigger asChild>
                 <Button variant="outline" className="gap-2">
                   <Filter className="w-4 h-4" />
-                  Query Balances
+                  {lt('Query Balances')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-5xl max-h-[85vh] overflow-hidden flex flex-col">
                 <DialogHeader>
-                  <DialogTitle>Opening/Closing Balance Query</DialogTitle>
+                  <DialogTitle>{lt('Opening/Closing Balance Query')}</DialogTitle>
                   <DialogDescription>
-                    Query specific dates and accounts using the compressed period balances.
+                    {lt('Query specific dates and accounts using the compressed period balances.')}
                   </DialogDescription>
                 </DialogHeader>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pb-2">
                   <div className="space-y-1">
-                    <Label>Account</Label>
+                    <Label>{lt('Account')}</Label>
                     <Select value={queryAccountUuid} onValueChange={setQueryAccountUuid}>
                       <SelectTrigger>
-                        <SelectValue placeholder="All accounts" />
+                        <SelectValue placeholder={lt('All accounts')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All accounts</SelectItem>
+                        <SelectItem value="all">{lt('All accounts')}</SelectItem>
                         {data.map((account) => (
                           <SelectItem key={account.uuid} value={account.uuid}>
                             {account.accountNumber} ({account.currencyCode || '-'})
@@ -871,24 +871,24 @@ export function BankAccountsTable() {
                   </div>
 
                   <div className="space-y-1">
-                    <Label>From</Label>
+                    <Label>{lt('From')}</Label>
                     <div className="flex gap-2">
                       <Input type="text" value={queryFromDate} onChange={(e) => { let v = e.target.value.replace(/[^\d.]/g, ''); if (v.length === 2 && !v.includes('.')) v += '.'; else if (v.length === 5 && v.split('.').length === 2) v += '.'; if (v.length <= 10) setQueryFromDate(v); }} placeholder="dd.mm.yyyy" maxLength={10} className="flex-1" />
-                      <input type="date" onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setQueryFromDate(`${d}.${m}.${y}`); } }} className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0" title="Pick date" />
+                      <input type="date" onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setQueryFromDate(`${d}.${m}.${y}`); } }} className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0" title={lt('Pick date')} />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <Label>To</Label>
+                    <Label>{lt('To')}</Label>
                     <div className="flex gap-2">
                       <Input type="text" value={queryToDate} onChange={(e) => { let v = e.target.value.replace(/[^\d.]/g, ''); if (v.length === 2 && !v.includes('.')) v += '.'; else if (v.length === 5 && v.split('.').length === 2) v += '.'; if (v.length <= 10) setQueryToDate(v); }} placeholder="dd.mm.yyyy" maxLength={10} className="flex-1" />
-                      <input type="date" onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setQueryToDate(`${d}.${m}.${y}`); } }} className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0" title="Pick date" />
+                      <input type="date" onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setQueryToDate(`${d}.${m}.${y}`); } }} className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0" title={lt('Pick date')} />
                     </div>
                   </div>
 
                   <div className="flex items-end">
                     <Button className="w-full" onClick={runBalanceQuery} disabled={queryLoading}>
-                      {queryLoading ? 'Querying...' : 'Run Query'}
+                      {queryLoading ? lt('Querying...') : lt('Run Query')}
                     </Button>
                   </div>
                 </div>
@@ -899,20 +899,20 @@ export function BankAccountsTable() {
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-white border-b">
                       <tr>
-                        <th className="text-left px-3 py-2">Account</th>
-                        <th className="text-left px-3 py-2">Currency</th>
-                        <th className="text-left px-3 py-2">Date</th>
-                        <th className="text-right px-3 py-2">Opening</th>
-                        <th className="text-right px-3 py-2">Inflow</th>
-                        <th className="text-right px-3 py-2">Outflow</th>
-                        <th className="text-right px-3 py-2">Closing</th>
+                        <th className="text-left px-3 py-2">{lt('Account')}</th>
+                        <th className="text-left px-3 py-2">{lt('Currency')}</th>
+                        <th className="text-left px-3 py-2">{lt('Date')}</th>
+                        <th className="text-right px-3 py-2">{lt('Opening')}</th>
+                        <th className="text-right px-3 py-2">{lt('Inflow')}</th>
+                        <th className="text-right px-3 py-2">{lt('Outflow')}</th>
+                        <th className="text-right px-3 py-2">{lt('Closing')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {queryRows.length === 0 ? (
                         <tr>
                           <td colSpan={7} className="px-3 py-6 text-center text-gray-500">
-                            No rows yet. Run a query to see opening and closing balances.
+                            {lt('No rows yet. Run a query to see opening and closing balances.')}
                           </td>
                         </tr>
                       ) : (
@@ -937,7 +937,7 @@ export function BankAccountsTable() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search..."
+                placeholder={lt('Search...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9 w-64"
@@ -953,7 +953,7 @@ export function BankAccountsTable() {
               </PopoverTrigger>
               <PopoverContent className="w-56">
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Toggle Columns</h4>
+                  <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                   {columns.map(col => (
                     <div key={col.key} className="flex items-center space-x-2">
                       <Checkbox
@@ -1041,7 +1041,7 @@ export function BankAccountsTable() {
                           element: thElement
                         });
                       }}
-                      title="Drag to resize"
+                      title={lt('Drag to resize')}
                     >
                       <div className="absolute right-2 top-0 bottom-0 w-1 bg-gray-300 hover:bg-blue-500 transition-colors" />
                     </div>
@@ -1059,13 +1059,13 @@ export function BankAccountsTable() {
               {loading ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 1} className="text-center py-8 px-4">
-                    Loading...
+                    {lt('Loading...')}
                   </td>
                 </tr>
               ) : sortedAccounts.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length + 1} className="text-center py-8 px-4 text-gray-500">
-                    No records found
+                    {lt('No records found')}
                   </td>
                 </tr>
               ) : (
@@ -1101,14 +1101,14 @@ export function BankAccountsTable() {
                         <button
                           onClick={() => openEditDialog(row)}
                           className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 p-1 rounded transition-colors"
-                          title="Edit"
+                          title={lt('Edit')}
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(row.uuid)}
                           className="text-red-600 hover:text-red-800 hover:bg-red-50 p-1 rounded transition-colors"
-                          title="Delete"
+                          title={lt('Delete')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1126,9 +1126,9 @@ export function BankAccountsTable() {
       <div className="sticky bottom-0 z-20 flex-shrink-0 bg-white border-t px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="text-sm text-gray-600">
-            Showing {sortedAccounts.length === 0 ? 0 : (currentPage - 1) * pageSize + 1} to{' '}
-            {Math.min(currentPage * pageSize, sortedAccounts.length)} of{' '}
-            {sortedAccounts.length} records
+            {lt('Showing')}{' '}{sortedAccounts.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}{' '}{lt('to')}{' '}
+            {Math.min(currentPage * pageSize, sortedAccounts.length)}{' '}{lt('of')}{' '}
+            {sortedAccounts.length}{' '}{lt('records')}
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -1140,7 +1140,7 @@ export function BankAccountsTable() {
               <ChevronLeft className="w-4 h-4" />
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {totalPages || 1}
+              {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages || 1}
             </span>
             <Button
               variant="outline"

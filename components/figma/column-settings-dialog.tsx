@@ -4,7 +4,7 @@ import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Checkbox } from './ui/checkbox';
 import { Label } from './ui/label';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, lt, ltx } from '@/lib/i18n/client';
 
 // Types for column configuration
 export type ColumnKey = string;
@@ -150,14 +150,14 @@ export function ColumnSettingsDialog({
           className={className}
         >
           <Settings className="h-4 w-4" />
-          {showButtonText && <span className="ml-2">Columns</span>}
+          {showButtonText && <span className="ml-2">{lt('Columns')}</span>}
         </Button>
       </DialogTrigger>
       
       <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{ltx(title)}</DialogTitle>
+          <DialogDescription>{ltx(description)}</DialogDescription>
         </DialogHeader>
         
         <div className="space-y-3 py-4">
@@ -188,7 +188,7 @@ export function ColumnSettingsDialog({
                   <EyeOff className="h-4 w-4 text-muted-foreground" />
                 )}
                 <span className="text-xs text-muted-foreground">
-                  {column.visible ? 'Visible' : 'Hidden'}
+                  {column.visible ? lt('Visible') : lt('Hidden')}
                 </span>
               </div>
             </div>
@@ -197,7 +197,7 @@ export function ColumnSettingsDialog({
         
         <div className="flex justify-between items-center pt-4 border-t border-border">
           <div className="text-xs text-muted-foreground">
-            {localColumns.filter(col => col.visible).length} of {localColumns.length} columns visible
+            {localColumns.filter(col => col.visible).length}{' '}{lt('of')}{' '}{localColumns.length}{' '}{lt('columns visible')}
           </div>
           
           <div className="flex space-x-2">
@@ -206,13 +206,13 @@ export function ColumnSettingsDialog({
               size="sm"
               onClick={resetToDefaults}
             >
-              Reset
+              {lt('Reset')}
             </Button>
             <Button
               size="sm"
               onClick={() => setIsOpen(false)}
             >
-              Done
+              {lt('Done')}
             </Button>
           </div>
         </div>

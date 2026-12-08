@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { useI18n } from '@/lib/i18n/client';
+import { useI18n, ltx } from '@/lib/i18n/client';
 
 // Title key for each route (the English text below stays as the fallback). Bilingual app, 2026-12-03.
 const titleKey = (pathname: string): string => {
@@ -95,5 +95,5 @@ export default function PageTitle({ className }: { className?: string }) {
   }, [pathname, title]);
 
   if (!className) return null;
-  return <span className={className}>{title}</span>;
+  return <span className={className}>{ltx(title)}</span>;
 }

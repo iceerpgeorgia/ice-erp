@@ -90,7 +90,7 @@ import { BundleDistributionGrid, type BundleDistributionRow } from './bundle-dis
 import { WaybillDetailDialog } from './waybill-detail-dialog';
 import { SendPaymentReportDialog } from './send-payment-report-dialog';
 import { CounteragentEditDialog } from './counteragent-edit-dialog';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, plS } from '@/lib/i18n/client';
 
 
 type PaymentReport = {
@@ -407,7 +407,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
           setUploadLogTitle(successMessage || 'Upload complete');
           setUploadLogText(successLogs);
         } else {
-          alert(`Success! ${successMessage}\n\nPage will reload.`);
+          alert(lt('Success! {v0}\n\nPage will reload.', { v0: successMessage }));
           window.location.reload();
         }
       } else {
@@ -432,7 +432,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
         if (useDialogFallback) {
           setUploadLogTitle('Upload failed');
         } else {
-          alert(`Error: ${errorMessage}\n${statusLine}${details ? `\n\n${details}` : ''}`);
+          alert(lt('Error: {v0}\n{v1}{v2}', { v0: errorMessage, v1: statusLine, v2: details ? `\n\n${details}` : '' }));
         }
       }
     } catch (error: any) {
@@ -440,7 +440,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       if (useDialogFallback) {
         setUploadLogTitle('Upload failed');
       } else {
-        alert(`Upload failed: ${error.message}`);
+        alert(lt('Upload failed: {v0}', { v0: error.message }));
       }
     } finally {
       setIsXmlUploading(false);
@@ -960,7 +960,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     if (isSubmitting) return; // Prevent double submission
     
     if (!selectedPaymentId) {
-      alert('Please select a payment');
+      alert(lt('Please select a payment'));
       return;
     }
 
@@ -968,7 +968,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     const orderValue = order ? parseFloat(order) : null;
 
     if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
-      alert('Either Accrual or Order must be provided and cannot be zero');
+      alert(lt('Either Accrual or Order must be provided and cannot be zero'));
       return;
     }
 
@@ -981,7 +981,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
         const [, day, month, year] = match;
         isoDate = `${year}-${month}-${day}`;
       } else {
-        alert('Please enter date in dd.mm.yyyy format (e.g., 07.01.2026)');
+        alert(lt('Please enter date in dd.mm.yyyy format (e.g., 07.01.2026)'));
         return;
       }
     }
@@ -1010,7 +1010,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       fetchData({ silent: true }); // Refresh the report data to show updated values
     } catch (error: any) {
       console.error('Error adding ledger entry:', error);
-      alert(error.message || 'Failed to add ledger entry');
+      alert(error.message || lt('Failed to add ledger entry'));
     } finally {
       setIsSubmitting(false);
     }
@@ -1055,7 +1055,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const handleAddAccrualOrderBulk = async () => {
     if (isAOSubmitting) return;
     if (selectedPaymentIds.size === 0) {
-      alert('Select at least one payment');
+      alert(lt('Select at least one payment'));
       return;
     }
 
@@ -1063,7 +1063,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     const orderValue = aoOrder ? parseFloat(aoOrder) : null;
 
     if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
-      alert('Either Accrual or Order must be provided and cannot be zero');
+      alert(lt('Either Accrual or Order must be provided and cannot be zero'));
       return;
     }
 
@@ -1075,7 +1075,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
         const [, day, month, year] = match;
         isoDate = `${year}-${month}-${day}`;
       } else {
-        alert('Please enter date in dd.mm.yyyy format (e.g., 07.01.2026)');
+        alert(lt('Please enter date in dd.mm.yyyy format (e.g., 07.01.2026)'));
         return;
       }
     }
@@ -1107,7 +1107,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       fetchData({ silent: true });
     } catch (error: any) {
       console.error('Error adding bulk accrual/order:', error);
-      alert(error.message || 'Failed to add accruals/orders');
+      alert(error.message || lt('Failed to add accruals/orders'));
     } finally {
       setIsAOSubmitting(false);
     }
@@ -1115,7 +1115,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
 
   const handleCreatePayment = async () => {
     if (!selectedCounteragentUuid || !selectedFinancialCodeUuid || !selectedCurrencyUuid) {
-      alert('Please fill Counteragent, Financial Code, and Currency');
+      alert(lt('Please fill Counteragent, Financial Code, and Currency'));
       return;
     }
 
@@ -1169,7 +1169,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       setAddLedgerStep('ledger');
     } catch (error: any) {
       console.error('Error creating payment:', error);
-      alert(error.message || 'Failed to create payment');
+      alert(error.message || lt('Failed to create payment'));
     } finally {
       setIsCreatingPayment(false);
     }
@@ -1256,7 +1256,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       if (!response.ok) {
         const errorPayload = await response.json().catch(() => ({}));
         if (response.status === 409 && errorPayload?.code === 'PAYMENT_HAS_LEDGER_ACTIVITY') {
-          alert(errorPayload.error || 'This payment cannot be set inactive because it has accrual/order entries in Payments Ledger.');
+          alert(errorPayload.error || lt('This payment cannot be set inactive because it has accrual/order entries in Payments Ledger.'));
         }
         setEditPaymentError(errorPayload.error || 'Failed to update payment.');
         return;
@@ -1669,7 +1669,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
         }
         setSentReportView({ id: send.id, count: send.paymentIds.length, maxDate: send.maxDate });
       } catch (error) {
-        alert(error instanceof Error ? error.message : 'Could not open the report');
+        alert(error instanceof Error ? error.message : lt('Could not open the report'));
       }
     })();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1871,9 +1871,9 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     if (stale.length === 0) return true;
     const fmt = (d: string | null) => (d ? d.split('-').reverse().join('.') : 'none');
     return window.confirm(
-      `Today's (${fmt(today)}) NBG rate is not available yet for:\n` +
+      lt('Today\'s ({v0}) NBG rate is not available yet for:\n', { v0: fmt(today) }) +
         stale.map((s) => `- ${s.currency}: the latest is from ${fmt(s.date)}${s.rate ? ` (${s.rate})` : ''}`).join('\n') +
-        `\n\nContinue and convert with ${stale.length === 1 ? 'that rate' : 'those rates'}?`
+        lt('\n\nContinue and convert with {v0}?', { v0: stale.length === 1 ? 'that rate' : 'those rates' })
     );
   };
 
@@ -1982,7 +1982,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
 
       if (insiderAccounts.length === 0) {
         const entered = prompt(
-          `Insider "${insiderName}" has no active bank account.\nEnter sender account number/IBAN for export:`
+          lt('Insider "{v0}" has no active bank account.\nEnter sender account number/IBAN for export:', { v0: insiderName })
         );
         if (!entered || !entered.trim()) {
           throw new Error(`Sender account is required for insider "${insiderName}". Export cancelled.`);
@@ -2011,7 +2011,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
           )
           .join('\n');
         const choice = prompt(
-          `Insider "${insiderName}" has multiple ${bankHint} accounts.\nSelect account number:\n\n${options}`
+          lt('Insider "{v0}" has multiple {v1} accounts.\nSelect account number:\n\n{v2}', { v0: insiderName, v1: bankHint, v2: options })
         );
         if (!choice) {
           throw new Error(
@@ -2048,8 +2048,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
 
       if (existingIbans.length === 0) {
         const entered = prompt(
-          `Counteragent "${record.counteragent}" has no IBAN.\n` +
-          `Enter IBAN for payment ${record.paymentId}:`
+          lt('Counteragent "{v0}" has no IBAN.\n', { v0: record.counteragent }) +
+          lt('Enter IBAN for payment {v0}:', { v0: record.paymentId })
         );
 
         if (!entered || !entered.trim()) {
@@ -2065,8 +2065,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
           .map((iban, index) => `${index + 1}. ${iban}`)
           .join('\n');
         const choice = prompt(
-          `Counteragent "${record.counteragent}" has multiple IBANs.\n` +
-          `Select IBAN number for payment ${record.paymentId}:\n\n${options}`
+          lt('Counteragent "{v0}" has multiple IBANs.\n', { v0: record.counteragent }) +
+          lt('Select IBAN number for payment {v0}:\n\n{v1}', { v0: record.paymentId, v1: options })
         );
 
         if (!choice) {
@@ -2140,7 +2140,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const handleDownloadBankXlsx = async () => {
     const selectedRecords = sortedData.filter((row) => selectedPaymentIds.has(row.paymentId));
     if (selectedRecords.length === 0) {
-      alert('No records selected');
+      alert(lt('No records selected'));
       return;
     }
 
@@ -2165,7 +2165,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       XLSX.writeFile(workbook, 'Bank_of_Georgia.xlsx');
     } catch (error: any) {
       console.error('Failed to generate bank XLSX:', error);
-      alert(error.message || 'Failed to generate bank XLSX');
+      alert(error.message || lt('Failed to generate bank XLSX'));
     } finally {
       setIsBankExporting(false);
     }
@@ -2179,8 +2179,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     if (payable.length === 0) return;
     const insiders = new Set(payable.map((row) => row.insiderUuid || 'none')).size;
     const ok = window.confirm(
-      `${payable.length} newly confirmed payment${payable.length === 1 ? '' : 's'} of report №${reportId} have Due > 0.\n\n` +
-      `Send the BOG bank file${insiders > 1 ? `s (${insiders} insiders, one file each)` : ''} to the "Bank export after confirmation" mailing list?`
+      `${payable.length} newly confirmed payment${payable.length === 1 ? '' : plS()} of report №${reportId} have Due > 0.\n\n` +
+      lt('Send the BOG bank file{v0} to the "Bank export after confirmation" mailing list?', { v0: insiders > 1 ? `s (${insiders} insiders, one file each)` : '' })
     );
     if (!ok) return;
     if (!(await confirmExportRates(payable))) return;
@@ -2198,12 +2198,12 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       const fileLines = (body.files || []).map((f: any) => `- ${f.insiderName}: ${f.payments} payments (${f.fileName})`).join('\n');
       alert(
         (body.status === 'failed'
-          ? 'The bank file could not be emailed to anyone (logged).'
-          : `Bank file${(body.files || []).length > 1 ? 's' : ''} sent to ${sent} of ${(body.recipients || []).length} recipients.`) +
+          ? lt('The bank file could not be emailed to anyone (logged).')
+          : lt('Bank file{v0} sent to {v1} of {v2} recipients.', { v0: (body.files || []).length > 1 ? plS() : '', v1: sent, v2: (body.recipients || []).length })) +
         `\n\n${fileLines}`
       );
     } catch (error: any) {
-      alert(`The payments are confirmed, but the bank file was not sent: ${error?.message || error}\nYou can export it with Bank XLSX → Export BOG format.`);
+      alert(lt('The payments are confirmed, but the bank file was not sent: {v0}\nYou can export it with Bank XLSX → Export BOG format.', { v0: error?.message || error }));
     } finally {
       setIsBankExporting(false);
     }
@@ -2532,7 +2532,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const handleDownloadTbcBankXlsx = async () => {
     const selectedRecords = sortedData.filter((row) => selectedPaymentIds.has(row.paymentId));
     if (selectedRecords.length === 0) {
-      alert('No records selected');
+      alert(lt('No records selected'));
       return;
     }
 
@@ -2584,7 +2584,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       XLSX.writeFile(workbook, 'TBC_BANK.xlsx');
     } catch (error: any) {
       console.error('Failed to generate TBC bank XLSX:', error);
-      alert(error.message || 'Failed to generate bank XLSX');
+      alert(error.message || lt('Failed to generate bank XLSX'));
     } finally {
       setIsBankExporting(false);
     }
@@ -2949,13 +2949,13 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       <div className="sticky top-0 z-20 flex-shrink-0 bg-white border-b border-gray-200 px-4 py-3 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="flex shrink-0 items-center gap-3 pt-1.5">
-            <h1 className="text-lg font-semibold">Payments Report</h1>
+            <h1 className="text-lg font-semibold">{lt('Payments Report')}</h1>
             <Badge variant="secondary">
-              {sortedData.length} records
+              {sortedData.length}{' '}{lt('records')}
             </Badge>
             {totalPages > 1 && (
               <span className="text-sm text-gray-500">
-                Page {currentPage} of {totalPages}
+                {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
               </span>
             )}
           </div>
@@ -2965,25 +2965,25 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" disabled={isXmlUploading || isLedgerUploading}>
                   <FileSpreadsheet className="mr-2 h-4 w-4" />
-                  {isXmlUploading ? 'Processing XML...' : isLedgerUploading ? 'Reading ledger...' : 'Import / Export'}
+                  {isXmlUploading ? lt('Processing XML...') : isLedgerUploading ? lt('Reading ledger...') : lt('Import / Export')}
                   <ChevronDown className="ml-2 h-4 w-4 opacity-60" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuLabel>Export</DropdownMenuLabel>
+                <DropdownMenuLabel>{lt('Export')}</DropdownMenuLabel>
                 <DropdownMenuItem onClick={handleExportXlsx}>
-                  <Download className="mr-2 h-4 w-4" /> Export table to XLSX
+                  <Download className="mr-2 h-4 w-4" />{' '}{lt('Export table to XLSX')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleDownloadLedgerTemplate}>
-                  <Download className="mr-2 h-4 w-4" /> Download ledger template
+                  <Download className="mr-2 h-4 w-4" />{' '}{lt('Download ledger template')}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Import</DropdownMenuLabel>
+                <DropdownMenuLabel>{lt('Import')}</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => ledgerUploadInputRef.current?.click()} disabled={isLedgerUploading}>
-                  <Upload className="mr-2 h-4 w-4" /> Upload ledger XLSX
+                  <Upload className="mr-2 h-4 w-4" />{' '}{lt('Upload ledger XLSX')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => xmlUploadInputRef.current?.click()} disabled={isXmlUploading}>
-                  <Upload className="mr-2 h-4 w-4" /> Upload bank XML
+                  <Upload className="mr-2 h-4 w-4" />{' '}{lt('Upload bank XML')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -3012,21 +3012,21 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" disabled={isBankExporting}>
                     <ListChecks className="mr-2 h-4 w-4" />
-                    {isBankExporting ? 'Preparing...' : `Selected (${selectedPaymentIds.size})`}
+                    {isBankExporting ? lt('Preparing...') : lt('Selected ({v0})', { v0: selectedPaymentIds.size })}
                     <ChevronDown className="ml-2 h-4 w-4 opacity-60" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-64">
                   <DropdownMenuItem onClick={() => setSendReportOpen(true)}>
-                    <Mail className="mr-2 h-4 w-4" /> Send report…
+                    <Mail className="mr-2 h-4 w-4" />{' '}{lt('Send report…')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Bank file</DropdownMenuLabel>
+                  <DropdownMenuLabel>{lt('Bank file')}</DropdownMenuLabel>
                   <DropdownMenuItem onClick={handleDownloadBankXlsx} disabled={isBankExporting}>
-                    <Landmark className="mr-2 h-4 w-4" /> Export BOG format
+                    <Landmark className="mr-2 h-4 w-4" />{' '}{lt('Export BOG format')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleDownloadTbcBankXlsx} disabled={isBankExporting}>
-                    <Landmark className="mr-2 h-4 w-4" /> Export TBC format
+                    <Landmark className="mr-2 h-4 w-4" />{' '}{lt('Export TBC format')}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => {
@@ -3035,7 +3035,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                       navigator.clipboard.writeText(JSON.stringify(payload));
                     }}
                   >
-                    <Copy className="mr-2 h-4 w-4" /> Copy for batch
+                    <Copy className="mr-2 h-4 w-4" />{' '}{lt('Copy for batch')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -3046,10 +3046,10 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                       setIsBundleDialogOpen(true);
                     }}
                   >
-                    <Link2 className="mr-2 h-4 w-4" /> Create bundle{selectedPaymentIds.size < 2 ? ' (select 2+)' : ''}
+                    <Link2 className="mr-2 h-4 w-4" />{' '}{lt('Create bundle')}{selectedPaymentIds.size < 2 ? lt(' (select 2+)') : ''}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setIsDeconfirmOpen(true)}>
-                    <Undo2 className="mr-2 h-4 w-4" /> Deconfirm…
+                    <Undo2 className="mr-2 h-4 w-4" />{' '}{lt('Deconfirm…')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -3069,21 +3069,21 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               }}>
                 <DialogTrigger asChild>
                   <Button variant="default">
-                    Confirm ({selectedPaymentIds.size})
+                    {lt('Confirm (')}{selectedPaymentIds.size})
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-3xl min-w-0 overflow-hidden">
                   <DialogHeader>
-                    <DialogTitle>Confirm selected payments</DialogTitle>
+                    <DialogTitle>{lt('Confirm selected payments')}</DialogTitle>
                     <DialogDescription>
-                      You are about to confirm ledger entries for {selectedPaymentIds.size} payment{selectedPaymentIds.size === 1 ? '' : 's'}.
+                      {lt('You are about to confirm ledger entries for')}{' '}{selectedPaymentIds.size}{' '}{lt('payment')}{selectedPaymentIds.size === 1 ? '' : plS()}.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-3">
                     <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                       {confirmMaxDate
                         ? `Only ledger entries with effective date <= ${confirmMaxDate} will be confirmed.`
-                        : 'No date filter is applied. All ledger entries for the selected payments will be confirmed.'}
+                        : lt('No date filter is applied. All ledger entries for the selected payments will be confirmed.')}
                     </div>
                     <div className="max-h-64 min-w-0 overflow-auto rounded-md border">
                       <table className="w-full table-fixed text-sm">
@@ -3096,11 +3096,11 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         </colgroup>
                         <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                           <tr>
-                            <th className="px-3 py-2 text-left">Payment ID</th>
-                            <th className="px-3 py-2 text-left">Counteragent</th>
-                            <th className="px-3 py-2 text-left">Project</th>
-                            <th className="px-3 py-2 text-right">Due</th>
-                            <th className="px-3 py-2 text-right">Latest Date</th>
+                            <th className="px-3 py-2 text-left">{lt('Payment ID')}</th>
+                            <th className="px-3 py-2 text-left">{lt('Counteragent')}</th>
+                            <th className="px-3 py-2 text-left">{lt('Project')}</th>
+                            <th className="px-3 py-2 text-right">{lt('Due')}</th>
+                            <th className="px-3 py-2 text-right">{lt('Latest Date')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -3125,10 +3125,10 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                     )}
                     <div className="flex gap-3 pt-2">
                       <Button onClick={handleConfirmSelected} disabled={isConfirming} className="flex-1">
-                        {isConfirming ? 'Confirming...' : 'Confirm'}
+                        {isConfirming ? lt('Confirming...') : lt('Confirm')}
                       </Button>
                       <Button variant="outline" onClick={() => setIsConfirmOpen(false)} className="flex-1">
-                        Cancel
+                        {lt('Cancel')}
                       </Button>
                     </div>
                   </div>
@@ -3144,16 +3144,16 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               }}>
                 <DialogContent className="max-w-3xl min-w-0 overflow-hidden">
                   <DialogHeader>
-                    <DialogTitle>Deconfirm selected payments</DialogTitle>
+                    <DialogTitle>{lt('Deconfirm selected payments')}</DialogTitle>
                     <DialogDescription>
-                      You are about to deconfirm ledger entries for {selectedPaymentIds.size} payment{selectedPaymentIds.size === 1 ? '' : 's'}.
+                      {lt('You are about to deconfirm ledger entries for')}{' '}{selectedPaymentIds.size}{' '}{lt('payment')}{selectedPaymentIds.size === 1 ? '' : plS()}.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-3">
                     <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                       {confirmMaxDate
                         ? `Only ledger entries with effective date <= ${confirmMaxDate} will be deconfirmed.`
-                        : 'No date filter is applied. All ledger entries for the selected payments will be deconfirmed.'}
+                        : lt('No date filter is applied. All ledger entries for the selected payments will be deconfirmed.')}
                     </div>
                     <div className="max-h-64 min-w-0 overflow-auto rounded-md border">
                       <table className="w-full table-fixed text-sm">
@@ -3166,11 +3166,11 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         </colgroup>
                         <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                           <tr>
-                            <th className="px-3 py-2 text-left">Payment ID</th>
-                            <th className="px-3 py-2 text-left">Counteragent</th>
-                            <th className="px-3 py-2 text-left">Project</th>
-                            <th className="px-3 py-2 text-right">Due</th>
-                            <th className="px-3 py-2 text-right">Latest Date</th>
+                            <th className="px-3 py-2 text-left">{lt('Payment ID')}</th>
+                            <th className="px-3 py-2 text-left">{lt('Counteragent')}</th>
+                            <th className="px-3 py-2 text-left">{lt('Project')}</th>
+                            <th className="px-3 py-2 text-right">{lt('Due')}</th>
+                            <th className="px-3 py-2 text-right">{lt('Latest Date')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -3195,10 +3195,10 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                     )}
                     <div className="flex gap-3 pt-2">
                       <Button onClick={handleDeconfirmSelected} disabled={isDeconfirming} className="flex-1" variant="destructive">
-                        {isDeconfirming ? 'Deconfirming...' : 'Deconfirm'}
+                        {isDeconfirming ? lt('Deconfirming...') : lt('Deconfirm')}
                       </Button>
                       <Button variant="outline" onClick={() => setIsDeconfirmOpen(false)} className="flex-1">
-                        Cancel
+                        {lt('Cancel')}
                       </Button>
                     </div>
                   </div>
@@ -3215,8 +3215,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={() => setAddProjectOpen(true)}>Project…</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setCounteragentDialog({ open: true, uuid: null })}>Counteragent…</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setAddProjectOpen(true)}>{lt('Project…')}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setCounteragentDialog({ open: true, uuid: null })}>{lt('Counteragent…')}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <AddProjectDialog open={addProjectOpen} onOpenChange={setAddProjectOpen} onSuccess={() => fetchData()} />
@@ -3231,29 +3231,29 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               <DialogTrigger asChild>
                 <Button variant="default">
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Ledger
+                  {lt('Add Ledger')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="w-[80%] max-w-6xl">
                 <DialogHeader>
                   <DialogTitle>
-                    {addLedgerStep === 'payment' ? 'Add Payment' : 'Add Ledger Entry'}
+                    {addLedgerStep === 'payment' ? lt('Add Payment') : lt('Add Ledger Entry')}
                   </DialogTitle>
                   <DialogDescription>
                     {addLedgerStep === 'payment'
-                      ? 'Create a payment first, or skip to add a ledger entry to an existing payment.'
-                      : 'Add a new entry to the payments ledger.'}
+                      ? lt('Create a payment first, or skip to add a ledger entry to an existing payment.')
+                      : lt('Add a new entry to the payments ledger.')}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   {addLedgerStep === 'payment' ? (
                     <>
                       <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-                        Create a payment first, or skip to add a ledger entry to an existing payment.
+                        {lt('Create a payment first, or skip to add a ledger entry to an existing payment.')}
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Counteragent <span className="text-red-500">*</span></Label>
+                        <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
                         <Combobox
                           value={selectedCounteragentUuid}
                           onValueChange={setSelectedCounteragentUuid}
@@ -3268,14 +3268,14 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                               };
                             })
                             .filter((opt): opt is { value: string; label: string } => Boolean(opt))}
-                          placeholder="Select counteragent..."
-                          searchPlaceholder="Search counteragents..."
+                          placeholder={lt('Select counteragent...')}
+                          searchPlaceholder={lt('Search counteragents...')}
                         />
                       </div>
 
                       <div className="space-y-2">
                         <Label className={!selectedCounteragentUuid ? 'text-muted-foreground' : ''}>
-                          Financial Code <span className="text-red-500">*</span>
+                          {lt('Financial Code')}{' '}<span className="text-red-500">*</span>
                         </Label>
                         <Combobox
                           value={selectedFinancialCodeUuid}
@@ -3284,15 +3284,15 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                             value: fc.uuid,
                             label: fc.validation
                           }))}
-                          placeholder="Select financial code..."
-                          searchPlaceholder="Search financial codes..."
+                          placeholder={lt('Select financial code...')}
+                          searchPlaceholder={lt('Search financial codes...')}
                           disabled={!selectedCounteragentUuid}
                         />
                       </div>
 
                       <div className="space-y-2">
                         <Label className={!selectedFinancialCodeUuid ? 'text-muted-foreground' : ''}>
-                          Currency <span className="text-red-500">*</span>
+                          {lt('Currency')}{' '}<span className="text-red-500">*</span>
                         </Label>
                         <Combobox
                           value={selectedCurrencyUuid}
@@ -3301,8 +3301,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                             value: c.uuid,
                             label: c.code
                           }))}
-                          placeholder="Select currency..."
-                          searchPlaceholder="Search currencies..."
+                          placeholder={lt('Select currency...')}
+                          searchPlaceholder={lt('Search currencies...')}
                           disabled={!selectedFinancialCodeUuid}
                         />
                       </div>
@@ -3312,11 +3312,11 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                           checked={selectedIncomeTax}
                           onCheckedChange={(checked) => setSelectedIncomeTax(checked as boolean)}
                         />
-                        <Label>Income Tax</Label>
+                        <Label>{lt('Income Tax')}</Label>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className={!selectedCurrencyUuid ? 'text-muted-foreground' : ''}>Project (Optional)</Label>
+                        <Label className={!selectedCurrencyUuid ? 'text-muted-foreground' : ''}>{lt('Project (Optional)')}</Label>
                         <Combobox
                           value={selectedProjectUuid}
                           onValueChange={setSelectedProjectUuid}
@@ -3328,14 +3328,14 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                               return { value, label };
                             })
                             .filter((opt): opt is { value: string; label: string } => Boolean(opt))}
-                          placeholder="Select project..."
-                          searchPlaceholder="Search projects..."
+                          placeholder={lt('Select project...')}
+                          searchPlaceholder={lt('Search projects...')}
                           disabled={!selectedCurrencyUuid}
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className={!selectedProjectUuid ? 'text-muted-foreground' : ''}>Job (Optional)</Label>
+                        <Label className={!selectedProjectUuid ? 'text-muted-foreground' : ''}>{lt('Job (Optional)')}</Label>
                         <Combobox
                           value={selectedJobUuid}
                           onValueChange={setSelectedJobUuid}
@@ -3343,18 +3343,18 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                             value: job.jobUuid,
                             label: job.jobDisplay || job.jobName
                           }))}
-                          placeholder="Select job..."
-                          searchPlaceholder="Search jobs..."
+                          placeholder={lt('Select job...')}
+                          searchPlaceholder={lt('Search jobs...')}
                           disabled={!selectedProjectUuid}
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Label (Optional)</Label>
+                        <Label>{lt('Label (Optional)')}</Label>
                         <Input
                           value={selectedLabel}
                           onChange={(e) => setSelectedLabel(e.target.value)}
-                          placeholder="Payment label"
+                          placeholder={lt('Payment label')}
                         />
                       </div>
 
@@ -3364,14 +3364,14 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                           className="flex-1"
                           disabled={isCreatingPayment || !selectedCounteragentUuid || !selectedFinancialCodeUuid || !selectedCurrencyUuid}
                         >
-                          {isCreatingPayment ? 'Creating...' : 'Create Payment & Continue'}
+                          {isCreatingPayment ? lt('Creating...') : lt('Create Payment & Continue')}
                         </Button>
                         <Button
                           variant="outline"
                           className="flex-1"
                           onClick={handleSkipToLedger}
                         >
-                          Skip - Use Existing Payment
+                          {lt('Skip - Use Existing Payment')}
                         </Button>
                       </div>
                     </>
@@ -3381,55 +3381,55 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         // Show payment details as read-only form fields
                         <div className="space-y-4">
                           <div className="bg-gray-50 rounded-lg p-4 space-y-3 border border-gray-200">
-                            <h3 className="text-sm font-semibold text-gray-700 mb-3">Payment Details</h3>
+                            <h3 className="text-sm font-semibold text-gray-700 mb-3">{lt('Payment Details')}</h3>
                             
                             <div className="grid grid-cols-3 gap-3">
                               <div className="space-y-1">
-                                <Label className="text-xs text-gray-600">Payment ID</Label>
+                                <Label className="text-xs text-gray-600">{lt('Payment ID')}</Label>
                                 <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                   <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.paymentId}</span>
                                 </div>
                               </div>
                               
                               <div className="space-y-1">
-                                <Label className="text-xs text-gray-600">Currency</Label>
+                                <Label className="text-xs text-gray-600">{lt('Currency')}</Label>
                                 <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                   <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.currency}</span>
                                 </div>
                               </div>
                               
                               <div className="space-y-1">
-                                <Label className="text-xs text-gray-600">Income Tax</Label>
+                                <Label className="text-xs text-gray-600">{lt('Income Tax')}</Label>
                                 <div className="flex items-center h-9 px-3 border-2 border-gray-300 rounded-md bg-gray-100">
                                   <Checkbox checked={selectedPaymentDetails.incomeTax} disabled />
-                                  <span className="ml-2 text-sm font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.incomeTax ? 'Yes' : 'No'}</span>
+                                  <span className="ml-2 text-sm font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.incomeTax ? lt('Yes') : lt('No')}</span>
                                 </div>
                               </div>
                             </div>
                             
                             <div className="space-y-1">
-                              <Label className="text-xs text-gray-600">Counteragent</Label>
+                              <Label className="text-xs text-gray-600">{lt('Counteragent')}</Label>
                               <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                 <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.counteragent}</span>
                               </div>
                             </div>
                             
                             <div className="space-y-1">
-                              <Label className="text-xs text-gray-600">Project</Label>
+                              <Label className="text-xs text-gray-600">{lt('Project')}</Label>
                               <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                 <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.project}</span>
                               </div>
                             </div>
                             
                             <div className="space-y-1">
-                              <Label className="text-xs text-gray-600">Job</Label>
+                              <Label className="text-xs text-gray-600">{lt('Job')}</Label>
                               <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                 <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.job}</span>
                               </div>
                             </div>
                             
                             <div className="space-y-1">
-                              <Label className="text-xs text-gray-600">Financial Code</Label>
+                              <Label className="text-xs text-gray-600">{lt('Financial Code')}</Label>
                               <div className="flex h-9 w-full rounded-md border-2 border-gray-300 bg-gray-100 px-3 py-1 text-sm items-center">
                                 <span className="font-bold" style={{ color: '#000' }}>{selectedPaymentDetails.financialCode}</span>
                               </div>
@@ -3439,10 +3439,10 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                       ) : (
                         // Show payment selection dropdown
                         <div className="space-y-2">
-                          <Label>Payment</Label>
+                          <Label>{lt('Payment')}</Label>
                           {skipCounteragentFilter && (
                             <div className="flex items-center gap-2 rounded-md bg-blue-50 border border-blue-200 px-3 py-1.5 text-sm text-blue-800">
-                              <span className="flex-1">Showing payments for: <strong>{skipCounteragentFilter.name}</strong></span>
+                              <span className="flex-1">{lt('Showing payments for:')}{' '}<strong>{skipCounteragentFilter.name}</strong></span>
                               <button
                                 type="button"
                                 className="text-blue-500 hover:text-blue-700 font-bold leading-none"
@@ -3507,14 +3507,14 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                                 keywords: searchKeywords
                               };
                             })}
-                            placeholder="Select payment..."
-                            searchPlaceholder="Search by payment ID, project, job..."
+                            placeholder={lt('Select payment...')}
+                            searchPlaceholder={lt('Search by payment ID, project, job...')}
                           />
                         </div>
                       )}
 
                   <div className="space-y-2">
-                    <Label>Effective Date</Label>
+                    <Label>{lt('Effective Date')}</Label>
                     <div className="relative flex gap-2">
                       <Input
                         type="text"
@@ -3549,17 +3549,17 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                           }
                         }}
                         className="border-2 border-gray-400 rounded-md px-3 cursor-pointer w-12 flex-shrink-0"
-                        title="Pick date from calendar"
+                        title={lt('Pick date from calendar')}
                       />
                     </div>
-                    <p className="text-xs text-gray-500">Optional. Defaults to today if not set. Format: dd.mm.yyyy (e.g., 07.01.2026)</p>
+                    <p className="text-xs text-gray-500">{lt('Optional. Defaults to today if not set. Format: dd.mm.yyyy (e.g., 07.01.2026)')}</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Amount <span className="text-red-500">*</span></Label>
+                    <Label>{lt('Amount')}{' '}<span className="text-red-500">*</span></Label>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label className="text-xs text-gray-600 mb-1 block">Accrual</Label>
+                        <Label className="text-xs text-gray-600 mb-1 block">{lt('Accrual')}</Label>
                         <Input
                           type="number"
                           step="0.01"
@@ -3570,7 +3570,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         />
                       </div>
                       <div>
-                        <Label className="text-xs text-gray-600 mb-1 block">Order</Label>
+                        <Label className="text-xs text-gray-600 mb-1 block">{lt('Order')}</Label>
                         <Input
                           type="number"
                           step="0.01"
@@ -3581,7 +3581,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         />
                       </div>
                     </div>
-                    <p className="text-xs text-gray-500">Enter at least one amount (Accrual or Order).</p>
+                    <p className="text-xs text-gray-500">{lt('Enter at least one amount (Accrual or Order).')}</p>
                   </div>
 
                   <Button 
@@ -3589,15 +3589,15 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                     className="w-full"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? 'Creating...' : 'Create Entry'}
+                    {isSubmitting ? lt('Creating...') : lt('Create Entry')}
                   </Button>
 
                   <div className="space-y-2">
-                    <Label>Comment</Label>
+                    <Label>{lt('Comment')}</Label>
                     <textarea
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      placeholder="Optional notes or description"
+                      placeholder={lt('Optional notes or description')}
                       className="flex min-h-[240px] w-full rounded-md border-[3px] border-gray-400 bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       rows={10}
                     />
@@ -3611,7 +3611,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
             <div className="relative">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search..."
+                placeholder={lt('Search...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8 w-64"
@@ -3629,13 +3629,13 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
             {sentReportView && (
               <span
                 className="inline-flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-sm text-blue-900"
-                title="Opened from a sent report's email: only its payments are shown and selected"
+                title={lt('Opened from a sent report\'s email: only its payments are shown and selected')}
               >
-                Report №{sentReportView.id}: {sentReportView.count} payments
-                {sentReportView.maxDate ? ` (as of ${sentReportView.maxDate.split('-').reverse().join('.')})` : ''}
+                {lt('Report №')}{sentReportView.id}: {sentReportView.count}{' '}{lt('payments')}
+                {sentReportView.maxDate ? lt(' (as of {v0})', { v0: sentReportView.maxDate.split('-').reverse().join('.') }) : ''}
                 <button
                   type="button"
-                  aria-label="Show all payments"
+                  aria-label={lt('Show all payments')}
                   className="rounded p-0.5 hover:bg-blue-100"
                   onClick={() => {
                     resetAllFilters();
@@ -3652,7 +3652,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
             {sortedData.length > 0 && (
               <>
                 <div className="flex items-center gap-2 border-l pl-2">
-                  <span className="text-sm text-gray-600">Rows per page:</span>
+                  <span className="text-sm text-gray-600">{lt('Rows per page:')}</span>
                   <select
                     value={pageSize}
                     onChange={(e) => {
@@ -3669,7 +3669,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
 
                 <div className="flex items-center gap-2 border-l pl-2">
                   <span className="text-sm text-gray-600">
-                    {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length}
+                    {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, sortedData.length)}{' '}{lt('of')}{' '}{sortedData.length}
                   </span>
                   <Button
                     variant="outline"
@@ -3699,7 +3699,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                   className="gap-2"
                 >
                   <LayoutGrid className="w-4 h-4" />
-                  {selectedCondition === 'ALL' ? 'View' : selectedCondition}
+                  {selectedCondition === 'ALL' ? lt('View') : selectedCondition}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="max-h-[400px] overflow-y-auto">
@@ -3719,17 +3719,17 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
                   <Filter className="w-4 h-4" />
-                  Date Filter
+                  {lt('Date Filter')}
                   {dateFilterMode !== 'none' && (
                     <Badge variant="secondary" className="ml-1 h-4 px-1 text-xs">
-                      {dateFilterMode === 'today' ? 'Today' : 'Custom'}
+                      {dateFilterMode === 'today' ? lt('Today') : lt('Custom')}
                     </Badge>
                   )}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-64">
                 <div className="space-y-3">
-                  <h4 className="font-medium text-sm">Filter by Latest Date</h4>
+                  <h4 className="font-medium text-sm">{lt('Filter by Latest Date')}</h4>
                   
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
@@ -3742,7 +3742,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         className="cursor-pointer"
                       />
                       <label htmlFor="date-none" className="text-sm cursor-pointer flex-1">
-                        None (All records)
+                        {lt('None (All records)')}
                       </label>
                     </div>
 
@@ -3756,7 +3756,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         className="cursor-pointer"
                       />
                       <label htmlFor="date-today" className="text-sm cursor-pointer flex-1">
-                        Today
+                        {lt('Today')}
                       </label>
                     </div>
 
@@ -3770,7 +3770,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         className="cursor-pointer"
                       />
                       <label htmlFor="date-custom" className="text-sm cursor-pointer flex-1">
-                        Custom Date
+                        {lt('Custom Date')}
                       </label>
                     </div>
 
@@ -3794,11 +3794,11 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                             type="date"
                             onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setCustomDate(`${d}.${m}.${y}`); } }}
                             className="border border-input rounded-md px-2 cursor-pointer w-12 flex-shrink-0"
-                            title="Pick date from calendar"
+                            title={lt('Pick date from calendar')}
                           />
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Show records with latest date ≤ selected date
+                          {lt('Show records with latest date ≤ selected date')}
                         </p>
                       </div>
                     )}
@@ -3813,10 +3813,10 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               className="gap-2"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
-              title="Refresh data"
+              title={lt('Refresh data')}
             >
               <span className={isRefreshing ? "animate-spin" : ""}>🔄</span>
-              {isRefreshing ? 'Refreshing...' : 'Refresh'}
+              {isRefreshing ? lt('Refreshing...') : lt('Refresh')}
             </Button>
 
             <Popover>
@@ -3828,7 +3828,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               </PopoverTrigger>
               <PopoverContent className="w-56">
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Toggle Columns</h4>
+                  <h4 className="font-medium text-sm">{lt('Toggle Columns')}</h4>
                   {columns.map(col => (
                     <div key={col.key} className="flex items-center space-x-2">
                       <Checkbox
@@ -3851,28 +3851,28 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       <Dialog open={isLedgerUploadOpen} onOpenChange={setIsLedgerUploadOpen}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Ledger Upload Preview</DialogTitle>
+            <DialogTitle>{lt('Ledger Upload Preview')}</DialogTitle>
             <DialogDescription>
-              Review {ledgerPreviewRows.length} row(s) from {ledgerUploadFileName || 'the file'} before importing.
+              {lt('Review')}{' '}{ledgerPreviewRows.length}{' '}{lt('row(s) from')}{' '}{ledgerUploadFileName || lt('the file')}{' '}{lt('before importing.')}
             </DialogDescription>
           </DialogHeader>
           {ledgerUploadError && (
             <div className="text-sm text-red-600">{ledgerUploadError}</div>
           )}
           <div className="text-sm text-muted-foreground">
-            Rows with errors must be fixed before upload.
+            {lt('Rows with errors must be fixed before upload.')}
           </div>
           <div className="border rounded-md overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-gray-50">
                 <tr className="text-left">
-                  <th className="p-2 w-14">Row</th>
-                  <th className="p-2">Payment ID</th>
-                  <th className="p-2">Effective Date</th>
-                  <th className="p-2">Accrual</th>
-                  <th className="p-2">Order</th>
-                  <th className="p-2">Comment</th>
-                  <th className="p-2">Status</th>
+                  <th className="p-2 w-14">{lt('Row')}</th>
+                  <th className="p-2">{lt('Payment ID')}</th>
+                  <th className="p-2">{lt('Effective Date')}</th>
+                  <th className="p-2">{lt('Accrual')}</th>
+                  <th className="p-2">{lt('Order')}</th>
+                  <th className="p-2">{lt('Comment')}</th>
+                  <th className="p-2">{lt('Status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -3892,7 +3892,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                           {row.errors.join(' | ')}
                         </span>
                       ) : (
-                        <span className="text-xs text-green-700">Ready</span>
+                        <span className="text-xs text-green-700">{lt('Ready')}</span>
                       )}
                     </td>
                   </tr>
@@ -3902,13 +3902,13 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setIsLedgerUploadOpen(false)} disabled={isLedgerApplying}>
-              Close
+              {lt('Close')}
             </Button>
             <Button
               onClick={handleApplyLedgerUpload}
               disabled={isLedgerApplying || ledgerPreviewRows.some((row) => row.errors.length > 0)}
             >
-              {isLedgerApplying ? 'Uploading...' : 'Confirm Upload'}
+              {isLedgerApplying ? lt('Uploading...') : lt('Confirm Upload')}
             </Button>
           </div>
         </DialogContent>
@@ -3917,25 +3917,25 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       <Dialog open={uploadLogOpen} onOpenChange={setUploadLogOpen}>
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{uploadLogTitle || 'Upload Logs'}</DialogTitle>
-            <DialogDescription>Detailed upload and import output.</DialogDescription>
+            <DialogTitle>{uploadLogTitle || lt('Upload Logs')}</DialogTitle>
+            <DialogDescription>{lt('Detailed upload and import output.')}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="rounded-md border bg-black text-green-200 p-3 text-xs overflow-auto whitespace-pre-wrap">
-              {uploadLogText || 'No logs available.'}
+              {uploadLogText || lt('No logs available.')}
             </div>
             <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
                 onClick={() => setUploadLogOpen(false)}
               >
-                Close
+                {lt('Close')}
               </Button>
               <Button
                 onClick={() => window.location.reload()}
                 disabled={!uploadLogTitle || uploadLogTitle === 'Preparing upload...'}
               >
-                Close and Reload
+                {lt('Close and Reload')}
               </Button>
             </div>
           </div>
@@ -3946,24 +3946,23 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       <Dialog open={isBundleDialogOpen} onOpenChange={setIsBundleDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Create Counteragent Bundle</DialogTitle>
+            <DialogTitle>{lt('Create Counteragent Bundle')}</DialogTitle>
             <DialogDescription>
-              Group {selectedPaymentIds.size} selected payments into a counteragent bundle.
-              All members must share the same project, financial code, job, income tax, and currency.
+              {lt('Group')}{' '}{selectedPaymentIds.size}{' '}{lt('selected payments into a counteragent bundle. All members must share the same project, financial code, job, income tax, and currency.')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <label className="text-sm font-medium">Bundle Label (optional)</label>
+              <label className="text-sm font-medium">{lt('Bundle Label (optional)')}</label>
               <Input
                 value={bundleLabel}
                 onChange={(e) => setBundleLabel(e.target.value)}
-                placeholder="e.g. Plumbing contractors"
+                placeholder={lt('e.g. Plumbing contractors')}
                 className="mt-1"
               />
             </div>
             <div className="rounded-md border p-3 bg-gray-50 text-sm max-h-48 overflow-y-auto">
-              <div className="font-medium mb-2">Selected Payments ({selectedPaymentIds.size}):</div>
+              <div className="font-medium mb-2">{lt('Selected Payments (')}{selectedPaymentIds.size}):</div>
               {sortedData
                 .filter((row) => selectedPaymentIds.has(row.paymentId))
                 .map((row) => (
@@ -3978,10 +3977,10 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
             )}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setIsBundleDialogOpen(false)} disabled={isBundleCreating}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button onClick={handleCreateBundle} disabled={isBundleCreating || selectedPaymentIds.size < 2}>
-                {isBundleCreating ? 'Creating...' : 'Create Bundle'}
+                {isBundleCreating ? lt('Creating...') : lt('Create Bundle')}
               </Button>
             </div>
           </div>
@@ -3997,12 +3996,12 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
           className="mb-1 flex items-center gap-1 text-xs font-medium text-blue-800 hover:text-blue-950"
         >
           {showTotals ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-          Totals by currency ({totalsByCurrency.length})
-          {!showTotals && <span className="ml-1 font-normal text-blue-700/70">hidden, click to show</span>}
+          {lt('Totals by currency (')}{totalsByCurrency.length})
+          {!showTotals && <span className="ml-1 font-normal text-blue-700/70">{lt('hidden, click to show')}</span>}
         </button>
         <div className={`${showTotals ? 'flex' : 'hidden'} flex-wrap items-center gap-4 text-sm`}>
           {totalsByCurrency.length === 0 ? (
-            <div className="text-gray-600">No totals available</div>
+            <div className="text-gray-600">{lt('No totals available')}</div>
           ) : (
             totalsByCurrency.map((totals) => (
               <div key={totals.currency} className="rounded-md border border-blue-100 bg-white px-3 py-2">
@@ -4010,15 +4009,15 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 <div className="flex gap-3">
                   {/* Income */}
                   <div className="flex-1 min-w-[110px]">
-                    <div className="text-[10px] font-semibold text-green-700 uppercase tracking-wide mb-0.5">Income</div>
+                    <div className="text-[10px] font-semibold text-green-700 uppercase tracking-wide mb-0.5">{lt('Income')}</div>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
-                      <div className="text-gray-500">Accrual:</div>
+                      <div className="text-gray-500">{lt('Accrual:')}</div>
                       <div className="font-semibold text-green-800">{formatValue(totals.incomeAccrual, 'currency', 'accrual')}</div>
-                      <div className="text-gray-500">Order:</div>
+                      <div className="text-gray-500">{lt('Order:')}</div>
                       <div className="font-semibold text-green-800">{formatValue(totals.incomeOrder, 'currency', 'order')}</div>
-                      <div className="text-gray-500">Payment:</div>
+                      <div className="text-gray-500">{lt('Payment:')}</div>
                       <div className="font-semibold text-green-800">{formatValue(totals.incomePayment, 'currency', 'payment')}</div>
-                      <div className="text-gray-500">Due:</div>
+                      <div className="text-gray-500">{lt('Due:')}</div>
                       <div className="font-semibold text-green-800">{formatValue(totals.incomeDue, 'currency', 'due')}</div>
                     </div>
                   </div>
@@ -4026,15 +4025,15 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                   <div className="w-px bg-gray-200 self-stretch" />
                   {/* Expense */}
                   <div className="flex-1 min-w-[110px]">
-                    <div className="text-[10px] font-semibold text-red-700 uppercase tracking-wide mb-0.5">Expense</div>
+                    <div className="text-[10px] font-semibold text-red-700 uppercase tracking-wide mb-0.5">{lt('Expense')}</div>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
-                      <div className="text-gray-500">Accrual:</div>
+                      <div className="text-gray-500">{lt('Accrual:')}</div>
                       <div className="font-semibold text-red-800">{formatValue(totals.expenseAccrual, 'currency', 'accrual')}</div>
-                      <div className="text-gray-500">Order:</div>
+                      <div className="text-gray-500">{lt('Order:')}</div>
                       <div className="font-semibold text-red-800">{formatValue(totals.expenseOrder, 'currency', 'order')}</div>
-                      <div className="text-gray-500">Payment:</div>
+                      <div className="text-gray-500">{lt('Payment:')}</div>
                       <div className="font-semibold text-red-800">{formatValue(totals.expensePayment, 'currency', 'payment')}</div>
-                      <div className="text-gray-500">Due:</div>
+                      <div className="text-gray-500">{lt('Due:')}</div>
                       <div className="font-semibold text-red-800">{formatValue(totals.expenseDue, 'currency', 'due')}</div>
                     </div>
                   </div>
@@ -4042,17 +4041,17 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                   <div className="w-px bg-gray-200 self-stretch" />
                   {/* Total */}
                   <div className="flex-1 min-w-[110px]">
-                    <div className="text-[10px] font-semibold text-blue-700 uppercase tracking-wide mb-0.5">Total</div>
+                    <div className="text-[10px] font-semibold text-blue-700 uppercase tracking-wide mb-0.5">{lt('Total')}</div>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
-                      <div className="text-gray-500">Accrual:</div>
+                      <div className="text-gray-500">{lt('Accrual:')}</div>
                       <div className="font-semibold text-blue-900">{formatValue(totals.accrual, 'currency', 'accrual')}</div>
-                      <div className="text-gray-500">Order:</div>
+                      <div className="text-gray-500">{lt('Order:')}</div>
                       <div className="font-semibold text-blue-900">{formatValue(totals.order, 'currency', 'order')}</div>
-                      <div className="text-gray-500">Payment:</div>
+                      <div className="text-gray-500">{lt('Payment:')}</div>
                       <div className="font-semibold text-blue-900">{formatValue(totals.payment, 'currency', 'payment')}</div>
-                      <div className="text-gray-500">Due:</div>
+                      <div className="text-gray-500">{lt('Due:')}</div>
                       <div className="font-semibold text-blue-900">{formatValue(totals.due, 'currency', 'due')}</div>
-                      <div className="text-gray-500">Balance:</div>
+                      <div className="text-gray-500">{lt('Balance:')}</div>
                       <div className="font-semibold text-blue-900">{formatValue(totals.balance, 'currency', 'balance')}</div>
                     </div>
                   </div>
@@ -4143,7 +4142,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                           element: thElement
                         });
                       }}
-                      title="Drag to resize"
+                      title={lt('Drag to resize')}
                     >
                       <div className="absolute right-2 top-0 bottom-0 w-1 bg-gray-300 hover:bg-blue-500 transition-colors" />
                     </div>
@@ -4162,13 +4161,13 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
             {loading ? (
               <tr>
                 <td colSpan={visibleColumns.length + 2} className="text-center py-8 px-4">
-                  Loading...
+                  {lt('Loading...')}
                 </td>
               </tr>
             ) : sortedData.length === 0 ? (
               <tr>
                 <td colSpan={visibleColumns.length + 2} className="text-center py-8 px-4 text-gray-500">
-                  No records found
+                  {lt('No records found')}
                 </td>
               </tr>
             ) : (
@@ -4245,7 +4244,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                             <button
                               type="button"
                               className="truncate text-[#2e7d7d] hover:underline font-medium text-left"
-                              title="Open waybill details"
+                              title={lt('Open waybill details')}
                               onClick={() => setWaybillDialogRsId(row.paymentId.replace('WB-', ''))}
                             >
                               {formatValue(row[col.key], col.format, col.key)}
@@ -4258,7 +4257,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                           <button
                             type="button"
                             className="text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded p-1"
-                            title="Copy payment ID"
+                            title={lt('Copy payment ID')}
                             onClick={() => handleCopyPaymentId(row.paymentId)}
                           >
                             <Copy className="h-3.5 w-3.5" />
@@ -4275,7 +4274,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex flex-shrink-0 items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
-                              title="Edit project (opens its edit form on the Projects page)"
+                              title={lt('Edit project (opens its edit form on the Projects page)')}
                             >
                               <Edit2 className="h-3.5 w-3.5" />
                             </a>
@@ -4289,7 +4288,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                                 ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                 : 'text-gray-300 cursor-not-allowed'
                             }`}
-                            title="Open project in Projects table"
+                            title={lt('Open project in Projects table')}
                             aria-disabled={!row.projectUuid}
                             onClick={(event) => {
                               if (!row.projectUuid) {
@@ -4308,7 +4307,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                                 ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                 : 'text-gray-300 cursor-not-allowed'
                             }`}
-                            title="Filter payments report by this project"
+                            title={lt('Filter payments report by this project')}
                             aria-disabled={!row.projectUuid}
                             onClick={(event) => {
                               if (!row.projectUuid) {
@@ -4328,7 +4327,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                             <button
                               type="button"
                               className="inline-flex flex-shrink-0 items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
-                              title="Edit counteragent"
+                              title={lt('Edit counteragent')}
                               onClick={() => setCounteragentDialog({ open: true, uuid: row.counteragentUuid ?? null })}
                             >
                               <Edit2 className="h-3.5 w-3.5" />
@@ -4343,7 +4342,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                                 ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                 : 'text-gray-300 cursor-not-allowed'
                             }`}
-                            title="Open counteragent in Counteragents table"
+                            title={lt('Open counteragent in Counteragents table')}
                             aria-disabled={!row.counteragent}
                             onClick={(event) => {
                               if (!row.counteragent) {
@@ -4362,7 +4361,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                                 ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                 : 'text-gray-300 cursor-not-allowed'
                             }`}
-                            title="Filter payments report by this counteragent"
+                            title={lt('Filter payments report by this counteragent')}
                             aria-disabled={!row.counteragentUuid}
                             onClick={(event) => {
                               if (!row.counteragentUuid) {
@@ -4387,7 +4386,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                                 ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                 : 'text-gray-300 cursor-not-allowed'
                             }`}
-                            title="Open job in Jobs table"
+                            title={lt('Open job in Jobs table')}
                             aria-disabled={!row.jobUuid}
                             onClick={(event) => {
                               if (!row.jobUuid) {
@@ -4406,7 +4405,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                                 ? 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
                                 : 'text-gray-300 cursor-not-allowed'
                             }`}
-                            title="Filter payments report by this job"
+                            title={lt('Filter payments report by this job')}
                             aria-disabled={!row.jobUuid}
                             onClick={(event) => {
                               if (!row.jobUuid) {
@@ -4437,7 +4436,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         <button
                           onClick={() => handleOpenBundleDistribution(row.projectUuid!, row.financialCodeUuid!)}
                           className="inline-block text-purple-600 hover:text-purple-800 hover:bg-purple-50 p-1 rounded transition-colors"
-                          title="Bundle distribution"
+                          title={lt('Bundle distribution')}
                         >
                           <LayoutGrid className="w-4 h-4" />
                         </button>
@@ -4448,21 +4447,21 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                       <button
                         onClick={() => handleOpenBaseInfo(row.paymentId)}
                         className="inline-block text-gray-600 hover:text-gray-800 hover:bg-gray-50 p-1 rounded transition-colors"
-                        title="View payment info"
+                        title={lt('View payment info')}
                       >
                         <Eye className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => openEditPaymentDialog(row)}
                         className="inline-block text-gray-600 hover:text-gray-800 hover:bg-gray-50 p-1 rounded transition-colors"
-                        title="Edit payment"
+                        title={lt('Edit payment')}
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => openDialogForPayment(row.paymentId)}
                         className="inline-block text-green-600 hover:text-green-800 hover:bg-green-50 p-1 rounded transition-colors"
-                        title="Add ledger entry for this payment"
+                        title={lt('Add ledger entry for this payment')}
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -4471,7 +4470,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-block text-blue-600 hover:text-blue-800 hover:bg-blue-50 p-1 rounded transition-colors"
-                        title="View statement (opens in new tab)"
+                        title={lt('View statement (opens in new tab)')}
                       >
                         <FileText className="w-4 h-4" />
                       </a>
@@ -4491,8 +4490,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         aria-disabled={!row.counteragentUuid}
                         title={
                           row.hasUnboundCounteragentTransactions
-                            ? 'Counteragent has transactions without payment ID'
-                            : 'View counteragent statement (opens in new tab)'
+                            ? lt('Counteragent has transactions without payment ID')
+                            : lt('View counteragent statement (opens in new tab)')
                         }
                         onClick={(event) => {
                           if (!row.counteragentUuid) {
@@ -4515,66 +4514,66 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     <Dialog open={isBaseInfoOpen} onOpenChange={setIsBaseInfoOpen}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Payment Base Info</DialogTitle>
-          <DialogDescription>Base record details for the selected payment.</DialogDescription>
+          <DialogTitle>{lt('Payment Base Info')}</DialogTitle>
+          <DialogDescription>{lt('Base record details for the selected payment.')}</DialogDescription>
         </DialogHeader>
         {baseInfoLoading ? (
-          <div className="py-6">Loading...</div>
+          <div className="py-6">{lt('Loading...')}</div>
         ) : baseInfoError ? (
           <div className="py-6 text-red-600">{baseInfoError}</div>
         ) : baseInfo ? (
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="text-gray-500 block">Payment ID</span>
+              <span className="text-gray-500 block">{lt('Payment ID')}</span>
               <span className="font-medium">{baseInfo.paymentId || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Record UUID</span>
+              <span className="text-gray-500 block">{lt('Record UUID')}</span>
               <span className="font-medium">{baseInfo.recordUuid || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Project</span>
+              <span className="text-gray-500 block">{lt('Project')}</span>
               <span className="font-medium">{baseInfo.project || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Counteragent</span>
+              <span className="text-gray-500 block">{lt('Counteragent')}</span>
               <span className="font-medium">{baseInfo.counteragent || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Counteragent ID</span>
+              <span className="text-gray-500 block">{lt('Counteragent ID')}</span>
               <span className="font-medium">{baseInfo.counteragentId || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Financial Code</span>
+              <span className="text-gray-500 block">{lt('Financial Code')}</span>
               <span className="font-medium">{baseInfo.financialCode || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Job</span>
+              <span className="text-gray-500 block">{lt('Job')}</span>
               <span className="font-medium">{baseInfo.job || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Floors</span>
+              <span className="text-gray-500 block">{lt('Floors')}</span>
               <span className="font-medium">{baseInfo.floors ?? '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Currency</span>
+              <span className="text-gray-500 block">{lt('Currency')}</span>
               <span className="font-medium">{baseInfo.currency || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Income Tax</span>
-              <span className="font-medium">{baseInfo.incomeTax ? 'Yes' : 'No'}</span>
+              <span className="text-gray-500 block">{lt('Income Tax')}</span>
+              <span className="font-medium">{baseInfo.incomeTax ? lt('Yes') : lt('No')}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Created At</span>
+              <span className="text-gray-500 block">{lt('Created At')}</span>
               <span className="font-medium">{baseInfo.createdAt || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500 block">Updated At</span>
+              <span className="text-gray-500 block">{lt('Updated At')}</span>
               <span className="font-medium">{baseInfo.updatedAt || '-'}</span>
             </div>
           </div>
         ) : (
-          <div className="py-6 text-gray-500">No data available</div>
+          <div className="py-6 text-gray-500">{lt('No data available')}</div>
         )}
       </DialogContent>
     </Dialog>
@@ -4582,30 +4581,30 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     <Dialog open={isEditPaymentOpen} onOpenChange={setIsEditPaymentOpen}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Edit Payment</DialogTitle>
-          <DialogDescription>Update payment fields and save changes.</DialogDescription>
+          <DialogTitle>{lt('Edit Payment')}</DialogTitle>
+          <DialogDescription>{lt('Update payment fields and save changes.')}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="col-span-2">
-            <Label htmlFor="edit-payment-id">Payment ID</Label>
+            <Label htmlFor="edit-payment-id">{lt('Payment ID')}</Label>
             <Input
               id="edit-payment-id"
               value={editPaymentId}
               onChange={(e) => setEditPaymentId(e.target.value)}
-              placeholder="Payment ID"
+              placeholder={lt('Payment ID')}
             />
           </div>
           <div className="col-span-2">
-            <Label htmlFor="edit-payment-label">Label</Label>
+            <Label htmlFor="edit-payment-label">{lt('Label')}</Label>
             <Input
               id="edit-payment-label"
               value={editLabel}
               onChange={(e) => setEditLabel(e.target.value)}
-              placeholder="Payment label"
+              placeholder={lt('Payment label')}
             />
           </div>
           <div>
-            <Label>Counteragent <span className="text-red-500">*</span></Label>
+            <Label>{lt('Counteragent')}{' '}<span className="text-red-500">*</span></Label>
             <Combobox
               value={editCounteragentUuid}
               onValueChange={setEditCounteragentUuid}
@@ -4613,12 +4612,12 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 value: ca.counteragent_uuid || ca.counteragentUuid || '',
                 label: `${ca.counteragent || ca.name || ''}${ca.identification_number || ca.identificationNumber ? ` (ს.კ. ${ca.identification_number || ca.identificationNumber})` : ''}`,
               }))}
-              placeholder="Select counteragent..."
-              searchPlaceholder="Search counteragents..."
+              placeholder={lt('Select counteragent...')}
+              searchPlaceholder={lt('Search counteragents...')}
             />
           </div>
           <div>
-            <Label>Financial Code <span className="text-red-500">*</span></Label>
+            <Label>{lt('Financial Code')}{' '}<span className="text-red-500">*</span></Label>
             <Combobox
               value={editFinancialCodeUuid}
               onValueChange={setEditFinancialCodeUuid}
@@ -4626,12 +4625,12 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 value: fc.uuid,
                 label: fc.validation || fc.code,
               }))}
-              placeholder="Select financial code..."
-              searchPlaceholder="Search financial codes..."
+              placeholder={lt('Select financial code...')}
+              searchPlaceholder={lt('Search financial codes...')}
             />
           </div>
           <div>
-            <Label>Currency <span className="text-red-500">*</span></Label>
+            <Label>{lt('Currency')}{' '}<span className="text-red-500">*</span></Label>
             <Combobox
               value={editCurrencyUuid}
               onValueChange={setEditCurrencyUuid}
@@ -4639,12 +4638,12 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 value: c.uuid,
                 label: c.code,
               }))}
-              placeholder="Select currency..."
-              searchPlaceholder="Search currencies..."
+              placeholder={lt('Select currency...')}
+              searchPlaceholder={lt('Search currencies...')}
             />
           </div>
           <div>
-            <Label>Project (Optional)</Label>
+            <Label>{lt('Project (Optional)')}</Label>
             <Combobox
               value={editProjectUuid}
               onValueChange={setEditProjectUuid}
@@ -4652,12 +4651,12 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 value: p.projectUuid || p.project_uuid || '',
                 label: p.projectIndex || p.project_index || p.projectName || p.project_name || '',
               }))}
-              placeholder="Select project..."
-              searchPlaceholder="Search projects..."
+              placeholder={lt('Select project...')}
+              searchPlaceholder={lt('Search projects...')}
             />
           </div>
           <div>
-            <Label>Job (Optional)</Label>
+            <Label>{lt('Job (Optional)')}</Label>
             <Combobox
               value={editJobUuid}
               onValueChange={setEditJobUuid}
@@ -4665,8 +4664,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 value: job.jobUuid,
                 label: job.jobDisplay || job.jobName || '',
               }))}
-              placeholder={editProjectUuid ? 'Select job...' : 'Select project first'}
-              searchPlaceholder="Search jobs..."
+              placeholder={editProjectUuid ? lt('Select job...') : lt('Select project first')}
+              searchPlaceholder={lt('Search jobs...')}
               disabled={!editProjectUuid}
             />
           </div>
@@ -4677,7 +4676,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 onCheckedChange={(value) => setEditIncomeTax(Boolean(value))}
                 id="edit-income-tax"
               />
-              <Label htmlFor="edit-income-tax">Income Tax</Label>
+              <Label htmlFor="edit-income-tax">{lt('Income Tax')}</Label>
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
@@ -4685,7 +4684,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 onCheckedChange={(value) => setEditIsRecurring(Boolean(value))}
                 id="edit-is-recurring"
               />
-              <Label htmlFor="edit-is-recurring">Recurring</Label>
+              <Label htmlFor="edit-is-recurring">{lt('Recurring')}</Label>
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
@@ -4693,7 +4692,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 onCheckedChange={(value) => setEditIsActive(Boolean(value))}
                 id="edit-is-active"
               />
-              <Label htmlFor="edit-is-active">Active</Label>
+              <Label htmlFor="edit-is-active">{lt('Active')}</Label>
             </div>
           </div>
         </div>
@@ -4702,10 +4701,10 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
         )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => setIsEditPaymentOpen(false)} disabled={isEditPaymentSaving}>
-            Cancel
+            {lt('Cancel')}
           </Button>
           <Button onClick={handleSavePaymentEdit} disabled={isEditPaymentSaving}>
-            {isEditPaymentSaving ? 'Saving...' : 'Save Changes'}
+            {isEditPaymentSaving ? lt('Saving...') : lt('Save Changes')}
           </Button>
         </div>
       </DialogContent>
@@ -4715,15 +4714,15 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     <Dialog open={isBundleDistributionOpen} onOpenChange={setIsBundleDistributionOpen}>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Bundle Distribution</DialogTitle>
+          <DialogTitle>{lt('Bundle Distribution')}</DialogTitle>
           <DialogDescription>
             {bundleDistributionProject
-              ? `Distribute value across child financial codes for project: ${bundleDistributionProject.projectName}`
-              : 'Loading...'}
+              ? lt('Distribute value across child financial codes for project: {v0}', { v0: bundleDistributionProject.projectName })
+              : lt('Loading...')}
           </DialogDescription>
         </DialogHeader>
         {bundleDistributionLoading ? (
-          <div className="text-center py-8 text-gray-500">Loading bundle distribution data...</div>
+          <div className="text-center py-8 text-gray-500">{lt('Loading bundle distribution data...')}</div>
         ) : bundleDistributionProject ? (
           <BundleDistributionGrid
             value={bundleDistributionData}
@@ -4732,11 +4731,11 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
             projectValue={bundleDistributionProject.value}
           />
         ) : (
-          <div className="text-center py-8 text-red-600">Failed to load project data</div>
+          <div className="text-center py-8 text-red-600">{lt('Failed to load project data')}</div>
         )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => setIsBundleDistributionOpen(false)}>
-            Close
+            {lt('Close')}
           </Button>
           {bundleDistributionProject && (
             <Button
@@ -4750,20 +4749,20 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                   });
                   if (!res.ok) {
                     const err = await res.json();
-                    alert(`Failed to save: ${err.error || 'Unknown error'}`);
+                    alert(lt('Failed to save: {v0}', { v0: err.error || 'Unknown error' }));
                   } else {
                     setIsBundleDistributionOpen(false);
                     fetchData({ silent: true });
                   }
                 } catch (e) {
-                  alert('Failed to save distribution');
+                  alert(lt('Failed to save distribution'));
                 } finally {
                   setBundleDistributionSaving(false);
                 }
               }}
               disabled={bundleDistributionSaving}
             >
-              {bundleDistributionSaving ? 'Saving...' : 'Save'}
+              {bundleDistributionSaving ? lt('Saving...') : lt('Save')}
             </Button>
           )}
         </div>

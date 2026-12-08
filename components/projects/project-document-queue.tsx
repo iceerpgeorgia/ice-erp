@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import type { BrandOption, JobDraft } from '@/lib/project-jobs/job-draft';
 import { BrandSelect } from './brand-select';
 import { uploadProjectDocument } from './upload-project-document';
+import { lt, plS } from '@/lib/i18n/client';
 
 // Drop several documents at once, then upload them only (no AI), or read them with AI and agree per
 // file. Nothing is saved to the project until the person uploads or agrees.
@@ -51,7 +52,7 @@ function SumText({ sum, missing, lifts }: { sum: number; missing: number; lifts:
   return (
     <span>
       {money(sum)}
-      {missing > 0 && <span className="ml-1 text-amber-700">({missing} without)</span>}
+      {missing > 0 && <span className="ml-1 text-amber-700">({missing}{' '}{lt('without)')}</span>}
     </span>
   );
 }
@@ -230,24 +231,24 @@ export function ProjectDocumentQueue({
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="flex items-center gap-2 font-medium"><Sparkles className="h-4 w-4" /> Documents of this project</h2>
+        <h2 className="flex items-center gap-2 font-medium"><Sparkles className="h-4 w-4" />{' '}{lt('Documents of this project')}</h2>
         <p className="text-xs text-muted-foreground">
-          Drop quotations, offers, invoices or specifications here (PDF, image, Word, Excel or CSV, up to 15 MB each). Upload them only, or read them with AI: the AI suggests the lifts in each file, and you agree per file. Nothing is saved before you upload or agree.
+          {lt('Drop quotations, offers, invoices or specifications here (PDF, image, Word, Excel or CSV, up to 15 MB each). Upload them only, or read them with AI: the AI suggests the lifts in each file, and you agree per file. Nothing is saved before you upload or agree.')}
         </p>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="space-y-1">
-          <span className="block text-xs text-muted-foreground">Document type</span>
+          <span className="block text-xs text-muted-foreground">{lt('Document type')}</span>
           <Select value={docTypeUuid} onValueChange={setDocTypeUuid}>
-            <SelectTrigger className="h-8 w-56 text-xs"><SelectValue placeholder="Choose type…" /></SelectTrigger>
+            <SelectTrigger className="h-8 w-56 text-xs"><SelectValue placeholder={lt('Choose type…')} /></SelectTrigger>
             <SelectContent>
               {documentTypes.map((t) => <SelectItem key={t.uuid} value={t.uuid}>{t.name}</SelectItem>)}
             </SelectContent>
           </Select>
         </label>
         <label className="space-y-1">
-          <span className="block text-xs text-muted-foreground">Document date</span>
+          <span className="block text-xs text-muted-foreground">{lt('Document date')}</span>
           <Input type="date" className="h-8 w-40 text-xs" value={docDate} onChange={(e) => setDocDate(e.target.value)} />
         </label>
       </div>
@@ -259,7 +260,7 @@ export function ProjectDocumentQueue({
         className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed p-6 text-center text-sm transition-colors ${dragging ? 'border-primary bg-primary/5' : 'border-muted-foreground/30 hover:bg-muted/40'}`}
       >
         <Upload className="h-5 w-5 text-muted-foreground" />
-        <span>Drop files here, or click to choose several</span>
+        <span>{lt('Drop files here, or click to choose several')}</span>
         <input
           type="file"
           multiple
@@ -272,13 +273,13 @@ export function ProjectDocumentQueue({
       {queue.length > 0 && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground">{queue.length} file(s) · {unsavedCount} not yet saved</span>
+            <span className="text-xs text-muted-foreground">{queue.length}{' '}{lt('file(s) ·')}{' '}{unsavedCount}{' '}{lt('not yet saved')}</span>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={uploadAll} disabled={busy || unsavedCount === 0 || !docTypeUuid}>
-                <FileUp className="mr-1 h-3.5 w-3.5" /> Upload all (no AI)
+                <FileUp className="mr-1 h-3.5 w-3.5" />{' '}{lt('Upload all (no AI)')}
               </Button>
               <Button size="sm" variant="outline" onClick={readAll} disabled={busy || readyCount === 0 || insiderMissing}>
-                <Sparkles className="mr-1 h-3.5 w-3.5" /> Read all with AI
+                <Sparkles className="mr-1 h-3.5 w-3.5" />{' '}{lt('Read all with AI')}
               </Button>
             </div>
           </div>
@@ -302,15 +303,15 @@ export function ProjectDocumentQueue({
                   <div className="flex gap-2">
                     {!q.docSaved && (
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => uploadOne(q)} disabled={busy || !docTypeUuid}>
-                        Upload only
+                        {lt('Upload only')}
                       </Button>
                     )}
                     {(q.status === 'ready' || q.status === 'error') && (
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => readOne(q)} disabled={busy || insiderMissing}>
-                        Read with AI
+                        {lt('Read with AI')}
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => remove(q.id)} disabled={busy} aria-label="Remove from list">
+                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => remove(q.id)} disabled={busy} aria-label={lt('Remove from list')}>
                       <X className="h-3.5 w-3.5" />
                     </Button>
                   </div>
@@ -322,7 +323,7 @@ export function ProjectDocumentQueue({
                 {q.suggestions.length > 0 && (
                   <div className="space-y-2">
                     <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                      Brand for all ticked lifts
+                      {lt('Brand for all ticked lifts')}
                       <BrandSelect
                         className="h-7 w-40"
                         brands={brands}
@@ -341,16 +342,16 @@ export function ProjectDocumentQueue({
                         <TableHeader>
                           <TableRow>
                             <TableHead className="w-10"></TableHead>
-                            <TableHead>Job</TableHead>
-                            <TableHead>Factory no.</TableHead>
-                            <TableHead>Brand</TableHead>
-                            <TableHead>Model</TableHead>
-                            <TableHead>Floors</TableHead>
-                            <TableHead>Stops</TableHead>
-                            <TableHead>Speed m/s</TableHead>
-                            <TableHead>Travel mm</TableHead>
-                            <TableHead>Factory cost (one lift)</TableHead>
-                            <TableHead>Selling price (one lift)</TableHead>
+                            <TableHead>{lt('Job')}</TableHead>
+                            <TableHead>{lt('Factory no.')}</TableHead>
+                            <TableHead>{lt('Brand')}</TableHead>
+                            <TableHead>{lt('Model')}</TableHead>
+                            <TableHead>{lt('Floors')}</TableHead>
+                            <TableHead>{lt('Stops')}</TableHead>
+                            <TableHead>{lt('Speed m/s')}</TableHead>
+                            <TableHead>{lt('Travel mm')}</TableHead>
+                            <TableHead>{lt('Factory cost (one lift)')}</TableHead>
+                            <TableHead>{lt('Selling price (one lift)')}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -378,7 +379,7 @@ export function ProjectDocumentQueue({
                             <TableFooter>
                               <TableRow className="text-xs font-semibold">
                                 <TableCell colSpan={9}>
-                                  Total: {all.lifts} of {q.suggestions.length} lift{q.suggestions.length === 1 ? '' : 's'} ticked
+                                  {lt('Total:')}{' '}{all.lifts}{' '}{lt('of')}{' '}{q.suggestions.length}{' '}{lt('lift')}{q.suggestions.length === 1 ? '' : plS()}{' '}{lt('ticked')}
                                 </TableCell>
                                 <TableCell><SumText sum={all.factoryCost} missing={all.noFactoryCost} lifts={all.lifts} /></TableCell>
                                 <TableCell><SumText sum={all.sellingPrice} missing={all.noSellingPrice} lifts={all.lifts} /></TableCell>
@@ -396,10 +397,10 @@ export function ProjectDocumentQueue({
                           <Table>
                             <TableHeader>
                               <TableRow>
-                                <TableHead className="h-8 text-xs">Brand · model (ticked lifts)</TableHead>
-                                <TableHead className="h-8 text-right text-xs">Lifts</TableHead>
-                                <TableHead className="h-8 text-right text-xs">Factory cost total</TableHead>
-                                <TableHead className="h-8 text-right text-xs">Selling price total</TableHead>
+                                <TableHead className="h-8 text-xs">{lt('Brand · model (ticked lifts)')}</TableHead>
+                                <TableHead className="h-8 text-right text-xs">{lt('Lifts')}</TableHead>
+                                <TableHead className="h-8 text-right text-xs">{lt('Factory cost total')}</TableHead>
+                                <TableHead className="h-8 text-right text-xs">{lt('Selling price total')}</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -414,7 +415,7 @@ export function ProjectDocumentQueue({
                             </TableBody>
                             <TableFooter>
                               <TableRow className="text-xs font-semibold">
-                                <TableCell className="py-1.5">Total</TableCell>
+                                <TableCell className="py-1.5">{lt('Total')}</TableCell>
                                 <TableCell className="py-1.5 text-right">{all.lifts}</TableCell>
                                 <TableCell className="py-1.5 text-right"><SumText sum={all.factoryCost} missing={all.noFactoryCost} lifts={all.lifts} /></TableCell>
                                 <TableCell className="py-1.5 text-right"><SumText sum={all.sellingPrice} missing={all.noSellingPrice} lifts={all.lifts} /></TableCell>
@@ -425,15 +426,15 @@ export function ProjectDocumentQueue({
                       );
                     })()}
                     <div className="flex items-center justify-between">
-                      <p className="text-xs text-muted-foreground">Other specification values (shaft, car, doors, standard) are kept from the document and saved with each job.</p>
+                      <p className="text-xs text-muted-foreground">{lt('Other specification values (shaft, car, doors, standard) are kept from the document and saved with each job.')}</p>
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => update(q.id, { suggestions: [] })} disabled={busy}>Discard</Button>
+                        <Button variant="outline" size="sm" onClick={() => update(q.id, { suggestions: [] })} disabled={busy}>{lt('Discard')}</Button>
                         <Button
                           size="sm"
                           onClick={() => agree(q)}
                           disabled={busy || q.suggestions.every((s) => !s.selected) || insiderMissing || !docTypeUuid || !docDate}
                         >
-                          Save document and attach {q.suggestions.filter((s) => s.selected).length} job{q.suggestions.filter((s) => s.selected).length === 1 ? '' : 's'}
+                          {lt('Save document and attach')}{' '}{q.suggestions.filter((s) => s.selected).length}{' '}{lt('job')}{q.suggestions.filter((s) => s.selected).length === 1 ? '' : plS()}
                         </Button>
                       </div>
                     </div>

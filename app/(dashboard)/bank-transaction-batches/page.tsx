@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { BatchEditor } from '@/components/batch-editor';
 import { Plus, Split } from 'lucide-react';
+import { lt } from '@/lib/i18n/client';
 
 interface RawRecord {
   uuid: string;
@@ -140,7 +141,7 @@ export default function BankTransactionBatchesPage() {
   if (loading) {
     return (
       <div className="p-8 flex justify-center items-center">
-        <div>Loading...</div>
+        <div>{lt('Loading...')}</div>
       </div>
     );
   }
@@ -149,14 +150,14 @@ export default function BankTransactionBatchesPage() {
     <div className="p-8">
       <div className="mb-6 flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Bank Transaction Batches</h1>
+          <h1 className="text-3xl font-bold mb-2">{lt('Bank Transaction Batches')}</h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Split bank transactions into multiple payment allocations
+            {lt('Split bank transactions into multiple payment allocations')}
           </p>
         </div>
         <Button onClick={() => openEditor(null)}>
           <Plus className="h-4 w-4 mr-2" />
-          Add Batch
+          {lt('Add Batch')}
         </Button>
       </div>
 
@@ -164,20 +165,20 @@ export default function BankTransactionBatchesPage() {
         <table className="w-full">
           <thead className="bg-gray-50 dark:bg-gray-900">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-medium">Batch ID</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">Date</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">Transaction ID</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">Description</th>
-              <th className="px-4 py-3 text-right text-sm font-medium">Total</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">Payments</th>
-              <th className="px-4 py-3 text-right text-sm font-medium">Actions</th>
+              <th className="px-4 py-3 text-left text-sm font-medium">{lt('Batch ID')}</th>
+              <th className="px-4 py-3 text-left text-sm font-medium">{lt('Date')}</th>
+              <th className="px-4 py-3 text-left text-sm font-medium">{lt('Transaction ID')}</th>
+              <th className="px-4 py-3 text-left text-sm font-medium">{lt('Description')}</th>
+              <th className="px-4 py-3 text-right text-sm font-medium">{lt('Total')}</th>
+              <th className="px-4 py-3 text-left text-sm font-medium">{lt('Payments')}</th>
+              <th className="px-4 py-3 text-right text-sm font-medium">{lt('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {batches.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-6 text-center text-sm text-gray-500">
-                  No batches found
+                  {lt('No batches found')}
                 </td>
               </tr>
             ) : (
@@ -213,7 +214,7 @@ export default function BankTransactionBatchesPage() {
                       onClick={() => openBatchEditor(batch)}
                     >
                       <Split className="h-4 w-4 mr-2" />
-                      Edit Batch
+                      {lt('Edit Batch')}
                     </Button>
                   </td>
                 </tr>
@@ -227,12 +228,12 @@ export default function BankTransactionBatchesPage() {
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-900">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium">Date</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Transaction ID</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Description</th>
-                <th className="px-4 py-3 text-right text-sm font-medium">Amount</th>
-                <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
-                <th className="px-4 py-3 text-right text-sm font-medium">Actions</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">{lt('Date')}</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">{lt('Transaction ID')}</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">{lt('Description')}</th>
+                <th className="px-4 py-3 text-right text-sm font-medium">{lt('Amount')}</th>
+                <th className="px-4 py-3 text-center text-sm font-medium">{lt('Status')}</th>
+                <th className="px-4 py-3 text-right text-sm font-medium">{lt('Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -251,11 +252,11 @@ export default function BankTransactionBatchesPage() {
                   <td className="px-4 py-3 text-sm text-center">
                     {record.hasBatch ? (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                        {record.batchCount} Batch{record.batchCount > 1 ? 'es' : ''}
+                        {record.batchCount}{' '}{lt('Batch')}{record.batchCount > 1 ? 'es' : ''}
                       </span>
                     ) : (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-                        No Batch
+                        {lt('No Batch')}
                       </span>
                     )}
                   </td>
@@ -266,7 +267,7 @@ export default function BankTransactionBatchesPage() {
                       onClick={() => openEditor(record)}
                     >
                       <Split className="h-4 w-4 mr-2" />
-                      {record.hasBatch ? 'Edit' : 'Split'}
+                      {record.hasBatch ? lt('Edit') : lt('Split')}
                     </Button>
                   </td>
                 </tr>

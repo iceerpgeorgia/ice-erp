@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
+import { lt } from '@/lib/i18n/client';
 
 export type JobDistributionRow = {
   jobUuid: string;
@@ -382,7 +383,7 @@ export function JobDistributionGrid({
       setLoading(false);
     } catch (error: any) {
       console.error('Auto-distribute error:', error);
-      alert(error.message || 'Failed to auto-distribute');
+      alert(error.message || lt('Failed to auto-distribute'));
       setLoading(false);
     }
   };
@@ -436,14 +437,14 @@ export function JobDistributionGrid({
       if (onSave) onSave();
     } catch (error: any) {
       console.error('Save error:', error);
-      alert(error.message || 'Failed to save job distribution');
+      alert(error.message || lt('Failed to save job distribution'));
       setSaving(false);
     }
   };
 
   // Clear all distributions
   const handleClear = async () => {
-    if (!confirm('Clear all job distributions for this payment?')) return;
+    if (!confirm(lt('Clear all job distributions for this payment?'))) return;
 
     setSaving(true);
     try {
@@ -474,7 +475,7 @@ export function JobDistributionGrid({
       if (onSave) onSave();
     } catch (error: any) {
       console.error('Clear error:', error);
-      alert(error.message || 'Failed to clear distributions');
+      alert(error.message || lt('Failed to clear distributions'));
       setSaving(false);
     }
   };
@@ -502,9 +503,9 @@ export function JobDistributionGrid({
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Distribute Payment to Jobs</DialogTitle>
+            <DialogTitle>{lt('Distribute Payment to Jobs')}</DialogTitle>
             <DialogDescription>
-              Payment ID: {paymentId} | Amount: {paymentAmount.toFixed(2)} {paymentCurrencyCode}
+              {lt('Payment ID:')}{' '}{paymentId}{' '}{lt('| Amount:')}{' '}{paymentAmount.toFixed(2)} {paymentCurrencyCode}
             </DialogDescription>
           </DialogHeader>
 
@@ -516,7 +517,7 @@ export function JobDistributionGrid({
             <div className="space-y-4">
               {/* Distribution Mode Selector */}
               <div className="flex items-center gap-4">
-                <Label>Distribution Mode:</Label>
+                <Label>{lt('Distribution Mode:')}</Label>
                 <Select
                   value={distributionMode}
                   onValueChange={(val: 'all' | 'manual') => {
@@ -539,14 +540,14 @@ export function JobDistributionGrid({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All (Weighted)</SelectItem>
-                    <SelectItem value="manual">Manual</SelectItem>
+                    <SelectItem value="all">{lt('All (Weighted)')}</SelectItem>
+                    <SelectItem value="manual">{lt('Manual')}</SelectItem>
                   </SelectContent>
                 </Select>
 
                 {/* Distribution Type Badge */}
                 <Badge variant={distributionMode === 'all' ? 'default' : 'secondary'}>
-                  {distributionMode === 'all' ? 'Weighted Distribution' : 'Manual Distribution'}
+                  {distributionMode === 'all' ? lt('Weighted Distribution') : lt('Manual Distribution')}
                 </Badge>
 
                 {distributionMode === 'all' && (
@@ -557,7 +558,7 @@ export function JobDistributionGrid({
                     className="gap-2"
                   >
                     <TrendingUp className="h-4 w-4" />
-                    Recalculate
+                    {lt('Recalculate')}
                   </Button>
                 )}
               </div>
@@ -567,14 +568,14 @@ export function JobDistributionGrid({
                 <table className="w-full text-sm">
                   <thead className="bg-muted">
                     <tr>
-                      <th className="text-left p-2">Job</th>
-                      <th className="text-left p-2">Factory No</th>
-                      <th className="text-right p-2">Selling Price</th>
-                      <th className="text-right p-2">Percent %</th>
-                      <th className="text-right p-2">Amount ({paymentCurrencyCode})</th>
-                      <th className="text-center p-2">Fill</th>
+                      <th className="text-left p-2">{lt('Job')}</th>
+                      <th className="text-left p-2">{lt('Factory No')}</th>
+                      <th className="text-right p-2">{lt('Selling Price')}</th>
+                      <th className="text-right p-2">{lt('Percent %')}</th>
+                      <th className="text-right p-2">{lt('Amount (')}{paymentCurrencyCode})</th>
+                      <th className="text-center p-2">{lt('Fill')}</th>
                       {accountCurrencyRate !== 1 && (
-                        <th className="text-right p-2">Amount (GEL)</th>
+                        <th className="text-right p-2">{lt('Amount (GEL)')}</th>
                       )}
                     </tr>
                   </thead>
@@ -622,7 +623,7 @@ export function JobDistributionGrid({
                               paymentAmount <= 0
                             }
                           >
-                            Fill
+                            {lt('Fill')}
                           </Button>
                         </td>
                         {accountCurrencyRate !== 1 && (
@@ -635,7 +636,7 @@ export function JobDistributionGrid({
                     {/* Totals Row */}
                     <tr className="border-t bg-muted font-semibold">
                       <td colSpan={3} className="p-2">
-                        Total
+                        {lt('Total')}
                       </td>
                       <td className="p-2 text-right">
                         <span className={totals.percentValid ? 'text-green-600' : 'text-red-600'}>
@@ -660,13 +661,13 @@ export function JobDistributionGrid({
               {distributionMode === 'manual' && !totals.percentValid && (
                 <div className="flex items-center gap-2 text-sm text-amber-600">
                   <AlertCircle className="h-4 w-4" />
-                  <span>Total percentage must equal 100%</span>
+                  <span>{lt('Total percentage must equal 100%')}</span>
                 </div>
               )}
               {distributionMode === 'manual' && !totals.amountValid && (
                 <div className="flex items-center gap-2 text-sm text-amber-600">
                   <AlertCircle className="h-4 w-4" />
-                  <span>Total amount must equal payment amount</span>
+                  <span>{lt('Total amount must equal payment amount')}</span>
                 </div>
               )}
 
@@ -678,7 +679,7 @@ export function JobDistributionGrid({
                   onClick={handleClear}
                   disabled={saving || distributionCount === 0}
                 >
-                  Clear All
+                  {lt('Clear All')}
                 </Button>
                 <div className="flex gap-2">
                   <Button
@@ -687,7 +688,7 @@ export function JobDistributionGrid({
                     onClick={() => setIsOpen(false)}
                     disabled={saving}
                   >
-                    Cancel
+                    {lt('Cancel')}
                   </Button>
                   <Button
                     type="button"
@@ -697,10 +698,10 @@ export function JobDistributionGrid({
                     {saving ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Saving...
+                        {lt('Saving...')}
                       </>
                     ) : (
-                      'Save Distribution'
+                      lt('Save Distribution')
                     )}
                   </Button>
                 </div>

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { Download, Plus, Pencil, Trash2, Search, X, ToggleLeft, ToggleRight } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
+import { lt } from '@/lib/i18n/client';
 
 interface InventoryGroup {
   id: number;
@@ -156,7 +157,7 @@ export default function InventoryGroupsPage() {
               fileName: `inventory_groups_${new Date().toISOString().slice(0, 10)}.xlsx`,
               sheetName: "საინვენტარო ჯგუფები",
             })}>
-            <Download className="h-4 w-4 mr-2" />Excel
+            <Download className="h-4 w-4 mr-2" />{lt('Excel')}
           </Button>
           <Button onClick={handleAdd}><Plus className="w-4 h-4 mr-2" />ჯგუფის დამატება</Button>
         </div>

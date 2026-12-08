@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Combobox } from '@/components/ui/combobox';
 import { Checkbox } from './ui/checkbox';
+import { lt, plS } from '@/lib/i18n/client';
 
 const NONE_OPTION_VALUE = '__none__';
 
@@ -241,7 +242,7 @@ export function WaybillDetailDialog({ rsId, onClose }: Props) {
       a.click();
       URL.revokeObjectURL(objectUrl);
     } catch (err) {
-      alert(`PDF download failed: ${err instanceof Error ? err.message : String(err)}`);
+      alert(lt('PDF download failed: {v0}', { v0: err instanceof Error ? err.message : String(err) }));
     } finally {
       setPdfLoading(false);
     }
@@ -323,7 +324,7 @@ export function WaybillDetailDialog({ rsId, onClose }: Props) {
                 onClick={handleDownloadPdf}
                 disabled={pdfLoading}
                 className="text-white/80 hover:text-white transition-colors disabled:opacity-50 flex items-center gap-1"
-                title="Download PDF"
+                title={lt('Download PDF')}
               >
                 {pdfLoading ? (
                   <svg className="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -343,24 +344,24 @@ export function WaybillDetailDialog({ rsId, onClose }: Props) {
 
         {/* Project selector row */}
         <div className="px-5 py-2.5 border-b bg-[#f8fafb] flex items-center gap-3 flex-wrap shrink-0">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide shrink-0">Project</span>
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide shrink-0">{lt('Project')}</span>
           <div className="w-64">
             <Combobox
               options={projectOptionsWithNone}
               value={dialogProjectUuid ?? NONE_OPTION_VALUE}
               onValueChange={(val) => waybill && handleDialogProjectChange(val, waybill)}
-              placeholder="Select project…"
+              placeholder={lt('Select project…')}
             />
           </div>
           {similarLoading && (
-            <span className="text-xs text-muted-foreground animate-pulse">Finding similar…</span>
+            <span className="text-xs text-muted-foreground animate-pulse">{lt('Finding similar…')}</span>
           )}
           <div className="ml-auto flex items-center gap-2 shrink-0">
             {(dialogProjectDirty || checkedSimilarIds.size > 0) && (
               <span className="text-xs text-amber-600 font-medium">
                 {checkedSimilarIds.size > 0
-                  ? `${checkedSimilarIds.size} similar selected`
-                  : 'Unsaved changes'}
+                  ? lt('{v0} similar selected', { v0: checkedSimilarIds.size })
+                  : lt('Unsaved changes')}
               </span>
             )}
             <button
@@ -369,7 +370,7 @@ export function WaybillDetailDialog({ rsId, onClose }: Props) {
               disabled={dialogProjectSaving || similarApplying || (!dialogProjectDirty && checkedSimilarIds.size === 0)}
               className="text-xs bg-[#2e7d7d] hover:bg-[#1d5959] text-white px-3 py-1.5 rounded font-medium disabled:opacity-40 transition-colors"
             >
-              {dialogProjectSaving || similarApplying ? 'Saving…' : 'Save'}
+              {dialogProjectSaving || similarApplying ? lt('Saving…') : lt('Save')}
             </button>
           </div>
         </div>
@@ -452,7 +453,7 @@ export function WaybillDetailDialog({ rsId, onClose }: Props) {
           <div className="px-5 py-3 border-t bg-[#f0f9f9] shrink-0">
             <div className="flex items-center justify-between mb-2 gap-2">
               <span className="text-xs font-semibold text-[#2e7d7d] uppercase tracking-wide">
-                Similar delivery addresses — not yet in this project
+                {lt('Similar delivery addresses — not yet in this project')}
               </span>
               <div className="flex items-center rounded overflow-hidden border border-[#2e7d7d]/30 text-xs shrink-0">
                 <button
@@ -460,19 +461,19 @@ export function WaybillDetailDialog({ rsId, onClose }: Props) {
                   onClick={() => setSimilarView('waybills')}
                   className={`px-2.5 py-1 ${similarView === 'waybills' ? 'bg-[#2e7d7d] text-white' : 'bg-white text-[#2e7d7d] hover:bg-[#e0f2f2]'} transition-colors`}
                 >
-                  Waybills
+                  {lt('Waybills')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSimilarView('addresses')}
                   className={`px-2.5 py-1 border-l border-[#2e7d7d]/30 ${similarView === 'addresses' ? 'bg-[#2e7d7d] text-white' : 'bg-white text-[#2e7d7d] hover:bg-[#e0f2f2]'} transition-colors`}
                 >
-                  Addresses
+                  {lt('Addresses')}
                 </button>
               </div>
             </div>
             {similarLoading ? (
-              <div className="text-xs text-muted-foreground animate-pulse py-2">Analysing addresses with AI…</div>
+              <div className="text-xs text-muted-foreground animate-pulse py-2">{lt('Analysing addresses with AI…')}</div>
             ) : similarView === 'waybills' ? (
               <div className="flex flex-col gap-1.5 max-h-52 overflow-y-auto pr-1">
                 {similarMatches.map((match) => {
@@ -546,7 +547,7 @@ export function WaybillDetailDialog({ rsId, onClose }: Props) {
                         <div className="flex flex-1 items-center gap-2 min-w-0">
                           <span className="font-semibold text-[#2e7d7d] truncate">{group.address || '—'}</span>
                           <span className="shrink-0 text-muted-foreground ml-auto">
-                            {group.waybills.length} waybill{group.waybills.length !== 1 ? 's' : ''}
+                            {group.waybills.length}{' '}{lt('waybill')}{group.waybills.length !== 1 ? plS() : ''}
                           </span>
                           <span className={`shrink-0 font-semibold tabular-nums ${confPct >= 70 ? 'text-emerald-600' : confPct >= 40 ? 'text-amber-500' : 'text-red-400'}`}>
                             {confPct}%

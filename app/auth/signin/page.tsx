@@ -3,6 +3,7 @@
 import { signIn } from 'next-auth/react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { lt } from '@/lib/i18n/client';
 
 function SignInContent() {
   const searchParams = useSearchParams();
@@ -19,10 +20,10 @@ function SignInContent() {
         {/* Logo/Title Section */}
         <div className="text-center">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Welcome
+            {lt('Welcome')}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Sign in to your account to continue
+            {lt('Sign in to your account to continue')}
           </p>
         </div>
 
@@ -30,13 +31,13 @@ function SignInContent() {
         {error && (
           <div className="rounded-md bg-error p-3 text-sm text-error-foreground">
             {error === 'OAuthAccountNotLinked' && (
-              <>Account linking error. Please use a different sign-in method.</>
+              <>{lt('Account linking error. Please use a different sign-in method.')}</>
             )}
             {error === 'AccessDenied' && (
-              <>Access denied. You may not have permission to sign in.</>
+              <>{lt('Access denied. You may not have permission to sign in.')}</>
             )}
             {error && !['OAuthAccountNotLinked', 'AccessDenied'].includes(error) && (
-              <>An error occurred during sign in. Please try again.</>
+              <>{lt('An error occurred during sign in. Please try again.')}</>
             )}
           </div>
         )}
@@ -70,14 +71,13 @@ function SignInContent() {
                 fill="#EA4335"
               />
             </svg>
-            <span>Sign in with Google</span>
+            <span>{lt('Sign in with Google')}</span>
           </button>
         </div>
 
         {/* Terms and Privacy */}
         <div className="text-center text-xs text-muted-foreground">
-          By signing in, you agree to our Terms of Service and Privacy Policy.
-          Only authorized users can access this application.
+          {lt('By signing in, you agree to our Terms of Service and Privacy Policy. Only authorized users can access this application.')}
         </div>
       </div>
     </div>
@@ -88,7 +88,7 @@ export default function SignInPage() {
   return (
     <Suspense fallback={
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-muted-foreground">Loading...</div>
+        <div className="text-muted-foreground">{lt('Loading...')}</div>
       </div>
     }>
       <SignInContent />

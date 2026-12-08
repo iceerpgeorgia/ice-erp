@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { Download, Plus, Pencil, Trash2, GripVertical } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
+import { lt } from '@/lib/i18n/client';
 
 interface Dimension {
   id: number;
@@ -76,8 +77,8 @@ export default function DimensionsPage() {
     if (unit.dimension_uuid) {
       const from = rows.find((r) => r.uuid === unit.dimension_uuid)?.dimension ?? "another dimension";
       const ok = confirm(
-        `Move unit "${unit.unit_text}" (${unit.item_count} waybill items) from ${from} to ${dimension.dimension}?\n\n` +
-        "Its items move to the new dimension and their pending inventory suggestions are redone. Items bound to an inventory of the old dimension are matched again (or their inventory is cleared)."
+        lt('Move unit "{v0}" ({v1} waybill items) from {v2} to {v3}?\n\n', { v0: unit.unit_text, v1: unit.item_count, v2: from, v3: dimension.dimension }) +
+        lt('Its items move to the new dimension and their pending inventory suggestions are redone. Items bound to an inventory of the old dimension are matched again (or their inventory is cleared).')
       );
       if (!ok) return;
     }
@@ -92,7 +93,7 @@ export default function DimensionsPage() {
       if (!res.ok) throw new Error(data?.error || "Failed to map unit");
       setUnits((current) => current.map((u) => (u.id === unitId ? { ...u, dimension_uuid: dimension.uuid } : u)));
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to map unit");
+      alert(err instanceof Error ? err.message : lt('Failed to map unit'));
     } finally {
       setMovingUnitId(null);
     }
@@ -106,7 +107,7 @@ export default function DimensionsPage() {
         e.dataTransfer.setData(UNIT_DRAG_TYPE, String(unit.id));
         e.dataTransfer.effectAllowed = "move";
       }}
-      title={`${unit.item_count} waybill items with unit "${unit.unit_text}". Drag onto a dimension to map it.`}
+      title={lt('{v0} waybill items with unit "{v1}". Drag onto a dimension to map it.', { v0: unit.item_count, v1: unit.unit_text })}
       className={`inline-flex cursor-grab items-center gap-1 rounded-md border px-2 py-0.5 text-xs active:cursor-grabbing ${
         unmapped ? "border-amber-400 bg-amber-50 text-amber-900" : "bg-background"
       } ${movingUnitId === unit.id ? "opacity-50" : ""}`}
@@ -146,7 +147,7 @@ export default function DimensionsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Deactivate this dimension?")) return;
+    if (!confirm(lt('Deactivate this dimension?'))) return;
     try { const res = await fetch(`/api/dimensions?id=${id}`, { method: "DELETE" }); if (res.ok) fetchAll(); }
     catch (err) { console.error(err); }
   };
@@ -155,51 +156,51 @@ export default function DimensionsPage() {
     <div className="container mx-auto py-8">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold">Dimensions</h1>
-          <p className="text-muted-foreground mt-1">Units of measurement for inventory items</p>
+          <h1 className="text-3xl font-bold">{lt('Dimensions')}</h1>
+          <p className="text-muted-foreground mt-1">{lt('Units of measurement for inventory items')}</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" disabled={rows.length === 0}
             onClick={() => exportRowsToXlsx({ rows, columns: [{ key: "dimension" as any, label: "Dimension", visible: true }, { key: "is_active" as any, label: "Active", visible: true }], fileName: `dimensions_${new Date().toISOString().slice(0,10)}.xlsx`, sheetName: "Dimensions" })}>
-            <Download className="h-4 w-4 mr-2" />Export XLSX
+            <Download className="h-4 w-4 mr-2" />{lt('Export XLSX')}
           </Button>
-          <Button onClick={handleAdd}><Plus className="w-4 h-4 mr-2" />Add Dimension</Button>
+          <Button onClick={handleAdd}><Plus className="w-4 h-4 mr-2" />{lt('Add Dimension')}</Button>
         </div>
       </div>
 
       <div className="mb-4 rounded-lg border p-3">
         <div className="mb-2 text-sm font-medium">
-          Unmapped RS units{unmappedUnits.length > 0 ? ` (${unmappedUnits.length})` : ""}
+          {lt('Unmapped RS units')}{unmappedUnits.length > 0 ? ` (${unmappedUnits.length})` : ""}
         </div>
         {unmappedUnits.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Every RS unit text from waybill items is mapped. Drag a chip from the Matched RS Units column onto another dimension to remap it.
+            {lt('Every RS unit text from waybill items is mapped. Drag a chip from the Matched RS Units column onto another dimension to remap it.')}
           </p>
         ) : (
           <>
             <p className="mb-2 text-sm text-muted-foreground">
-              Waybill items with these units have no dimension, so no inventory can be bound to them. Drag each chip onto its dimension below.
+              {lt('Waybill items with these units have no dimension, so no inventory can be bound to them. Drag each chip onto its dimension below.')}
             </p>
             <div className="flex flex-wrap gap-2">{unmappedUnits.map((u) => renderUnitChip(u, true))}</div>
           </>
         )}
       </div>
 
-      {loading ? <div className="text-center py-12">Loading…</div> : (
+      {loading ? <div className="text-center py-12">{lt('Loading…')}</div> : (
         <div className="border rounded-lg">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Dimension</TableHead>
-                <TableHead>Matched RS Units</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{lt('Dimension')}</TableHead>
+                <TableHead>{lt('Matched RS Units')}</TableHead>
+                <TableHead>{lt('Status')}</TableHead>
+                <TableHead>{lt('Created')}</TableHead>
+                <TableHead className="text-right">{lt('Actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-12 text-muted-foreground">No dimensions found.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="text-center py-12 text-muted-foreground">{lt('No dimensions found.')}</TableCell></TableRow>
               ) : rows.map((row) => (
                 <TableRow
                   key={row.id}
@@ -228,7 +229,7 @@ export default function DimensionsPage() {
                   </TableCell>
                   <TableCell>
                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${row.is_active ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground"}`}>
-                      {row.is_active ? "Active" : "Inactive"}
+                      {row.is_active ? lt('Active') : lt('Inactive')}
                     </span>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{row.createdAt}</TableCell>
@@ -248,13 +249,13 @@ export default function DimensionsPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? "Edit Dimension" : "Add Dimension"}</DialogTitle>
-            <DialogDescription>{editing ? "Update dimension name" : "Enter the unit of measurement name"}</DialogDescription>
+            <DialogTitle>{editing ? lt('Edit Dimension') : lt('Add Dimension')}</DialogTitle>
+            <DialogDescription>{editing ? lt('Update dimension name') : lt('Enter the unit of measurement name')}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="dimension">Dimension *</Label>
+                <Label htmlFor="dimension">{lt('Dimension *')}</Label>
                 <Input id="dimension" placeholder="e.g., ცალი, მეტრი, კგ" value={formData.dimension}
                   onChange={(e) => setFormData({ dimension: e.target.value })}
                   className={errors.dimension ? "border-destructive" : ""} />
@@ -263,8 +264,8 @@ export default function DimensionsPage() {
               {errors._form && <div className="p-3 bg-destructive/10 text-destructive text-sm rounded">{errors._form}</div>}
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={submitting}>Cancel</Button>
-              <Button type="submit" disabled={submitting}>{submitting ? "Saving…" : editing ? "Update" : "Add"}</Button>
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={submitting}>{lt('Cancel')}</Button>
+              <Button type="submit" disabled={submitting}>{submitting ? lt('Saving…') : editing ? lt('Update') : lt('Add')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

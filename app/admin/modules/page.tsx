@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { lt, ltx } from '@/lib/i18n/client';
 
 interface ModuleFeature {
   id: string;
@@ -149,12 +150,12 @@ export default function ModulesManagementPage() {
       setShowModuleModal(false);
       fetchModules();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save module');
+      alert(err instanceof Error ? err.message : lt('Failed to save module'));
     }
   };
 
   const handleDeleteModule = async (module: Module) => {
-    if (!confirm(`Delete module "${module.name}"? This will also delete all its features and permissions.`)) {
+    if (!confirm(lt('Delete module "{v0}"? This will also delete all its features and permissions.', { v0: module.name }))) {
       return;
     }
 
@@ -169,7 +170,7 @@ export default function ModulesManagementPage() {
 
       fetchModules();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete module');
+      alert(err instanceof Error ? err.message : lt('Failed to delete module'));
     }
   };
 
@@ -227,12 +228,12 @@ export default function ModulesManagementPage() {
       setShowFeatureModal(false);
       fetchModules();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save feature');
+      alert(err instanceof Error ? err.message : lt('Failed to save feature'));
     }
   };
 
   const handleDeleteFeature = async (feature: ModuleFeature) => {
-    if (!confirm(`Delete feature "${feature.name}"?`)) {
+    if (!confirm(lt('Delete feature "{v0}"?', { v0: feature.name }))) {
       return;
     }
 
@@ -247,14 +248,14 @@ export default function ModulesManagementPage() {
 
       fetchModules();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete feature');
+      alert(err instanceof Error ? err.message : lt('Failed to delete feature'));
     }
   };
 
   if (status === 'loading' || isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-lg">Loading...</div>
+        <div className="text-lg">{lt('Loading...')}</div>
       </div>
     );
   }
@@ -264,14 +265,14 @@ export default function ModulesManagementPage() {
       <div className="max-w-7xl mx-auto">
         <div className="mb-8 flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Module Management</h1>
-            <p className="text-gray-600 mt-1">Manage application modules and their features</p>
+            <h1 className="text-3xl font-bold text-gray-900">{lt('Module Management')}</h1>
+            <p className="text-gray-600 mt-1">{lt('Manage application modules and their features')}</p>
           </div>
           <button
             onClick={handleCreateModule}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
           >
-            Create Module
+            {lt('Create Module')}
           </button>
         </div>
 
@@ -283,7 +284,7 @@ export default function ModulesManagementPage() {
               onChange={(e) => setActiveOnly(e.target.checked)}
               className="rounded"
             />
-            <span className="text-sm text-gray-700">Show active only</span>
+            <span className="text-sm text-gray-700">{lt('Show active only')}</span>
           </label>
         </div>
 
@@ -304,17 +305,17 @@ export default function ModulesManagementPage() {
                       <span className="text-sm text-gray-500">({module.key})</span>
                       {!module.isActive && (
                         <span className="px-2 py-1 text-xs bg-gray-200 text-gray-700 rounded">
-                          Inactive
+                          {lt('Inactive')}
                         </span>
                       )}
                     </div>
                     {module.description && (
-                      <p className="text-gray-600 mt-1">{module.description}</p>
+                      <p className="text-gray-600 mt-1">{ltx(module.description)}</p>
                     )}
                     <div className="flex gap-4 mt-2 text-sm text-gray-500">
-                      {module.route && <span>Route: {module.route}</span>}
-                      {module.icon && <span>Icon: {module.icon}</span>}
-                      <span>Order: {module.displayOrder}</span>
+                      {module.route && <span>{lt('Route:')}{' '}{module.route}</span>}
+                      {module.icon && <span>{lt('Icon:')}{' '}{module.icon}</span>}
+                      <span>{lt('Order:')}{' '}{module.displayOrder}</span>
                     </div>
                   </div>
                   <div className="flex gap-2">
@@ -322,13 +323,13 @@ export default function ModulesManagementPage() {
                       onClick={() => handleEditModule(module)}
                       className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition"
                     >
-                      Edit
+                      {lt('Edit')}
                     </button>
                     <button
                       onClick={() => handleDeleteModule(module)}
                       className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 transition"
                     >
-                      Delete
+                      {lt('Delete')}
                     </button>
                   </div>
                 </div>
@@ -336,13 +337,13 @@ export default function ModulesManagementPage() {
                 <div className="border-t pt-4">
                   <div className="flex justify-between items-center mb-3">
                     <h3 className="text-md font-medium text-gray-900">
-                      Features ({module.ModuleFeature.length})
+                      {lt('Features (')}{module.ModuleFeature.length})
                     </h3>
                     <button
                       onClick={() => handleCreateFeature(module)}
                       className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition"
                     >
-                      Add Feature
+                      {lt('Add Feature')}
                     </button>
                   </div>
                   
@@ -359,13 +360,13 @@ export default function ModulesManagementPage() {
                                 <span className="font-medium text-gray-900">{feature.name}</span>
                                 {!feature.isActive && (
                                   <span className="text-xs px-1 py-0.5 bg-gray-200 text-gray-700 rounded">
-                                    Inactive
+                                    {lt('Inactive')}
                                   </span>
                                 )}
                               </div>
                               <span className="text-xs text-gray-500">{feature.key}</span>
                               {feature.description && (
-                                <p className="text-xs text-gray-600 mt-1">{feature.description}</p>
+                                <p className="text-xs text-gray-600 mt-1">{ltx(feature.description)}</p>
                               )}
                             </div>
                             <div className="flex gap-1 ml-2">
@@ -373,13 +374,13 @@ export default function ModulesManagementPage() {
                                 onClick={() => handleEditFeature(module, feature)}
                                 className="text-xs px-2 py-1 text-blue-600 hover:bg-blue-50 rounded"
                               >
-                                Edit
+                                {lt('Edit')}
                               </button>
                               <button
                                 onClick={() => handleDeleteFeature(feature)}
                                 className="text-xs px-2 py-1 text-red-600 hover:bg-red-50 rounded"
                               >
-                                Del
+                                {lt('Del')}
                               </button>
                             </div>
                           </div>
@@ -387,7 +388,7 @@ export default function ModulesManagementPage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-gray-500 text-sm">No features yet</p>
+                    <p className="text-gray-500 text-sm">{lt('No features yet')}</p>
                   )}
                 </div>
               </div>
@@ -397,7 +398,7 @@ export default function ModulesManagementPage() {
 
         {modules.length === 0 && !isLoading && (
           <div className="text-center py-12 text-gray-500">
-            No modules found. Create your first module to get started.
+            {lt('No modules found. Create your first module to get started.')}
           </div>
         )}
       </div>
@@ -407,21 +408,21 @@ export default function ModulesManagementPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h2 className="text-xl font-semibold mb-4">
-              {selectedModule ? 'Edit Module' : 'Create Module'}
+              {selectedModule ? lt('Edit Module') : lt('Create Module')}
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Name *</label>
+                <label className="block text-sm font-medium mb-1">{lt('Name *')}</label>
                 <input
                   type="text"
                   value={moduleForm.name}
                   onChange={(e) => setModuleForm({ ...moduleForm, name: e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg"
-                  placeholder="Bank Transactions"
+                  placeholder={lt('Bank Transactions')}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Key *</label>
+                <label className="block text-sm font-medium mb-1">{lt('Key *')}</label>
                 <input
                   type="text"
                   value={moduleForm.key}
@@ -431,18 +432,18 @@ export default function ModulesManagementPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Description</label>
+                <label className="block text-sm font-medium mb-1">{lt('Description')}</label>
                 <textarea
                   value={moduleForm.description}
                   onChange={(e) => setModuleForm({ ...moduleForm, description: e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg"
                   rows={3}
-                  placeholder="Manage bank transactions and statements"
+                  placeholder={lt('Manage bank transactions and statements')}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Icon</label>
+                  <label className="block text-sm font-medium mb-1">{lt('Icon')}</label>
                   <input
                     type="text"
                     value={moduleForm.icon}
@@ -452,7 +453,7 @@ export default function ModulesManagementPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Display Order</label>
+                  <label className="block text-sm font-medium mb-1">{lt('Display Order')}</label>
                   <input
                     type="number"
                     value={moduleForm.displayOrder}
@@ -462,7 +463,7 @@ export default function ModulesManagementPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Route</label>
+                <label className="block text-sm font-medium mb-1">{lt('Route')}</label>
                 <input
                   type="text"
                   value={moduleForm.route}
@@ -479,7 +480,7 @@ export default function ModulesManagementPage() {
                     onChange={(e) => setModuleForm({ ...moduleForm, isActive: e.target.checked })}
                     className="rounded"
                   />
-                  <span className="text-sm font-medium">Active</span>
+                  <span className="text-sm font-medium">{lt('Active')}</span>
                 </label>
               </div>
             </div>
@@ -488,13 +489,13 @@ export default function ModulesManagementPage() {
                 onClick={() => setShowModuleModal(false)}
                 className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
               >
-                Cancel
+                {lt('Cancel')}
               </button>
               <button
                 onClick={handleSaveModule}
                 className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
               >
-                {selectedModule ? 'Update' : 'Create'}
+                {selectedModule ? lt('Update') : lt('Create')}
               </button>
             </div>
           </div>
@@ -506,24 +507,24 @@ export default function ModulesManagementPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h2 className="text-xl font-semibold mb-4">
-              {editingFeature ? 'Edit Feature' : 'Create Feature'}
+              {editingFeature ? lt('Edit Feature') : lt('Create Feature')}
             </h2>
             <p className="text-sm text-gray-600 mb-4">
-              Module: <strong>{selectedModule.name}</strong>
+              {lt('Module:')}{' '}<strong>{selectedModule.name}</strong>
             </p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Name *</label>
+                <label className="block text-sm font-medium mb-1">{lt('Name *')}</label>
                 <input
                   type="text"
                   value={featureForm.name}
                   onChange={(e) => setFeatureForm({ ...featureForm, name: e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg"
-                  placeholder="View Transactions"
+                  placeholder={lt('View Transactions')}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Key *</label>
+                <label className="block text-sm font-medium mb-1">{lt('Key *')}</label>
                 <input
                   type="text"
                   value={featureForm.key}
@@ -533,25 +534,25 @@ export default function ModulesManagementPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Description</label>
+                <label className="block text-sm font-medium mb-1">{lt('Description')}</label>
                 <textarea
                   value={featureForm.description}
                   onChange={(e) => setFeatureForm({ ...featureForm, description: e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg"
                   rows={2}
-                  placeholder="View bank transactions"
+                  placeholder={lt('View bank transactions')}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Feature Type</label>
+                <label className="block text-sm font-medium mb-1">{lt('Feature Type')}</label>
                 <select
                   value={featureForm.featureType}
                   onChange={(e) => setFeatureForm({ ...featureForm, featureType: e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg"
                 >
-                  <option value="action">Action</option>
-                  <option value="view">View</option>
-                  <option value="access">Access</option>
+                  <option value="action">{lt('Action')}</option>
+                  <option value="view">{lt('View')}</option>
+                  <option value="access">{lt('Access')}</option>
                 </select>
               </div>
               <div>
@@ -562,7 +563,7 @@ export default function ModulesManagementPage() {
                     onChange={(e) => setFeatureForm({ ...featureForm, isActive: e.target.checked })}
                     className="rounded"
                   />
-                  <span className="text-sm font-medium">Active</span>
+                  <span className="text-sm font-medium">{lt('Active')}</span>
                 </label>
               </div>
             </div>
@@ -571,13 +572,13 @@ export default function ModulesManagementPage() {
                 onClick={() => setShowFeatureModal(false)}
                 className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
               >
-                Cancel
+                {lt('Cancel')}
               </button>
               <button
                 onClick={handleSaveFeature}
                 className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
               >
-                {editingFeature ? 'Update' : 'Create'}
+                {editingFeature ? lt('Update') : lt('Create')}
               </button>
             </div>
           </div>

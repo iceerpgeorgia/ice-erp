@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { lt, ltx } from '@/lib/i18n/client';
 
 interface User {
   id: string;
@@ -170,7 +171,7 @@ export default function PermissionsManagementPage() {
 
     if (hasAll) {
       // Revoke all features
-      if (!confirm(`Revoke all permissions for module "${module.name}"?`)) {
+      if (!confirm(lt('Revoke all permissions for module "{v0}"?', { v0: module.name }))) {
         return;
       }
 
@@ -191,13 +192,13 @@ export default function PermissionsManagementPage() {
           return newGranted;
         });
 
-        alert(`Revoked all permissions for module "${module.name}"`);
+        alert(lt('Revoked all permissions for module "{v0}"', { v0: module.name }));
       } catch (err) {
-        alert(err instanceof Error ? err.message : 'Failed to revoke module permissions');
+        alert(err instanceof Error ? err.message : lt('Failed to revoke module permissions'));
       }
     } else {
       // Grant all features
-      if (!confirm(`Grant all permissions for module "${module.name}"?`)) {
+      if (!confirm(lt('Grant all permissions for module "{v0}"?', { v0: module.name }))) {
         return;
       }
 
@@ -225,10 +226,10 @@ export default function PermissionsManagementPage() {
         });
 
         alert(
-          `Granted ${result.summary.granted} permissions, skipped ${result.summary.skipped} already granted`
+          lt('Granted {v0} permissions, skipped {v1} already granted', { v0: result.summary.granted, v1: result.summary.skipped })
         );
       } catch (err) {
-        alert(err instanceof Error ? err.message : 'Failed to grant module permissions');
+        alert(err instanceof Error ? err.message : lt('Failed to grant module permissions'));
       }
     }
   };
@@ -264,9 +265,9 @@ export default function PermissionsManagementPage() {
         throw new Error('Failed to save permissions');
       }
 
-      alert('Permissions saved successfully!');
+      alert(lt('Permissions saved successfully!'));
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save permissions');
+      alert(err instanceof Error ? err.message : lt('Failed to save permissions'));
     } finally {
       setIsSaving(false);
     }
@@ -295,7 +296,7 @@ export default function PermissionsManagementPage() {
   if (status === 'loading' || isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-lg">Loading...</div>
+        <div className="text-lg">{lt('Loading...')}</div>
       </div>
     );
   }
@@ -308,8 +309,8 @@ export default function PermissionsManagementPage() {
         {/* User List Sidebar */}
         <div className="w-80 bg-white border-r border-gray-200 overflow-y-auto">
           <div className="p-6 border-b">
-            <h2 className="text-xl font-semibold text-gray-900">Users</h2>
-            <p className="text-sm text-gray-600 mt-1">Select a user to manage permissions</p>
+            <h2 className="text-xl font-semibold text-gray-900">{lt('Users')}</h2>
+            <p className="text-sm text-gray-600 mt-1">{lt('Select a user to manage permissions')}</p>
           </div>
           <div className="p-4 space-y-2">
             {users.map((user) => (
@@ -322,9 +323,9 @@ export default function PermissionsManagementPage() {
                     : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
                 } border`}
               >
-                <div className="font-medium text-gray-900">{user.name || 'No Name'}</div>
+                <div className="font-medium text-gray-900">{user.name || lt('No Name')}</div>
                 <div className="text-sm text-gray-600">{user.email}</div>
-                <div className="text-xs text-gray-500 mt-1">Role: {user.role}</div>
+                <div className="text-xs text-gray-500 mt-1">{lt('Role:')}{' '}{user.role}</div>
               </button>
             ))}
           </div>
@@ -336,11 +337,11 @@ export default function PermissionsManagementPage() {
             <div className="p-8">
               <div className="mb-6">
                 <h1 className="text-3xl font-bold text-gray-900">
-                  {selectedUserData.name}'s Permissions
+                  {selectedUserData.name}{lt('\'s Permissions')}
                 </h1>
                 <p className="text-gray-600 mt-1">{selectedUserData.email}</p>
                 <p className="text-sm text-gray-500 mt-1">
-                  Role: <strong>{selectedUserData.role}</strong>
+                  {lt('Role:')}{' '}<strong>{selectedUserData.role}</strong>
                 </p>
               </div>
 
@@ -356,7 +357,7 @@ export default function PermissionsManagementPage() {
                   disabled={isSaving}
                   className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
                 >
-                  {isSaving ? 'Saving...' : 'Save All Changes'}
+                  {isSaving ? lt('Saving...') : lt('Save All Changes')}
                 </button>
               </div>
 
@@ -375,7 +376,7 @@ export default function PermissionsManagementPage() {
                           <div className="flex items-center gap-3">
                             <h3 className="text-lg font-semibold text-gray-900">{module.name}</h3>
                             <span className={`text-sm font-medium ${status.color}`}>
-                              {status.label}
+                              {ltx(status.label)}
                             </span>
                           </div>
                         </div>
@@ -387,7 +388,7 @@ export default function PermissionsManagementPage() {
                               : 'bg-green-100 text-green-700 hover:bg-green-200'
                           }`}
                         >
-                          {status.type === 'full' ? 'Revoke All' : 'Grant All'}
+                          {status.type === 'full' ? lt('Revoke All') : lt('Grant All')}
                         </button>
                       </div>
 
@@ -424,7 +425,7 @@ export default function PermissionsManagementPage() {
                           })}
                         </div>
                       ) : (
-                        <p className="text-gray-500 text-sm">No active features in this module</p>
+                        <p className="text-gray-500 text-sm">{lt('No active features in this module')}</p>
                       )}
                     </div>
                   );
@@ -433,7 +434,7 @@ export default function PermissionsManagementPage() {
 
               {modules.length === 0 && (
                 <div className="text-center py-12 text-gray-500">
-                  No modules available. Please create modules first.
+                  {lt('No modules available. Please create modules first.')}
                 </div>
               )}
             </div>
@@ -453,7 +454,7 @@ export default function PermissionsManagementPage() {
                     d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                   />
                 </svg>
-                <p className="text-lg">Select a user to manage their permissions</p>
+                <p className="text-lg">{lt('Select a user to manage their permissions')}</p>
               </div>
             </div>
           )}

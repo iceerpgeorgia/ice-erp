@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import CounteragentForm from "../CounteragentForm";
 import { deleteCounteragent } from "../actions";
 import DeleteButton from "../DeleteButton";
+import { LT } from '@/lib/i18n/client';
 export const revalidate = 0;
 
 export default async function EditCounteragent({ params }: { params: { id: string }}) {
@@ -13,7 +14,7 @@ export default async function EditCounteragent({ params }: { params: { id: strin
   return (
     <div className="mx-auto max-w-[1100px] px-6 py-8">
       <div className="flex items-center mb-6 gap-3">
-        <h1 className="text-2xl font-semibold">Edit Counteragent #{id}</h1>
+        <h1 className="text-2xl font-semibold"><LT en={'Edit Counteragent #'} />{id}</h1>
         <form className="ml-auto">
           <DeleteButton
             className="border rounded px-3 py-2 text-red-700 hover:bg-red-50"

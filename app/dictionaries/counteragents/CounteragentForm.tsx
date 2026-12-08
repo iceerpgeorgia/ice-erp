@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { lt, ltx } from '@/lib/i18n/client';
 
 type ET = { name_ka: string; entity_type_uuid: string; is_natural_person?: boolean; is_id_exempt?: boolean };
 type Props = {
@@ -104,7 +105,7 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
   function field(label:string, name:string, input:React.ReactNode, req=false) {
     return (
       <label className="block mb-3">
-        <span className="block text-sm font-medium mb-1">{label}{req && <span className="text-red-600"> *</span>}</span>
+        <span className="block text-sm font-medium mb-1">{ltx(label)}{req && <span className="text-red-600"> *</span>}</span>
         {input}
       </label>
     );
@@ -218,7 +219,7 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
           placeholder="dd.mm.yyyy"
           maxLength={10}
         />
-        <input type="date" onChange={(e) => { if (e.target.value) { const [y,m,d] = e.target.value.split('-'); setV((s:any) => ({ ...s, birth_or_incorporation_date: `${d}.${m}.${y}` })); } }} className="border rounded px-2 cursor-pointer w-12 flex-shrink-0" title="Pick date from calendar" />
+        <input type="date" onChange={(e) => { if (e.target.value) { const [y,m,d] = e.target.value.split('-'); setV((s:any) => ({ ...s, birth_or_incorporation_date: `${d}.${m}.${y}` })); } }} className="border rounded px-2 cursor-pointer w-12 flex-shrink-0" title={lt('Pick date from calendar')} />
       </div>,
       mandatory.birth_or_incorporation_date),
     field("Entity Type","entity_type",
@@ -236,7 +237,7 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
           }));
         }}
         onMouseDown={(e) => e.stopPropagation()}>
-        <option value="">-- select --</option>
+        <option value="">{lt('-- select --')}</option>
         {entityTypes.map(et => <option key={et.entity_type_uuid} value={et.entity_type_uuid}>{et.name_ka}</option>)}
       </select>,
       mandatory.entity_type),
@@ -245,22 +246,22 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
         onChange={(e)=>setV((s:any)=>({ ...s, sex:e.target.value }))}
         onMouseDown={(e) => e.stopPropagation()}>
         <option value="">--</option>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
+        <option value="Male">{lt('Male')}</option>
+        <option value="Female">{lt('Female')}</option>
       </select>,
       mandatory.sex),
     field("Pension Scheme","pension_scheme",
       <select className="w-full border rounded px-3 py-2" disabled={!isNaturalPerson} value={v.pension_scheme || ""} onChange={(e)=>setV((s:any)=>({ ...s, pension_scheme: e.target.value }))}
         onMouseDown={(e) => e.stopPropagation()}>
         <option value="">--</option>
-        <option value="true">True</option>
-        <option value="false">False</option>
+        <option value="true">{lt('True')}</option>
+        <option value="false">{lt('False')}</option>
       </select>,
       mandatory.pension_scheme),
     field("Country","country",
       <select className="w-full border rounded px-3 py-2" value={v.country || ""} onChange={(e)=>setV((s:any)=>({ ...s, country:e.target.value }))}
         onMouseDown={(e) => e.stopPropagation()}>
-        <option value="">-- select --</option>
+        <option value="">{lt('-- select --')}</option>
         {countries.map(c => <option key={c} value={c}>{c}</option>)}
       </select>,
       mandatory.country),
@@ -282,8 +283,8 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
         onChange={(e)=>setV((s:any)=>({ ...s, is_emploee: e.target.value }))}
         onMouseDown={(e) => e.stopPropagation()}>
         <option value="">--</option>
-        <option value="true">True</option>
-        <option value="false">False</option>
+        <option value="true">{lt('True')}</option>
+        <option value="false">{lt('False')}</option>
       </select>
     ),
     ...(isEmployee ? [
@@ -291,10 +292,10 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
         <select className="w-full border rounded px-3 py-2" value={v.department || ""}
           onChange={(e)=>setV((s:any)=>({ ...s, department: e.target.value }))}
           onMouseDown={(e) => e.stopPropagation()}>
-          <option value="">-- select --</option>
-          <option value="Tbilisi">Tbilisi</option>
-          <option value="Batumi">Batumi</option>
-          <option value="Administration">Administration</option>
+          <option value="">{lt('-- select --')}</option>
+          <option value="Tbilisi">{lt('Tbilisi')}</option>
+          <option value="Batumi">{lt('Batumi')}</option>
+          <option value="Administration">{lt('Administration')}</option>
         </select>,
         true  // required
       ),
@@ -302,7 +303,7 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
         <input className="w-full border rounded px-3 py-2" type="text"
           value={v.job_title || ""}
           onChange={(e)=>setV((s:any)=>({ ...s, job_title: e.target.value }))}
-          placeholder="e.g. Software Engineer" />
+          placeholder={lt('e.g. Software Engineer')} />
       ),
     ] : []),
     field("Was Employee","was_emploee",
@@ -310,8 +311,8 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
         onChange={(e)=>setV((s:any)=>({ ...s, was_emploee: e.target.value }))}
         onMouseDown={(e) => e.stopPropagation()}>
         <option value="">--</option>
-        <option value="true">True</option>
-        <option value="false">False</option>
+        <option value="true">{lt('True')}</option>
+        <option value="false">{lt('False')}</option>
       </select>
     ),
   ];
@@ -331,9 +332,9 @@ export default function CounteragentForm({ mode, initial, countries, entityTypes
       </div>
 
       <div className="mt-6 flex gap-2">
-        <button disabled={saving} onClick={()=>submit(false)} className="px-4 py-2 rounded bg-blue-600 text-white">{saving?"Savingâ€¦":"Save"}</button>
-        <button disabled={saving} onClick={()=>submit(true)} className="px-4 py-2 rounded border">Save and New</button>
-        <a href="/dictionaries/counteragents" className="px-4 py-2 rounded border ml-auto">Back</a>
+        <button disabled={saving} onClick={()=>submit(false)} className="px-4 py-2 rounded bg-blue-600 text-white">{saving?lt('Saving…'):lt('Save')}</button>
+        <button disabled={saving} onClick={()=>submit(true)} className="px-4 py-2 rounded border">{lt('Save and New')}</button>
+        <a href="/dictionaries/counteragents" className="px-4 py-2 rounded border ml-auto">{lt('Back')}</a>
       </div>
     </div>
   );

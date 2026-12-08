@@ -41,7 +41,7 @@ import type {
 } from './table-filters';
 import { BLANK_FACET_TOKEN } from './table-filters';
 import { inferFilterMode, hasActiveFilter } from './table-filters';
-import { ColumnName } from '@/lib/i18n/client';
+import { ColumnName, lt, ltx } from '@/lib/i18n/client';
 
 // ─── Value helpers ──────────────────────────────────────────────────────────
 
@@ -516,7 +516,7 @@ export function ColumnFilterPopover({
           <div className="flex items-center justify-between border-b pb-2">
             <div className="font-medium text-sm"><ColumnName label={columnLabel} /></div>
             <div className="text-xs text-muted-foreground">
-              {tab === 'facet' ? `${filteredValues.length} values` : 'Condition'}
+              {tab === 'facet' ? lt('{v0} values', { v0: filteredValues.length }) : lt('Condition')}
             </div>
           </div>
 
@@ -526,13 +526,13 @@ export function ColumnFilterPopover({
               className="w-full text-left text-sm py-1 px-2 hover:bg-muted rounded"
               onClick={() => { onSort('asc'); setOpen(false); }}
             >
-              Sort A to Z
+              {lt('Sort A to Z')}
             </button>
             <button
               className="w-full text-left text-sm py-1 px-2 hover:bg-muted rounded"
               onClick={() => { onSort('desc'); setOpen(false); }}
             >
-              Sort Z to A
+              {lt('Sort Z to A')}
             </button>
           </div>
 
@@ -547,7 +547,7 @@ export function ColumnFilterPopover({
                 }`}
                 onClick={() => setTab('facet')}
               >
-                Values
+                {lt('Values')}
               </button>
               <button
                 className={`flex-1 text-xs py-1.5 rounded font-medium transition-colors ${
@@ -557,7 +557,7 @@ export function ColumnFilterPopover({
                 }`}
                 onClick={() => setTab('condition')}
               >
-                Condition
+                {lt('Condition')}
               </button>
             </div>
           )}
@@ -566,22 +566,22 @@ export function ColumnFilterPopover({
             {/* ── FACET TAB ──────────────────────────────────────────── */}
             {tab === 'facet' && (
               <>
-                <div className="font-medium text-sm mb-2">Filter by values</div>
+                <div className="font-medium text-sm mb-2">{lt('Filter by values')}</div>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex gap-2">
                     <button onClick={handleSelectAll} className="text-xs text-blue-600 hover:underline">
-                      Select all {sortedFilteredValues.length}
+                      {lt('Select all')}{' '}{sortedFilteredValues.length}
                     </button>
                     <span className="text-xs text-muted-foreground">·</span>
                     <button onClick={handleClearAll} className="text-xs text-blue-600 hover:underline">
-                      Clear
+                      {lt('Clear')}
                     </button>
                   </div>
                 </div>
                 <div className="relative mb-3">
                   <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-3 w-3 text-muted-foreground" />
                   <Input
-                    placeholder="Search values..."
+                    placeholder={lt('Search values...')}
                     value={filterSearchTerm}
                     onChange={(event) => setFilterSearchTerm(event.target.value)}
                     className="pl-7 h-8 text-sm"
@@ -593,9 +593,9 @@ export function ColumnFilterPopover({
                   style={{ maxHeight: filterSize?.listHeight ?? DEFAULT_LIST_HEIGHT }}
                 >
                   {optionsLoading ? (
-                    <div className="text-xs text-muted-foreground py-6 text-center">Loading options...</div>
+                    <div className="text-xs text-muted-foreground py-6 text-center">{lt('Loading options...')}</div>
                   ) : sortedFilteredValues.length === 0 ? (
-                    <div className="text-xs text-muted-foreground py-2 text-center">No values found</div>
+                    <div className="text-xs text-muted-foreground py-2 text-center">{lt('No values found')}</div>
                   ) : (
                     <div
                       className="relative w-full"
@@ -639,20 +639,20 @@ export function ColumnFilterPopover({
             {/* ── NUMERIC CONDITION TAB ──────────────────────────────── */}
             {tab === 'condition' && inferredMode === 'numeric' && (
               <div className="space-y-3">
-                <div className="font-medium text-sm">Number filter</div>
+                <div className="font-medium text-sm">{lt('Number filter')}</div>
                 <select
                   className="w-full border rounded px-2 py-1.5 text-sm bg-white"
                   value={numOp}
                   onChange={(e) => setNumOp(e.target.value as NumericOperator)}
                 >
                   {NUMERIC_OPERATORS.map((op) => (
-                    <option key={op.value} value={op.value}>{op.label}</option>
+                    <option key={op.value} value={op.value}>{ltx(op.label)}</option>
                   ))}
                 </select>
                 {numNeedsValue && (
                   <Input
                     type="number"
-                    placeholder="Value"
+                    placeholder={lt('Value')}
                     value={numVal}
                     onChange={(e) => setNumVal(e.target.value)}
                     className="h-8 text-sm"
@@ -661,7 +661,7 @@ export function ColumnFilterPopover({
                 {numOp === 'between' && (
                   <Input
                     type="number"
-                    placeholder="End value"
+                    placeholder={lt('End value')}
                     value={numVal2}
                     onChange={(e) => setNumVal2(e.target.value)}
                     className="h-8 text-sm"
@@ -673,19 +673,19 @@ export function ColumnFilterPopover({
             {/* ── TEXT CONDITION TAB ─────────────────────────────────── */}
             {tab === 'condition' && inferredMode === 'text' && (
               <div className="space-y-3">
-                <div className="font-medium text-sm">Text filter</div>
+                <div className="font-medium text-sm">{lt('Text filter')}</div>
                 <select
                   className="w-full border rounded px-2 py-1.5 text-sm bg-white"
                   value={textOp}
                   onChange={(e) => setTextOp(e.target.value as TextOperator)}
                 >
                   {TEXT_OPERATORS.map((op) => (
-                    <option key={op.value} value={op.value}>{op.label}</option>
+                    <option key={op.value} value={op.value}>{ltx(op.label)}</option>
                   ))}
                 </select>
                 {textNeedsValue && (
                   <Input
-                    placeholder="Text..."
+                    placeholder={lt('Text...')}
                     value={textVal}
                     onChange={(e) => setTextVal(e.target.value)}
                     className="h-8 text-sm"
@@ -697,14 +697,14 @@ export function ColumnFilterPopover({
             {/* ── DATE CONDITION TAB ─────────────────────────────────── */}
             {tab === 'condition' && inferredMode === 'date' && (
               <div className="space-y-3">
-                <div className="font-medium text-sm">Date filter</div>
+                <div className="font-medium text-sm">{lt('Date filter')}</div>
                 <select
                   className="w-full border rounded px-2 py-1.5 text-sm bg-white"
                   value={dateOp}
                   onChange={(e) => setDateOp(e.target.value as DateOperator)}
                 >
                   {DATE_OPERATORS.map((op) => (
-                    <option key={op.value} value={op.value}>{op.label}</option>
+                    <option key={op.value} value={op.value}>{ltx(op.label)}</option>
                   ))}
                 </select>
                 {dateNeedsValue && (
@@ -730,11 +730,11 @@ export function ColumnFilterPopover({
           {/* ── Footer ──────────────────────────────────────────────── */}
           <div className="flex justify-between pt-2 border-t">
             <Button variant="ghost" size="sm" onClick={handleClear} className="text-red-600 hover:text-red-700">
-              Reset
+              {lt('Reset')}
             </Button>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={handleCancel}>
-                Cancel
+                {lt('Cancel')}
               </Button>
               <Button size="sm" onClick={handleApply} className="bg-green-600 hover:bg-green-700">
                 OK
@@ -744,8 +744,8 @@ export function ColumnFilterPopover({
         </div>
         <div
           role="separator"
-          aria-label="Resize the filter window"
-          title="Drag to resize · double-click to reset"
+          aria-label={lt('Resize the filter window')}
+          title={lt('Drag to resize · double-click to reset')}
           onPointerDown={startResize}
           onDoubleClick={resetSize}
           className="absolute bottom-0.5 right-0.5 h-4 w-4 cursor-se-resize touch-none text-muted-foreground/60 hover:text-muted-foreground"

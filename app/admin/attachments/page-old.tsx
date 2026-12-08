@@ -23,6 +23,7 @@ import {
   Users,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { lt, ltx } from '@/lib/i18n/client';
 
 type EntityLink = {
   link_uuid: string;
@@ -158,7 +159,7 @@ export default function AttachmentsPage() {
     const { owner_table, entity_details } = link;
 
     if (!entity_details) {
-      return <span className="text-sm text-muted-foreground">No details</span>;
+      return <span className="text-sm text-muted-foreground">{lt('No details')}</span>;
     }
 
     switch (owner_table) {
@@ -167,10 +168,10 @@ export default function AttachmentsPage() {
           <div className="space-y-1">
             <div className="font-medium">{entity_details.project_name}</div>
             {entity_details.contract_no && (
-              <div className="text-sm text-muted-foreground">Contract: {entity_details.contract_no}</div>
+              <div className="text-sm text-muted-foreground">{lt('Contract:')}{' '}{entity_details.contract_no}</div>
             )}
             {entity_details.counteragent && (
-              <div className="text-sm text-muted-foreground">Client: {entity_details.counteragent}</div>
+              <div className="text-sm text-muted-foreground">{lt('Client:')}{' '}{entity_details.counteragent}</div>
             )}
           </div>
         );
@@ -179,11 +180,11 @@ export default function AttachmentsPage() {
           <div className="space-y-1">
             <div className="font-medium">ID: {entity_details.payment_id}</div>
             {entity_details.label && (
-              <div className="text-sm text-muted-foreground">{entity_details.label}</div>
+              <div className="text-sm text-muted-foreground">{ltx(entity_details.label)}</div>
             )}
             {entity_details.income_tax && (
               <div className="text-xs">
-                <Badge variant="secondary">Income Tax</Badge>
+                <Badge variant="secondary">{lt('Income Tax')}</Badge>
               </div>
             )}
           </div>
@@ -193,7 +194,7 @@ export default function AttachmentsPage() {
           <div className="space-y-1">
             <div className="font-medium">{entity_details.job_name}</div>
             {entity_details.floors && (
-              <div className="text-sm text-muted-foreground">Floors: {entity_details.floors}</div>
+              <div className="text-sm text-muted-foreground">{lt('Floors:')}{' '}{entity_details.floors}</div>
             )}
             {entity_details.is_ff && (
               <div className="text-xs">
@@ -237,7 +238,7 @@ export default function AttachmentsPage() {
       }
     } catch (error) {
       console.error('Error downloading file:', error);
-      alert('Failed to download file');
+      alert(lt('Failed to download file'));
     }
   };
 
@@ -245,17 +246,17 @@ export default function AttachmentsPage() {
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Attachments</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{lt('Attachments')}</h1>
           <p className="text-muted-foreground">
-            Manage and view all system attachments
+            {lt('Manage and view all system attachments')}
           </p>
         </div>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Filters</CardTitle>
-          <CardDescription>Search and filter attachments</CardDescription>
+          <CardTitle>{lt('Filters')}</CardTitle>
+          <CardDescription>{lt('Search and filter attachments')}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex gap-4">
@@ -263,7 +264,7 @@ export default function AttachmentsPage() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by file name..."
+                  placeholder={lt('Search by file name...')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -273,17 +274,17 @@ export default function AttachmentsPage() {
             </div>
             <Select value={ownerTable} onValueChange={setOwnerTable}>
               <SelectTrigger className="w-48">
-                <SelectValue placeholder="Filter by type" />
+                <SelectValue placeholder={lt('Filter by type')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="projects">Projects</SelectItem>
-                <SelectItem value="payments">Payments</SelectItem>
-                <SelectItem value="jobs">Jobs</SelectItem>
-                <SelectItem value="counteragents">Counteragents</SelectItem>
+                <SelectItem value="all">{lt('All Types')}</SelectItem>
+                <SelectItem value="projects">{lt('Projects')}</SelectItem>
+                <SelectItem value="payments">{lt('Payments')}</SelectItem>
+                <SelectItem value="jobs">{lt('Jobs')}</SelectItem>
+                <SelectItem value="counteragents">{lt('Counteragents')}</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={handleSearch}>Search</Button>
+            <Button onClick={handleSearch}>{lt('Search')}</Button>
           </div>
         </CardContent>
       </Card>
@@ -292,8 +293,8 @@ export default function AttachmentsPage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Attachments ({total})</CardTitle>
-              <CardDescription>Showing {attachments.length} of {total} attachments</CardDescription>
+              <CardTitle>{lt('Attachments (')}{total})</CardTitle>
+              <CardDescription>{lt('Showing')}{' '}{attachments.length}{' '}{lt('of')}{' '}{total}{' '}{lt('attachments')}</CardDescription>
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -303,10 +304,10 @@ export default function AttachmentsPage() {
                 disabled={page === 1 || loading}
               >
                 <ChevronLeft className="h-4 w-4" />
-                Previous
+                {lt('Previous')}
               </Button>
               <span className="text-sm text-muted-foreground">
-                Page {page} of {totalPages}
+                {lt('Page')}{' '}{page}{' '}{lt('of')}{' '}{totalPages}
               </span>
               <Button
                 variant="outline"
@@ -314,7 +315,7 @@ export default function AttachmentsPage() {
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages || loading}
               >
-                Next
+                {lt('Next')}
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -323,24 +324,24 @@ export default function AttachmentsPage() {
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="text-muted-foreground">Loading attachments...</div>
+              <div className="text-muted-foreground">{lt('Loading attachments...')}</div>
             </div>
           ) : attachments.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
               <FileText className="h-12 w-12 mb-4 opacity-50" />
-              <p>No attachments found</p>
+              <p>{lt('No attachments found')}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>File</TableHead>
-                    <TableHead>Document Info</TableHead>
-                    <TableHead>Linked To</TableHead>
-                    <TableHead>File Details</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead>{lt('File')}</TableHead>
+                    <TableHead>{lt('Document Info')}</TableHead>
+                    <TableHead>{lt('Linked To')}</TableHead>
+                    <TableHead>{lt('File Details')}</TableHead>
+                    <TableHead>{lt('Created')}</TableHead>
+                    <TableHead>{lt('Actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -353,7 +354,7 @@ export default function AttachmentsPage() {
                             <span className="max-w-xs truncate">{attachment.fileName}</span>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            {attachment.mimeType || 'Unknown type'}
+                            {attachment.mimeType || lt('Unknown type')}
                           </div>
                         </div>
                       </TableCell>
@@ -387,7 +388,7 @@ export default function AttachmentsPage() {
                       <TableCell>
                         <div className="space-y-2">
                           {attachment.links.length === 0 ? (
-                            <span className="text-sm text-muted-foreground">No links</span>
+                            <span className="text-sm text-muted-foreground">{lt('No links')}</span>
                           ) : (
                             attachment.links.map((link) => (
                               <div key={link.link_uuid} className="flex items-start gap-2">
@@ -401,7 +402,7 @@ export default function AttachmentsPage() {
                                     </Badge>
                                     {link.is_primary && (
                                       <Badge variant="default" className="text-xs">
-                                        Primary
+                                        {lt('Primary')}
                                       </Badge>
                                     )}
                                   </div>
@@ -415,11 +416,11 @@ export default function AttachmentsPage() {
                       <TableCell>
                         <div className="space-y-1 text-sm">
                           <div className="text-muted-foreground">
-                            Size: {formatFileSize(attachment.fileSizeBytes)}
+                            {lt('Size:')}{' '}{formatFileSize(attachment.fileSizeBytes)}
                           </div>
                           {attachment.fileHashSha256 && (
                             <div className="text-xs text-muted-foreground font-mono truncate max-w-[200px]">
-                              Hash: {attachment.fileHashSha256.substring(0, 16)}...
+                              {lt('Hash:')}{' '}{attachment.fileHashSha256.substring(0, 16)}...
                             </div>
                           )}
                           <div className="text-xs text-muted-foreground">

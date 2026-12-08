@@ -51,7 +51,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
-import { ColumnName, T } from '@/lib/i18n/client';
+import { ColumnName, T, lt, ltx } from '@/lib/i18n/client';
 
 
 
@@ -911,7 +911,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
             return;
           }
           console.error('[Edit] API error:', errorData);
-          alert(`Failed to update: ${errorData.error || 'Unknown error'}`);
+          alert(lt('Failed to update: {v0}', { v0: errorData.error || 'Unknown error' }));
           return;
         }
         
@@ -950,7 +950,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
         if (!response.ok) {
           const error = await response.json();
           console.error('[Add] API error:', error);
-          alert(`Failed to add: ${error.error || 'Unknown error'}`);
+          alert(lt('Failed to add: {v0}', { v0: error.error || 'Unknown error' }));
           return;
         }
         
@@ -966,7 +966,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
       resetForm();
     } catch (error) {
       console.error('[Project Save] Network error:', error);
-      alert('Failed to save project. Please try again.');
+      alert(lt('Failed to save project. Please try again.'));
       return;
     } finally {
       setIsSaving(false);
@@ -1059,7 +1059,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
   };
 
   const deleteProject = async (project: Project) => {
-    if (!confirm(`Are you sure you want to delete project "${project.projectName}"?\n\nThis action cannot be undone.`)) {
+    if (!confirm(lt('Are you sure you want to delete project "{v0}"?\n\nThis action cannot be undone.', { v0: project.projectName }))) {
       return;
     }
 
@@ -1071,9 +1071,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
       if (!response.ok) {
         const error = await response.json();
         if (error.reasons) {
-          alert(`Cannot delete project:\n\n${error.reasons.join('\n')}\n\nPlease remove these attachments before deleting the project.`);
+          alert(lt('Cannot delete project:\n\n{v0}\n\nPlease remove these attachments before deleting the project.', { v0: error.reasons.join('\n') }));
         } else {
-          alert(error.error || 'Failed to delete project');
+          alert(error.error || lt('Failed to delete project'));
         }
         return;
       }
@@ -1081,10 +1081,10 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
       // Remove from local state
       setProjects(projects.filter(p => p.id !== project.id));
       
-      alert('Project deleted successfully');
+      alert(lt('Project deleted successfully'));
     } catch (error: any) {
       console.error('[Delete] Error:', error);
-      alert(error?.message || 'Failed to delete project');
+      alert(error?.message || lt('Failed to delete project'));
     }
   };
 
@@ -1121,9 +1121,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Column Settings</DialogTitle>
+          <DialogTitle>{lt('Column Settings')}</DialogTitle>
           <DialogDescription>
-            Configure which columns to show and their visibility.
+            {lt('Configure which columns to show and their visibility.')}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -1161,10 +1161,10 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
               setIsSettingsOpen(false);
             }}
           >
-            Reset
+            {lt('Reset')}
           </Button>
           <Button onClick={() => setIsSettingsOpen(false)}>
-            Done
+            {lt('Done')}
           </Button>
         </div>
       </DialogContent>
@@ -1185,10 +1185,10 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium text-foreground">Projects</h1>
+          <h1 className="text-2xl font-medium text-foreground">{lt('Projects')}</h1>
           {selectedInsiderNames.length > 0 && (
             <Badge variant="outline" className="mt-2">
-              {selectedInsiderNames.length === 1 ? 'Insider' : 'Insiders'}: {selectedInsiderNames.join(', ')}
+              {selectedInsiderNames.length === 1 ? lt('Insider') : lt('Insiders')}: {selectedInsiderNames.join(', ')}
             </Badge>
           )}
         </div>
@@ -1200,27 +1200,27 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
             disabled={isExporting || sortedProjects.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? 'Exporting...' : 'Export XLSX'}
+            {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
           <ColumnSettings />
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button onClick={resetForm}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Project
+                {lt('Add Project')}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Add New Project</DialogTitle>
+                <DialogTitle>{lt('Add New Project')}</DialogTitle>
                 <DialogDescription>
-                  Enter the details for the new project. Fields marked with * are required.
+                  {lt('Enter the details for the new project. Fields marked with * are required.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 {/* Insider - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-insider" className="text-right">Insider *</Label>
+                  <Label htmlFor="add-insider" className="text-right">{lt('Insider *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={insiderOptions}
@@ -1230,16 +1230,16 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         if (formErrors.insiderUuid) setFormErrors({ ...formErrors, insiderUuid: '' });
                       }}
                       disabled={isInsiderFixed}
-                      placeholder="Select insider"
-                      searchPlaceholder="Search insiders..."
-                      emptyText="No insider found."
+                      placeholder={lt('Select insider')}
+                      searchPlaceholder={lt('Search insiders...')}
+                      emptyText={lt('No insider found.')}
                       triggerClassName={[
                         formErrors.insiderUuid ? 'border-red-500' : '',
                         isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : '',
                       ].filter(Boolean).join(' ')}
                     />
                     {isInsiderFixed && fixedInsider?.insiderName && (
-                      <p className="text-xs text-muted-foreground mt-1">Fixed by homepage selection: {fixedInsider.insiderName}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{lt('Fixed by homepage selection:')}{' '}{fixedInsider.insiderName}</p>
                     )}
                     {formErrors.insiderUuid && <p className="text-xs text-red-500 mt-1">{formErrors.insiderUuid}</p>}
                   </div>
@@ -1247,7 +1247,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Project Name - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-projectName" className="text-right">Project Name *</Label>
+                  <Label htmlFor="add-projectName" className="text-right">{lt('Project Name *')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-projectName"
@@ -1257,7 +1257,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         if (formErrors.projectName) setFormErrors({...formErrors, projectName: ''});
                       }}
                       className={formErrors.projectName ? 'border-red-500' : ''}
-                      placeholder="Only English letters and numbers"
+                      placeholder={lt('Only English letters and numbers')}
                     />
                     {formErrors.projectName && <p className="text-xs text-red-500 mt-1">{formErrors.projectName}</p>}
                   </div>
@@ -1265,7 +1265,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Date - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-date" className="text-right">Date *</Label>
+                  <Label htmlFor="add-date" className="text-right">{lt('Date *')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-date"
@@ -1283,7 +1283,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Value - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-value" className="text-right">Value *</Label>
+                  <Label htmlFor="add-value" className="text-right">{lt('Value *')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-value"
@@ -1295,7 +1295,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         if (formErrors.value) setFormErrors({...formErrors, value: ''});
                       }}
                       className={formErrors.value ? 'border-red-500' : ''}
-                      placeholder="Must be greater than 0"
+                      placeholder={lt('Must be greater than 0')}
                     />
                     {formErrors.value && <p className="text-xs text-red-500 mt-1">{formErrors.value}</p>}
                   </div>
@@ -1314,26 +1314,26 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-address" className="text-right">Address</Label>
+                  <Label htmlFor="add-address" className="text-right">{lt('Address')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="add-address"
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      placeholder="Project address"
+                      placeholder={lt('Project address')}
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-department" className="text-right">Department</Label>
+                  <Label htmlFor="add-department" className="text-right">{lt('Department')}</Label>
                   <div className="col-span-3">
                     <Select
                       value={formData.department || undefined}
                       onValueChange={(value) => setFormData({ ...formData, department: value })}
                     >
                       <SelectTrigger id="add-department">
-                        <SelectValue placeholder="Select department" />
+                        <SelectValue placeholder={lt('Select department')} />
                       </SelectTrigger>
                       <SelectContent>
                         {DEPARTMENT_OPTIONS.map((option) => (
@@ -1345,14 +1345,14 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-serviceState" className="text-right">Service State</Label>
+                  <Label htmlFor="add-serviceState" className="text-right">{lt('Service State')}</Label>
                   <div className="col-span-3">
                     <Select
                       value={formData.serviceState || undefined}
                       onValueChange={(value) => setFormData({ ...formData, serviceState: value })}
                     >
                       <SelectTrigger id="add-serviceState">
-                        <SelectValue placeholder="Select service state" />
+                        <SelectValue placeholder={lt('Select service state')} />
                       </SelectTrigger>
                       <SelectContent>
                         {SERVICE_STATE_OPTIONS.map((option) => (
@@ -1365,7 +1365,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Counteragent - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-counteragent" className="text-right">Counteragent *</Label>
+                  <Label htmlFor="add-counteragent" className="text-right">{lt('Counteragent *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={counteragentsList.map(c => ({ value: c.counteragentUuid, label: c.name, keywords: c.name }))}
@@ -1374,9 +1374,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         setFormData({...formData, counteragentUuid: value});
                         if (formErrors.counteragentUuid) setFormErrors({...formErrors, counteragentUuid: ''});
                       }}
-                      placeholder="Select counteragent"
-                      searchPlaceholder="Search counteragents..."
-                      emptyText="No counteragent found."
+                      placeholder={lt('Select counteragent')}
+                      searchPlaceholder={lt('Search counteragents...')}
+                      emptyText={lt('No counteragent found.')}
                       triggerClassName={formErrors.counteragentUuid ? 'border-red-500' : ''}
                     />
                     {formErrors.counteragentUuid && <p className="text-xs text-red-500 mt-1">{formErrors.counteragentUuid}</p>}
@@ -1385,7 +1385,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Financial Code - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-financialCode" className="text-right">Financial Code *</Label>
+                  <Label htmlFor="add-financialCode" className="text-right">{lt('Financial Code *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={financialCodesList.map(fc => ({ value: fc.uuid, label: fc.validation, keywords: fc.validation }))}
@@ -1394,9 +1394,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         setFormData({...formData, financialCodeUuid: value});
                         if (formErrors.financialCodeUuid) setFormErrors({...formErrors, financialCodeUuid: ''});
                       }}
-                      placeholder="Select financial code"
-                      searchPlaceholder="Search financial codes..."
-                      emptyText="No financial code found."
+                      placeholder={lt('Select financial code')}
+                      searchPlaceholder={lt('Search financial codes...')}
+                      emptyText={lt('No financial code found.')}
                       triggerClassName={formErrors.financialCodeUuid ? 'border-red-500' : ''}
                     />
                     {formErrors.financialCodeUuid && <p className="text-xs text-red-500 mt-1">{formErrors.financialCodeUuid}</p>}
@@ -1405,7 +1405,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Currency - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-currency" className="text-right">Currency *</Label>
+                  <Label htmlFor="add-currency" className="text-right">{lt('Currency *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={currenciesList.map(c => ({ value: c.uuid, label: c.code, keywords: c.code }))}
@@ -1414,9 +1414,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         setFormData({...formData, currencyUuid: value});
                         if (formErrors.currencyUuid) setFormErrors({...formErrors, currencyUuid: ''});
                       }}
-                      placeholder="Select currency"
-                      searchPlaceholder="Search currencies..."
-                      emptyText="No currency found."
+                      placeholder={lt('Select currency')}
+                      searchPlaceholder={lt('Search currencies...')}
+                      emptyText={lt('No currency found.')}
                       triggerClassName={formErrors.currencyUuid ? 'border-red-500' : ''}
                     />
                     {formErrors.currencyUuid && <p className="text-xs text-red-500 mt-1">{formErrors.currencyUuid}</p>}
@@ -1425,7 +1425,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* State - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="add-state" className="text-right">State *</Label>
+                  <Label htmlFor="add-state" className="text-right">{lt('State *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={statesList.map(s => ({ value: s.uuid, label: s.name, keywords: s.name }))}
@@ -1434,9 +1434,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         setFormData({...formData, stateUuid: value});
                         if (formErrors.stateUuid) setFormErrors({...formErrors, stateUuid: ''});
                       }}
-                      placeholder="Select state"
-                      searchPlaceholder="Search states..."
-                      emptyText="No state found."
+                      placeholder={lt('Select state')}
+                      searchPlaceholder={lt('Search states...')}
+                      emptyText={lt('No state found.')}
                       triggerClassName={formErrors.stateUuid ? 'border-red-500' : ''}
                     />
                     {formErrors.stateUuid && <p className="text-xs text-red-500 mt-1">{formErrors.stateUuid}</p>}
@@ -1445,7 +1445,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Employees - optional, multi-select */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label className="text-right">Employees</Label>
+                  <Label className="text-right">{lt('Employees')}</Label>
                   <div className="col-span-3">
                     <MultiCombobox
                       options={employeesList.map(e => ({
@@ -1455,9 +1455,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                       }))}
                       value={formData.employees}
                       onValueChange={(values) => setFormData({ ...formData, employees: values })}
-                      placeholder="Select employees..."
-                      searchPlaceholder="Search employees..."
-                      emptyText="No employee found."
+                      placeholder={lt('Select employees...')}
+                      searchPlaceholder={lt('Search employees...')}
+                      emptyText={lt('No employee found.')}
                     />
                   </div>
                 </div>
@@ -1465,7 +1465,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 {/* Bundle Distribution */}
                 {isBundleFC && (
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <Label className="text-right">Distribution</Label>
+                    <Label className="text-right">{lt('Distribution')}</Label>
                     <div className="col-span-3">
                       <BundleDistributionGrid
                         bundleFinancialCodeUuid={formData.financialCodeUuid}
@@ -1479,8 +1479,8 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 )}
               </div>
               <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={() => setIsAddDialogOpen(false)} disabled={isSaving}>Cancel</Button>
-                <Button onClick={() => handleSave()} disabled={isSaving}>{isSaving ? 'Saving...' : 'Save Project'}</Button>
+                <Button variant="outline" onClick={() => setIsAddDialogOpen(false)} disabled={isSaving}>{lt('Cancel')}</Button>
+                <Button onClick={() => handleSave()} disabled={isSaving}>{isSaving ? lt('Saving...') : lt('Save Project')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -1489,15 +1489,15 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
           <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Edit Project</DialogTitle>
+                <DialogTitle>{lt('Edit Project')}</DialogTitle>
                 <DialogDescription>
-                  Update the details for {editingProject?.projectName}. Fields marked with * are required.
+                  {lt('Update the details for')}{' '}{editingProject?.projectName}{lt('. Fields marked with * are required.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 {/* Insider - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-insider" className="text-right">Insider *</Label>
+                  <Label htmlFor="edit-insider" className="text-right">{lt('Insider *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={editInsiderOptions}
@@ -1507,16 +1507,16 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         if (formErrors.insiderUuid) setFormErrors({ ...formErrors, insiderUuid: '' });
                       }}
                       disabled={isInsiderFixed}
-                      placeholder="Select insider"
-                      searchPlaceholder="Search insiders..."
-                      emptyText="No insider found."
+                      placeholder={lt('Select insider')}
+                      searchPlaceholder={lt('Search insiders...')}
+                      emptyText={lt('No insider found.')}
                       triggerClassName={[
                         formErrors.insiderUuid ? 'border-red-500' : '',
                         isInsiderFixed ? 'bg-muted text-muted-foreground cursor-not-allowed' : '',
                       ].filter(Boolean).join(' ')}
                     />
                     {isInsiderFixed && fixedInsider?.insiderName && (
-                      <p className="text-xs text-muted-foreground mt-1">Fixed by homepage selection: {fixedInsider.insiderName}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{lt('Fixed by homepage selection:')}{' '}{fixedInsider.insiderName}</p>
                     )}
                     {formErrors.insiderUuid && <p className="text-xs text-red-500 mt-1">{formErrors.insiderUuid}</p>}
                   </div>
@@ -1524,7 +1524,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Project Name - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-projectName" className="text-right">Project Name *</Label>
+                  <Label htmlFor="edit-projectName" className="text-right">{lt('Project Name *')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-projectName"
@@ -1534,7 +1534,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         if (formErrors.projectName) setFormErrors({...formErrors, projectName: ''});
                       }}
                       className={formErrors.projectName ? 'border-red-500' : ''}
-                      placeholder="Only English letters and numbers"
+                      placeholder={lt('Only English letters and numbers')}
                     />
                     {formErrors.projectName && <p className="text-xs text-red-500 mt-1">{formErrors.projectName}</p>}
                   </div>
@@ -1542,7 +1542,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Date - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-date" className="text-right">Date *</Label>
+                  <Label htmlFor="edit-date" className="text-right">{lt('Date *')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-date"
@@ -1560,7 +1560,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Value - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-value" className="text-right">Value *</Label>
+                  <Label htmlFor="edit-value" className="text-right">{lt('Value *')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-value"
@@ -1572,7 +1572,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         if (formErrors.value) setFormErrors({...formErrors, value: ''});
                       }}
                       className={formErrors.value ? 'border-red-500' : ''}
-                      placeholder="Must be greater than 0"
+                      placeholder={lt('Must be greater than 0')}
                     />
                     {formErrors.value && <p className="text-xs text-red-500 mt-1">{formErrors.value}</p>}
                   </div>
@@ -1591,26 +1591,26 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-address" className="text-right">Address</Label>
+                  <Label htmlFor="edit-address" className="text-right">{lt('Address')}</Label>
                   <div className="col-span-3">
                     <Input
                       id="edit-address"
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      placeholder="Project address"
+                      placeholder={lt('Project address')}
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-department" className="text-right">Department</Label>
+                  <Label htmlFor="edit-department" className="text-right">{lt('Department')}</Label>
                   <div className="col-span-3">
                     <Select
                       value={formData.department || undefined}
                       onValueChange={(value) => setFormData({ ...formData, department: value })}
                     >
                       <SelectTrigger id="edit-department">
-                        <SelectValue placeholder="Select department" />
+                        <SelectValue placeholder={lt('Select department')} />
                       </SelectTrigger>
                       <SelectContent>
                         {DEPARTMENT_OPTIONS.map((option) => (
@@ -1622,14 +1622,14 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-serviceState" className="text-right">Service State</Label>
+                  <Label htmlFor="edit-serviceState" className="text-right">{lt('Service State')}</Label>
                   <div className="col-span-3">
                     <Select
                       value={formData.serviceState || undefined}
                       onValueChange={(value) => setFormData({ ...formData, serviceState: value })}
                     >
                       <SelectTrigger id="edit-serviceState">
-                        <SelectValue placeholder="Select service state" />
+                        <SelectValue placeholder={lt('Select service state')} />
                       </SelectTrigger>
                       <SelectContent>
                         {SERVICE_STATE_OPTIONS.map((option) => (
@@ -1642,7 +1642,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Counteragent - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-counteragent" className="text-right">Counteragent *</Label>
+                  <Label htmlFor="edit-counteragent" className="text-right">{lt('Counteragent *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={counteragentsList.map(c => ({ value: c.counteragentUuid, label: c.name, keywords: c.name }))}
@@ -1651,9 +1651,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         setFormData({...formData, counteragentUuid: value});
                         if (formErrors.counteragentUuid) setFormErrors({...formErrors, counteragentUuid: ''});
                       }}
-                      placeholder="Select counteragent"
-                      searchPlaceholder="Search counteragents..."
-                      emptyText="No counteragent found."
+                      placeholder={lt('Select counteragent')}
+                      searchPlaceholder={lt('Search counteragents...')}
+                      emptyText={lt('No counteragent found.')}
                       triggerClassName={formErrors.counteragentUuid ? 'border-red-500' : ''}
                     />
                     {formErrors.counteragentUuid && <p className="text-xs text-red-500 mt-1">{formErrors.counteragentUuid}</p>}
@@ -1662,7 +1662,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Financial Code - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-financialCode" className="text-right">Financial Code *</Label>
+                  <Label htmlFor="edit-financialCode" className="text-right">{lt('Financial Code *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={financialCodesList.map(fc => ({ value: fc.uuid, label: fc.validation, keywords: fc.validation }))}
@@ -1671,9 +1671,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         setFormData({...formData, financialCodeUuid: value});
                         if (formErrors.financialCodeUuid) setFormErrors({...formErrors, financialCodeUuid: ''});
                       }}
-                      placeholder="Select financial code"
-                      searchPlaceholder="Search financial codes..."
-                      emptyText="No financial code found."
+                      placeholder={lt('Select financial code')}
+                      searchPlaceholder={lt('Search financial codes...')}
+                      emptyText={lt('No financial code found.')}
                       triggerClassName={formErrors.financialCodeUuid ? 'border-red-500' : ''}
                     />
                     {formErrors.financialCodeUuid && <p className="text-xs text-red-500 mt-1">{formErrors.financialCodeUuid}</p>}
@@ -1682,7 +1682,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Currency - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-currency" className="text-right">Currency *</Label>
+                  <Label htmlFor="edit-currency" className="text-right">{lt('Currency *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={currenciesList.map(c => ({ value: c.uuid, label: c.code, keywords: c.code }))}
@@ -1691,9 +1691,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         setFormData({...formData, currencyUuid: value});
                         if (formErrors.currencyUuid) setFormErrors({...formErrors, currencyUuid: ''});
                       }}
-                      placeholder="Select currency"
-                      searchPlaceholder="Search currencies..."
-                      emptyText="No currency found."
+                      placeholder={lt('Select currency')}
+                      searchPlaceholder={lt('Search currencies...')}
+                      emptyText={lt('No currency found.')}
                       triggerClassName={formErrors.currencyUuid ? 'border-red-500' : ''}
                     />
                     {formErrors.currencyUuid && <p className="text-xs text-red-500 mt-1">{formErrors.currencyUuid}</p>}
@@ -1702,7 +1702,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* State - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="edit-state" className="text-right">State *</Label>
+                  <Label htmlFor="edit-state" className="text-right">{lt('State *')}</Label>
                   <div className="col-span-3">
                     <Combobox
                       options={statesList.map(s => ({ value: s.uuid, label: s.name, keywords: s.name }))}
@@ -1711,9 +1711,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         setFormData({...formData, stateUuid: value});
                         if (formErrors.stateUuid) setFormErrors({...formErrors, stateUuid: ''});
                       }}
-                      placeholder="Select state"
-                      searchPlaceholder="Search states..."
-                      emptyText="No state found."
+                      placeholder={lt('Select state')}
+                      searchPlaceholder={lt('Search states...')}
+                      emptyText={lt('No state found.')}
                       triggerClassName={formErrors.stateUuid ? 'border-red-500' : ''}
                     />
                     {formErrors.stateUuid && <p className="text-xs text-red-500 mt-1">{formErrors.stateUuid}</p>}
@@ -1722,7 +1722,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
 
                 {/* Employees - optional, multi-select */}
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label className="text-right">Employees</Label>
+                  <Label className="text-right">{lt('Employees')}</Label>
                   <div className="col-span-3">
                     <MultiCombobox
                       options={employeesList.map(e => ({
@@ -1732,9 +1732,9 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                       }))}
                       value={formData.employees}
                       onValueChange={(values) => setFormData({ ...formData, employees: values })}
-                      placeholder="Select employees..."
-                      searchPlaceholder="Search employees..."
-                      emptyText="No employee found."
+                      placeholder={lt('Select employees...')}
+                      searchPlaceholder={lt('Search employees...')}
+                      emptyText={lt('No employee found.')}
                     />
                   </div>
                 </div>
@@ -1743,7 +1743,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 {/* Bundle Distribution */}
                 {isBundleFC && (
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <Label className="text-right">Distribution</Label>
+                    <Label className="text-right">{lt('Distribution')}</Label>
                     <div className="col-span-3">
                       <BundleDistributionGrid
                         bundleFinancialCodeUuid={formData.financialCodeUuid}
@@ -1757,8 +1757,8 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 )}
               </div>
               <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={cancelEdit} disabled={isSaving}>Cancel</Button>
-                <Button onClick={() => handleSave()} disabled={isSaving}>{isSaving ? 'Saving...' : 'Update Project'}</Button>
+                <Button variant="outline" onClick={cancelEdit} disabled={isSaving}>{lt('Cancel')}</Button>
+                <Button onClick={() => handleSave()} disabled={isSaving}>{isSaving ? lt('Saving...') : lt('Update Project')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -1767,19 +1767,19 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
           <Dialog open={isBundleCleanupWarningOpen} onOpenChange={setIsBundleCleanupWarningOpen}>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Switch from Bundle to Non-Bundle FC</DialogTitle>
+                <DialogTitle>{lt('Switch from Bundle to Non-Bundle FC')}</DialogTitle>
                 <DialogDescription>
-                  Changing to a non-bundle financial code will remove the child bundle payments for this project.
+                  {lt('Changing to a non-bundle financial code will remove the child bundle payments for this project.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3 py-2 text-sm text-muted-foreground">
                 {bundleCleanupData && bundleCleanupData.affectedPayments.length > 0 && (
                   <div>
-                    <p className="font-medium text-foreground mb-1">Affected bundle payments ({bundleCleanupData.affectedPayments.length}):</p>
+                    <p className="font-medium text-foreground mb-1">{lt('Affected bundle payments (')}{bundleCleanupData.affectedPayments.length}):</p>
                     <ul className="list-disc ml-4 space-y-0.5 text-xs">
                       {bundleCleanupData.affectedPayments.map((p, i) => (
                         <li key={i}>
-                          <span className="font-mono">{p.paymentId || '(no ID)'}</span>
+                          <span className="font-mono">{p.paymentId || lt('(no ID)')}</span>
                           {p.financialCode ? <span className="text-muted-foreground"> — {p.financialCode}</span> : null}
                         </li>
                       ))}
@@ -1788,14 +1788,13 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 )}
                 {bundleCleanupData && (
                   <p>
-                    This will <strong>deactivate</strong> {bundleCleanupData.affectedPayments.length} bundle payment(s),
-                    <strong> delete</strong> {bundleCleanupData.ledgerCount} ledger {bundleCleanupData.ledgerCount === 1 ? 'entry' : 'entries'},
-                    and <strong>unbind</strong> {bundleCleanupData.bankCount} bank {bundleCleanupData.bankCount === 1 ? 'transaction' : 'transactions'}.
+                    {lt('This will')}{' '}<strong>{lt('deactivate')}</strong> {bundleCleanupData.affectedPayments.length}{' '}{lt('bundle payment(s),')}
+                    <strong>{' '}{lt('delete')}</strong> {bundleCleanupData.ledgerCount}{' '}{lt('ledger')}{' '}{bundleCleanupData.ledgerCount === 1 ? 'entry' : 'entries'}{lt(', and')}{' '}<strong>{lt('unbind')}</strong> {bundleCleanupData.bankCount}{' '}{lt('bank')}{' '}{bundleCleanupData.bankCount === 1 ? 'transaction' : 'transactions'}.
                   </p>
                 )}
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="outline" onClick={() => setIsBundleCleanupWarningOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setIsBundleCleanupWarningOpen(false)}>{lt('Cancel')}</Button>
                 <Button variant="destructive" onClick={() => { setIsBundleCleanupWarningOpen(false); handleSave(false, true); }}>
                   Confirm &amp; Save
                 </Button>
@@ -1807,22 +1806,22 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
           <Dialog open={isConfirmedWarningOpen} onOpenChange={setIsConfirmedWarningOpen}>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Confirmed Ledger Entries</DialogTitle>
+                <DialogTitle>{lt('Confirmed Ledger Entries')}</DialogTitle>
                 <DialogDescription>
-                  You are changing the project value. Some bundle payment ledger entries may be confirmed and will be skipped during proportional scaling.
+                  {lt('You are changing the project value. Some bundle payment ledger entries may be confirmed and will be skipped during proportional scaling.')}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3 py-2 text-sm text-muted-foreground">
-                <p>You are changing the project value. Scaling only applies to auto-generated ledger entries (main project payment and bundle child payments). Choose how to proceed:</p>
+                <p>{lt('You are changing the project value. Scaling only applies to auto-generated ledger entries (main project payment and bundle child payments). Choose how to proceed:')}</p>
                 <ul className="list-disc ml-4 space-y-1">
-                  <li><strong>Deconfirm &amp; Scale All</strong> — deconfirm confirmed auto-generated ledger entries first, then scale all of them proportionally.</li>
-                  <li><strong>Scale Unconfirmed Only</strong> — keep all confirmed entries as-is and only scale unconfirmed ones.</li>
+                  <li><strong>Deconfirm &amp; Scale All</strong>{' '}{lt('— deconfirm confirmed auto-generated ledger entries first, then scale all of them proportionally.')}</li>
+                  <li><strong>{lt('Scale Unconfirmed Only')}</strong>{' '}{lt('— keep all confirmed entries as-is and only scale unconfirmed ones.')}</li>
                 </ul>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="outline" onClick={() => setIsConfirmedWarningOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setIsConfirmedWarningOpen(false)}>{lt('Cancel')}</Button>
                 <Button variant="outline" onClick={() => { setIsConfirmedWarningOpen(false); handleSave(false); }}>
-                  Scale Unconfirmed Only
+                  {lt('Scale Unconfirmed Only')}
                 </Button>
                 <Button onClick={() => { setIsConfirmedWarningOpen(false); handleSave(true); }}>
                   Deconfirm &amp; Scale All
@@ -1835,19 +1834,19 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
           <Dialog open={isAuditDialogOpen} onOpenChange={setIsAuditDialogOpen}>
             <DialogContent className="max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
               <DialogHeader>
-                <DialogTitle>Audit History</DialogTitle>
+                <DialogTitle>{lt('Audit History')}</DialogTitle>
                 <DialogDescription>
-                  Change history for {editingProject?.projectName} (ID: {editingProject?.id})
+                  {lt('Change history for')}{' '}{editingProject?.projectName} (ID: {editingProject?.id})
                 </DialogDescription>
               </DialogHeader>
               <div className="flex-1 overflow-y-auto">
                 {loadingAudit ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="text-sm text-muted-foreground">Loading audit logs...</div>
+                    <div className="text-sm text-muted-foreground">{lt('Loading audit logs...')}</div>
                   </div>
                 ) : auditLogs.length === 0 ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="text-sm text-muted-foreground">No audit history found</div>
+                    <div className="text-sm text-muted-foreground">{lt('No audit history found')}</div>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -1864,7 +1863,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                             }>
                               {log.action.toUpperCase()}
                             </Badge>
-                            <span className="text-sm font-medium">{log.userEmail || 'Unknown user'}</span>
+                            <span className="text-sm font-medium">{log.userEmail || lt('Unknown user')}</span>
                           </div>
                           <span className="text-xs text-muted-foreground">
                             {new Date(log.createdAt).toLocaleString()}
@@ -1888,7 +1887,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 )}
               </div>
               <div className="flex justify-end pt-4 border-t">
-                <Button onClick={() => setIsAuditDialogOpen(false)}>Close</Button>
+                <Button onClick={() => setIsAuditDialogOpen(false)}>{lt('Close')}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -1900,7 +1899,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
         <div className="flex items-center space-x-2 max-w-sm">
           <Search className="h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search across all fields..."
+            placeholder={lt('Search across all fields...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="flex-1"
@@ -1908,10 +1907,10 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
         </div>
         <div className="flex items-center gap-4">
           <div className="text-sm text-muted-foreground">
-            Showing {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, totalRecords)} of {totalRecords} records
+            {lt('Showing')}{' '}{((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, totalRecords)}{' '}{lt('of')}{' '}{totalRecords}{' '}{lt('records')}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Rows per page:</span>
+            <span className="text-sm text-muted-foreground">{lt('Rows per page:')}</span>
             <select
               value={pageSize}
               onChange={(e) => setPageSize(Number(e.target.value))}
@@ -1929,7 +1928,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Page {currentPage} of {totalPages}
+            {lt('Page')}{' '}{currentPage}{' '}{lt('of')}{' '}{totalPages}
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -1938,7 +1937,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
             >
-              First
+              {lt('First')}
             </Button>
             <Button
               variant="outline"
@@ -1946,7 +1945,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
-              Previous
+              {lt('Previous')}
             </Button>
             <Button
               variant="outline"
@@ -1954,7 +1953,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              Next
+              {lt('Next')}
             </Button>
             <Button
               variant="outline"
@@ -1962,7 +1961,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
             >
-              Last
+              {lt('Last')}
             </Button>
           </div>
         </div>
@@ -2048,7 +2047,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                           // Prevent click from bubbling to sort
                           e.stopPropagation();
                         }}
-                        title="Drag to resize column"
+                        title={lt('Drag to resize column')}
                       >
                         {/* Visual indicator line at center */}
                         <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gray-300 hover:bg-blue-500 transition-colors" />
@@ -2147,7 +2146,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                           window.open(`/counteragent-statement/${project.counteragentUuid}`, '_blank', 'noopener,noreferrer');
                         }}
                         className="h-7 w-7 p-0"
-                        title={project.counteragentUuid ? 'Open counteragent statement' : 'Counteragent statement unavailable'}
+                        title={project.counteragentUuid ? lt('Open counteragent statement') : lt('Counteragent statement unavailable')}
                         disabled={!project.counteragentUuid}
                       >
                         <User className="h-4 w-4" />
@@ -2157,7 +2156,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         variant="outline"
                         onClick={() => window.open(`/dictionaries/projects/${project.projectUuid}/jobs`, '_blank', 'noopener,noreferrer')}
                         className="h-7 w-7 p-0"
-                        title="Jobs of this project"
+                        title={lt('Jobs of this project')}
                       >
                         <Briefcase className="h-3 w-3" />
                       </Button>
@@ -2166,7 +2165,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         variant="outline"
                         onClick={() => startEdit(project)}
                         className="h-7 w-7 p-0"
-                        title="Edit project"
+                        title={lt('Edit project')}
                       >
                         <Edit2 className="h-3 w-3" />
                       </Button>
@@ -2175,7 +2174,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         variant="outline"
                         onClick={() => viewAuditLog(project)}
                         className="h-7 w-7 p-0"
-                        title="View audit history"
+                        title={lt('View audit history')}
                       >
                         <Info className="h-3 w-3" />
                       </Button>
@@ -2184,7 +2183,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                         variant="outline"
                         onClick={() => deleteProject(project)}
                         className="h-7 w-7 p-0 hover:bg-red-50 hover:border-red-300"
-                        title="Delete project"
+                        title={lt('Delete project')}
                       >
                         <Trash2 className="h-3 w-3 text-red-600" />
                       </Button>
@@ -2203,13 +2202,13 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
           <div className="text-muted-foreground">
             {searchTerm || activeFilterCount > 0 ? (
               <>
-                <p className="text-lg font-medium mb-2">No projects found</p>
-                <p className="text-sm">Try adjusting your search or filters</p>
+                <p className="text-lg font-medium mb-2">{lt('No projects found')}</p>
+                <p className="text-sm">{lt('Try adjusting your search or filters')}</p>
               </>
             ) : (
               <>
-                <p className="text-lg font-medium mb-2">No projects added yet</p>
-                <p className="text-sm">Get started by adding your first project</p>
+                <p className="text-lg font-medium mb-2">{lt('No projects added yet')}</p>
+                <p className="text-sm">{lt('Get started by adding your first project')}</p>
               </>
             )}
           </div>
@@ -2220,10 +2219,10 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
       <div className="flex items-center space-x-2 text-sm">
         {activeFilterCount > 0 && (
           <>
-            <span className="text-muted-foreground">Active filters:</span>
+            <span className="text-muted-foreground">{lt('Active filters:')}</span>
             {Array.from(columnFilters.entries()).map(([column, filter]) => (
                 <Badge key={column} variant="secondary" className="text-xs">
-                  {columns.find(c => c.key === column)?.label}: {filter.mode === 'facet' ? filter.values.size : 1}
+                  {ltx(columns.find(c => c.key === column)?.label)}: {filter.mode === 'facet' ? filter.values.size : 1}
                 </Badge>
             ))}
           </>

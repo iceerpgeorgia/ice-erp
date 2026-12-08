@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CounteragentFormDialog } from '@/components/figma/CounteragentFormDialog';
 import validateCounteragentInput from '@/lib/validators/counteragent';
+import { lt } from '@/lib/i18n/client';
 
 type Candidate = {
   inn: string;
@@ -35,7 +36,7 @@ export default function MissingCounteragentsPage() {
       setCountries(cBody.data || cBody || []);
     } catch (err) {
       console.error('Fetch error', err);
-      alert('Failed to load missing counteragents');
+      alert(lt('Failed to load missing counteragents'));
     } finally {
       setLoading(false);
     }
@@ -68,7 +69,7 @@ export default function MissingCounteragentsPage() {
 
   const handleBulkSave = async () => {
     if (candidates.length === 0) return;
-    if (!confirm(`Save ${candidates.length} candidate(s)?`)) return;
+    if (!confirm(lt('Save {v0} candidate(s)?', { v0: candidates.length }))) return;
 
     const defaultEntity = entityTypes?.[0]?.entityTypeUuid ?? null;
     const defaultCountry = countries?.[0]?.countryUuid ?? null;
@@ -115,12 +116,12 @@ export default function MissingCounteragentsPage() {
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-semibold">Missing Counteragents</h1>
-      <p className="text-sm text-muted-foreground">Candidates derived from raw bank records (INN present, no counteragent record)</p>
+      <h1 className="text-2xl font-semibold">{lt('Missing Counteragents')}</h1>
+      <p className="text-sm text-muted-foreground">{lt('Candidates derived from raw bank records (INN present, no counteragent record)')}</p>
 
       <div className="mt-4 mb-4">
-        <button className="btn mr-2" onClick={fetchData} disabled={loading}>Refresh</button>
-        <button className="btn-primary" onClick={handleBulkSave} disabled={loading || candidates.length===0}>Save all</button>
+        <button className="btn mr-2" onClick={fetchData} disabled={loading}>{lt('Refresh')}</button>
+        <button className="btn-primary" onClick={handleBulkSave} disabled={loading || candidates.length===0}>{lt('Save all')}</button>
       </div>
 
       <table className="min-w-full table-auto border-collapse">
@@ -128,9 +129,9 @@ export default function MissingCounteragentsPage() {
           <tr>
             <th className="text-left p-2">INN</th>
             <th className="text-left p-2">IBAN</th>
-            <th className="text-left p-2">Name</th>
-            <th className="text-left p-2">Count</th>
-            <th className="text-left p-2">Actions</th>
+            <th className="text-left p-2">{lt('Name')}</th>
+            <th className="text-left p-2">{lt('Count')}</th>
+            <th className="text-left p-2">{lt('Actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -141,7 +142,7 @@ export default function MissingCounteragentsPage() {
               <td className="p-2 align-top">{c.name || '-'}</td>
               <td className="p-2 align-top">{c.count}</td>
               <td className="p-2 align-top">
-                <button className="btn" onClick={() => setSelected(c)}>Open</button>
+                <button className="btn" onClick={() => setSelected(c)}>{lt('Open')}</button>
               </td>
             </tr>
           ))}
