@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-08 (2)
+- Summary: Recurring payments no longer stop getting monthly ledger entries; the nightly BOG import logs every failure.
+- Changes:
+  - lib/recurring-payments/plan.ts (new, tested), app/api/cron/recurring-payments-monthly: copies the latest month with entries (at most 4 months back) and fills every empty month up to now; runs daily (vercel.json `0 1 * * *`, was the 1st only); `?dryRun=1`. Dry run before deploy: 19 entries (Sep–Dec 2026) for 2dbeaa, 573400, 6c3ba5, c19294, 9b3f91; 256097, 808021, ba7c2f, d86f19 stay stopped.
+  - Data: payments_ledger 39049 (31e589, comment 12_2026) moved from 2026-10-31 to 2026-12-31 on request, with an AuditLog entry.
+  - app/api/cron/bog-import-last-3-days, lib/bank-import/import_bank_xml_data_deconsolidated.ts: library runs quiet in the cron and returns counts; one line per account and day, console.error for failures, time-limit guard, `[CRON] SUMMARY` line (runs used to exceed Vercel's 256 log lines; 7 Dec 2026 was missed with no trace).
+- Commit: 0b85e517
+- Production: https://ice-erp.vercel.app (deployment ice-3tshxf5zv-iceerp.vercel.app)
+- Status: Ready. tsc, lint, build and all 95 tests passed. Recurring dry run checked against the production database.
+
 ## 2026-12-08 (1)
 - Summary: The app speaks Georgian and English (phase 1), and brands can be managed on a new Brands page.
 - Changes:
