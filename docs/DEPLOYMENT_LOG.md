@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-08 (7)
+- Summary: Edit payment on the Payments Report can set or change the insider of a payment not bound to a project (read-only, the project's insider, otherwise).
+- Changes:
+  - components/figma/payments-report-table.tsx: Insider field in Edit Payment.
+  - app/api/payments/route.ts: PATCH changes the insider only when sent (it reset it to the editor's primary insider); a payment with a project takes the project's insider.
+  - app/api/payments-report/route.ts: Insider column = project insider, else the payment's own.
+  - AGENTS.md, ui-texts and chat textbook updated.
+- Commit: dba53233
+- Production: https://ice-erp.vercel.app (deployment ice-qb8ucd3f7-iceerp.vercel.app)
+
 ## 2026-12-08 (6)
 - Summary: The Add ledger entry dialog shows a project or job just bound to the payment (it showed N/A until the page was reloaded).
 - Changes:
