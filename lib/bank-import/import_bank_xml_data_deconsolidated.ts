@@ -684,17 +684,35 @@ async function reconcilePaymentMatchesForCurrentBatch(
   return updates.length;
 }
 
+/** What one statement import did; the cron jobs log it in one line. */
+export type BogImportResult = {
+  inStatement: number;
+  inserted: number;
+  duplicates: number;
+  /** Not booked yet at BOG (no EntryPDate): left out now, picked up by a later run. */
+  noCompletionDate: number;
+  missingKeys: number;
+  invalidDates: number;
+  pendingCompleted: number;
+  canceledDeleted: number;
+  missingNbgRateDates: string[];
+};
+
 export async function processBOGGELDeconsolidated(
   xmlContent: string,
   accountUuid: string,
   accountNumber: string,
   currencyCode: string,
   importBatchId: string,
-  preloaded?: PreloadedDictionaries
-): Promise<void> {
-  console.log('\n' + '='.repeat(80));
-  console.log('🚀 BOG GEL DECONSOLIDATED PROCESSING');
-  console.log('='.repeat(80) + '\n');
+  preloaded?: PreloadedDictionaries,
+  options?: { quiet?: boolean }
+): Promise<BogImportResult> {
+  // quiet: the nightly job logs one line per day instead (Vercel keeps only 256 log lines per run);
+  // warnings and errors still print.
+  const log: (...args: unknown[]) => void = options?.quiet ? () => {} : console.log;
+  log('\n' + '='.repeat(80));
+  log('🚀 BOG GEL DECONSOLIDATED PROCESSING');
+  log('='.repeat(80) + '\n');
 
   const supabase = getSupabaseClient();
 
@@ -764,12 +782,12 @@ export async function processBOGGELDeconsolidated(
     throw tableProbeError;
   }
 
-  console.log(`📊 Bank Account UUID: ${bankAccountUuid}`);
-  console.log(`💱 Account Currency UUID: ${accountCurrencyUuid}`);
+  log(`📊 Bank Account UUID: ${bankAccountUuid}`);
+  log(`💱 Account Currency UUID: ${accountCurrencyUuid}`);
   if (normalizedRawTableName) {
-    console.log(`🧭 Using mapped raw table from bank_accounts.raw_table_name: ${normalizedRawTableName}`);
+    log(`🧭 Using mapped raw table from bank_accounts.raw_table_name: ${normalizedRawTableName}`);
   }
-  console.log(`📋 Target Table: ${deconsolidatedTableName}\n`);
+  log(`📋 Target Table: ${deconsolidatedTableName}\n`);
 
   const accountInfo = await identifyBOGGELAccount(xmlContent);
   if (!accountInfo) {
@@ -778,7 +796,7 @@ export async function processBOGGELDeconsolidated(
 
   const detailsContainer = accountInfo.xml_root.DETAILS?.[0] || accountInfo.xml_root;
   const details = detailsContainer.DETAIL || [];
-  console.log(`📦 Found ${details.length} transactions in XML\n`);
+  log(`📦 Found ${details.length} transactions in XML\n`);
 
   // Pre-check: ensure NBG exchange rates exist for all transaction dates
   const transactionDates = new Set<string>();
@@ -793,9 +811,9 @@ export async function processBOGGELDeconsolidated(
     await ensureNBGRatesExist(supabase, [...transactionDates]);
   }
 
-  console.log('\n' + '='.repeat(80));
-  console.log('🔄 STEP 1: LOADING DICTIONARIES');
-  console.log('='.repeat(80) + '\n');
+  log('\n' + '='.repeat(80));
+  log('🔄 STEP 1: LOADING DICTIONARIES');
+  log('='.repeat(80) + '\n');
 
   let counteragentsMap: Awaited<ReturnType<typeof loadCounteragents>>;
   let parsingRules: Awaited<ReturnType<typeof loadParsingRules>>;
@@ -805,7 +823,7 @@ export async function processBOGGELDeconsolidated(
 
   if (preloaded) {
     ({ counteragentsMap, parsingRules, paymentsBundle, nbgRatesMap, currencyCache } = preloaded);
-    console.log('  ✅ Using pre-loaded dictionaries (skipping individual loads)');
+    log('  ✅ Using pre-loaded dictionaries (skipping individual loads)');
   } else {
     [counteragentsMap, parsingRules, paymentsBundle, nbgRatesMap, currencyCache] =
       await Promise.all([
@@ -967,7 +985,7 @@ export async function processBOGGELDeconsolidated(
     detailMeta.push({ detail, DocKey, EntriesId, recordUuid });
   }
 
-  console.log(`🔎 Checking existing records in ${deconsolidatedTableName}...`);
+  log(`🔎 Checking existing records in ${deconsolidatedTableName}...`);
   const existingUuids = new Set<string>();
   const existingRowsByUuid = new Map<string, { transaction_date: string | null }>();
   const existingBatchSize = 200;
@@ -990,7 +1008,7 @@ export async function processBOGGELDeconsolidated(
     }
   }
 
-  console.log(`  ✅ Found ${existingUuids.size} existing records in table`);
+  log(`  ✅ Found ${existingUuids.size} existing records in table`);
 
   // --- Pending→Completed detection ---
   // Build maps from XML: DocKey → Array of entries (handles multiple entries per DocKey, e.g. TRN + COM)
@@ -1058,17 +1076,17 @@ export async function processBOGGELDeconsolidated(
         pendingToDelete.push(row.uuid);
         existingUuids.delete(matchingXmlEntry.uuid);
         const dbCounteragent = row.docbenefname || row.docsendername || '';
-        console.log(`  🔄 Pending→Completed: DocKey=${row.dockey}`);
-        console.log(`     OLD (pending):    ID1=${row.dockey} | ID2=${row.entriesid} | UUID=${row.uuid}`);
-        console.log(`                       Date=${dbDate} | Amount=${row.account_currency_amount} | Counteragent=${dbCounteragent}`);
-        console.log(`     NEW (completed):  ID1=${row.dockey} | ID2=${matchingXmlEntry.entriesId} | UUID=${matchingXmlEntry.uuid}`);
-        console.log(`                       Date=${matchingXmlEntry.date} | Amount=${matchingXmlEntry.amount} | Counteragent=${matchingXmlEntry.counteragent}`);
+        log(`  🔄 Pending→Completed: DocKey=${row.dockey}`);
+        log(`     OLD (pending):    ID1=${row.dockey} | ID2=${row.entriesid} | UUID=${row.uuid}`);
+        log(`                       Date=${dbDate} | Amount=${row.account_currency_amount} | Counteragent=${dbCounteragent}`);
+        log(`     NEW (completed):  ID1=${row.dockey} | ID2=${matchingXmlEntry.entriesId} | UUID=${matchingXmlEntry.uuid}`);
+        log(`                       Date=${matchingXmlEntry.date} | Amount=${matchingXmlEntry.amount} | Counteragent=${matchingXmlEntry.counteragent}`);
       }
     }
   }
 
   if (pendingToDelete.length > 0) {
-    console.log(`  🔄 Total: ${pendingToDelete.length} pending→completed records to replace`);
+    log(`  🔄 Total: ${pendingToDelete.length} pending→completed records to replace`);
     // Delete old pending records in batches
     for (let i = 0; i < pendingToDelete.length; i += docKeyBatchSize) {
       const batch = pendingToDelete.slice(i, i + docKeyBatchSize);
@@ -1079,7 +1097,7 @@ export async function processBOGGELDeconsolidated(
       if (delError) throw delError;
     }
     updatedPendingToCompleted = pendingToDelete.length;
-    console.log(`  ✅ Deleted ${updatedPendingToCompleted} old pending records (will be replaced by completed versions)`);
+    log(`  ✅ Deleted ${updatedPendingToCompleted} old pending records (will be replaced by completed versions)`);
   }
 
   // --- Canceled record detection ---
@@ -1096,7 +1114,7 @@ export async function processBOGGELDeconsolidated(
     const maxDate = new Date(Math.max(...xmlDates.map((d) => d.getTime())));
     const minDateStr = minDate.toISOString().split('T')[0];
     const maxDateStr = maxDate.toISOString().split('T')[0];
-    console.log(`  📅 XML date range: ${minDateStr} to ${maxDateStr}`);
+    log(`  📅 XML date range: ${minDateStr} to ${maxDateStr}`);
 
     // Find DB records in that date range that are NOT in the XML → canceled
     const { data: dbRecordsInRange, error: rangeError } = await supabase
@@ -1116,17 +1134,17 @@ export async function processBOGGELDeconsolidated(
         canceledUuids.push(dbRow.uuid);
         const counteragentName = dbRow.docbenefname || dbRow.docsendername || '';
         if (canceledUuids.length <= 10) {
-          console.log(`  ❌ Canceled: DocKey=${dbRow.dockey} | Date=${dbRow.transaction_date} | Amount=${dbRow.account_currency_amount} | ${counteragentName}`);
+          log(`  ❌ Canceled: DocKey=${dbRow.dockey} | Date=${dbRow.transaction_date} | Amount=${dbRow.account_currency_amount} | ${counteragentName}`);
         }
       }
     }
 
     if (canceledUuids.length > 10) {
-      console.log(`  ... and ${canceledUuids.length - 10} more canceled records`);
+      log(`  ... and ${canceledUuids.length - 10} more canceled records`);
     }
 
     if (canceledUuids.length > 0) {
-      console.log(`  🗑️  Deleting ${canceledUuids.length} canceled records...`);
+      log(`  🗑️  Deleting ${canceledUuids.length} canceled records...`);
       for (let i = 0; i < canceledUuids.length; i += docKeyBatchSize) {
         const batch = canceledUuids.slice(i, i + docKeyBatchSize);
         const { error: delError } = await supabase
@@ -1136,9 +1154,9 @@ export async function processBOGGELDeconsolidated(
         if (delError) throw delError;
       }
       deletedCanceled = canceledUuids.length;
-      console.log(`  ✅ Deleted ${deletedCanceled} canceled records`);
+      log(`  ✅ Deleted ${deletedCanceled} canceled records`);
     } else {
-      console.log(`  ✅ No canceled records found in date range`);
+      log(`  ✅ No canceled records found in date range`);
     }
   }
   const { data: maxIdData, error: maxIdError } = await supabase
@@ -1358,20 +1376,20 @@ export async function processBOGGELDeconsolidated(
 
     if ((idx + 1) % 500 === 0 || idx + 1 === detailMeta.length) {
       const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-      console.log(
+      log(
         `  ✅ Processed ${idx + 1}/${detailMeta.length} valid records (${elapsed}s) | new: ${insertRecords.length}, dup: ${skippedDuplicates}, missing: ${skippedMissingKeys}, noCompletionDate: ${skippedNoCompletionDate}, invalidDates: ${skippedInvalidDates}`
       );
     }
 
     if ((idx + 1) % 1000 === 0 || idx + 1 === detailMeta.length) {
-      console.log(
+      log(
         `  ✅ Processed ${idx + 1}/${detailMeta.length} valid records | queued: ${insertRecords.length} | duplicates: ${skippedDuplicates} | missing keys: ${skippedMissingKeys} | no completion date: ${skippedNoCompletionDate} | invalid dates: ${skippedInvalidDates}`
       );
     }
   }
 
   if (duplicateDateCorrections.length > 0) {
-    console.log(`  🛠️ Correcting transaction_date on ${duplicateDateCorrections.length} duplicate records...`);
+    log(`  🛠️ Correcting transaction_date on ${duplicateDateCorrections.length} duplicate records...`);
     for (const item of duplicateDateCorrections) {
       const { error: updateError } = await supabase
         .from(deconsolidatedTableName)
@@ -1384,27 +1402,27 @@ export async function processBOGGELDeconsolidated(
     }
 
     for (const item of duplicateDateCorrections.slice(0, 10)) {
-      console.log(
+      log(
         `    🔁 ${item.dockey}/${item.entriesid}: ${item.fromDate ?? 'null'} -> ${item.toDate}`
       );
     }
     if (duplicateDateCorrections.length > 10) {
-      console.log(`    ... and ${duplicateDateCorrections.length - 10} more date corrections`);
+      log(`    ... and ${duplicateDateCorrections.length - 10} more date corrections`);
     }
   }
 
-  console.log(`📊 Raw Data Import Results:`);
-  console.log(`  ✅ New records to insert: ${insertRecords.length}`);
-  console.log(`  🔄 Skipped duplicates: ${skippedDuplicates}`);
-  console.log(`  🛠️  Duplicate date corrections: ${correctedDuplicateDates}`);
-  console.log(`  🔄 Pending→Completed updates: ${updatedPendingToCompleted}`);
-  console.log(`  🗑️  Canceled records deleted: ${deletedCanceled}`);
-  console.log(`  ⚠️  Skipped missing keys: ${skippedMissingKeys}`);
-  console.log(`  ⚠️  Skipped no completion date (EntryPDate): ${skippedNoCompletionDate}`);
-  console.log(`  ⚠️  Skipped invalid dates: ${skippedInvalidDates}\n`);
+  log(`📊 Raw Data Import Results:`);
+  log(`  ✅ New records to insert: ${insertRecords.length}`);
+  log(`  🔄 Skipped duplicates: ${skippedDuplicates}`);
+  log(`  🛠️  Duplicate date corrections: ${correctedDuplicateDates}`);
+  log(`  🔄 Pending→Completed updates: ${updatedPendingToCompleted}`);
+  log(`  🗑️  Canceled records deleted: ${deletedCanceled}`);
+  log(`  ⚠️  Skipped missing keys: ${skippedMissingKeys}`);
+  log(`  ⚠️  Skipped no completion date (EntryPDate): ${skippedNoCompletionDate}`);
+  log(`  ⚠️  Skipped invalid dates: ${skippedInvalidDates}\n`);
 
   if (insertRecords.length > 0) {
-    console.log(`💾 Inserting ${insertRecords.length} records into ${deconsolidatedTableName}...`);
+    log(`💾 Inserting ${insertRecords.length} records into ${deconsolidatedTableName}...`);
     const insertBatchSize = 1000;
 
     for (let i = 0; i < insertRecords.length; i += insertBatchSize) {
@@ -1414,10 +1432,10 @@ export async function processBOGGELDeconsolidated(
         .insert(batch);
 
       if (insertError) throw insertError;
-      console.log(`  ✅ Inserted ${Math.min(i + insertBatchSize, insertRecords.length)}/${insertRecords.length}`);
+      log(`  ✅ Inserted ${Math.min(i + insertBatchSize, insertRecords.length)}/${insertRecords.length}`);
     }
 
-    console.log(`✅ Inserted ${insertRecords.length} records\n`);
+    log(`✅ Inserted ${insertRecords.length} records\n`);
 
     const reconciledCount = await reconcilePaymentMatchesForCurrentBatch(
       supabase,
@@ -1430,10 +1448,10 @@ export async function processBOGGELDeconsolidated(
     );
 
     if (reconciledCount > 0) {
-      console.log(`🔁 Reconciled ${reconciledCount} late payment match(es) in current batch\n`);
+      log(`🔁 Reconciled ${reconciledCount} late payment match(es) in current batch\n`);
     }
   } else {
-    console.log('⚠️ No new records to insert\n');
+    log('⚠️ No new records to insert\n');
   }
 
   const resolveAccountLookup = (acctNo: string) => {
@@ -1605,9 +1623,9 @@ export async function processBOGGELDeconsolidated(
   };
 
   if (conversionCandidates.size > 0) {
-    console.log('\n' + '='.repeat(80));
-    console.log('🔁 STEP 2: PROCESSING CONVERSIONS');
-    console.log('='.repeat(80) + '\n');
+    log('\n' + '='.repeat(80));
+    log('🔁 STEP 2: PROCESSING CONVERSIONS');
+    log('='.repeat(80) + '\n');
 
     for (const candidate of conversionCandidates.values()) {
       let resolvedAccounts = resolveConversionAccounts(candidate);
@@ -1631,7 +1649,7 @@ export async function processBOGGELDeconsolidated(
 
       if (outError) {
         if (outError.code === 'PGRST205' || outError.message?.includes('Could not find the table')) {
-          console.log(`  ⚠️  Skipping conversion DocKey=${candidate.dockey}: table ${tableOut} does not exist`);
+          log(`  ⚠️  Skipping conversion DocKey=${candidate.dockey}: table ${tableOut} does not exist`);
         } else {
           console.error(`  ❌ Supabase HTTP error:`, JSON.stringify(outError, null, 2));
         }
@@ -1647,7 +1665,7 @@ export async function processBOGGELDeconsolidated(
 
       if (inError) {
         if (inError.code === 'PGRST205' || inError.message?.includes('Could not find the table')) {
-          console.log(`  ⚠️  Skipping conversion DocKey=${candidate.dockey}: table ${tableIn} does not exist`);
+          log(`  ⚠️  Skipping conversion DocKey=${candidate.dockey}: table ${tableIn} does not exist`);
         } else {
           console.error(`  ❌ Supabase HTTP error:`, JSON.stringify(inError, null, 2));
         }
@@ -1658,7 +1676,7 @@ export async function processBOGGELDeconsolidated(
       if (outRow?.conversion_id || inRow?.conversion_id) continue;
 
       if (fallbackUsed && (!outRow || !inRow)) {
-        console.log(
+        log(
           `  ℹ️  One-sided conversion fallback DocKey=${candidate.dockey}: outRow=${Boolean(outRow)}, inRow=${Boolean(inRow)}`
         );
       }
@@ -1883,52 +1901,64 @@ export async function processBOGGELDeconsolidated(
     }
   }
 
-  console.log('\n' + '='.repeat(80));
-  console.log('📊 FINAL SUMMARY');
-  console.log('='.repeat(80) + '\n');
-  console.log('📋 Phase 1 - Parsing Rules:');
-  console.log(`  ✅ Rules applied: ${stats.case6_parsing_rule_match}`);
-  console.log(`  ⚠️  Conflicts (kept rule): ${stats.case7_parsing_rule_counteragent_mismatch}\n`);
-  console.log('📋 Phase 2 - Counteragent Identification:');
-  console.log(`  ✅ Case 1 (Counteragent matched): ${stats.case1_counteragent_processed}`);
-  console.log(`  ⚠️  Case 3 (INN no match): ${stats.case3_counteragent_inn_nonblank_no_match}`);
-  console.log(`  ℹ️  Case 2 (INN blank): ${stats.case2_counteragent_inn_blank}\n`);
-  console.log('📋 Phase 3 - Payment ID:');
-  console.log(`  ✅ Payment matched: ${stats.case4_payment_id_match}`);
-  console.log(`  ⚠️  Conflicts (kept Phase 1/2): ${stats.case5_payment_id_counteragent_mismatch}\n`);
-  console.log('📊 Overall:');
-  console.log(`  📦 Total new records: ${insertRecords.length}`);
-  console.log(`  🔄 Pending→Completed: ${updatedPendingToCompleted}`);
-  console.log(`  🗑️  Canceled deleted: ${deletedCanceled}\n`);
+  log('\n' + '='.repeat(80));
+  log('📊 FINAL SUMMARY');
+  log('='.repeat(80) + '\n');
+  log('📋 Phase 1 - Parsing Rules:');
+  log(`  ✅ Rules applied: ${stats.case6_parsing_rule_match}`);
+  log(`  ⚠️  Conflicts (kept rule): ${stats.case7_parsing_rule_counteragent_mismatch}\n`);
+  log('📋 Phase 2 - Counteragent Identification:');
+  log(`  ✅ Case 1 (Counteragent matched): ${stats.case1_counteragent_processed}`);
+  log(`  ⚠️  Case 3 (INN no match): ${stats.case3_counteragent_inn_nonblank_no_match}`);
+  log(`  ℹ️  Case 2 (INN blank): ${stats.case2_counteragent_inn_blank}\n`);
+  log('📋 Phase 3 - Payment ID:');
+  log(`  ✅ Payment matched: ${stats.case4_payment_id_match}`);
+  log(`  ⚠️  Conflicts (kept Phase 1/2): ${stats.case5_payment_id_counteragent_mismatch}\n`);
+  log('📊 Overall:');
+  log(`  📦 Total new records: ${insertRecords.length}`);
+  log(`  🔄 Pending→Completed: ${updatedPendingToCompleted}`);
+  log(`  🗑️  Canceled deleted: ${deletedCanceled}\n`);
 
   if (missingNbgRateDates.size > 0) {
-    console.log(`\n⚠️  WARNING: NBG exchange rates missing for ${missingNbgRateDates.size} date(s)!`);
-    console.log('━'.repeat(80));
-    console.log('  Nominal amounts for these dates are INCORRECT (set equal to account amount).');
-    console.log('  Please update the NBG exchange rates table and re-import or manually fix affected records.');
+    log(`\n⚠️  WARNING: NBG exchange rates missing for ${missingNbgRateDates.size} date(s)!`);
+    log('━'.repeat(80));
+    log('  Nominal amounts for these dates are INCORRECT (set equal to account amount).');
+    log('  Please update the NBG exchange rates table and re-import or manually fix affected records.');
     const sortedDates = Array.from(missingNbgRateDates).sort();
     for (const d of sortedDates) {
-      console.log(`  ❌ Missing rate: ${d}`);
+      log(`  ❌ Missing rate: ${d}`);
     }
-    console.log('━'.repeat(80));
+    log('━'.repeat(80));
   }
 
   if (missingCounteragents.size > 0) {
-    console.log(`⚠️  CASE 3 REPORT - INNs needing counteragents (${missingCounteragents.size}):`);
-    console.log('━'.repeat(80));
+    log(`⚠️  CASE 3 REPORT - INNs needing counteragents (${missingCounteragents.size}):`);
+    log('━'.repeat(80));
     const sorted = Array.from(missingCounteragents.values())
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
     for (const data of sorted) {
-      console.log(`  INN: ${data.inn} | Count: ${data.count}`);
+      log(`  INN: ${data.inn} | Count: ${data.count}`);
     }
     if (missingCounteragents.size > 10) {
-      console.log(`  ... and ${missingCounteragents.size - 10} more`);
+      log(`  ... and ${missingCounteragents.size - 10} more`);
     }
-    console.log('━'.repeat(80));
+    log('━'.repeat(80));
   }
 
-  console.log('\n' + '='.repeat(80));
-  console.log('✅ Deconsolidated import completed successfully!');
-  console.log('='.repeat(80) + '\n');
+  log('\n' + '='.repeat(80));
+  log('✅ Deconsolidated import completed successfully!');
+  log('='.repeat(80) + '\n');
+
+  return {
+    inStatement: details.length,
+    inserted: insertRecords.length,
+    duplicates: skippedDuplicates,
+    noCompletionDate: skippedNoCompletionDate,
+    missingKeys: skippedMissingKeys,
+    invalidDates: skippedInvalidDates,
+    pendingCompleted: updatedPendingToCompleted,
+    canceledDeleted: deletedCanceled,
+    missingNbgRateDates: Array.from(missingNbgRateDates).sort(),
+  };
 }

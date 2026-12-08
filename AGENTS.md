@@ -358,6 +358,12 @@ Or equivalently: `is_processed=TRUE` (derived from all three flags)
 - `payment_id_processed`: Matched against payment_id
 - `is_processed`: TRUE when all three stages complete
 
+### Nightly BOG Import (cron)
+<!-- chat: exclude -->
+- `/api/cron/bog-import-last-3-days` runs at `0 0 * * *` UTC (04:00 Tbilisi). It asks BOG for each day's statement of every BOG account from `BOG_CRON_LOOKBACK_DAYS` days back (production: 7, so a day missed one night is caught up the next) to yesterday (Tbilisi). Transactions BOG has not booked yet (no `EntryPDate`) are left out and taken by a later run.
+- Logging (changed 2026-12-08): Vercel keeps only the first 256 log lines of a run, and the import library printed about 40 lines per day, so the end of each run and any failure never reached the logs (found when 7 December 2026's 42 transactions were not imported and the log stopped after 5 December). The job now runs `processBOGGELDeconsolidated` with `{ quiet: true }` (its warnings and errors still print) and logs: `[CRON] BOG import start`, one line per account and day (in statement, new, already imported, not booked yet, missing NBG rates; `console.warn` when something was left out), `console.error` for every failure (BOG API status with correlationId, import errors with the first lines of the stack), a warning when yesterday's statement is empty, and one `[CRON] SUMMARY {json}` line at the end (`console.error` when anything failed). It stops starting statements 40 s before `maxDuration` and logs which account-days were left for the next run. `processBOGGELDeconsolidated` returns these counts (`BogImportResult`); other callers are unchanged. Tests: `route.test.ts` next to the route.
+- Reading the logs: `npx vercel@latest logs -e production --since <ISO> --until <ISO> -q 'requestPath:"/api/cron/bog-import-last-3-days"'` (the installed CLI only streams live logs).
+
 ### Scripts
 <!-- chat: exclude -->
 - `import_bank_xml_data.py`: ✅ **PRODUCTION READY** - Comprehensive script that consolidates ALL processing logic:
@@ -656,6 +662,18 @@ When a user emits a handover, all current (non-emitted) job distributions are lo
 - **API**: `POST /api/handovers/emit` accepts `{ projectUuid }`, returns emission UUID, timestamp, count, and list of emitted records. Only targets non-emitted distributions.
 - **Audit Trail**: `emission_uuid` groups all records in a single emission; `created_by` records user email; `handover_emissions.created_at` records timestamp.
 - **Future**: Emission history view, reversal capability (superuser only), bulk emission, notifications.
+
+## Recurring Payments (monthly ledger entries)
+<!-- chat: include; routes: /dictionaries/payments, /dictionaries/payments-ledger, /dictionaries/payments-report -->
+- A payment marked recurring (and active) gets one ledger entry per month automatically: the same accrual and order as the most recent month that has entries, dated the last day of the month, made by `system@recurring-monthly` with the comment "Auto-recurring carry-over MM_YYYY".
+- Every month after that month up to the current one that has no entry gets one, so a month the app missed is filled in. A month that already has any entry (made by hand or automatically) is never changed.
+- A recurring payment with no entry in the last 4 months is treated as stopped and gets nothing; add an entry by hand to restart it (the next run continues from it).
+- An automatic entry that someone deleted is not made again for that month.
+- Logic: `lib/recurring-payments/plan.ts` (tested in `plan.test.ts`); job `/api/cron/recurring-payments-monthly`, every day at 01:00 UTC; `?dryRun=1` lists the planned entries without writing.
+
+### History
+<!-- chat: exclude -->
+- Fixed 2026-12-08. Until then the job ran only on the 1st and copied only the previous month: if that month was empty at that moment, the payment was skipped and stayed skipped every month after. That happened after the runs of 1 September and 1 October 2026 made no entries at all (2dbeaa, 573400, 6c3ba5, c19294, then 9b3f91), when entries were added after the 1st (256097, 808021, d86f19), and when an older version dated ba7c2f's May entry in April. Decided with the user: payments restart only when their last entry is at most 4 months old (the April/May ones stay stopped), and missed months are filled (the first run after the fix creates Sep–Dec 2026 for those five, 19 entries; 31e589's hand-made December entry, dated 31 October by mistake, was moved to 31 December the same day with an AuditLog entry). The job logs each entry it creates, every error, and a `[CRON] recurring payments SUMMARY` line.
 
 ## Payments API - job_projects Auto-Binding
 <!-- chat: include; routes: /dictionaries/payments, /dictionaries/jobs, /handovers -->

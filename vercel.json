@@ -28,7 +28,7 @@
     },
     {
       "path": "/api/cron/recurring-payments-monthly",
-      "schedule": "0 1 1 * *"
+      "schedule": "0 1 * * *"
     },
     {
       "path": "/api/cron/waybills-today",
