@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-08 (6)
+- Summary: The Add ledger entry dialog shows a project or job just bound to the payment (it showed N/A until the page was reloaded).
+- Changes:
+  - components/figma/payments-report-table.tsx: the + on a payment row reloads the payments before showing the dialog.
+  - components/figma/projects-report-table.tsx: the bulk ledger dialog reloads its payments on every open.
+  - app/counteragent-statement/[counteragentUuid]/page.tsx: the ledger dialog reloads payments on every open.
+  - AGENTS.md (Payments Report line) and chat textbook updated.
+- Commit: eb093952
+- Production: https://ice-erp.vercel.app (deployment ice-5bu1er09s-iceerp.vercel.app)
+
 ## 2026-12-08 (5)
 - Summary: The whole interface is in Georgian: every page, form, dialog, message, search box, pager and the column filter window.
 - Changes:
