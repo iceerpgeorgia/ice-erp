@@ -87,6 +87,16 @@ const SOURCE_TABLES = [
     offset: 1060000000000,
     isTbc: false,
   },
+  {
+    name: "GE43BG0000000609494201_BOG_USD",
+    offset: 1070000000000,
+    isTbc: false,
+  },
+  {
+    name: "GE43BG0000000609494201_BOG_GEL",
+    offset: 1080000000000,
+    isTbc: false,
+  },
 ];
 
 const BATCH_OFFSET = 2000000000000;
