@@ -1,5 +1,16 @@
 # Deployment Log
 
+## 2026-12-08 (5)
+- Summary: The whole interface is in Georgian: every page, form, dialog, message, search box, pager and the column filter window.
+- Changes:
+  - lib/i18n/ui-texts.ts (new): 2,388 English → Georgian UI texts, listed on the Glossary page as `ui.<English>`.
+  - lib/i18n/client.tsx: `lt()`, `ltx()` (labels kept in data), `<LT en />` (server components), `plS()` (English plural s); language switch reloads the page.
+  - scripts/i18n-wrap-texts.mjs (new): wraps UI texts in client and server components and lists texts without Georgian; applied to app/ and components/ (also ui/dialog, sheet, sidebar screen-reader texts).
+  - AGENTS.md Languages section and chat textbook updated.
+- Commit: 26cc9a95
+- Production: https://ice-erp.vercel.app (deployment ice-aw82xommd-iceerp.vercel.app)
+- Status: Ready. tsc, lint and build passed; Home, Handovers, Bank Accounts (grid, filter window, Add dialog) and the new counteragent form checked in Georgian locally.
+
 ## 2026-12-08 (4)
 - Summary: Grid toolbar buttons and the whole Handovers page follow the app language (Georgian / English).
 - Changes:
