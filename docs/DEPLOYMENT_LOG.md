@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-08 (3)
+- Summary: Grid column headers follow the app language; the handover act asks for blank fields before it is made and its table fits its contents.
+- Changes:
+  - lib/i18n/columns.ts (new), lib/i18n/dictionary.ts, lib/i18n/client.tsx (`ColumnName`, `useColumnLabel`), 34 grids and the column filter window: column names in Georgian / English; waybill "Auto" column renamed "Vehicle".
+  - app/api/export/handover-print-form: refuses with ACT_FIELDS_MISSING while act fields are blank; app/api/handovers/act-fields (new, PUT) saves them to the project / counteragents with audit entries; components/figma/handovers-table.tsx asks for them and retries; natural persons are not asked for a director.
+  - lib/handovers/act-table-widths.ts (new, tested): act table columns sized to their contents in the DOCX and the pdfkit fallback (headers no longer broken mid-word).
+- Commit: 565173c0
+- Production: https://ice-erp.vercel.app (deployment ice-q1maopxox-iceerp.vercel.app)
+- Status: Ready. tsc, lint and build passed; handover tests passed.
+
 ## 2026-12-08 (2)
 - Summary: Recurring payments no longer stop getting monthly ledger entries; the nightly BOG import logs every failure.
 - Changes:
