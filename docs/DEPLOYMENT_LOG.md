@@ -1,5 +1,14 @@
 # Deployment Log
 
+## 2026-12-08 (8)
+- Summary: New BOG GEL account GE02BG0000000611652025 of insider MEP gets its raw table and shows on Bank Transactions.
+- Changes:
+  - Migration 20261208160000_bog_raw_table_ge02_mep (applied to the database before the deploy): table GE02BG0000000611652025_BOG_GEL with its own id sequence, primary key, indexes, triggers and RLS; bank_accounts.raw_table_name set.
+  - app/api/bank-transactions (list, [id], parsing-lock, raw-record): the table added, synthetic offset 1,060,000,000,000.
+  - AGENTS.md: how to add a BOG account; chat textbook updated.
+- Commit: 66248463
+- Production: https://ice-erp.vercel.app (deployment ice-7t29r0uac-iceerp.vercel.app)
+
 ## 2026-12-08 (7)
 - Summary: Edit payment on the Payments Report can set or change the insider of a payment not bound to a project (read-only, the project's insider, otherwise).
 - Changes:
