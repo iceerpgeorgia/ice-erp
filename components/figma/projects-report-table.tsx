@@ -1108,7 +1108,7 @@ export function ProjectsReportTable() {
     );
     if (dlgCounterAgents.length === 0) fetchDlgCounterAgents();
     if (dlgCurrencies.length === 0 || dlgFinancialCodes.length === 0) fetchDlgDictionaries();
-    if (dlgPayments.length === 0) fetchDlgPayments();
+    fetchDlgPayments(); // always fresh: payments may have been bound to a project or job since
     setProjBulkOpen(true);
   };
 

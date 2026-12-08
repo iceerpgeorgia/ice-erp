@@ -1189,10 +1189,11 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   };
 
   const openDialogForPayment = async (paymentId: string) => {
-    // Ensure payments are loaded before lookup
-    if (payments.length === 0) {
-      await fetchPayments();
-    }
+    // Always reload the payment list: the payment's project or job may have been bound
+    // (Edit payment) since it was loaded, and the dialog shows them from this list.
+    setSelectedPaymentDetails(null);
+    setPreSelectedPaymentId(null);
+    await fetchPayments();
     setAddLedgerStep('ledger');
     // Lazy-load projects (needed for optional dropdown in payment form if user navigates back)
     fetchProjects();

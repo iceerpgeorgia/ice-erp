@@ -147,6 +147,7 @@ export default function CounteragentStatementPage() {
   const [addLedgerStep, setAddLedgerStep] = useState<'payment' | 'ledger'>('payment');
   const [isCreatingPayment, setIsCreatingPayment] = useState(false);
   const [preSelectedPaymentId, setPreSelectedPaymentId] = useState<string | null>(null);
+  const [paymentsReloadKey, setPaymentsReloadKey] = useState(0);
   const [selectedPaymentDetails, setSelectedPaymentDetails] = useState<{
     paymentId: string;
     counteragent: string;
@@ -517,7 +518,7 @@ export default function CounteragentStatementPage() {
     };
 
     fetchPayments();
-  }, []);
+  }, [paymentsReloadKey]);
 
   useEffect(() => {
     const fetchProjectJobs = async () => {
@@ -1226,6 +1227,8 @@ export default function CounteragentStatementPage() {
     } else {
       setAddLedgerStep('payment');
       setSelectedCounteragentUuid(counteragentUuid || '');
+      // reload payments: one may have been bound to a project or job since the page loaded
+      setPaymentsReloadKey((k) => k + 1);
     }
   };
 
