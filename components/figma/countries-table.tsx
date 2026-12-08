@@ -33,6 +33,7 @@ import { ColumnFilterPopover } from './shared/column-filter-popover';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import type { ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
+import { ColumnName } from '@/lib/i18n/client';
 
 // Sample data matching your exact database schema
 const initialCountries = [
@@ -627,7 +628,7 @@ export function CountriesTable({ data }: { data?: Country[] }) {
                   }}
                 />
                 <Label htmlFor={`col-${column.key}`} className="text-sm">
-                  {column.label}
+                  <ColumnName label={column.label} />
                 </Label>
               </div>
               {column.visible ? (
@@ -1124,11 +1125,11 @@ export function CountriesTable({ data }: { data?: Country[] }) {
                             onClick={() => handleSort(column.key)}
                             className="flex items-center space-x-1 font-medium hover:text-primary transition-colors"
                           >
-                            <span>{column.label}</span>
+                            <span><ColumnName label={column.label} /></span>
                             {getSortIcon(column.key)}
                           </button>
                         ) : (
-                          <span className="font-medium">{column.label}</span>
+                          <span className="font-medium"><ColumnName label={column.label} /></span>
                         )}
                         {column.filterable && (
                           <ColumnFilterPopover
@@ -1182,7 +1183,7 @@ export function CountriesTable({ data }: { data?: Country[] }) {
                     </div>
                   </TableHead>
                 ))}
-                <TableHead className="w-24 bg-white">Actions</TableHead>
+                <TableHead className="w-24 bg-white"><ColumnName label="Actions" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

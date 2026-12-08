@@ -90,6 +90,7 @@ import { BundleDistributionGrid, type BundleDistributionRow } from './bundle-dis
 import { WaybillDetailDialog } from './waybill-detail-dialog';
 import { SendPaymentReportDialog } from './send-payment-report-dialog';
 import { CounteragentEditDialog } from './counteragent-edit-dialog';
+import { ColumnName } from '@/lib/i18n/client';
 
 
 type PaymentReport = {
@@ -3836,7 +3837,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                         onCheckedChange={() => handleToggleColumn(col.key)}
                       />
                       <label htmlFor={col.key} className="text-sm cursor-pointer">
-                        {col.label}
+                        <ColumnName label={col.label} />
                       </label>
                     </div>
                   ))}
@@ -4108,7 +4109,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                     onDragEnd={handleDragEnd}
                   >
                     <div className="flex items-center gap-2 pr-4 overflow-hidden">
-                      <span className="truncate font-medium">{col.label}</span>
+                      <span className="truncate font-medium"><ColumnName label={col.label} /></span>
                       {col.filterable && (
                         <ColumnFilterPopover
                           columnKey={col.key}
@@ -4153,7 +4154,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                   className="sticky top-0 bg-white px-4 py-3 text-left text-sm font-semibold border-b-2 border-gray-200"
                   style={{ width: 190, minWidth: 190, maxWidth: 190 }}
                 >
-                  Actions
+                  <ColumnName label="Actions" />
                 </th>
               </tr>
             </thead>

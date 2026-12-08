@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState, useEffect, useRef } from "react";
+import { ColumnName } from '@/lib/i18n/client';
 
 export type CountryRow = {
   id: number | string;
@@ -147,7 +148,7 @@ export default function IceTable({ initialRows = [], onAdd }: Props) {
                   visibleColumns.includes(c.key) ? (
                     <th key={c.key} scope="col" className="px-4 py-3 text-left text-slate-700 font-normal">
                       <div className="flex items-center gap-2">
-                        <span>{c.label}</span>
+                        <span><ColumnName label={c.label} /></span>
                         <button aria-label={`Sort ${c.label}`} className="text-slate-400 hover:text-slate-600">
                           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" aria-hidden>
                             <path d="M6 9l6-6 6 6" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
@@ -157,7 +158,7 @@ export default function IceTable({ initialRows = [], onAdd }: Props) {
                     </th>
                   ) : null
                 )}
-                <th className="px-4 py-3 text-left text-slate-700 font-normal">Actions</th>
+                <th className="px-4 py-3 text-left text-slate-700 font-normal"><ColumnName label="Actions" /></th>
               </tr>
             </thead>
             <tbody>
@@ -233,7 +234,7 @@ export default function IceTable({ initialRows = [], onAdd }: Props) {
                     onChange={() => toggleColumn(c.key)}
                     className="form-checkbox"
                   />
-                  <span className="text-sm">{c.label}</span>
+                  <span className="text-sm"><ColumnName label={c.label} /></span>
                 </label>
               ))}
             </div>

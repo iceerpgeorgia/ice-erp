@@ -27,6 +27,7 @@ import {
 import { Badge } from '../ui/badge';
 import { Combobox } from '../ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
+import { ColumnName } from '@/lib/i18n/client';
 
 type User = {
   id: string;
@@ -681,7 +682,7 @@ export default function UsersManagementTable() {
                     onCheckedChange={() => toggleUserColumnVisibility(col.key)}
                   />
                   <Label htmlFor={`ucol-${col.key}`} className="text-sm cursor-pointer">
-                    {col.label}
+                    <ColumnName label={col.label} />
                   </Label>
                 </div>
               ))}
@@ -711,7 +712,7 @@ export default function UsersManagementTable() {
                   ].join(' ')}
                   style={{ width: col.width, minWidth: col.width }}
                 >
-                  {col.label}
+                  <ColumnName label={col.label} />
                   {/* Resize handle */}
                   <div
                     className="absolute top-0 bottom-0 z-30 w-3 cursor-col-resize"
@@ -726,7 +727,7 @@ export default function UsersManagementTable() {
                   />
                 </TableHead>
               ))}
-              <TableHead className="bg-muted/50">Actions</TableHead>
+              <TableHead className="bg-muted/50"><ColumnName label="Actions" /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

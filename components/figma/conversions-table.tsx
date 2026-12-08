@@ -12,6 +12,7 @@ import { RequiredInsiderBadge } from './shared/required-insider-badge';
 import { useRequiredInsiderName } from './shared/use-required-insider';
 import { useTableFilters } from './shared/use-table-filters';
 import type { ColumnFormat } from './shared/table-filters';
+import { ColumnName } from '@/lib/i18n/client';
 
 const columnsStorageKey = 'conversionsTableColumnsV2';
 const filtersStorageKey = 'conversionsTableFiltersV2';
@@ -241,7 +242,7 @@ export function ConversionsTable() {
                       )
                     }
                   />
-                  {col.label}
+                  <ColumnName label={col.label} />
                 </label>
               ))}
             </div>
@@ -283,7 +284,7 @@ export function ConversionsTable() {
                           className="flex items-center gap-1"
                           onClick={() => handleSort(col.key)}
                         >
-                          {col.label}
+                          <ColumnName label={col.label} />
                           {isSorted ? (
                             sortDirection === 'asc' ? (
                               <ArrowUp className="h-3 w-3" />

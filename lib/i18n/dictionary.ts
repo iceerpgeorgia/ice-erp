@@ -4,6 +4,8 @@
 // Admins can override any text from the Glossary page (/admin/glossary); overrides live in the
 // `i18n_overrides` table and win over the text here.
 
+import { COLUMN_LABELS } from './columns';
+
 export type Locale = 'ka' | 'en';
 export const LOCALES: Locale[] = ['ka', 'en'];
 export const DEFAULT_LOCALE: Locale = 'ka';
@@ -181,7 +183,33 @@ export const DICTIONARY = {
   'glossary.changed': { ka: 'შეცვლილია', en: 'Changed' },
   'glossary.reset': { ka: 'საწყისზე დაბრუნება', en: 'Reset' },
   'glossary.adminsOnly': { ka: 'ამ გვერდზე ცვლილება მხოლოდ ადმინისტრატორს შეუძლია.', en: 'Only admins can change texts on this page.' },
+
+  // ── Handover act: missing data ────────────────────────────────────────
+  'handoverAct.missingTitle': { ka: 'აქტისთვის მონაცემები აკლია', en: 'The act is missing data' },
+  'handoverAct.missingIntro': {
+    ka: 'მიღება-ჩაბარების აქტში ეს ველები ცარიელია. შეავსეთ და შეინახეთ: ისინი ჩაიწერება პროექტში / კონტრაგენტში და შემდეგ შეიქმნება დოკუმენტი.',
+    en: 'These fields of the handover act are empty. Fill them in and save: they are written to the project / counteragent, then the document is made.',
+  },
+  'handoverAct.saveAndDownload': { ka: 'შენახვა და ჩამოტვირთვა', en: 'Save and download' },
+  'handoverAct.fillAll': { ka: 'შეავსეთ ყველა ველი.', en: 'Fill in every field.' },
+  'handoverAct.groupProject': { ka: 'პროექტი', en: 'Project' },
+  'handoverAct.groupCustomer': { ka: 'დამკვეთი', en: 'Customer' },
+  'handoverAct.groupInsider': { ka: 'შემსრულებელი', en: 'Contractor' },
+  'handoverAct.field.address': { ka: 'ობიექტის მისამართი', en: 'Object address' },
+  'handoverAct.field.name': { ka: 'დასახელება', en: 'Name' },
+  'handoverAct.field.director': { ka: 'დირექტორი', en: 'Director' },
+  'handoverAct.field.address_line_1': { ka: 'მისამართი', en: 'Address' },
+  'handoverAct.field.identification_number': { ka: 'საიდენტიფიკაციო კოდი', en: 'Identification code' },
 } satisfies Record<string, Entry>;
 
 export type MessageKey = keyof typeof DICTIONARY;
 export const isMessageKey = (k: string): k is MessageKey => Object.prototype.hasOwnProperty.call(DICTIONARY, k);
+
+/** Grid column names (lib/i18n/columns.ts) as `col.<English name>` entries. */
+export const COLUMN_TEXTS: Record<string, Entry> = Object.fromEntries(
+  Object.entries(COLUMN_LABELS).map(([en, ka]) => [`col.${en}`, { ka, en }])
+);
+
+/** Every text: the dictionary plus the column names. Lookups, the Glossary and overrides use this. */
+export const ALL_TEXTS: Record<string, Entry> = { ...DICTIONARY, ...COLUMN_TEXTS };
+export const isTextKey = (k: string): boolean => Object.prototype.hasOwnProperty.call(ALL_TEXTS, k);

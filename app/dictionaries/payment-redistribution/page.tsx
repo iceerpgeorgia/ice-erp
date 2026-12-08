@@ -21,6 +21,7 @@ import {
   PopoverTrigger,
 } from "../../../components/ui/popover";
 import { Settings } from "lucide-react";
+import { ColumnName } from '@/lib/i18n/client';
 
 export const dynamic = "force-dynamic";
 
@@ -782,7 +783,7 @@ export default function PaymentRedistributionPage() {
                               htmlFor={`accrual-column-${col.key}`}
                               className="text-sm cursor-pointer"
                             >
-                              {col.label}
+                              <ColumnName label={col.label} />
                             </label>
                           </div>
                         ))}
@@ -940,7 +941,7 @@ export default function PaymentRedistributionPage() {
                               htmlFor={`payment-column-${col.key}`}
                               className="text-sm cursor-pointer"
                             >
-                              {col.label}
+                              <ColumnName label={col.label} />
                             </label>
                           </div>
                         ))}

@@ -41,6 +41,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
+import { ColumnName } from '@/lib/i18n/client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -799,7 +800,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                     onCheckedChange={() => toggleColVisibility(col.key)}
                   />
                   <Label htmlFor={`icol-${col.key}`} className="text-sm cursor-pointer">
-                    {col.label}
+                    <ColumnName label={col.label} />
                   </Label>
                 </div>
               ))}
@@ -885,7 +886,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                       onDragEnd={handleDragEnd}
                     >
                       <div className="flex items-center gap-2 pr-4 overflow-hidden">
-                        <span className="truncate font-medium">{column.label}</span>
+                        <span className="truncate font-medium"><ColumnName label={column.label} /></span>
                         {column.sortable && (
                           <button
                             onClick={() => handleSort(column.key)}
@@ -949,7 +950,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                   className="sticky top-0 z-10 bg-white px-4 py-3 text-left text-sm font-semibold border-b-2 border-gray-200"
                   style={{ width: 190, minWidth: 190 }}
                 >
-                  Actions
+                  <ColumnName label="Actions" />
                 </th>
               </tr>
             </thead>

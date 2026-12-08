@@ -24,6 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Download, Plus, Pencil, Trash2, Settings, Eye, EyeOff } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
+import { ColumnName } from '@/lib/i18n/client';
 
 interface Currency {
   id: number;
@@ -218,7 +219,7 @@ export default function CurrenciesPage() {
                         }}
                       />
                       <Label htmlFor={`col-${column.key}`} className="text-sm">
-                        {column.label}
+                        <ColumnName label={column.label} />
                       </Label>
                     </div>
                     {column.visible ? (
@@ -271,7 +272,7 @@ export default function CurrenciesPage() {
                 {visibleColumns.map(col => col.key === "createdAt" && (
                   <TableHead key="createdAt">Created</TableHead>
                 ))}
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-right"><ColumnName label="Actions" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

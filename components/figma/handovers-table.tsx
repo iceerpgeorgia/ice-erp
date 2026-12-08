@@ -48,6 +48,8 @@ import { HandoverJobDistributionsGrid, type HandoverJobDistributionsGridHandle }
 import { ErrorBoundary } from './error-boundary';
 import { exportMultiSheetsToXlsx, exportRowsToXlsx } from '@/lib/export-xlsx';
 import { toGenitiveCase } from '@/lib/georgian-genitive';
+import { ColumnName, useT } from '@/lib/i18n/client';
+import type { ActFieldKey } from '@/lib/handovers/act-fields';
 
 type ColumnKey = keyof HandoverJob;
 
@@ -163,6 +165,17 @@ export function HandoversTable() {
   const [selectedPrintCertDates, setSelectedPrintCertDates] = useState<Set<string>>(new Set());
   const [selectedJobUuids, setSelectedJobUuids] = useState<Set<string>>(new Set());
   const [downloadingPrintableFormat, setDownloadingPrintableFormat] = useState<PrintDownloadFormat | null>(null);
+  // Blank act fields reported by the print form; the dialog asks for them before downloading.
+  const [actFieldsPrompt, setActFieldsPrompt] = useState<{
+    format: PrintDownloadFormat;
+    missingFields: ActFieldKey[];
+    customerName: string | null;
+    insiderName: string | null;
+  } | null>(null);
+  const [actFieldValues, setActFieldValues] = useState<Record<string, string>>({});
+  const [savingActFields, setSavingActFields] = useState(false);
+  const [actFieldsError, setActFieldsError] = useState<string | null>(null);
+  const t = useT();
   
   // ── Export data cache ────────────────────────────────────────────────────
   const [exportCache, setExportCache] = useState<{
@@ -1525,6 +1538,17 @@ export function HandoversTable() {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
+        if (response.status === 409 && err?.code === 'ACT_FIELDS_MISSING' && Array.isArray(err.missingFields)) {
+          setActFieldValues({});
+          setActFieldsError(null);
+          setActFieldsPrompt({
+            format,
+            missingFields: err.missingFields,
+            customerName: err.customerName ?? null,
+            insiderName: err.insiderName ?? null,
+          });
+          return;
+        }
         alert(`Printable form download failed: ${err?.error || response.statusText}`);
         return;
       }
@@ -1557,6 +1581,41 @@ export function HandoversTable() {
       setDownloadingPrintableFormat(null);
     }
   }, [downloadingPrintableFormat, selectedPrintCertDates, selectedProjectUuid]);
+
+  const handleSaveActFields = useCallback(async () => {
+    if (!actFieldsPrompt || !selectedProjectUuid) return;
+    const values: Record<string, string> = {};
+    for (const key of actFieldsPrompt.missingFields) {
+      const value = (actFieldValues[key] || '').trim();
+      if (!value) {
+        setActFieldsError(t('handoverAct.fillAll'));
+        return;
+      }
+      values[key] = value;
+    }
+    setSavingActFields(true);
+    setActFieldsError(null);
+    try {
+      const response = await fetch('/api/handovers/act-fields', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ projectUuid: selectedProjectUuid, values }),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        setActFieldsError(err?.error || response.statusText);
+        return;
+      }
+      const format = actFieldsPrompt.format;
+      setActFieldsPrompt(null);
+      await handleDownloadPrintableForm(format);
+    } catch (error) {
+      setActFieldsError(String((error as Error)?.message || error));
+    } finally {
+      setSavingActFields(false);
+    }
+  }, [actFieldValues, actFieldsPrompt, handleDownloadPrintableForm, selectedProjectUuid, t]);
 
   const handleOpenPrintPreview = useCallback(() => {
     if (!selectedProjectUuid) return;
@@ -1646,7 +1705,7 @@ export function HandoversTable() {
                         onCheckedChange={() => toggleColumnVisibility(col.key)}
                       />
                       <Label htmlFor={`hcol-${col.key}`} className="text-sm cursor-pointer">
-                        {col.label}
+                        <ColumnName label={col.label} />
                       </Label>
                     </div>
                   ))}
@@ -1867,7 +1926,7 @@ export function HandoversTable() {
                             : 'justify-between',
                         ].join(' ')}>
                           <div className="flex items-center gap-1">
-                            <span className="text-xs font-medium">{column.label}</span>
+                            <span className="text-xs font-medium"><ColumnName label={column.label} /></span>
                             {column.sortable && (
                               <button
                                 onClick={() => handleSort(column.key)}
@@ -1931,7 +1990,7 @@ export function HandoversTable() {
                         />
                       </TableHead>
                     ))}
-                    <TableHead className="bg-muted/50 w-24 shrink-0">Actions</TableHead>
+                    <TableHead className="bg-muted/50 w-24 shrink-0"><ColumnName label="Actions" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -2189,10 +2248,64 @@ export function HandoversTable() {
           if (!open) {
             setDownloadingPrintableFormat(null);
             setSelectedPrintCertDates(new Set());
+            setActFieldsPrompt(null);
           }
         }}
       >
         <DialogContent className="max-w-xl">
+          {actFieldsPrompt ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>{t('handoverAct.missingTitle')}</DialogTitle>
+                <DialogDescription>{t('handoverAct.missingIntro')}</DialogDescription>
+              </DialogHeader>
+              <div className="max-h-[420px] space-y-4 overflow-y-auto pr-1">
+                {(['project', 'customer', 'insider'] as const).map((owner) => {
+                  const keys = actFieldsPrompt.missingFields.filter((k) => k.startsWith(`${owner}.`));
+                  if (keys.length === 0) return null;
+                  const groupLabel =
+                    owner === 'project'
+                      ? t('handoverAct.groupProject')
+                      : owner === 'customer'
+                        ? t('handoverAct.groupCustomer')
+                        : t('handoverAct.groupInsider');
+                  const ownerName = owner === 'customer' ? actFieldsPrompt.customerName : owner === 'insider' ? actFieldsPrompt.insiderName : null;
+                  return (
+                    <div key={owner} className="space-y-2 rounded-md border p-3">
+                      <div className="text-sm font-medium">
+                        {groupLabel}
+                        {ownerName ? <span className="font-normal text-muted-foreground"> — {ownerName}</span> : null}
+                      </div>
+                      {keys.map((key) => {
+                        const column = key.split('.')[1];
+                        return (
+                          <div key={key} className="space-y-1">
+                            <Label htmlFor={`act-field-${key}`}>{t(`handoverAct.field.${column}` as any)}</Label>
+                            <Input
+                              id={`act-field-${key}`}
+                              value={actFieldValues[key] || ''}
+                              onChange={(e) => setActFieldValues((prev) => ({ ...prev, [key]: e.target.value }))}
+                              disabled={savingActFields}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+              {actFieldsError ? <p className="text-sm text-destructive">{actFieldsError}</p> : null}
+              <DialogFooter>
+                <Button type="button" variant="outline" disabled={savingActFields} onClick={() => setActFieldsPrompt(null)}>
+                  {t('common.cancel')}
+                </Button>
+                <Button type="button" disabled={savingActFields || !!downloadingPrintableFormat} onClick={handleSaveActFields}>
+                  {savingActFields || downloadingPrintableFormat ? t('common.saving') : t('handoverAct.saveAndDownload')}
+                </Button>
+              </DialogFooter>
+            </>
+          ) : (
+          <>
           <DialogHeader>
             <DialogTitle>Download Printable Form</DialogTitle>
             <DialogDescription>
@@ -2290,6 +2403,8 @@ export function HandoversTable() {
               </Button>
             </div>
           </DialogFooter>
+          </>
+          )}
         </DialogContent>
       </Dialog>
 

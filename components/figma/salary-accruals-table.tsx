@@ -39,6 +39,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
+import { ColumnName } from '@/lib/i18n/client';
 
 type SalaryAccrual = {
   id: string;
@@ -2878,7 +2879,7 @@ export function SalaryAccrualsTable() {
                         onCheckedChange={() => handleToggleColumn(col.key)}
                       />
                       <label htmlFor={col.key} className="text-sm cursor-pointer">
-                        {col.label}
+                        <ColumnName label={col.label} />
                       </label>
                     </div>
                   ))}
@@ -3151,7 +3152,7 @@ export function SalaryAccrualsTable() {
                     onDragEnd={handleDragEnd}
                   >
                     <div className="flex items-center gap-2 pr-4 overflow-hidden">
-                      <span className="truncate font-medium">{col.label}</span>
+                      <span className="truncate font-medium"><ColumnName label={col.label} /></span>
                       {col.filterable && (
                         <ColumnFilterPopover
                           columnKey={col.key}
@@ -3200,7 +3201,7 @@ export function SalaryAccrualsTable() {
                   className="sticky top-0 bg-white px-4 py-3 text-center text-sm font-semibold border-b-2 border-gray-200"
                   style={{ width: 180, minWidth: 180, maxWidth: 180 }}
                 >
-                  Actions
+                  <ColumnName label="Actions" />
                 </th>
               </tr>
             </thead>

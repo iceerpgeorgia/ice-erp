@@ -16,6 +16,7 @@ import { AddProjectDialog } from './add-project-dialog';
 import { RowAttachments } from './row-attachments';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Combobox } from '../ui/combobox';
+import { ColumnName } from '@/lib/i18n/client';
 
 type FinancialCode = {
   uuid: string;
@@ -1579,7 +1580,7 @@ export function ServicesReportTable() {
                     checked={column.visible}
                     onCheckedChange={() => toggleColumnVisibility(column.key)}
                   />
-                  <span>{column.label}</span>
+                  <span><ColumnName label={column.label} /></span>
                 </label>
               ))}
             </div>
@@ -1838,11 +1839,11 @@ export function ServicesReportTable() {
                               onClick={() => handleSort(column.key)}
                               className="inline-flex items-center gap-1 hover:text-black"
                             >
-                              <span>{column.label}</span>
+                              <span><ColumnName label={column.label} /></span>
                               {getSortIcon(column.key)}
                             </button>
                           ) : (
-                            <span>{column.label}</span>
+                            <span><ColumnName label={column.label} /></span>
                           )}
                           {isFilterable && (
                             <ColumnFilterPopover

@@ -16,6 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { normalizeToIsoDate, toDisplayDate, toDateSortTimestamp } from '@/lib/date-normalization';
 import * as XLSX from 'xlsx';
+import { ColumnName } from '@/lib/i18n/client';
 
 // Lazy-load the heavy (~150 KB) bank transactions table; only fetched when this page mounts.
 const BankTransactionsTable = dynamic(
@@ -1547,7 +1548,7 @@ export default function PaymentStatementPage() {
                             htmlFor={`payment-statement-column-${col.key}`}
                             className="text-sm cursor-pointer"
                           >
-                            {col.label}
+                            <ColumnName label={col.label} />
                           </label>
                         </div>
                       ))}
@@ -1628,7 +1629,7 @@ export default function PaymentStatementPage() {
                             }}
                           >
                             <div className="flex items-center gap-1">
-                              <span className={column.align === 'right' ? 'ml-auto' : ''}>{column.label}</span>
+                              <span className={column.align === 'right' ? 'ml-auto' : ''}><ColumnName label={column.label} /></span>
                               {column.filterable && (
                                 <ColumnFilterPopover
                                   columnKey={column.key as string}
@@ -1660,7 +1661,7 @@ export default function PaymentStatementPage() {
                           Logs
                         </th>
                         <th className="px-4 py-3 font-semibold text-left" style={{ width: '90px' }}>
-                          Actions
+                          <ColumnName label="Actions" />
                         </th>
                       </tr>
                     </thead>

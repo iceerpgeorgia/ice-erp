@@ -24,6 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Pencil, Trash2, Settings, Eye, EyeOff, RefreshCw, Download } from "lucide-react";
 import * as XLSX from "xlsx";
+import { ColumnName } from '@/lib/i18n/client';
 
 interface NBGRate {
   id: number;
@@ -439,7 +440,7 @@ export default function NBGRatesPage() {
                         );
                       }}
                     />
-                    <Label htmlFor={column.key}>{column.label}</Label>
+                    <Label htmlFor={column.key}><ColumnName label={column.label} /></Label>
                   </div>
                   {column.visible ? (
                     <Eye className="h-4 w-4 text-green-600" />
@@ -474,9 +475,9 @@ export default function NBGRatesPage() {
               <TableHeader>
                 <TableRow>
                   {visibleColumns.map((col) => (
-                    <TableHead key={col.key}>{col.label}</TableHead>
+                    <TableHead key={col.key}><ColumnName label={col.label} /></TableHead>
                   ))}
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right"><ColumnName label="Actions" /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ColumnFilterPopover } from '@/components/figma/shared/column-filter-popover';
 import { useTableFilters } from '@/components/figma/shared/use-table-filters';
 import type { ColumnFormat } from '@/components/figma/shared/table-filters';
+import { ColumnName } from '@/lib/i18n/client';
 
 // A client-side grid for the ORIS Export page: per-column filters (the app's shared filter popover),
 // sorting, global search, column resizing, drag-to-reorder and show/hide. The layout (order, widths,
@@ -255,7 +256,7 @@ export function OrisExportGrid<K extends string, TRow extends Record<K, any>>({
                         className="flex min-w-0 items-center gap-1 hover:text-primary"
                         onClick={() => handleSort(l.key)}
                       >
-                        <span className="truncate">{column.label}</span>
+                        <span className="truncate"><ColumnName label={column.label} /></span>
                         {sortIcon(l.key)}
                       </button>
                       <ColumnFilterPopover

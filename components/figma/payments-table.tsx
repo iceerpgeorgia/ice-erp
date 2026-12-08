@@ -35,6 +35,7 @@ import { Checkbox } from './ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
 import { PaymentAttachments } from './payment-attachments';
+import { ColumnName } from '@/lib/i18n/client';
 
 export type Payment = {
   id: number;
@@ -1363,7 +1364,7 @@ export function PaymentsTable() {
                         onCheckedChange={() => handleToggleColumn(col.key)}
                       />
                       <label htmlFor={col.key} className="text-sm cursor-pointer">
-                        {col.label}
+                        <ColumnName label={col.label} />
                       </label>
                     </div>
                   ))}
@@ -1406,13 +1407,13 @@ export function PaymentsTable() {
                           onClick={() => handleSort(col.key)}
                           className="flex items-center gap-1 hover:text-gray-900 truncate"
                         >
-                          <span className="truncate font-medium">{col.label}</span>
+                          <span className="truncate font-medium"><ColumnName label={col.label} /></span>
                           {sortColumn === col.key && (
                             sortDirection === 'asc' ? <ArrowUp className="h-3 w-3 flex-shrink-0" /> : <ArrowDown className="h-3 w-3 flex-shrink-0" />
                           )}
                         </button>
                       ) : (
-                        <span className="truncate font-medium">{col.label}</span>
+                        <span className="truncate font-medium"><ColumnName label={col.label} /></span>
                       )}
                       {col.filterable && (
                         <ColumnFilterPopover
@@ -1456,7 +1457,7 @@ export function PaymentsTable() {
                   className="sticky top-0 bg-white px-4 py-3 text-left text-sm font-semibold border-b-2 border-gray-200"
                   style={{ width: 150, minWidth: 150, maxWidth: 150 }}
                 >
-                  Actions
+                  <ColumnName label="Actions" />
                 </th>
               </tr>
             </thead>

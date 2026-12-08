@@ -24,6 +24,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Download, Plus, Pencil, Trash2, Settings } from "lucide-react";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
+import { ColumnName } from '@/lib/i18n/client';
 
 interface Bank {
   id: number;
@@ -189,7 +190,7 @@ export default function BanksPage() {
                       htmlFor={column.key}
                       className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                     >
-                      {column.label}
+                      <ColumnName label={column.label} />
                     </label>
                   </div>
                 ))}
@@ -261,10 +262,10 @@ export default function BanksPage() {
               {columns.map(
                 (column) =>
                   column.visible && (
-                    <TableHead key={column.key}>{column.label}</TableHead>
+                    <TableHead key={column.key}><ColumnName label={column.label} /></TableHead>
                   )
               )}
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-right"><ColumnName label="Actions" /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

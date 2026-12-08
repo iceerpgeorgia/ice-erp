@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { DEFAULT_LOCALE, DICTIONARY, isLocale, isMessageKey, LOCALE_COOKIE, type Locale, type MessageKey } from './dictionary';
+import { ALL_TEXTS, DEFAULT_LOCALE, DICTIONARY, isLocale, isTextKey, LOCALE_COOKIE, type Locale, type MessageKey } from './dictionary';
 
 type Overrides = Record<string, Partial<Record<Locale, string>>>;
 type Vars = Record<string, string | number>;
@@ -20,7 +20,7 @@ const fill = (text: string, vars?: Vars) =>
 function translate(key: string, locale: Locale, overrides: Overrides): string | null {
   const own = overrides[key]?.[locale];
   if (own) return own;
-  if (isMessageKey(key)) return DICTIONARY[key][locale];
+  if (isTextKey(key)) return ALL_TEXTS[key][locale];
   return null;
 }
 
@@ -88,3 +88,17 @@ export function I18nProvider({ initialLocale, children }: { initialLocale: Local
 
 export const useI18n = () => useContext(I18nContext);
 export const useT = () => useContext(I18nContext).t;
+
+/**
+ * Grid column names: `colLabel(col.label)` gives the name in the user's language
+ * (lib/i18n/columns.ts, keyed by the English name; unknown names stay as they are).
+ */
+export function useColumnLabel() {
+  const { tx } = useContext(I18nContext);
+  return useCallback((label: string) => tx(`col.${label}`, label), [tx]);
+}
+
+/** A grid column name in the user's language (for JSX: `<ColumnName label={col.label} />`). */
+export function ColumnName({ label }: { label: string }) {
+  return <>{useColumnLabel()(label)}</>;
+}

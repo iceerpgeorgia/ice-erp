@@ -46,6 +46,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
+import { ColumnName } from '@/lib/i18n/client';
 
 // FEATURE FLAG: Set to true to use new form, false to use old form
 const USE_NEW_FORM = true;
@@ -991,7 +992,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                   }}
                 />
                 <Label htmlFor={`col-${column.key}`} className="text-sm">
-                  {column.label}
+                  <ColumnName label={column.label} />
                 </Label>
               </div>
               {column.visible ? (
@@ -2065,11 +2066,11 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                             onClick={() => handleSort(column.key)}
                             className="flex items-center space-x-1 font-medium hover:text-primary transition-colors"
                           >
-                            <span>{column.label}</span>
+                            <span><ColumnName label={column.label} /></span>
                             {getSortIcon(column.key)}
                           </button>
                         ) : (
-                          <span className="font-medium">{column.label}</span>
+                          <span className="font-medium"><ColumnName label={column.label} /></span>
                         )}
                         {column.filterable && (
                           <ColumnFilterPopover
@@ -2120,7 +2121,7 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
                     </div>
                   </TableHead>
                 ))}
-                <TableHead className="w-24 bg-white">Actions</TableHead>
+                <TableHead className="w-24 bg-white"><ColumnName label="Actions" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/figma/ui/p
 import { ColumnFilterPopover } from "@/components/figma/shared/column-filter-popover";
 import { ClearFiltersButton } from "@/components/figma/shared/clear-filters-button";
 import { useTableFilters } from "@/components/figma/shared/use-table-filters";
+import { ColumnName } from '@/lib/i18n/client';
 
 interface Inventory {
   id: number;
@@ -246,7 +247,7 @@ export default function InventoriesPage() {
                           ))
                         }
                       />
-                      {column.label}
+                      <ColumnName label={column.label} />
                     </label>
                   ))}
                 </div>
@@ -282,7 +283,7 @@ export default function InventoriesPage() {
                       className="flex items-center gap-1 min-w-0"
                       onClick={() => column.sortable && handleSort(column.key)}
                     >
-                      <span className="truncate font-medium">{column.label}</span>
+                      <span className="truncate font-medium"><ColumnName label={column.label} /></span>
                       {sortColumn === column.key && (sortDirection === "asc"
                         ? <ArrowUp className="h-3 w-3 text-muted-foreground" />
                         : <ArrowDown className="h-3 w-3 text-muted-foreground" />)}
@@ -302,7 +303,7 @@ export default function InventoriesPage() {
                   </div>
                 </TableHead>
               ))}
-              <TableHead className="text-right" style={{ width: 100 }}>Actions</TableHead>
+              <TableHead className="text-right" style={{ width: 100 }}><ColumnName label="Actions" /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

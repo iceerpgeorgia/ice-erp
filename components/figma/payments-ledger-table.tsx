@@ -25,6 +25,7 @@ import { toDisplayDate } from '@/lib/date-normalization';
 import { ColumnFilterPopover } from './shared/column-filter-popover';
 import type { ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
+import { ColumnName } from '@/lib/i18n/client';
 
 export type PaymentLedgerEntry = {
   id: number;
@@ -547,7 +548,7 @@ export function PaymentsLedgerTable() {
                     onCheckedChange={() => toggleColumnVisibility(col.key)}
                   />
                   <label htmlFor={col.key} className="text-sm cursor-pointer flex-1">
-                    {col.label}
+                    <ColumnName label={col.label} />
                   </label>
                 </div>
               ))}
@@ -597,7 +598,7 @@ export function PaymentsLedgerTable() {
                       onDragEnd={handleDragEnd}
                     >
                       <div className="flex items-center gap-2 pr-4 overflow-hidden">
-                        <span className="truncate font-medium">{col.label}</span>
+                        <span className="truncate font-medium"><ColumnName label={col.label} /></span>
                         {col.filterable && (
                           <ColumnFilterPopover
                             columnKey={col.key}
@@ -642,7 +643,7 @@ export function PaymentsLedgerTable() {
                   className="sticky top-0 bg-white px-4 py-3 text-left text-sm font-semibold border-b-2 border-gray-200"
                   style={{ width: 80, minWidth: 80, maxWidth: 80 }}
                 >
-                  Actions
+                  <ColumnName label="Actions" />
                 </th>
               </tr>
             </thead>

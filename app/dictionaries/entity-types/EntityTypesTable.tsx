@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as XLSX from "xlsx";
+import { ColumnName } from '@/lib/i18n/client';
 
 type Row = {
   id: number;
@@ -194,7 +195,7 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
             {renderCols ? (
               renderCols.map((c) => (
                 <th key={c.field} className={`border text-${c.align ?? 'left'}`} style={{ ...(c.width ? { width: c.width } : {}), ...(headerBg ? { backgroundColor: headerBg } : {}), ...(headerText ? { color: headerText } : {}), ...(borderColor ? { borderColor } : {}), paddingLeft: cellPaddingX ?? 8, paddingRight: cellPaddingX ?? 8, paddingTop: cellPaddingY ?? 6, paddingBottom: cellPaddingY ?? 6 }}>
-                  {c.label}
+                  <ColumnName label={c.label} />
                 </th>
               ))
             ) : (
@@ -204,7 +205,7 @@ export default function EntityTypesTable({ data, design }: { data: Row[]; design
                 <th className="border px-2 py-1 text-left">Name (KA)</th>
                 <th className="border px-2 py-1 text-left w-24">Active</th>
                 <th className="border px-2 py-1 text-left w-40">Updated By</th>
-                <th className="border px-2 py-1 text-left w-24">Actions</th>
+                <th className="border px-2 py-1 text-left w-24"><ColumnName label="Actions" /></th>
               </>
             )}
           </tr>

@@ -25,6 +25,7 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Combobox } from '@/components/ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
+import { ColumnName } from '@/lib/i18n/client';
 
 type ParsingSchemeRule = {
   id: number;
@@ -1142,7 +1143,7 @@ export function ParsingSchemeRulesTable() {
                         onCheckedChange={() => handleToggleColumn(col.key)}
                       />
                       <label htmlFor={col.key} className="text-sm cursor-pointer">
-                        {col.label}
+                        <ColumnName label={col.label} />
                       </label>
                     </div>
                   ))}
@@ -1219,7 +1220,7 @@ export function ParsingSchemeRulesTable() {
                     onDragEnd={handleDragEnd}
                   >
                     <div className="flex items-center gap-2 pr-4 overflow-hidden">
-                      <span className="truncate font-medium">{col.label}</span>
+                      <span className="truncate font-medium"><ColumnName label={col.label} /></span>
                       {col.filterable && (
                         <ColumnFilterPopover
                           columnKey={col.key}
@@ -1262,7 +1263,7 @@ export function ParsingSchemeRulesTable() {
                   className="sticky top-0 bg-white px-4 py-3 text-left text-sm font-semibold border-b-2 border-gray-200"
                   style={{ width: 100, minWidth: 100, maxWidth: 100 }}
                 >
-                  Actions
+                  <ColumnName label="Actions" />
                 </th>
               </tr>
             </thead>

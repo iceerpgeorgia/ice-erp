@@ -41,6 +41,7 @@ import { ClearFiltersButton } from "@/components/figma/shared/clear-filters-butt
 import { useTableFilters } from "@/components/figma/shared/use-table-filters";
 import type { ColumnFormat } from "@/components/figma/shared/table-filters";
 import { exportRowsToXlsx } from "@/lib/export-xlsx";
+import { ColumnName } from '@/lib/i18n/client';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -424,7 +425,7 @@ export default function DocumentTypesPage() {
                   }}
                 />
                 <Label htmlFor={`col-${column.key}`} className="text-sm">
-                  {column.label}
+                  <ColumnName label={column.label} />
                 </Label>
               </div>
               {column.visible ? (
@@ -585,11 +586,11 @@ export default function DocumentTypesPage() {
                             onClick={() => handleSort(column.key)}
                             className="flex items-center space-x-1 font-medium hover:text-primary transition-colors"
                           >
-                            <span>{column.label}</span>
+                            <span><ColumnName label={column.label} /></span>
                             {getSortIcon(column.key)}
                           </button>
                         ) : (
-                          <span className="font-medium">{column.label}</span>
+                          <span className="font-medium"><ColumnName label={column.label} /></span>
                         )}
                         {column.filterable && (
                           <ColumnFilterPopover
@@ -638,7 +639,7 @@ export default function DocumentTypesPage() {
                     </div>
                   </TableHead>
                 ))}
-                <TableHead className="w-24 bg-white">Actions</TableHead>
+                <TableHead className="w-24 bg-white"><ColumnName label="Actions" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

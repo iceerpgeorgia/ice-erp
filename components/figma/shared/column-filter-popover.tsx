@@ -41,6 +41,7 @@ import type {
 } from './table-filters';
 import { BLANK_FACET_TOKEN } from './table-filters';
 import { inferFilterMode, hasActiveFilter } from './table-filters';
+import { ColumnName } from '@/lib/i18n/client';
 
 // ─── Value helpers ──────────────────────────────────────────────────────────
 
@@ -513,7 +514,7 @@ export function ColumnFilterPopover({
         <div className="space-y-3">
           {/* Header */}
           <div className="flex items-center justify-between border-b pb-2">
-            <div className="font-medium text-sm">{columnLabel}</div>
+            <div className="font-medium text-sm"><ColumnName label={columnLabel} /></div>
             <div className="text-xs text-muted-foreground">
               {tab === 'facet' ? `${filteredValues.length} values` : 'Condition'}
             </div>

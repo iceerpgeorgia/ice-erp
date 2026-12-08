@@ -44,6 +44,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
+import { ColumnName } from '@/lib/i18n/client';
 
 export type BankTransaction = {
   id: number;
@@ -2342,7 +2343,7 @@ export function BankTransactionsTable({
                         htmlFor={`col-${col.key}`}
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
                       >
-                        {col.label}
+                        <ColumnName label={col.label} />
                       </label>
                     </div>
                   ))}
@@ -2434,7 +2435,7 @@ export function BankTransactionsTable({
                     onDragEnd={handleDragEnd}
                   >
                     <div className="flex items-center gap-2 pr-4 overflow-hidden">
-                      <span className="truncate font-medium">{col.label}</span>
+                      <span className="truncate font-medium"><ColumnName label={col.label} /></span>
                       {col.filterable && (
                         <ColumnFilterPopover
                           columnKey={col.key}
@@ -2474,7 +2475,7 @@ export function BankTransactionsTable({
                     />
                   </th>
                 ))}
-                <th className="font-semibold text-left px-4 py-3 text-sm" style={{ width: 140 }}>Actions</th>
+                <th className="font-semibold text-left px-4 py-3 text-sm" style={{ width: 140 }}><ColumnName label="Actions" /></th>
               </tr>
             </thead>
             <tbody>

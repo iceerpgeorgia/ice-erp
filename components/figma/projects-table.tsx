@@ -51,6 +51,7 @@ import {
   TableHeader, 
   TableRow 
 } from './ui/table';
+import { ColumnName } from '@/lib/i18n/client';
 
 
 
@@ -1141,7 +1142,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                   }}
                 />
                 <Label htmlFor={`col-${column.key}`} className="text-sm">
-                  {column.label}
+                  <ColumnName label={column.label} />
                 </Label>
               </div>
               {column.visible ? (
@@ -1999,11 +2000,11 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                             onClick={() => handleSort(column.key)}
                             className="flex items-center space-x-1 font-medium hover:text-primary transition-colors"
                           >
-                            <span>{column.label}</span>
+                            <span><ColumnName label={column.label} /></span>
                             {getSortIcon(column.key)}
                           </button>
                         ) : (
-                          <span className="font-medium">{column.label}</span>
+                          <span className="font-medium"><ColumnName label={column.label} /></span>
                         )}
                         {column.filterable && (
                           <ColumnFilterPopover
@@ -2055,7 +2056,7 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                     </div>
                   </TableHead>
                 ))}
-                <TableHead className="w-40 bg-white">Actions</TableHead>
+                <TableHead className="w-40 bg-white"><ColumnName label="Actions" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

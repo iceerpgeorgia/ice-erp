@@ -23,6 +23,8 @@ import { requireAuth, isAuthError } from '@/lib/auth-guard';
 import { prisma, withRetry } from '@/lib/prisma';
 import { getJobLiftCertInfo } from '@/lib/attachments';
 import { toGenitiveCase } from '@/lib/georgian-genitive';
+import { findMissingActFields } from '@/lib/handovers/act-fields';
+import { fitColumnWidthsWithFont } from '@/lib/handovers/act-table-widths';
 import { convertDocxToPdf, isPdfConversionConfigured } from '@/lib/export/docx-to-pdf';
 import fs from 'fs';
 import { createRequire } from 'module';
@@ -56,6 +58,8 @@ type ProjectData = {
   insider_address_line_2: string | null;
   insider_identification_number: string | null;
   currency: string | null;
+  customer_uuid: string | null;
+  insider_uuid: string | null;
 };
 
 type JobData = {
@@ -181,7 +185,9 @@ const DOCX_NO_BORDERS = {
   right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
 };
 
-const TABLE_COLUMN_WIDTHS = [5, 20, 11, 12, 8, 7, 11, 13, 13];
+// A4 portrait minus 0.7" side margins = 6.87" = 494.6 pt; Word / LibreOffice cell margins ≈ 0.08" a side.
+const DOCX_TABLE_WIDTH_PT = 6.87 * 72;
+const DOCX_CELL_PADDING_PT = 12;
 
 function sanitizeFilePart(value: string | null | undefined, fallback: string): string {
   const normalized = String(value || '')
@@ -258,9 +264,14 @@ function multilineRuns(text: string, size: number, bold = false): TextRun[] {
   return lines.map((line, idx) => new TextRun({ text: line, size, bold, break: idx > 0 ? 1 : 0 }));
 }
 
+/** " - წარმოდგენილი დირექტორის X-ის სახით", or nothing when there is no director (a natural person). */
+function representedBy(director: string | null): string {
+  return director && director.trim() ? ` - წარმოდგენილი დირექტორის ${toGenitiveCase(director)} სახით` : '';
+}
+
 function buildDocxCell(
   text: string,
-  widthPct: number,
+  width: number | { dxa: number },
   opts: {
     align?: (typeof AlignmentType)[keyof typeof AlignmentType];
     bold?: boolean;
@@ -270,7 +281,10 @@ function buildDocxCell(
   } = {},
 ) {
   return new TableCell({
-    width: { size: widthPct, type: WidthType.PERCENTAGE },
+    width:
+      typeof width === 'number'
+        ? { size: width, type: WidthType.PERCENTAGE }
+        : { size: Math.round(width.dxa), type: WidthType.DXA },
     borders: DOCX_CELL_BORDERS,
     shading: opts.shaded
       ? {
@@ -336,7 +350,9 @@ async function loadPrintableBaseData(projectUuid: string): Promise<PrintableBase
          ins.address_line_1 AS insider_address_line_1,
          ins.address_line_2 AS insider_address_line_2,
          ins.identification_number AS insider_identification_number,
-         curr.code AS currency
+         curr.code AS currency,
+         ca.counteragent_uuid::text AS customer_uuid,
+         ins.counteragent_uuid::text AS insider_uuid
        FROM projects p
        LEFT JOIN counteragents ca ON ca.counteragent_uuid = p.counteragent_uuid
        LEFT JOIN counteragents ins ON ins.counteragent_uuid = p.insider_uuid
@@ -505,23 +521,54 @@ async function buildDocxPrintable(data: PrintableData): Promise<Buffer> {
   const currencyCode = String(project.currency || 'GEL').toUpperCase();
 
   const intro =
-    `ერთი მხრივ ${project.entity_type || ''} ${project.name || ''} - წარმოდგენილი დირექტორის ${toGenitiveCase(project.director)} სახით (შემდგომში დამკვეთი).\n` +
+    `ერთი მხრივ ${project.entity_type || ''} ${project.name || ''}${representedBy(project.director)} (შემდგომში დამკვეთი).\n` +
     `მისამართი: ${project.address_line_1 || ''} ${project.address_line_2 || ''}\n` +
     `საიდენტიფიკაციო კოდი: ${project.identification_number || ''}\n\n` +
-    `მეორე მხრივ ${project.insider_entity_type || ''} ${project.insider_name_field || ''} - წარმოდგენილი დირექტორის ${toGenitiveCase(project.insider_director)} სახით (შემდგომში შემსრულებელი).\n` +
+    `მეორე მხრივ ${project.insider_entity_type || ''} ${project.insider_name_field || ''}${representedBy(project.insider_director)} (შემდგომში შემსრულებელი).\n` +
     `მისამართი: ${project.insider_address_line_1 || ''} ${project.insider_address_line_2 || ''}\n` +
     `საიდენტიფიკაციო ნომერი: ${project.insider_identification_number || ''}\n\n` +
     `${contractDateText ? `${contractDateText} ხელშეკრულების თანახმად` : 'ხელშეკრულების თანახმად'} დამკვეთმა მიიღო, ხოლო შემსრულებელმა ჩააბარა დამკვეთის ობიექტზე მისამართზე ${project.address || ''} ქვემოთ მოცემული ერთეულები:`;
 
   const headers = handoverTableHeaders(currencyCode);
+  const bodyValues = rows.map((row) => [
+    String(row.index),
+    row.jobName || '-',
+    row.brandName || '-',
+    row.factoryNo || '-',
+    row.weight == null ? '-' : `${row.weight} კგ`,
+    row.floors == null ? '-' : String(row.floors),
+    row.liftCertDocNo || '-',
+    formatMoney(row.sellingPrice),
+    formatMoney(row.totalGel),
+  ]);
+  // Columns sized to their contents (no word broken in the middle); the font gets smaller only when
+  // the longest words do not fit across the page at 11 pt.
+  const fit = fitColumnWidthsWithFont(
+    [
+      { cells: headers, bold: true, header: true },
+      ...bodyValues.map((cells) => ({ cells })),
+      {
+        cells: [null, null, null, null, null, null, null, formatMoney(totals.nominal), totals.gelCount > 0 ? formatMoney(totals.gel) : '-'],
+        bold: true,
+      },
+    ],
+    headers.length,
+    DOCX_TABLE_WIDTH_PT,
+    DOCX_CELL_PADDING_PT,
+  );
+  const cellSize = fit.step.body * 2;
+  const headerSize = fit.step.header * 2;
+  const colDxa = fit.widths.map((w) => w * 20);
+  const dxa = (idx: number) => ({ dxa: colDxa[idx] });
 
   const tableRows: TableRow[] = [
     new TableRow({
+      tableHeader: true,
       children: headers.map((header, idx) =>
-        buildDocxCell(header, TABLE_COLUMN_WIDTHS[idx], {
+        buildDocxCell(header, dxa(idx), {
           align: AlignmentType.CENTER,
           bold: true,
-          size: 22,
+          size: headerSize,
           shaded: true,
         }),
       ),
@@ -532,39 +579,28 @@ async function buildDocxPrintable(data: PrintableData): Promise<Buffer> {
     tableRows.push(
       new TableRow({
         children: [
-          buildDocxCell('ამ სერტიფიკატის თარიღისთვის მონაცემები არ მოიძებნა.', 100, {
+          buildDocxCell('ამ სერტიფიკატის თარიღისთვის მონაცემები არ მოიძებნა.', { dxa: DOCX_TABLE_WIDTH_PT * 20 }, {
             align: AlignmentType.CENTER,
-            size: 22,
+            size: cellSize,
             columnSpan: 9,
           }),
         ],
       }),
     );
   } else {
-    rows.forEach((row) => {
-      const values = [
-        String(row.index),
-        row.jobName || '-',
-        row.brandName || '-',
-        row.factoryNo || '-',
-        row.weight == null ? '-' : `${row.weight} კგ`,
-        row.floors == null ? '-' : String(row.floors),
-        row.liftCertDocNo || '-',
-        formatMoney(row.sellingPrice),
-        formatMoney(row.totalGel),
-      ];
-
+    bodyValues.forEach((values) => {
       tableRows.push(
         new TableRow({
+          cantSplit: true,
           children: values.map((value, idx) =>
-            buildDocxCell(value, TABLE_COLUMN_WIDTHS[idx], {
+            buildDocxCell(value, dxa(idx), {
               align:
                 idx === 0 || idx === 4 || idx === 5 || idx === 6
                   ? AlignmentType.CENTER
                   : idx >= 7
                     ? AlignmentType.RIGHT
                     : AlignmentType.LEFT,
-              size: 22,
+              size: cellSize,
             }),
           ),
         }),
@@ -574,23 +610,23 @@ async function buildDocxPrintable(data: PrintableData): Promise<Buffer> {
     tableRows.push(
       new TableRow({
         children: [
-          buildDocxCell('ჯამი', 74, {
+          buildDocxCell('ჯამი', { dxa: colDxa.slice(0, 7).reduce((a, b) => a + b, 0) }, {
             align: AlignmentType.RIGHT,
             bold: true,
-            size: 22,
+            size: cellSize,
             shaded: true,
             columnSpan: 7,
           }),
-          buildDocxCell(formatMoney(totals.nominal), TABLE_COLUMN_WIDTHS[7], {
+          buildDocxCell(formatMoney(totals.nominal), dxa(7), {
             align: AlignmentType.RIGHT,
             bold: true,
-            size: 22,
+            size: cellSize,
             shaded: true,
           }),
-          buildDocxCell(totals.gelCount > 0 ? formatMoney(totals.gel) : '-', TABLE_COLUMN_WIDTHS[8], {
+          buildDocxCell(totals.gelCount > 0 ? formatMoney(totals.gel) : '-', dxa(8), {
             align: AlignmentType.RIGHT,
             bold: true,
-            size: 22,
+            size: cellSize,
             shaded: true,
           }),
         ],
@@ -647,7 +683,8 @@ async function buildDocxPrintable(data: PrintableData): Promise<Buffer> {
             children: multilineRuns(intro, 22),
           }),
           new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
+            width: { size: Math.round(DOCX_TABLE_WIDTH_PT * 20), type: WidthType.DXA },
+            columnWidths: colDxa.map((w) => Math.round(w)),
             layout: TableLayoutType.FIXED,
             rows: tableRows,
           }),
@@ -669,7 +706,7 @@ async function buildDocxPrintable(data: PrintableData): Promise<Buffer> {
                     children: [
                       new Paragraph({ spacing: { after: 140 }, children: [new TextRun({ text: 'დამკვეთი', bold: true, size: 22 })] }),
                       new Paragraph({ children: [new TextRun({ text: `${project.entity_type || ''} ${project.name || ''}`.trim(), size: 22 })] }),
-                      new Paragraph({ children: [new TextRun({ text: `დირექტორი: ${project.director || '-'}`, size: 22 })] }),
+                      ...(project.director ? [new Paragraph({ children: [new TextRun({ text: `დირექტორი: ${project.director}`, size: 22 })] })] : []),
                       new Paragraph({ text: '' }),
                       new Paragraph({ children: [new TextRun({ text: 'ხელმოწერა: ____________________', size: 22 })] }),
                     ],
@@ -681,7 +718,7 @@ async function buildDocxPrintable(data: PrintableData): Promise<Buffer> {
                     children: [
                       new Paragraph({ spacing: { after: 140 }, children: [new TextRun({ text: 'შემსრულებელი', bold: true, size: 22 })] }),
                       new Paragraph({ children: [new TextRun({ text: `${project.insider_entity_type || ''} ${project.insider_name_field || ''}`.trim(), size: 22 })] }),
-                      new Paragraph({ children: [new TextRun({ text: `დირექტორი: ${project.insider_director || '-'}`, size: 22 })] }),
+                      ...(project.insider_director ? [new Paragraph({ children: [new TextRun({ text: `დირექტორი: ${project.insider_director}`, size: 22 })] })] : []),
                       new Paragraph({ text: '' }),
                       new Paragraph({ children: [new TextRun({ text: 'ხელმოწერა: ____________________', size: 22 })] }),
                     ],
@@ -706,10 +743,10 @@ async function buildPdfPrintable(data: PrintableData): Promise<Buffer> {
   const currencyCode = String(project.currency || 'GEL').toUpperCase();
 
   const intro =
-    `ერთი მხრივ ${project.entity_type || ''} ${project.name || ''} - წარმოდგენილი დირექტორის ${toGenitiveCase(project.director)} სახით (შემდგომში დამკვეთი).\n` +
+    `ერთი მხრივ ${project.entity_type || ''} ${project.name || ''}${representedBy(project.director)} (შემდგომში დამკვეთი).\n` +
     `მისამართი: ${project.address_line_1 || ''} ${project.address_line_2 || ''}\n` +
     `საიდენტიფიკაციო კოდი: ${project.identification_number || ''}\n\n` +
-    `მეორე მხრივ ${project.insider_entity_type || ''} ${project.insider_name_field || ''} - წარმოდგენილი დირექტორის ${toGenitiveCase(project.insider_director)} სახით (შემდგომში შემსრულებელი).\n` +
+    `მეორე მხრივ ${project.insider_entity_type || ''} ${project.insider_name_field || ''}${representedBy(project.insider_director)} (შემდგომში შემსრულებელი).\n` +
     `მისამართი: ${project.insider_address_line_1 || ''} ${project.insider_address_line_2 || ''}\n` +
     `საიდენტიფიკაციო ნომერი: ${project.insider_identification_number || ''}\n\n` +
     `${contractDateText ? `${contractDateText} ხელშეკრულების თანახმად` : 'ხელშეკრულების თანახმად'} დამკვეთმა მიიღო, ხოლო შემსრულებელმა ჩააბარა დამკვეთის ობიექტზე მისამართზე ${project.address || ''} ქვემოთ მოცემული ერთეულები:`;
@@ -837,7 +874,6 @@ async function buildPdfPrintable(data: PrintableData): Promise<Buffer> {
 
   const tableBottomPadding = 40;
   const minRowHeight = 22;
-  const TABLE_FONT = 10;
 
   const headers = handoverTableHeaders(currencyCode);
   const xStart = doc.page.margins.left;
@@ -870,89 +906,36 @@ async function buildPdfPrintable(data: PrintableData): Promise<Buffer> {
     totals.gelCount > 0 ? formatMoney(totals.gel) : '-',
   ];
 
-  // Auto-size columns by max content width (header/body/total), then fit the result into A4.
-  // This keeps columns responsive to long values while preserving printability.
-  const sizingRows = rows.length === 0 ? [headers, ...bodyCellRows] : [headers, ...bodyCellRows, totalCells];
-  const CELL_PADDING_X = 12;
-  const minColWidths = TABLE_COLUMN_WIDTHS.map((pct) =>
-    Math.max(22, Math.floor(((tableWidth * pct) / 100) * 0.58)),
+  // Columns sized to their contents (shared with the DOCX: lib/handovers/act-table-widths.ts). Left
+  // columns wrap at spaces; centred and right-aligned cells are drawn on one line, so their whole text
+  // is kept together ( glues the words for the sizing only).
+  const GLUE = '';
+  const leftColumns = new Set([1, 2, 3]);
+  const glued = (cells: Array<string | null>) =>
+    cells.map((c, i) => (c == null || leftColumns.has(i) ? c : c.replace(/ /g, GLUE)));
+  const sizingRows = [
+    { cells: glued(headers), bold: true, header: true },
+    ...(rows.length === 0 ? [] : bodyCellRows.map((cells) => ({ cells: glued(cells) }))),
+    ...(rows.length === 0 ? [] : [{ cells: glued([null, null, null, null, null, null, null, totalCells[7], totalCells[8]]), bold: true }]),
+  ];
+  const fit = fitColumnWidthsWithFont(
+    sizingRows,
+    headers.length,
+    Math.floor(tableWidth),
+    10,
+    [
+      { body: 10, header: 10 },
+      { body: 10, header: 9 },
+      { body: 10, header: 8 },
+      { body: 9, header: 8 },
+      { body: 8, header: 7 },
+    ],
+    (text, size) => mixedLineWidth(text.split(GLUE).join(' '), size),
   );
-  const preferredWidths = headers.map((_, colIndex) => {
-    let maxWidth = 0;
-    for (const row of sizingRows) {
-      maxWidth = Math.max(maxWidth, mixedLineWidth(row[colIndex] ?? '', TABLE_FONT));
-    }
-    return Math.ceil(maxWidth) + CELL_PADDING_X;
-  });
-
-  const colWidths = preferredWidths.map((w, i) => Math.max(w, minColWidths[i] ?? 22));
-  let totalWidth = colWidths.reduce((a, b) => a + b, 0);
-  const targetWidth = Math.floor(tableWidth);
-
-  if (totalWidth > targetWidth) {
-    const overflowInitial = totalWidth - targetWidth;
-    const flexRoom = colWidths.map((w, i) => w - (minColWidths[i] ?? 22));
-    let flexSum = flexRoom.reduce((a, b) => a + b, 0);
-
-    if (flexSum > 0) {
-      let remainingOverflow = overflowInitial;
-      colWidths.forEach((w, i) => {
-        if (remainingOverflow <= 0) return;
-        const minW = minColWidths[i] ?? 22;
-        const room = Math.max(0, w - minW);
-        if (room <= 0 || flexSum <= 0) return;
-        const cut = Math.min(room, Math.floor((remainingOverflow * room) / flexSum));
-        colWidths[i] -= cut;
-        remainingOverflow -= cut;
-        flexSum -= room;
-      });
-
-      while (remainingOverflow > 0) {
-        let cutApplied = false;
-        for (let i = 0; i < colWidths.length && remainingOverflow > 0; i += 1) {
-          const minW = minColWidths[i] ?? 22;
-          if (colWidths[i] > minW) {
-            colWidths[i] -= 1;
-            remainingOverflow -= 1;
-            cutApplied = true;
-          }
-        }
-        if (!cutApplied) break;
-      }
-    }
-
-    totalWidth = colWidths.reduce((a, b) => a + b, 0);
-    if (totalWidth > targetWidth) {
-      const scale = targetWidth / totalWidth;
-      for (let i = 0; i < colWidths.length; i += 1) {
-        const minW = minColWidths[i] ?? 22;
-        colWidths[i] = Math.max(minW, Math.floor(colWidths[i] * scale));
-      }
-    }
-  }
-
-  totalWidth = colWidths.reduce((a, b) => a + b, 0);
-  let widthDelta = targetWidth - totalWidth;
-  if (widthDelta !== 0) {
-    // Bias extra/deficit pixels toward wider text columns to stabilize wrapping.
-    const rebalanceOrder = [1, 2, 3, 7, 8, 6, 4, 5, 0];
-    let pos = 0;
-    while (widthDelta !== 0) {
-      const idx = rebalanceOrder[pos % rebalanceOrder.length];
-      if (widthDelta > 0) {
-        colWidths[idx] += 1;
-        widthDelta -= 1;
-      } else {
-        const minW = minColWidths[idx] ?? 22;
-        if (colWidths[idx] > minW) {
-          colWidths[idx] -= 1;
-          widthDelta += 1;
-        }
-      }
-      pos += 1;
-      if (pos > 5000) break;
-    }
-  }
+  const TABLE_FONT = fit.step.body;
+  const HEADER_FONT = fit.step.header;
+  const colWidths = fit.widths.map((w) => Math.floor(w));
+  colWidths[1] += Math.floor(tableWidth) - colWidths.reduce((a, b) => a + b, 0);
 
   let y = doc.y;
   const textAlignByColumn: Array<'left' | 'center' | 'right'> = [
@@ -969,8 +952,7 @@ async function buildPdfPrintable(data: PrintableData): Promise<Buffer> {
   const getContentBottom = () => doc.page.height - doc.page.margins.bottom - tableBottomPadding;
 
   const measureRowHeight = (cells: string[], opts: { isHeader?: boolean; isTotal?: boolean }) => {
-    const fontSize = TABLE_FONT;
-    void opts;
+    const fontSize = opts.isHeader ? HEADER_FONT : TABLE_FONT;
     let maxHeight = minRowHeight;
     cells.forEach((cell, index) => {
       const innerWidth = Math.max((colWidths[index] ?? 80) - 8, 16);
@@ -1003,7 +985,7 @@ async function buildPdfPrintable(data: PrintableData): Promise<Buffer> {
         doc.rect(x, y, width, opts.rowHeight).stroke();
       }
 
-      const cellSize = TABLE_FONT;
+      const cellSize = opts.isHeader ? HEADER_FONT : TABLE_FONT;
       const cellAlign = textAlignByColumn[index];
       if (cellAlign === 'left') {
         drawMixedLeft(cell, x + 4, y + 4, width - 8, cellSize);
@@ -1096,7 +1078,7 @@ async function buildPdfPrintable(data: PrintableData): Promise<Buffer> {
     const innerW = sigBoxWidth - 2 * sigPad;
     drawMixedLine(title, bx + sigPad, y + sigPad, innerW, 'left', 11);
     drawMixedLine(entity, bx + sigPad, y + sigPad + 26, innerW, 'left', 11);
-    drawMixedLine(`დირექტორი: ${director}`, bx + sigPad, y + sigPad + 44, innerW, 'left', 11);
+    if (director && director !== '-') drawMixedLine(`დირექტორი: ${director}`, bx + sigPad, y + sigPad + 44, innerW, 'left', 11);
     drawMixedLine('ხელმოწერა: ____________________', bx + sigPad, y + sigBoxHeight - 26, innerW, 'left', 11);
   };
   drawSignatureBox(
@@ -1189,6 +1171,32 @@ export async function POST(req: NextRequest) {
     }
 
     const baseData = await loadPrintableBaseData(projectUuid);
+
+    // The act must not go out with blank parties or address: report what is missing so the page can
+    // ask for it, save it, and request the document again (added 2026-12-08).
+    if (!baseData.project.customer_uuid || !baseData.project.insider_uuid) {
+      return NextResponse.json(
+        {
+          error: !baseData.project.customer_uuid
+            ? 'The project has no counteragent (customer). Set it on the Projects page first.'
+            : 'The project has no insider (contractor). Set it on the Projects page first.',
+        },
+        { status: 409 },
+      );
+    }
+    const missingFields = findMissingActFields(baseData.project);
+    if (missingFields.length > 0) {
+      return NextResponse.json(
+        {
+          code: 'ACT_FIELDS_MISSING',
+          error: `The handover act has empty fields: ${missingFields.join(', ')}`,
+          missingFields,
+          customerName: baseData.project.name,
+          insiderName: baseData.project.insider_name_field,
+        },
+        { status: 409 },
+      );
+    }
 
     const today = new Date().toISOString().split('T')[0];
     const projectToken = sanitizeFilePart(baseData.project.project_index || baseData.project.project_name, 'project');

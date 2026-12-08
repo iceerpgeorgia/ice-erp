@@ -49,6 +49,7 @@ import {
   TableRow 
 } from './ui/table';
 import type { BrandType } from '@/types/brand';
+import { ColumnName } from '@/lib/i18n/client';
 
 // Brand type alias for brand selection dropdown
 export type Brand = BrandType;
@@ -724,7 +725,7 @@ export function JobsTable() {
                     onCheckedChange={() => toggleColumnVisibility(col.key)}
                   />
                   <Label htmlFor={`col-${col.key}`} className="text-sm cursor-pointer">
-                    {col.label}
+                    <ColumnName label={col.label} />
                   </Label>
                 </div>
               ))}
@@ -779,7 +780,7 @@ export function JobsTable() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span>{column.label}</span>
+                        <span><ColumnName label={column.label} /></span>
                         {column.sortable && (
                           <button
                             onClick={() => handleSort(column.key)}
@@ -839,7 +840,7 @@ export function JobsTable() {
                     </div>
                   </TableHead>
                 ))}
-                <TableHead className="w-32 bg-muted/50">Actions</TableHead>
+                <TableHead className="w-32 bg-muted/50"><ColumnName label="Actions" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

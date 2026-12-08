@@ -28,6 +28,7 @@ import { ClearFiltersButton } from '../../../components/figma/shared/clear-filte
 import type { FilterState, ColumnFilter, ColumnFormat } from '../../../components/figma/shared/table-filters';
 import { matchesFilter, buildFacetBaseData, buildUniqueValuesCache } from '../../../components/figma/shared/table-filters';
 import { normalizeToIsoDate, toDateInputValue, toDateSortTimestamp, toDisplayDate } from '../../../lib/date-normalization';
+import { ColumnName } from '@/lib/i18n/client';
 
 const formatDate = (date: string | Date): string => {
   return toDisplayDate(date);
@@ -1929,7 +1930,7 @@ export default function CounteragentStatementPage() {
                         onCheckedChange={() => handleToggleColumn(col.key)}
                       />
                       <label htmlFor={`column-${col.key}`} className="text-sm cursor-pointer">
-                        {col.label}
+                        <ColumnName label={col.label} />
                       </label>
                     </div>
                   ))}
@@ -2019,7 +2020,7 @@ export default function CounteragentStatementPage() {
                       style={{ width: col.width, minWidth: col.width, maxWidth: col.width }}
                     >
                       <div className="flex items-center gap-1">
-                        <span>{col.label}</span>
+                        <span><ColumnName label={col.label} /></span>
                         {col.filterable ? (
                           <ColumnFilterPopover
                             columnKey={col.key as string}

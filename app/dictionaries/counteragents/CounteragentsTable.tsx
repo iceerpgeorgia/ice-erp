@@ -2,6 +2,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { utils, writeFileXLSX } from "xlsx";
+import { ColumnName } from '@/lib/i18n/client';
 
 type Row = {
   id: number;
@@ -160,7 +161,7 @@ export default function CounteragentsTable({ data, design }: { data: Row[]; desi
             <tr className={`bg-gray-50 ${stickyHeader ? 'sticky top-0 z-10' : ''}`}>
               {renderCols.map((c) => (
                 <th key={c.field} className={`border-b text-${c.align ?? 'left'}`} style={{ ...(c.width ? { width: c.width } : {}), ...(headerBg ? { backgroundColor: headerBg } : {}), ...(headerText ? { color: headerText } : {}), ...(borderColor ? { borderColor } : {}), paddingLeft: cellPaddingX ?? 8, paddingRight: cellPaddingX ?? 8, paddingTop: cellPaddingY ?? 6, paddingBottom: cellPaddingY ?? 6 }}>
-                  {c.label}
+                  <ColumnName label={c.label} />
                 </th>
               ))}
             </tr>

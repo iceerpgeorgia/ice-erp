@@ -18,6 +18,7 @@ import { ClearFiltersButton } from './shared/clear-filters-button';
 import { BLANK_FACET_TOKEN } from './shared/table-filters';
 import type { ColumnFilter, ColumnFormat } from './shared/table-filters';
 import * as XLSX from 'xlsx';
+import { ColumnName } from '@/lib/i18n/client';
 
 const NONE_OPTION_VALUE = '__none__';
 const NON_BLANK_FILTER_TOKEN = '__NON_BLANK__';
@@ -123,7 +124,7 @@ const defaultColumns: ColumnConfig[] = [
   { key: 'waybill_vat', label: 'VAT', visible: false, sortable: true, filterable: true, format: 'boolean', width: 80 },
   { key: 'waybill_sum', label: 'Waybill Amount', visible: false, sortable: true, filterable: true, format: 'number', width: 120 },
   { key: 'waybill_driver', label: 'Driver', visible: false, sortable: true, filterable: true, width: 200 },
-  { key: 'waybill_vehicle', label: 'Auto', visible: false, sortable: true, filterable: true, width: 160 },
+  { key: 'waybill_vehicle', label: 'Vehicle', visible: false, sortable: true, filterable: true, width: 160 },
   { key: 'waybill_transportation_sum', label: 'Transport Amount', visible: false, sortable: true, filterable: true, format: 'number', width: 140 },
   { key: 'waybill_activation_time', label: 'Activation Time', visible: false, sortable: true, filterable: true, format: 'datetime', width: 190 },
   { key: 'waybill_activation_date', label: 'Activation Date', visible: true, sortable: true, filterable: true, width: 130 },
@@ -1592,7 +1593,7 @@ export function WaybillItemsTable() {
                           )
                         }
                       />
-                      <span>{col.label}</span>
+                      <span><ColumnName label={col.label} /></span>
                     </label>
                   ))}
                 </div>
@@ -1848,7 +1849,7 @@ export function WaybillItemsTable() {
                         }
                       }}
                     >
-                      <span className="truncate font-medium">{col.label}</span>
+                      <span className="truncate font-medium"><ColumnName label={col.label} /></span>
                       {sortColumn === col.key && (sortDirection === 'asc' ? (
                         <ArrowUp className="h-3 w-3 text-muted-foreground" />
                       ) : (
@@ -1933,7 +1934,7 @@ export function WaybillItemsTable() {
                 className="text-left px-3 py-2"
                 style={{ width: 96, minWidth: 96, maxWidth: 96 }}
               >
-                Actions
+                <ColumnName label="Actions" />
               </th>
             </tr>
           </thead>

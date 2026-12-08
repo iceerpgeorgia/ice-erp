@@ -4,6 +4,7 @@ import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Checkbox } from './ui/checkbox';
 import { Label } from './ui/label';
+import { ColumnName } from '@/lib/i18n/client';
 
 // Types for column configuration
 export type ColumnKey = string;
@@ -175,7 +176,7 @@ export function ColumnSettingsDialog({
                   htmlFor={`col-${column.key}`}
                   className="text-sm font-medium cursor-pointer flex-1"
                 >
-                  {column.label}
+                  <ColumnName label={column.label} />
                 </Label>
                 {getResponsiveBadge(column.responsive)}
               </div>

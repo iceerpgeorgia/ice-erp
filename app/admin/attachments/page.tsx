@@ -36,6 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/figma/ui/select';
+import { ColumnName } from '@/lib/i18n/client';
 
 type AttachmentLink = {
   link_uuid: string;
@@ -521,7 +522,7 @@ export default function AttachmentsPage() {
                         onCheckedChange={() => toggleColumnVisibility(column.key)}
                       />
                       <label htmlFor={`col-${column.key}`} className="text-sm cursor-pointer flex-1">
-                        {column.label}
+                        <ColumnName label={column.label} />
                       </label>
                       {column.visible ? (
                         <Eye className="h-3 w-3 text-muted-foreground" />
@@ -592,7 +593,7 @@ export default function AttachmentsPage() {
                           className="h-auto p-0 hover:bg-transparent"
                           onClick={() => column.sortable && handleSort(column.key)}
                         >
-                          <span className="text-xs font-medium">{column.label}</span>
+                          <span className="text-xs font-medium"><ColumnName label={column.label} /></span>
                           {column.sortable && sortColumn === column.key && (
                             sortDirection === 'asc'
                               ? <ArrowUp className="h-3 w-3 ml-1" />
@@ -624,7 +625,7 @@ export default function AttachmentsPage() {
                     </th>
                   ))}
                   <th className="w-32 p-2 text-left border-b">
-                    <span className="text-xs font-medium">Actions</span>
+                    <span className="text-xs font-medium"><ColumnName label="Actions" /></span>
                   </th>
                 </tr>
               </thead>

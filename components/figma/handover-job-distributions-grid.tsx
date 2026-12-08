@@ -26,6 +26,7 @@ import {
   resolvePaymentInfo,
   type PaymentLookupEntry,
 } from '@/lib/handovers-job-distributions';
+import { ColumnName } from '@/lib/i18n/client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -731,7 +732,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                     onCheckedChange={() => toggleColVisibility(col.key)}
                   />
                   <Label htmlFor={`jdcol-${col.key}`} className="text-sm cursor-pointer">
-                    {col.label}
+                    <ColumnName label={col.label} />
                   </Label>
                 </div>
               ))}
