@@ -2,14 +2,16 @@ import { z } from "zod";
 
 // ── Brands ────────────────────────────────────────────────────────────
 export const createBrandSchema = z.object({
-  name: z.string().min(1, "Brand name is required").max(255),
+  name: z.string().trim().min(1, "Brand name is required").max(255),
   counteragentUuids: z.array(z.string().uuid()).optional().default([]),
 });
 
 export const updateBrandSchema = z.object({
   id: z.coerce.number().int().positive("Brand ID is required"),
-  name: z.string().min(1, "Brand name is required").max(255),
-  counteragentUuids: z.array(z.string().uuid()).optional().default([]),
+  name: z.string().trim().min(1, "Brand name is required").max(255),
+  // Left out = the brand's counteragents are not changed.
+  counteragentUuids: z.array(z.string().uuid()).optional(),
+  isActive: z.boolean().optional(),
 });
 
 // ── Banks ─────────────────────────────────────────────────────────────

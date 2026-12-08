@@ -2,6 +2,22 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { useI18n } from '@/lib/i18n/client';
+
+// Title key for each route (the English text below stays as the fallback). Bilingual app, 2026-12-03.
+const titleKey = (pathname: string): string => {
+  if (pathname.startsWith('/payment-statement')) return 'title.paymentStatement';
+  if (pathname.startsWith('/counteragent-statement')) return 'title.counteragentStatement';
+  if (pathname.startsWith('/salary-report')) return 'title.salaryReport';
+  if (/^\/dictionaries\/projects\/[^/]+\/jobs$/.test(pathname)) return 'title.projectJobs';
+  if (pathname === '/forecasts/template') return 'title.forecastTemplate';
+  if (pathname.startsWith('/forecasts/')) return 'title.forecast';
+  if (pathname === '/handovers/print') return 'title.handoverPrint';
+  if (pathname.startsWith('/dictionaries/counteragents/')) return 'nav./dictionaries/counteragents';
+  if (pathname.startsWith('/dictionaries/countries')) return 'nav./dictionaries/countries';
+  if (pathname.startsWith('/dictionaries/entity-types')) return 'nav./dictionaries/entity-types';
+  return `nav.${pathname}`;
+};
 
 const toTitleCase = (value: string) =>
   value
@@ -20,6 +36,7 @@ const routeTitles: Record<string, string> = {
   '/dictionaries/entity-types': 'Entity Types',
   '/dictionaries/financial-codes': 'Financial Codes',
   '/dictionaries/jobs': 'Jobs',
+  '/dictionaries/brands': 'Brands',
   '/handovers': 'Handovers',
   '/dictionaries/nbg-rates': 'NBG Rates',
   '/dictionaries/parsing-scheme-rules': 'Parsing Scheme Rules',
@@ -69,7 +86,8 @@ const resolveTitle = (pathname: string) => {
 
 export default function PageTitle({ className }: { className?: string }) {
   const pathname = usePathname();
-  const title = resolveTitle(pathname);
+  const { tx } = useI18n();
+  const title = tx(titleKey(pathname || '/'), resolveTitle(pathname || '/'));
 
   useEffect(() => {
     if (!pathname) return;

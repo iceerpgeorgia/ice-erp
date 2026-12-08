@@ -18,6 +18,8 @@ import { WithErrorBoundary } from '@/components/error-boundary';
 import { useComponentLogger } from '@/lib/logging/component-logger';
 import { useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { useI18n } from '@/lib/i18n/client';
+import { AppDialogs } from '@/components/app-dialogs';
 
 // Client-only: the chat uses useSession, so it must never render on the server (see AGENTS.md AppShell rules).
 const FloatingAIButton = dynamic(
@@ -25,8 +27,32 @@ const FloatingAIButton = dynamic(
   { ssr: false }
 );
 
+// ქა / EN switch: saved on the user (all devices) and in a cookie. Georgian by default.
+function LanguageSwitch() {
+  const { locale, setLocale, t } = useI18n();
+  return (
+    <div className="flex items-center rounded-md border border-border p-0.5 text-xs" role="group" aria-label={t('header.language')}>
+      {(['ka', 'en'] as const).map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => void setLocale(l)}
+          aria-pressed={locale === l}
+          title={l === 'ka' ? t('header.languageKa') : t('header.languageEn')}
+          className={`rounded px-2 py-0.5 font-medium transition-colors ${
+            locale === l ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          {l === 'ka' ? 'ქა' : 'EN'}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Topbar() {
   const { data: session } = useSession();
+  const { t } = useI18n();
 
   return (
     <header className="flex h-topbar shrink-0 items-center gap-3 border-b border-border bg-card px-4 shadow-xs">
@@ -38,6 +64,8 @@ function Topbar() {
       <div className="flex-1 min-w-0">
         <PageTitle className="text-sm font-medium text-foreground truncate" />
       </div>
+
+      <LanguageSwitch />
 
       {/* User menu */}
       {session?.user && (
@@ -57,7 +85,7 @@ function Topbar() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => signOut()} className="text-destructive focus:text-destructive">
               <LogOut className="h-3.5 w-3.5 mr-2" />
-              Sign out
+              {t('header.signOut')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -109,6 +137,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }
         >
           <FloatingAIButton />
+        </WithErrorBoundary>
+        <WithErrorBoundary componentName="AppDialogs" fallback={null}>
+          <AppDialogs />
         </WithErrorBoundary>
       </SidebarProvider>
     </NavConfigProvider>

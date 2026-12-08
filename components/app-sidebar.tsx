@@ -27,6 +27,7 @@ import { Calculator,
   ChevronsLeft,
   ChevronsRight,
   Layers2,
+  Tag,
   ArrowLeftRight,
   ClipboardList,
   Users,
@@ -52,6 +53,7 @@ import { cn } from '@/components/ui/utils';
 import { useNavConfig } from '@/components/nav-config-context';
 import { MASTER_NAV } from '@/lib/nav/master';
 import { getIcon } from '@/lib/nav/icons';
+import { useI18n } from '@/lib/i18n/client';
 
 type NavItem = {
   label: string;
@@ -62,6 +64,8 @@ type NavItem = {
 
 type NavGroup = {
   title: string;
+  /** Default groups are translated; a folder a user named keeps its name as typed. */
+  translateTitle?: boolean;
   items: NavItem[];
 };
 
@@ -103,6 +107,7 @@ const NAV: NavGroup[] = [
       { label: 'Counteragents', href: '/dictionaries/counteragents', icon: UserCheck, matchPrefix: '/dictionaries/counteragents' },
       { label: 'Projects', href: '/admin/projects', icon: Building2 },
       { label: 'Jobs', href: '/dictionaries/jobs', icon: Layers2 },
+      { label: 'Brands', href: '/dictionaries/brands', icon: Tag },
       { label: 'Banks', href: '/dictionaries/banks', icon: Landmark },
       { label: 'Bank Accounts', href: '/dictionaries/bank-accounts', icon: Banknote },
       { label: 'Currencies', href: '/dictionaries/currencies', icon: Globe },
@@ -123,6 +128,7 @@ const NAV: NavGroup[] = [
       { label: 'Templates', href: '/admin/templates', icon: Layout },
       { label: 'Attachments', href: '/admin/attachments', icon: FileSpreadsheet },
       { label: 'Document Types', href: '/admin/document-types', icon: ClipboardList },
+      { label: 'Glossary', href: '/admin/glossary', icon: BookOpen },
       { label: 'Permissions', href: '/admin/permissions', icon: ShieldCheck },
     ],
   },
@@ -137,12 +143,16 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { setOpen } = useSidebar();
   const { config } = useNavConfig();
+  const { tx } = useI18n();
+  // Menu texts in the user's language (bilingual app, 2026-12-03): items by route, default groups by name.
+  const itemLabel = (item: NavItem) => tx(`nav.${item.href}`, item.label);
+  const groupTitle = (group: NavGroup) => (group.translateTitle ? tx(`navGroup.${group.title}`, group.title) : group.title);
 
   const handleNavClick = () => setOpen(false);
 
   // Build nav groups: dynamic if user has folders, otherwise static fallback
   const navGroups = useMemo<NavGroup[]>(() => {
-    if (!config || config.folders.length === 0) return NAV;
+    if (!config || config.folders.length === 0) return NAV.map((g) => ({ ...g, translateTitle: true }));
 
     const itemsMap = Object.fromEntries(config.items.map(i => [i.routeKey, i]));
 
@@ -197,6 +207,7 @@ export function AppSidebar() {
     for (const group of sortedDefaultGroups) {
       groups.push({
         title: group,
+        translateTitle: true,
         items: byDefault[group].map(m => ({
           label: m.label,
           href: m.routeKey,
@@ -219,7 +230,7 @@ export function AppSidebar() {
               <SidebarMenuButton
                 asChild
                 isActive={pathname === '/'}
-                tooltip="Home"
+                tooltip={tx('nav./', 'Home')}
                 className={cn(
                   'h-8 rounded-md px-2 text-[13px] font-medium transition-colors',
                   pathname === '/'
@@ -229,7 +240,7 @@ export function AppSidebar() {
               >
                 <Link href="/" onClick={handleNavClick}>
                   <Home className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">Home</span>
+                  <span className="truncate">{tx('nav./', 'Home')}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -243,7 +254,7 @@ export function AppSidebar() {
         {navGroups.map((group, groupIndex) => (
           <SidebarGroup key={`${groupIndex}-${group.title}`} className="px-2">
             <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/50">
-              {group.title}
+              {groupTitle(group)}
             </SidebarGroupLabel>
             <SidebarMenu>
               {group.items.map((item) => {
@@ -254,7 +265,7 @@ export function AppSidebar() {
                     <SidebarMenuButton
                       asChild
                       isActive={active}
-                      tooltip={item.label}
+                      tooltip={itemLabel(item)}
                       className={cn(
                         'group h-8 rounded-md px-2 text-[13px] font-medium transition-colors',
                         active
@@ -264,7 +275,7 @@ export function AppSidebar() {
                     >
                       <Link href={item.href} onClick={handleNavClick}>
                         <Icon className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{item.label}</span>
+                        <span className="truncate">{itemLabel(item)}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -281,7 +292,7 @@ export function AppSidebar() {
             <SidebarMenuButton
               asChild
               isActive={pathname === '/dictionaries'}
-              tooltip="Navigation Organizer"
+              tooltip={tx('nav./dictionaries', 'Navigation Organizer')}
               className={cn(
                 'h-8 rounded-md px-2 text-[13px] font-medium transition-colors',
                 pathname === '/dictionaries'
@@ -291,7 +302,7 @@ export function AppSidebar() {
             >
               <Link href="/dictionaries" onClick={handleNavClick}>
                 <Settings className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate group-data-[state=collapsed]:hidden">Navigation Organizer</span>
+                <span className="truncate group-data-[state=collapsed]:hidden">{tx('nav./dictionaries', 'Navigation Organizer')}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

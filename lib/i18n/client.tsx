@@ -1,0 +1,90 @@
+'use client';
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { DEFAULT_LOCALE, DICTIONARY, isLocale, isMessageKey, LOCALE_COOKIE, type Locale, type MessageKey } from './dictionary';
+
+type Overrides = Record<string, Partial<Record<Locale, string>>>;
+type Vars = Record<string, string | number>;
+
+type I18nContextValue = {
+  locale: Locale;
+  setLocale: (locale: Locale) => Promise<void>;
+  t: (key: MessageKey, vars?: Vars) => string;
+  /** For keys built at runtime (e.g. `nav.${route}`): the fallback when the key is not in the dictionary. */
+  tx: (key: string, fallback: string, vars?: Vars) => string;
+};
+
+const fill = (text: string, vars?: Vars) =>
+  vars ? text.replace(/\{(\w+)\}/g, (m, name) => (name in vars ? String(vars[name]) : m)) : text;
+
+function translate(key: string, locale: Locale, overrides: Overrides): string | null {
+  const own = overrides[key]?.[locale];
+  if (own) return own;
+  if (isMessageKey(key)) return DICTIONARY[key][locale];
+  return null;
+}
+
+// Used outside React (e.g. by the shared dialogs) and before the provider mounts.
+let current: { locale: Locale; overrides: Overrides } = { locale: DEFAULT_LOCALE, overrides: {} };
+export function tStatic(key: MessageKey, vars?: Vars): string {
+  return fill(translate(key, current.locale, current.overrides) ?? key, vars);
+}
+
+const I18nContext = createContext<I18nContextValue>({
+  locale: DEFAULT_LOCALE,
+  setLocale: async () => {},
+  t: (key, vars) => fill(DICTIONARY[key][DEFAULT_LOCALE], vars),
+  tx: (key, fallback, vars) => fill(translate(key, DEFAULT_LOCALE, {}) ?? fallback, vars),
+});
+
+export function I18nProvider({ initialLocale, children }: { initialLocale: Locale; children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const [overrides, setOverrides] = useState<Overrides>({});
+
+  // The user's saved language (database) wins over the cookie the page was rendered with.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/i18n')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        if (cancelled || !body) return;
+        if (isLocale(body.locale)) setLocaleState(body.locale);
+        if (body.overrides && typeof body.overrides === 'object') setOverrides(body.overrides);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    current = { locale, overrides };
+    document.documentElement.lang = locale;
+  }, [locale, overrides]);
+
+  const setLocale = useCallback(async (next: Locale) => {
+    setLocaleState(next);
+    // Also set here: the next page load paints in this language even if the request below fails.
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    await fetch('/api/i18n', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ locale: next }),
+    }).catch(() => {});
+  }, []);
+
+  const value = useMemo<I18nContextValue>(
+    () => ({
+      locale,
+      setLocale,
+      t: (key, vars) => fill(translate(key, locale, overrides) ?? key, vars),
+      tx: (key, fallback, vars) => fill(translate(key, locale, overrides) ?? fallback, vars),
+    }),
+    [locale, overrides, setLocale]
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export const useI18n = () => useContext(I18nContext);
+export const useT = () => useContext(I18nContext).t;

@@ -33,6 +33,7 @@ export const MASTER_NAV: MasterNavItem[] = [
   { routeKey: '/dictionaries/counteragents', label: 'Counteragents', defaultIcon: 'UserCheck', defaultGroup: 'Dictionaries', desc: 'Suppliers & clients' },
   { routeKey: '/admin/projects', label: 'Projects', defaultIcon: 'Building2', defaultGroup: 'Dictionaries', desc: 'Project registry' },
   { routeKey: '/dictionaries/jobs', label: 'Jobs', defaultIcon: 'Layers2', defaultGroup: 'Dictionaries', desc: 'Job definitions' },
+  { routeKey: '/dictionaries/brands', label: 'Brands', defaultIcon: 'Tag', defaultGroup: 'Dictionaries', desc: 'Lift makers' },
   { routeKey: '/dictionaries/banks', label: 'Banks', defaultIcon: 'Landmark', defaultGroup: 'Dictionaries', desc: 'Bank reference data' },
   { routeKey: '/dictionaries/bank-accounts', label: 'Bank Accounts', defaultIcon: 'Banknote', defaultGroup: 'Dictionaries', desc: 'Account registry' },
   { routeKey: '/dictionaries/currencies', label: 'Currencies', defaultIcon: 'Globe', defaultGroup: 'Dictionaries', desc: 'Currency list' },
@@ -50,6 +51,7 @@ export const MASTER_NAV: MasterNavItem[] = [
   { routeKey: '/admin/templates', label: 'Templates', defaultIcon: 'Layout', defaultGroup: 'Admin', desc: 'XLSX templates' },
   { routeKey: '/admin/attachments', label: 'Attachments', defaultIcon: 'FileSpreadsheet', defaultGroup: 'Admin', desc: 'File attachments' },
   { routeKey: '/admin/document-types', label: 'Document Types', defaultIcon: 'ClipboardList', defaultGroup: 'Admin', desc: 'Document registry' },
+  { routeKey: '/admin/glossary', label: 'Glossary', defaultIcon: 'BookOpen', defaultGroup: 'Admin', desc: 'Georgian / English texts of the app' },
   { routeKey: '/admin/permissions', label: 'Permissions', defaultIcon: 'ShieldCheck', defaultGroup: 'Admin', desc: 'Role permissions' },
 ];
 
