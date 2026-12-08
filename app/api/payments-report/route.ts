@@ -116,7 +116,7 @@ export async function GET(request: NextRequest) {
         proj.project_index,
         proj.project_name,
         proj.address as project_address,
-        proj.insider_uuid::text as insider_uuid,
+        COALESCE(proj.insider_uuid, p.insider_uuid)::text as insider_uuid,
         ins.name as insider_name,
         ca.counteragent as counteragent_formatted,
         ca.name as counteragent_name,
@@ -147,7 +147,7 @@ export async function GET(request: NextRequest) {
         COALESCE(GREATEST(ledger_agg.latest_ledger_date, bank_agg.latest_bank_date), ledger_agg.latest_ledger_date, bank_agg.latest_bank_date) as latest_date
       FROM payments p
       LEFT JOIN projects proj ON p.project_uuid = proj.project_uuid
-      LEFT JOIN counteragents ins ON ins.counteragent_uuid = proj.insider_uuid
+      LEFT JOIN counteragents ins ON ins.counteragent_uuid = COALESCE(proj.insider_uuid, p.insider_uuid)
       LEFT JOIN counteragents ca ON p.counteragent_uuid = ca.counteragent_uuid
       LEFT JOIN financial_codes fc ON p.financial_code_uuid = fc.uuid
       LEFT JOIN financial_codes pfc ON fc.parent_uuid = pfc.uuid
@@ -248,7 +248,7 @@ export async function GET(request: NextRequest) {
           proj.project_index,
           proj.project_name,
           proj.address as project_address,
-          proj.insider_uuid::text as insider_uuid,
+          COALESCE(proj.insider_uuid, p.insider_uuid)::text as insider_uuid,
           ins.name as insider_name,
           ca.counteragent as counteragent_formatted,
           ca.name as counteragent_name,
@@ -279,7 +279,7 @@ export async function GET(request: NextRequest) {
           ledger_agg.latest_ledger_date as latest_date
         FROM payments p
         LEFT JOIN projects proj ON p.project_uuid = proj.project_uuid
-        LEFT JOIN counteragents ins ON ins.counteragent_uuid = proj.insider_uuid
+        LEFT JOIN counteragents ins ON ins.counteragent_uuid = COALESCE(proj.insider_uuid, p.insider_uuid)
         LEFT JOIN counteragents ca ON p.counteragent_uuid = ca.counteragent_uuid
         LEFT JOIN financial_codes fc ON p.financial_code_uuid = fc.uuid
         LEFT JOIN financial_codes pfc ON fc.parent_uuid = pfc.uuid

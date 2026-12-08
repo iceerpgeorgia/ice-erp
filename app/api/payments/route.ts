@@ -348,7 +348,6 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const selection = await resolveInsiderSelection(request);
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     const body = await request.json();
@@ -374,10 +373,10 @@ export async function PATCH(request: NextRequest) {
     if (requestedInsiderUuid && !insiderOptionSet.has(requestedInsiderUuid.toLowerCase())) {
       return NextResponse.json({ error: 'Invalid insider selection' }, { status: 400 });
     }
-    const normalizedInsiderUuid = requestedInsiderUuid || selection.primaryInsider?.insiderUuid || null;
-    if (!normalizedInsiderUuid) {
-      return NextResponse.json({ error: 'No insider configured' }, { status: 400 });
-    }
+    // The insider changes only when one is sent (before 2026-12-08 every edit that left it out
+    // reset it to the editor's primary insider). A payment with a project takes the project's
+    // insider instead (resolved below, once the next project is known).
+    let normalizedInsiderUuid: string | undefined = requestedInsiderUuid || undefined;
 
     if (!id) {
       return NextResponse.json(
@@ -477,6 +476,17 @@ export async function PATCH(request: NextRequest) {
     const nextProjectUuid = normalizedProjectUuid !== undefined ? normalizedProjectUuid : existing.project_uuid;
     const nextJobUuid = normalizedJobUuid !== undefined ? normalizedJobUuid : existing.job_uuid;
 
+    // Project insider is authoritative: a payment bound to a project with an insider always
+    // carries that insider; the insider sent is used only for payments without one.
+    if (nextProjectUuid) {
+      const projectInsiderRows = await prisma.$queryRawUnsafe<Array<{ insider_uuid: string | null }>>(
+        `SELECT insider_uuid::text AS insider_uuid FROM projects WHERE project_uuid = $1::uuid LIMIT 1`,
+        nextProjectUuid
+      );
+      const projectInsiderUuid = (projectInsiderRows[0]?.insider_uuid || '').trim();
+      if (projectInsiderUuid) normalizedInsiderUuid = projectInsiderUuid;
+    }
+
     if (!nextCounteragentUuid || !nextFinancialCodeUuid || !nextCurrencyUuid || typeof nextIncomeTax !== 'boolean') {
       return NextResponse.json(
         { error: 'Missing required fields: counteragentUuid, financialCodeUuid, currencyUuid, incomeTax' },
@@ -559,7 +569,10 @@ export async function PATCH(request: NextRequest) {
       if (currencyUuid !== undefined && currencyUuid !== existing.currency_uuid) {
         pushUpdate('currency_uuid', currencyUuid, '::uuid');
       }
-      if (normalizedInsiderUuid !== undefined && normalizedInsiderUuid !== existing.insider_uuid) {
+      if (
+        normalizedInsiderUuid !== undefined &&
+        normalizedInsiderUuid.toLowerCase() !== String(existing.insider_uuid || '').toLowerCase()
+      ) {
         pushUpdate('insider_uuid', normalizedInsiderUuid, '::uuid');
       }
       if (normalizedPaymentId !== undefined && normalizedPaymentId !== existing.payment_id) {

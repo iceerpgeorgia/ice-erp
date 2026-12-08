@@ -540,7 +540,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     incomeTax: boolean;
     currency: string;
   } | null>(null);
-  const [projects, setProjects] = useState<Array<{ projectUuid?: string; project_uuid?: string; projectIndex?: string; project_index?: string; projectName?: string; project_name?: string }>>([]);
+  const [projects, setProjects] = useState<Array<{ projectUuid?: string; project_uuid?: string; projectIndex?: string; project_index?: string; projectName?: string; project_name?: string; insiderName?: string; insider_name?: string }>>([]);
   const [counteragents, setCounteragents] = useState<Array<{ counteragent_uuid?: string; counteragentUuid?: string; counteragent?: string; name?: string; identification_number?: string; identificationNumber?: string }>>([]);
   const [financialCodes, setFinancialCodes] = useState<Array<{ uuid: string; validation: string; code: string }>>([]);
   const [currencies, setCurrencies] = useState<Array<{ uuid: string; code: string; name: string }>>([]);
@@ -581,6 +581,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const [editCurrencyUuid, setEditCurrencyUuid] = useState('');
   const [editProjectUuid, setEditProjectUuid] = useState('');
   const [editJobUuid, setEditJobUuid] = useState('');
+  const [editInsiderUuid, setEditInsiderUuid] = useState('');
+  const [insiderOptions, setInsiderOptions] = useState<Array<{ insiderUuid: string; insiderName: string }>>([]);
   const [editIncomeTax, setEditIncomeTax] = useState(false);
   const [editIsRecurring, setEditIsRecurring] = useState(false);
   const [editIsActive, setEditIsActive] = useState(true);
@@ -1212,6 +1214,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     setEditCurrencyUuid(row.currencyUuid || '');
     setEditProjectUuid(row.projectUuid || '');
     setEditJobUuid(row.jobUuid || '');
+    setEditInsiderUuid(row.insiderUuid || '');
     setEditIncomeTax(Boolean(row.incomeTax));
     setEditIsRecurring(Boolean(row.isRecurring));
     setEditIsActive(row.isActive ?? true);
@@ -1221,7 +1224,22 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     fetchDictionaries();
     fetchCounterAgents();
     fetchProjects();
+    if (insiderOptions.length === 0) {
+      fetch('/api/insider-selection')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (Array.isArray(data?.options)) setInsiderOptions(data.options);
+        })
+        .catch(() => {});
+    }
   };
+
+  // A payment with a project takes the project's insider (shown read-only in Edit Payment).
+  const editProjectInsiderName = useMemo(() => {
+    if (!editProjectUuid) return '';
+    const project = projects.find((p) => (p.projectUuid || p.project_uuid) === editProjectUuid);
+    return (project?.insiderName || project?.insider_name || '') as string;
+  }, [editProjectUuid, projects]);
 
   const handleSavePaymentEdit = async () => {
     if (!editPaymentRowId) {
@@ -1245,6 +1263,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
           counteragentUuid: editCounteragentUuid,
           financialCodeUuid: editFinancialCodeUuid,
           jobUuid: editJobUuid || null,
+          // Only a payment without a project sets its own insider; with a project it is the project's.
+          insiderUuid: editProjectUuid ? undefined : editInsiderUuid || undefined,
           incomeTax: editIncomeTax,
           currencyUuid: editCurrencyUuid,
           paymentId: editPaymentId || null,
@@ -4669,6 +4689,32 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               searchPlaceholder={lt('Search jobs...')}
               disabled={!editProjectUuid}
             />
+          </div>
+          <div className="col-span-2">
+            <Label>{lt('Insider')}</Label>
+            {editProjectUuid ? (
+              <>
+                <Input
+                  value={
+                    editProjectInsiderName ||
+                    insiderOptions.find((o) => o.insiderUuid === editInsiderUuid)?.insiderName ||
+                    ''
+                  }
+                  disabled
+                />
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {lt("The payment has a project, so it takes the project's insider. Change it on the Projects page.")}
+                </div>
+              </>
+            ) : (
+              <Combobox
+                value={editInsiderUuid}
+                onValueChange={setEditInsiderUuid}
+                options={insiderOptions.map((o) => ({ value: o.insiderUuid, label: o.insiderName }))}
+                placeholder={lt('Select insider...')}
+                searchPlaceholder={lt('Search insiders...')}
+              />
+            )}
           </div>
           <div className="col-span-2 flex items-center gap-4">
             <div className="flex items-center gap-2">

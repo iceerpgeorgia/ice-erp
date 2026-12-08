@@ -1995,6 +1995,7 @@ export const UI_TEXTS: Record<string, string> = {
   "The inventory is saved as CAPEX.": "ინვენტარი CAPEX-ად შეინახება.",
   "The lift specification of this group and the names of its jobs. Registering the jobs on the project comes in the next step of the Forecasts module.": "ამ ჯგუფის ლიფტის სპეციფიკაცია და მისი ჯობების დასახელებები. ჯობების პროექტზე რეგისტრაცია პროგნოზების მოდულის შემდეგ ეტაპზე დაემატება.",
   "The payment ID to assign when this rule matches": "გადახდის ID, რომელიც მიენიჭება წესის დამთხვევისას",
+  "The payment has a project, so it takes the project's insider. Change it on the Projects page.": "გადახდას აქვს პროექტი, ამიტომ მას პროექტის ინსაიდერი აქვს. შეცვალეთ ის პროექტების გვერდზე.",
   "The payments are confirmed, but the bank file was not sent: {v0}\nYou can export it with Bank XLSX → Export BOG format.": "გადახდები დადასტურდა, მაგრამ საბანკო ფაილი არ გაიგზავნა: {v0}\nშეგიძლიათ დააექსპორტოთ: ბანკის XLSX → ექსპორტი BOG ფორმატში.",
   "The report could not be sent to anyone.": "რეპორტი ვერავის გაეგზავნა.",
   "The shares of this bundle should add up to 100%": "ამ ბანდლის წილების ჯამი 100% უნდა იყოს",
