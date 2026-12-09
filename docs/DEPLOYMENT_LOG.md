@@ -1,5 +1,14 @@
 # Deployment Log
 
+## 2026-12-09 (1)
+- Summary: Payment Statement's Add Ledger adds several entries at once, with copy, Auto description (MM_YYYY) and Auto date (a copy gets the last day of the next month).
+- Changes:
+  - app/payment-statement/[paymentId]/page.tsx: multi-entry Add Ledger dialog.
+  - lib/i18n/ui-texts.ts: 13 new Georgian texts.
+  - AGENTS.md (Payment Statement line) and chat textbook updated.
+- Commit: aa157c6d
+- Production: https://ice-erp.vercel.app (deployment ice-d0sj20lss-iceerp.vercel.app)
+
 ## 2026-12-08 (9)
 - Summary: Bank Transactions shows the ICE BOG account GE43BG0000000609494201 (USD and GEL, 17 transactions since May 2026), which was missing from it.
 - Changes:
