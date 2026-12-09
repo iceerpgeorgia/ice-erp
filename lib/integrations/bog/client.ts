@@ -171,6 +171,15 @@ function resolveCredentials(insiderUuid?: string): ResolvedBogCredentials {
   };
 }
 
+/**
+ * True when the BOG API can be called for this insider: its own entry in BOG_CREDENTIALS_MAP,
+ * or the general BOG_CLIENT_ID/BOG_CLIENT_SECRET, or a BOG_ACCESS_TOKEN.
+ */
+export function hasBogCredentials(insiderUuid?: string): boolean {
+  const resolved = resolveCredentials(insiderUuid);
+  return Boolean(resolved.staticToken || (resolved.clientId && resolved.clientSecret));
+}
+
 function hasDynamicCredentials(insiderUuid?: string) {
   const resolved = resolveCredentials(insiderUuid);
   return Boolean(resolved.clientId && resolved.clientSecret);

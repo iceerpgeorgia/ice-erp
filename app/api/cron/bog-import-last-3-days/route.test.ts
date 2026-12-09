@@ -6,12 +6,14 @@
 import { NextRequest } from 'next/server';
 
 const bogApiRequest = jest.fn();
+const credentialInsiders = new Set(['ins']);
 const processBOGGELDeconsolidated = jest.fn();
 
 jest.mock('uuid', () => ({ v4: () => 'batch-id' })); // uuid ships ESM only, which this Jest setup does not load
 jest.mock('@/lib/integrations/bog/client', () => ({
   bogApiRequest: (...args: unknown[]) => bogApiRequest(...args),
   getBogConfigStatus: () => ({}),
+  hasBogCredentials: (insiderUuid?: string) => credentialInsiders.has(String(insiderUuid))
 }));
 jest.mock('@/lib/integrations/bog/statement-mapper', () => ({
   mapBogStatementPayloadToXml: (data: { count: number }) => ({ detailsCount: data.count, xmlContent: '<xml/>' }),
@@ -26,6 +28,7 @@ const tables: Record<string, unknown> = {
   bank_accounts: [
     { uuid: 'acc-a', account_number: 'GE00BGA', currency_uuid: 'cur-gel', insider_uuid: 'ins' },
     { uuid: 'acc-b', account_number: 'GE00BGB', currency_uuid: 'cur-gel', insider_uuid: 'ins' },
+    { uuid: 'acc-c', account_number: 'GE00BGC', currency_uuid: 'cur-gel', insider_uuid: 'no-creds' },
   ],
   currencies: [{ uuid: 'cur-gel', code: 'GEL' }],
 };
@@ -98,7 +101,7 @@ describe('BOG nightly import logging', () => {
 
     expect(body.ok).toBe(false);
     expect(processBOGGELDeconsolidated.mock.calls[0][6]).toEqual({ quiet: true });
-    expect(lines(log)).toContain('[CRON] BOG import start: days 2026-12-06 → 2026-12-07, 2 accounts');
+    expect(lines(log)).toContain('[CRON] BOG import start: days 2026-12-06 → 2026-12-07, 3 accounts');
     expect(lines(warn)).toEqual(
       expect.arrayContaining([
         '[CRON] GE00BGA GEL 2026-12-06: 3 in statement, 1 new, 0 already imported, 2 not booked yet (no EntryPDate)',
@@ -114,8 +117,23 @@ describe('BOG nightly import logging', () => {
       inserted: 1,
       notBookedYet: ['GE00BGA GEL 2026-12-06 (2)'],
       emptyLastDay: ['GE00BGA GEL 2026-12-07'],
+      skippedNoCredentials: ['GE00BGC GEL'],
       failures: ['GE00BGB: BOG API 500 on 2026-12-06 (correlationId=c3)', 'GE00BGB: insert failed on 2026-12-07'],
     });
+  });
+
+  it('skips accounts without credentials without calling BOG or counting a failure', async () => {
+    bogApiRequest.mockResolvedValue({ ok: true, data: { count: 1 }, correlationId: 'c' });
+    processBOGGELDeconsolidated.mockResolvedValue(importResult({ inStatement: 1, inserted: 1 }));
+
+    const body = await (await GET(cronRequest())).json();
+
+    expect(bogApiRequest.mock.calls.map((c) => c[0].path).some((p: string) => p.includes('GE00BGC'))).toBe(false);
+    expect(bogApiRequest).toHaveBeenCalledTimes(4);
+    expect(body.ok).toBe(true);
+    expect(body.skippedNoCredentials).toEqual(['GE00BGC GEL']);
+    expect(lines(log)).toContain('[CRON] ⏭️  GE00BGC GEL: skipped, no BOG API credentials for its company');
+    expect(lines(error)).toEqual([]);
   });
 
   it('stops before the time limit and says which days were left', async () => {

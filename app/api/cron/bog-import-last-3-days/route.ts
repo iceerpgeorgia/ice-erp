@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-import { bogApiRequest, getBogConfigStatus } from '@/lib/integrations/bog/client';
+import { bogApiRequest, getBogConfigStatus, hasBogCredentials } from '@/lib/integrations/bog/client';
 import { mapBogStatementPayloadToXml } from '@/lib/integrations/bog/statement-mapper';
 import { processBOGGELDeconsolidated, loadSharedDictionaries, type BogImportResult } from '@/lib/bank-import/import_bank_xml_data_deconsolidated';
 import { getSupabaseClient } from '@/lib/bank-import/db-utils';
@@ -238,6 +238,8 @@ export async function GET(req: NextRequest) {
     const emptyDays: string[] = [];
     const notBookedYet: string[] = [];
     const skipped: string[] = [];
+    // Accounts whose company has no BOG API credentials are skipped, not failed.
+    const noCredentials: string[] = [];
     let totalInserted = 0;
 
     for (const account of bogAccounts) {
@@ -252,6 +254,11 @@ export async function GET(req: NextRequest) {
       }
 
       const insiderUuid = account.insider_uuid || defaultInsiderUuid || undefined;
+      if (!hasBogCredentials(insiderUuid)) {
+        noCredentials.push(`${accountNumber} ${currencyCode}`);
+        console.log(`[CRON] ⏭️  ${accountNumber} ${currencyCode}: skipped, no BOG API credentials for its company`);
+        continue;
+      }
       // Load dictionaries once per account (not per day) to avoid 9s reload overhead per iteration.
       let sharedDicts;
       try {
@@ -368,6 +375,7 @@ export async function GET(req: NextRequest) {
     const summary = {
       days: `${startYmd}→${endYmd}`,
       accounts: bogAccounts.length,
+      skippedNoCredentials: noCredentials,
       seconds: elapsedS(),
       inserted: totalInserted,
       failures: failures.map((f) => `${f.accountNumber}: ${f.reason}`),
@@ -382,6 +390,7 @@ export async function GET(req: NextRequest) {
       filterIgnored,
       consideredAccounts: bogAccounts.length,
       processedAccounts: successes.length,
+      skippedNoCredentials: noCredentials,
       failedAccounts: failures.length,
       successes,
       failures,
