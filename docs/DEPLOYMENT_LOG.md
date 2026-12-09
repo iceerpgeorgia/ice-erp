@@ -1,5 +1,14 @@
 # Deployment Log
 
+## 2026-12-09 (2)
+- Summary: Nightly BOG import skips accounts whose company has no BOG API credentials (ELEVATOR, MEP) instead of failing on them.
+- Changes:
+  - lib/integrations/bog/client.ts: hasBogCredentials().
+  - app/api/cron/bog-import-last-3-days/route.ts (+ test): skip, log and list as skippedNoCredentials.
+  - AGENTS.md (Nightly BOG Import) and chat textbook updated.
+- Commit: fbcee8b7
+- Production: https://ice-erp.vercel.app (deployment ice-rnki6u8o4-iceerp.vercel.app)
+
 ## 2026-12-09 (1)
 - Summary: Payment Statement's Add Ledger adds several entries at once, with copy, Auto description (MM_YYYY) and Auto date (a copy gets the last day of the next month).
 - Changes:
