@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
-import { Edit2, Plus, X, Eye, Info } from 'lucide-react';
+import { Edit2, Plus, X, Eye, Info, Copy, Trash2 } from 'lucide-react';
 import { ColumnFilterPopover } from '@/components/figma/shared/column-filter-popover';
 import { ClearFiltersButton } from '@/components/figma/shared/clear-filters-button';
 import type { FilterState, ColumnFilter, ColumnFormat } from '@/components/figma/shared/table-filters';
@@ -107,6 +107,47 @@ const defaultColumns: ColumnConfig[] = [
   { key: 'createdAt', label: 'Created At', visible: true, filterable: true, sortable: true, width: 180, align: 'left', format: 'date' },
 ];
 
+type AddLedgerRow = { key: string; date: string; accrual: string; order: string; comment: string };
+
+let addLedgerRowSeq = 0;
+const newAddLedgerRowKey = () => `row-${Date.now()}-${addLedgerRowSeq++}`;
+const newAddLedgerRow = (): AddLedgerRow => ({ key: newAddLedgerRowKey(), date: '', accrual: '', order: '', comment: '' });
+
+// Auto date: the last day of the month after the given dd.mm.yyyy date (today when empty or invalid),
+// e.g. 15.01.2026 -> 28.02.2026, 30.11.2026 -> 31.12.2026.
+const lastDayOfNextMonth = (date: string): string => {
+  const m = date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  let month: number;
+  let year: number;
+  if (m) {
+    month = Number(m[2]);
+    year = Number(m[3]);
+  } else {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tbilisi', month: '2-digit', year: 'numeric' })
+      .formatToParts(new Date());
+    month = Number(parts.find((part) => part.type === 'month')?.value);
+    year = Number(parts.find((part) => part.type === 'year')?.value);
+  }
+  // Day 0 of the month after next = last day of next month (months are 0-based in Date.UTC).
+  const last = new Date(Date.UTC(year, month + 1, 0));
+  const dd = String(last.getUTCDate()).padStart(2, '0');
+  const mm = String(last.getUTCMonth() + 1).padStart(2, '0');
+  return `${dd}.${mm}.${last.getUTCFullYear()}`;
+};
+
+// Auto description of a ledger entry: month and year of its date, e.g. 03.11.2026 -> "11_2026".
+// An empty date is saved as today, so it describes today's month.
+const autoLedgerDescription = (date: string): string => {
+  const m = date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (m) return `${m[2]}_${m[3]}`;
+  if (date.trim()) return '';
+  const today = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tbilisi', month: '2-digit', year: 'numeric' })
+    .formatToParts(new Date());
+  const month = today.find((part) => part.type === 'month')?.value || '';
+  const year = today.find((part) => part.type === 'year')?.value || '';
+  return `${month}_${year}`;
+};
+
 export default function PaymentStatementPage() {
   const BANK_AUDIT_TABLE = "GE78BG0000000893486000_BOG_GEL";
   const params = useParams();
@@ -178,10 +219,12 @@ export default function PaymentStatementPage() {
 
   // Add Ledger dialog state (locked to current payment)
   const [isAddLedgerDialogOpen, setIsAddLedgerDialogOpen] = useState(false);
-  const [addEffectiveDate, setAddEffectiveDate] = useState('');
-  const [addAccrual, setAddAccrual] = useState('');
-  const [addOrder, setAddOrder] = useState('');
-  const [addComment, setAddComment] = useState('');
+  // Several entries can be added at once; each row is one ledger entry.
+  const [addRows, setAddRows] = useState<AddLedgerRow[]>(() => [newAddLedgerRow()]);
+  // Auto description: each entry's comment is the month and year of its date (MM_YYYY).
+  const [addAutoDescription, setAddAutoDescription] = useState(false);
+  // Auto date: a copied entry is dated the last day of the month after the previous entry's date.
+  const [addAutoDate, setAddAutoDate] = useState(false);
   const [isAddingLedger, setIsAddingLedger] = useState(false);
   const [selectedAccrualIds, setSelectedAccrualIds] = useState<Set<string>>(new Set());
   const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(new Set());
@@ -616,11 +659,29 @@ export default function PaymentStatementPage() {
   }, []);
 
   const resetAddLedgerForm = () => {
-    setAddEffectiveDate('');
-    setAddAccrual('');
-    setAddOrder('');
-    setAddComment('');
+    setAddRows([newAddLedgerRow()]);
+    setAddAutoDescription(false);
+    setAddAutoDate(false);
     setIsAddingLedger(false);
+  };
+
+  const updateAddRow = (key: string, patch: Partial<AddLedgerRow>) => {
+    setAddRows((prev) => prev.map((row) => (row.key === key ? { ...row, ...patch } : row)));
+  };
+
+  // + adds an empty entry at the end; copy puts a copy of the entry right after it.
+  const addEmptyAddRow = () => setAddRows((prev) => [...prev, newAddLedgerRow()]);
+  const copyAddRow = (key: string) => {
+    setAddRows((prev) => {
+      const index = prev.findIndex((row) => row.key === key);
+      if (index < 0) return prev;
+      const copy = { ...prev[index], key: newAddLedgerRowKey() };
+      if (addAutoDate) copy.date = lastDayOfNextMonth(prev[index].date);
+      return [...prev.slice(0, index + 1), copy, ...prev.slice(index + 1)];
+    });
+  };
+  const removeAddRow = (key: string) => {
+    setAddRows((prev) => (prev.length > 1 ? prev.filter((row) => row.key !== key) : prev));
   };
 
   const toggleAccrualSelect = (rowId: string, checked: boolean) => {
@@ -662,75 +723,102 @@ export default function PaymentStatementPage() {
       alert(lt('Payment ID is missing'));
       return;
     }
+    const paymentId = statementData.payment.paymentId;
 
-    const accrualValue = addAccrual ? parseFloat(addAccrual) : null;
-    const orderValue = addOrder ? parseFloat(addOrder) : null;
-
-    if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
-      alert(lt('Either Accrual or Order must be provided and cannot be zero'));
-      return;
+    // Check every entry before saving any.
+    const prepared: Array<{ row: AddLedgerRow; isoDate?: string; accrual: number | null; order: number | null; comment?: string }> = [];
+    for (let i = 0; i < addRows.length; i++) {
+      const row = addRows[i];
+      const accrualValue = row.accrual ? parseFloat(row.accrual) : null;
+      const orderValue = row.order ? parseFloat(row.order) : null;
+      if ((!accrualValue || accrualValue === 0) && (!orderValue || orderValue === 0)) {
+        alert(lt('Entry {v0}: either Accrual or Order must be provided and cannot be zero', { v0: i + 1 }));
+        return;
+      }
+      let isoDate: string | undefined;
+      if (row.date) {
+        const m = row.date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+        if (!m) {
+          alert(lt('Entry {v0}: the date must be dd.mm.yyyy', { v0: i + 1 }));
+          return;
+        }
+        isoDate = `${m[3]}-${m[2]}-${m[1]}`;
+      }
+      const comment = addAutoDescription ? autoLedgerDescription(row.date) : row.comment.trim();
+      prepared.push({ row, isoDate, accrual: accrualValue, order: orderValue, comment: comment || undefined });
     }
 
     setIsAddingLedger(true);
-    try {
-      const response = await fetch('/api/payments-ledger', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          paymentId: statementData.payment.paymentId,
-          effectiveDate: (() => {
-            if (!addEffectiveDate) return undefined;
-            const m = addEffectiveDate.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-            return m ? `${m[3]}-${m[2]}-${m[1]}` : addEffectiveDate;
-          })(),
-          accrual: accrualValue,
-          order: orderValue,
-          comment: addComment || undefined,
-        }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to create ledger entry');
-      }
-
-      const result = await response.json();
-      const created = Array.isArray(result) ? result[0] : result;
-
-      if (created && statementData) {
-        const newEntry = {
-          id: Number(created.id),
-          effectiveDate: created.effective_date || created.effectiveDate,
-          accrual: created.accrual ? Number(created.accrual) : 0,
-          order: created.order ? Number(created.order) : 0,
-          confirmed: created.confirmed ?? false,
-          comment: created.comment,
-          userEmail: created.user_email || created.userEmail,
-          createdAt: created.created_at || created.createdAt,
-        };
-
-        setStatementData({
-          ...statementData,
-          ledgerEntries: [...(statementData.ledgerEntries || []), newEntry],
+    const newEntries: any[] = [];
+    const savedKeys = new Set<string>();
+    let failure: string | null = null;
+    // One request per entry, in order; stops at the first failure and keeps the unsaved entries open.
+    for (let i = 0; i < prepared.length; i++) {
+      const item = prepared[i];
+      try {
+        const response = await fetch('/api/payments-ledger', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            paymentId,
+            effectiveDate: item.isoDate,
+            accrual: item.accrual,
+            order: item.order,
+            comment: item.comment,
+          }),
         });
-
-        if (broadcastChannel) {
-          broadcastChannel.postMessage({
-            type: 'ledger-updated',
-            paymentId: statementData.payment.paymentId,
-            ledgerId: newEntry.id,
-            timestamp: Date.now(),
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.error || 'Failed to create ledger entry');
+        }
+        const result = await response.json();
+        const created = Array.isArray(result) ? result[0] : result;
+        if (created) {
+          newEntries.push({
+            id: Number(created.id),
+            effectiveDate: created.effective_date || created.effectiveDate,
+            accrual: created.accrual ? Number(created.accrual) : 0,
+            order: created.order ? Number(created.order) : 0,
+            confirmed: created.confirmed ?? false,
+            comment: created.comment,
+            userEmail: created.user_email || created.userEmail,
+            createdAt: created.created_at || created.createdAt,
           });
         }
+        savedKeys.add(item.row.key);
+      } catch (error: any) {
+        console.error('Error adding ledger entry:', error);
+        failure = lt('Entry {v0} was not saved: {v1}', { v0: i + 1, v1: error?.message || lt('Failed to add ledger entry') });
+        break;
       }
-
-      handleCloseAddLedger();
-    } catch (error: any) {
-      console.error('Error adding ledger entry:', error);
-      alert(error.message || lt('Failed to add ledger entry'));
-    } finally {
-      setIsAddingLedger(false);
     }
+
+    if (newEntries.length > 0) {
+      setStatementData((prev: any) =>
+        prev ? { ...prev, ledgerEntries: [...(prev.ledgerEntries || []), ...newEntries] } : prev
+      );
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({
+          type: 'ledger-updated',
+          paymentId,
+          ledgerId: newEntries[newEntries.length - 1].id,
+          timestamp: Date.now(),
+        });
+      }
+    }
+
+    if (failure) {
+      setAddRows((prev) => prev.filter((row) => !savedKeys.has(row.key)));
+      setIsAddingLedger(false);
+      alert(
+        newEntries.length > 0
+          ? lt('{v0} entries were saved. {v1}', { v0: newEntries.length, v1: failure })
+          : failure
+      );
+      return;
+    }
+
+    handleCloseAddLedger();
   };
 
   // Adjustment handlers
@@ -1903,11 +1991,11 @@ export default function PaymentStatementPage() {
         </div>
       </div>
 
-      {/* Add Ledger Dialog */}
+      {/* Add Ledger Dialog: one or more entries */}
       {isAddLedgerDialogOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
+          <div className="bg-white rounded-lg shadow-xl max-w-5xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 z-10 bg-white border-b px-6 py-4 flex items-center justify-between">
               <h2 className="text-xl font-bold">{lt('Add Ledger')}</h2>
               <button
                 onClick={handleCloseAddLedger}
@@ -1919,93 +2007,165 @@ export default function PaymentStatementPage() {
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  {lt('Payment ID (Locked)')}
-                </label>
-                <input
-                  value={statementData?.payment?.paymentId || ''}
-                  disabled
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  {lt('Effective Date')}
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={addEffectiveDate}
-                    onChange={(e) => {
-                      let v = e.target.value.replace(/[^\d.]/g, '');
-                      if (v.length === 2 && !v.includes('.')) v += '.';
-                      else if (v.length === 5 && v.split('.').length === 2) v += '.';
-                      if (v.length <= 10) setAddEffectiveDate(v);
-                    }}
-                    placeholder="dd.mm.yyyy"
-                    maxLength={10}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md"
-                  />
-                  <input
-                    type="date"
-                    value={(() => {
-                      if (!addEffectiveDate) return '';
-                      const match = addEffectiveDate.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-                      return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
-                    })()}
-                    onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setAddEffectiveDate(`${d}.${m}.${y}`); } }}
-                    className="border border-gray-300 rounded-md px-3 cursor-pointer w-12 flex-shrink-0"
-                    title={lt('Pick date from calendar')}
-                  />
-                </div>
-                <p className="text-xs text-gray-500">{lt('Optional. Defaults to today if not set. Format: dd.mm.yyyy')}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">
-                    {lt('Accrual Amount')}
+                    {lt('Payment ID (Locked)')}
                   </label>
                   <input
-                    type="number"
-                    value={addAccrual}
-                    onChange={(e) => setAddAccrual(e.target.value)}
-                    placeholder="0.00"
-                    step="0.01"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                    value={statementData?.payment?.paymentId || ''}
+                    disabled
+                    className="w-64 px-3 py-2 border border-gray-300 rounded-md bg-gray-100"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">
-                    {lt('Order Amount')}
-                  </label>
-                  <input
-                    type="number"
-                    value={addOrder}
-                    onChange={(e) => setAddOrder(e.target.value)}
-                    placeholder="0.00"
-                    step="0.01"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                <div className="flex flex-col gap-2">
+                <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                  <Checkbox
+                    checked={addAutoDate}
+                    onCheckedChange={(value) => setAddAutoDate(Boolean(value))}
+                    disabled={isAddingLedger}
                   />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  {lt('Comment')}
+                  {lt('Auto date when copying (last day of the next month)')}
                 </label>
-                <textarea
-                  value={addComment}
-                  onChange={(e) => setAddComment(e.target.value)}
-                  placeholder={lt('Enter comment...')}
-                  rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
+                <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                  <Checkbox
+                    checked={addAutoDescription}
+                    onCheckedChange={(value) => setAddAutoDescription(Boolean(value))}
+                    disabled={isAddingLedger}
+                  />
+                  {lt('Auto description (month_year of the date)')}
+                </label>
+                </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-gray-600 border-b">
+                      <th className="py-2 pr-2 w-8">#</th>
+                      <th className="py-2 pr-2">{lt('Effective Date')}</th>
+                      <th className="py-2 pr-2">{lt('Accrual Amount')}</th>
+                      <th className="py-2 pr-2">{lt('Order Amount')}</th>
+                      <th className="py-2 pr-2">{lt('Comment')}</th>
+                      <th className="py-2 w-20" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {addRows.map((row, index) => (
+                      <tr key={row.key} className="border-b last:border-b-0 align-top">
+                        <td className="py-2 pr-2 pt-4 text-gray-500">{index + 1}</td>
+                        <td className="py-2 pr-2">
+                          <div className="flex gap-1">
+                            <input
+                              type="text"
+                              value={row.date}
+                              onChange={(e) => {
+                                let v = e.target.value.replace(/[^\d.]/g, '');
+                                if (v.length === 2 && !v.includes('.')) v += '.';
+                                else if (v.length === 5 && v.split('.').length === 2) v += '.';
+                                if (v.length <= 10) updateAddRow(row.key, { date: v });
+                              }}
+                              placeholder="dd.mm.yyyy"
+                              maxLength={10}
+                              className="w-28 px-2 py-2 border border-gray-300 rounded-md"
+                              disabled={isAddingLedger}
+                            />
+                            <input
+                              type="date"
+                              value={(() => {
+                                const match = row.date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+                                return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
+                              })()}
+                              onChange={(e) => {
+                                if (e.target.value) {
+                                  const [y, m, d] = e.target.value.split('-');
+                                  updateAddRow(row.key, { date: `${d}.${m}.${y}` });
+                                }
+                              }}
+                              className="border border-gray-300 rounded-md px-2 cursor-pointer w-10 flex-shrink-0 text-transparent"
+                              title={lt('Pick date from calendar')}
+                              disabled={isAddingLedger}
+                            />
+                          </div>
+                        </td>
+                        <td className="py-2 pr-2">
+                          <input
+                            type="number"
+                            value={row.accrual}
+                            onChange={(e) => updateAddRow(row.key, { accrual: e.target.value })}
+                            placeholder="0.00"
+                            step="0.01"
+                            className="w-32 px-2 py-2 border border-gray-300 rounded-md"
+                            disabled={isAddingLedger}
+                          />
+                        </td>
+                        <td className="py-2 pr-2">
+                          <input
+                            type="number"
+                            value={row.order}
+                            onChange={(e) => updateAddRow(row.key, { order: e.target.value })}
+                            placeholder="0.00"
+                            step="0.01"
+                            className="w-32 px-2 py-2 border border-gray-300 rounded-md"
+                            disabled={isAddingLedger}
+                          />
+                        </td>
+                        <td className="py-2 pr-2">
+                          <input
+                            type="text"
+                            value={addAutoDescription ? autoLedgerDescription(row.date) : row.comment}
+                            onChange={(e) => updateAddRow(row.key, { comment: e.target.value })}
+                            placeholder={lt('Enter comment...')}
+                            readOnly={addAutoDescription}
+                            className={`w-full min-w-[10rem] px-2 py-2 border border-gray-300 rounded-md ${addAutoDescription ? 'bg-gray-100 text-gray-600' : ''}`}
+                            disabled={isAddingLedger}
+                          />
+                        </td>
+                        <td className="py-2">
+                          <div className="flex items-center gap-1 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => copyAddRow(row.key)}
+                              className="p-1.5 rounded hover:bg-gray-100 text-gray-600"
+                              title={lt('Copy this entry to the next row')}
+                              disabled={isAddingLedger}
+                            >
+                              <Copy className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeAddRow(row.key)}
+                              className="p-1.5 rounded hover:bg-gray-100 text-gray-600 disabled:opacity-30"
+                              title={lt('Remove this entry')}
+                              disabled={isAddingLedger || addRows.length === 1}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <button
+                type="button"
+                onClick={addEmptyAddRow}
+                className="flex items-center gap-1 px-3 py-1.5 text-sm border border-dashed border-gray-400 rounded text-gray-700 hover:bg-gray-50"
+                disabled={isAddingLedger}
+                title={lt('Add another entry')}
+              >
+                <Plus className="h-4 w-4" />
+                {lt('Add entry')}
+              </button>
+
+              <p className="text-xs text-gray-500">
+                {lt('An empty date means today. Each entry needs an accrual or an order.')}
+                {addAutoDate ? ` ${lt('With Auto date, a copy is dated the last day of the month after the copied entry.')}` : ''}
+              </p>
+
+              <div className="flex justify-end gap-3 pt-2">
                 <button
                   onClick={handleCloseAddLedger}
                   className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
@@ -2018,7 +2178,11 @@ export default function PaymentStatementPage() {
                   className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   disabled={isAddingLedger}
                 >
-                  {isAddingLedger ? lt('Saving...') : lt('Add Entry')}
+                  {isAddingLedger
+                    ? lt('Saving...')
+                    : addRows.length === 1
+                      ? lt('Add Entry')
+                      : lt('Add {v0} entries', { v0: addRows.length })}
                 </button>
               </div>
             </div>
