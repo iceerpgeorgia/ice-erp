@@ -103,14 +103,16 @@ export function buildStatementRows(data: any): StatementRow[] {
     })),
   ].sort((a, b) => a.dateSort - b.dateSort);
 
-  // Running totals, oldest first (income codes count payments as they are, expense codes by size).
+  // Running totals, oldest first. Payments are netted first (a refund cancels a payment), then
+  // income codes count the net as it is and expense codes by size, as the Payments Report does.
   const isIncome = data?.payment?.isIncome ?? false;
   let accrual = 0;
-  let paid = 0;
+  let netPayment = 0;
   let order = 0;
   for (const row of rows) {
     accrual += row.accrual;
-    paid += isIncome ? row.payment : Math.abs(row.payment);
+    netPayment += row.payment;
+    const paid = isIncome ? netPayment : Math.abs(netPayment);
     order += row.order;
     row.paidPercent = accrual !== 0 ? parseFloat(((paid / accrual) * 100).toFixed(2)) : 0;
     row.due = parseFloat((order - paid).toFixed(2));

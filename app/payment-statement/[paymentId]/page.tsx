@@ -558,21 +558,22 @@ export default function PaymentStatementPage() {
     })),
   ].sort((a, b) => a.dateSort - b.dateSort) : []; // Sort by date ascending for cumulative calculation
 
-  // Calculate cumulative values for each row (from oldest to newest)
-  // For income financial codes (is_income=true): payments are incoming (positive),
-  //   refunds are negative — use raw payment value.
-  // For expense financial codes (is_income=false): payments are outgoing (negative),
-  //   use Math.abs so due/balance decrease correctly.
+  // Calculate cumulative values for each row (from oldest to newest).
+  // Payments are netted first, so a refund cancels a payment (fixed 2026-12-09: each payment of an
+  // expense code was taken by size, so a returned +200 counted as another 200 paid). Then, as in the
+  // Payments Report: income codes count the net as it is, expense codes (outgoing, negative) by size.
+  // Keep in step with lib/payment-statement-export.ts.
   const isIncome = statementData?.payment?.isIncome ?? false;
 
   if (mergedTransactions.length > 0) {
     let cumulativeAccrual = 0;
-    let cumulativePaid = 0;
+    let netPayment = 0;
     let cumulativeOrder = 0;
 
     mergedTransactions.forEach(row => {
       cumulativeAccrual += row.accrual;
-      cumulativePaid += isIncome ? row.payment : Math.abs(row.payment);
+      netPayment += row.payment;
+      const cumulativePaid = isIncome ? netPayment : Math.abs(netPayment);
       cumulativeOrder += row.order;
 
       row.paidPercent = cumulativeAccrual !== 0 

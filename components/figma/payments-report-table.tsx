@@ -85,6 +85,7 @@ import {
 } from './ui/dropdown-menu';
 import * as XLSX from 'xlsx-js-style';
 import { AddProjectDialog } from './add-project-dialog';
+import { AddJobDialog } from './add-job-dialog';
 import { PaymentAttachments } from './payment-attachments';
 import { BundleDistributionGrid, type BundleDistributionRow } from './bundle-distribution-grid';
 import { WaybillDetailDialog } from './waybill-detail-dialog';
@@ -218,6 +219,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const [sendReportOpen, setSendReportOpen] = useState(false);
   // "+ Add" menu (new project / counteragent) and the pencil in the Counteragent column.
   const [addProjectOpen, setAddProjectOpen] = useState(false);
+  const [addJobOpen, setAddJobOpen] = useState(false);
   const [counteragentDialog, setCounteragentDialog] = useState<{ open: boolean; uuid: string | null }>({ open: false, uuid: null });
   // Totals by currency panel: shown or hidden, remembered in this browser.
   const SHOW_TOTALS_KEY = 'payments-report-show-totals';
@@ -3226,7 +3228,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                 </DialogContent>
               </Dialog>
             )}
-            {/* + Add: new project or counteragent */}
+            {/* + Add: new project, counteragent or job */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">
@@ -3238,9 +3240,11 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem onClick={() => setAddProjectOpen(true)}>{lt('Project…')}</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setCounteragentDialog({ open: true, uuid: null })}>{lt('Counteragent…')}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setAddJobOpen(true)}>{lt('Job…')}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <AddProjectDialog open={addProjectOpen} onOpenChange={setAddProjectOpen} onSuccess={() => fetchData()} />
+            <AddJobDialog open={addJobOpen} onOpenChange={setAddJobOpen} onSuccess={() => fetchData({ silent: true })} />
             <CounteragentEditDialog
               open={counteragentDialog.open}
               counteragentUuid={counteragentDialog.uuid}
