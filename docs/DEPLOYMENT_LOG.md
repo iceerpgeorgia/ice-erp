@@ -1,5 +1,14 @@
 # Deployment Log
 
+## 2026-12-10 (1)
+- Summary: Payment Statement nets refunds before taking cost payments by size (Due, Balance, Paid % in the page, its Excel export and Send report statements); Payments Report + Add gets Job….
+- Changes:
+  - app/payment-statement/[paymentId]/page.tsx, lib/payment-statement-export.ts (+ test): running totals on the net payment sum.
+  - components/figma/add-job-dialog.tsx (new) and payments-report-table.tsx: Job… in the + Add menu.
+  - lib/i18n/ui-texts.ts: 2 new Georgian texts; AGENTS.md and chat textbook updated.
+- Commit: 6ab1f878
+- Production: https://ice-erp.vercel.app (deployment ice-cgmak7e77-iceerp.vercel.app)
+
 ## 2026-12-09 (2)
 - Summary: Nightly BOG import skips accounts whose company has no BOG API credentials (ELEVATOR, MEP) instead of failing on them.
 - Changes:
