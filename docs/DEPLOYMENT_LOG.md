@@ -1,5 +1,16 @@
 # Deployment Log
 
+## 2026-12-11 (1)
+- Summary: waybill item matching step 6 (same kind of product, any size, same unit only); BOG/TBC bank files ask for missing phone numbers of natural-person counteragents (AI chat request №9); sent report payments are unticked (№10); AI chat button moved to the bottom-right corner.
+- Changes:
+  - lib/waybills/llm-kind-match.ts (new), app/api/cron/waybill-items-llm-match/route.ts, components/figma/waybill-items-table.tsx (~ marker), prisma/schema.prisma; scripts/eval-kind-match.ts and scripts/run-kind-match-backfill.ts.
+  - Migration 20261211120000_waybill_items_kind_suggestions (applied before deploy; inventories.kind filled for all 11,441 active inventories).
+  - components/figma/missing-phones-dialog.tsx (new), payments-report-table.tsx, send-payment-report-dialog.tsx, app/api/payments-report/route.ts (counteragent phone).
+  - components/floating-ai-button.tsx; lib/i18n/ui-texts.ts; AGENTS.md and chat textbook updated.
+- Checks: tsc, next lint and next build run with node directly (the global pnpm install is broken).
+- Commit: 4e72411e
+- Production: https://ice-erp.vercel.app (deployment ice-kxd493w0s-iceerp.vercel.app)
+
 ## 2026-12-10 (1)
 - Summary: Payment Statement nets refunds before taking cost payments by size (Due, Balance, Paid % in the page, its Excel export and Send report statements); Payments Report + Add gets Job….
 - Changes:
