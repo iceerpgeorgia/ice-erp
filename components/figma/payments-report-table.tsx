@@ -86,6 +86,7 @@ import {
 import * as XLSX from 'xlsx-js-style';
 import { AddProjectDialog } from './add-project-dialog';
 import { AddJobDialog } from './add-job-dialog';
+import { MissingPhonesDialog, type MissingPhoneItem } from './missing-phones-dialog';
 import { PaymentAttachments } from './payment-attachments';
 import { BundleDistributionGrid, type BundleDistributionRow } from './bundle-distribution-grid';
 import { WaybillDetailDialog } from './waybill-detail-dialog';
@@ -117,6 +118,7 @@ type PaymentReport = {
   counteragentIban?: string | null;
   counteragentEntityName?: string | null;
   counteragentIsNaturalPerson?: boolean;
+  counteragentPhone?: string | null;
   project: string;
   projectName?: string | null;
   projectAddress?: string | null;
@@ -217,6 +219,8 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const [selectedPaymentIds, setSelectedPaymentIds] = useState<Set<string>>(new Set());
   // "Send report" to mailing lists for the selected payments (logged; see lib/payment-report-send.ts).
   const [sendReportOpen, setSendReportOpen] = useState(false);
+  // Natural-person counteragents without a phone, asked for before a bank file is made (AI chat request №9).
+  const [missingPhones, setMissingPhones] = useState<{ items: MissingPhoneItem[]; resolve: (ok: boolean) => void } | null>(null);
   // "+ Add" menu (new project / counteragent) and the pencil in the Counteragent column.
   const [addProjectOpen, setAddProjectOpen] = useState(false);
   const [addJobOpen, setAddJobOpen] = useState(false);
@@ -2125,6 +2129,38 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     'დამატებითი ინფორმაცია',
   ];
 
+  // Before a bank file (payment order): a counteragent that is a natural person, individual or
+  // small entrepreneur must have a phone number. Asks for the missing ones and saves them on the
+  // counteragents; resolves false when the user cancels (then no file is made).
+  const ensurePhonesForExport = (records: PaymentReport[]): Promise<boolean> => {
+    const byCounteragent = new Map<number, MissingPhoneItem>();
+    for (const record of records) {
+      if (!record.counteragentIsNaturalPerson || !record.counteragentRowId) continue;
+      if (String(record.counteragentPhone ?? '').trim()) continue;
+      if (!byCounteragent.has(record.counteragentRowId)) {
+        byCounteragent.set(record.counteragentRowId, {
+          counteragentRowId: record.counteragentRowId,
+          name: record.counteragentName || record.counteragent,
+          entityName: record.counteragentEntityName ?? null,
+        });
+      }
+    }
+    if (byCounteragent.size === 0) return Promise.resolve(true);
+    return new Promise((resolve) => setMissingPhones({ items: Array.from(byCounteragent.values()), resolve }));
+  };
+
+  const finishMissingPhones = (saved: Map<number, string> | null) => {
+    const pending = missingPhones;
+    setMissingPhones(null);
+    if (!pending) return;
+    if (saved && saved.size > 0) {
+      const patch = (row: PaymentReport) =>
+        row.counteragentRowId && saved.has(row.counteragentRowId) ? { ...row, counteragentPhone: saved.get(row.counteragentRowId)! } : row;
+      setData((prev) => prev.map(patch));
+    }
+    pending.resolve(Boolean(saved));
+  };
+
   // BOG export rows for the given payments, grouped by insider. Asks (prompt) for a missing IBAN, the
   // IBAN when there are several, and the sender account when an insider has several BOG accounts;
   // throws when the user cancels. Used by "Export BOG format" and by the bank file emailed after
@@ -2178,6 +2214,9 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     if (!(await confirmExportRates(eligible))) {
       return;
     }
+    if (!(await ensurePhonesForExport(eligible))) {
+      return;
+    }
 
     setIsBankExporting(true);
     try {
@@ -2207,6 +2246,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     );
     if (!ok) return;
     if (!(await confirmExportRates(payable))) return;
+    if (!(await ensurePhonesForExport(payable))) return;
     setIsBankExporting(true);
     try {
       const files = await buildBogRowsByInsider(payable);
@@ -2568,6 +2608,9 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
       return;
     }
     if (!(await confirmExportRates(eligible))) {
+      return;
+    }
+    if (!(await ensurePhonesForExport(eligible))) {
       return;
     }
 
@@ -3082,7 +3125,13 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
               onOpenChange={setSendReportOpen}
               paymentIds={Array.from(selectedPaymentIds)}
               maxDate={getMaxDateFilter()}
+              onSent={(sentIds) => {
+                // AI chat request №10: untick the payments that went into the report; others stay ticked.
+                const sent = new Set(sentIds);
+                setSelectedPaymentIds((prev) => new Set(Array.from(prev).filter((id) => !sent.has(id))));
+              }}
             />
+            <MissingPhonesDialog items={missingPhones?.items ?? null} onDone={finishMissingPhones} />
             {selectedPaymentIds.size > 0 && (
               <Dialog open={isConfirmOpen} onOpenChange={(open) => {
                 setIsConfirmOpen(open);

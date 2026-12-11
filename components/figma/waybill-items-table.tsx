@@ -1228,6 +1228,15 @@ export function WaybillItemsTable() {
                       ≈
                     </span>
                   )}
+                  {row.inventory_match_method === 'kind' && (
+                    // Step 6: same kind of item, any size, brand or model (same unit).
+                    <span
+                      className="shrink-0 rounded border border-violet-300 bg-violet-50 px-1 text-xs text-violet-800"
+                      title={lt('Same kind of item (step 6): may be another size, brand or model. Check before confirming.')}
+                    >
+                      ~
+                    </span>
+                  )}
                   {row.suggested_inventory_name ? (
                     <div
                       className="min-w-0 flex-1 truncate"

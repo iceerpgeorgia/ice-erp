@@ -1078,6 +1078,8 @@ model inventories {
   internal_number      String?
   is_nonbalance        Boolean                @default(false)
   is_capex             Boolean                @default(false)
+  // Kind of product ("drill bit", "elbow fitting"), labelled by Claude for step 6 of waybill item matching.
+  kind                 String?
   is_active            Boolean                @default(true)
   created_at           DateTime               @default(now())
   updated_at           DateTime               @default(now()) @updatedAt
@@ -1145,6 +1147,8 @@ model rs_waybills_in_items {
   inventory_matched_at     DateTime?        @db.Timestamptz(6)
   // Set when step 4 (LLM) has looked at the item, so it is sent to the model only once.
   inventory_llm_checked_at DateTime?        @db.Timestamptz(6)
+  // Step 6 (same kind): when it looked at the item.
+  inventory_kind_checked_at DateTime?       @db.Timestamptz(6)
   dimension             dimensions?         @relation(fields: [dimension_uuid], references: [uuid], onDelete: NoAction, onUpdate: NoAction)
   inventory             inventories?        @relation("WaybillItemInventory", fields: [inventory_uuid], references: [uuid])
   suggested_inventory   inventories?        @relation("WaybillItemSuggestedInventory", fields: [suggested_inventory_uuid], references: [uuid], onDelete: SetNull, onUpdate: NoAction)

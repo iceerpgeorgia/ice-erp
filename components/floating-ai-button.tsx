@@ -193,12 +193,21 @@ export function FloatingAIButton() {
 
   const georgian = messages.some((m) => m.role === 'user' && hasGeorgian(m.content)) || hasGeorgian(inputValue);
 
+  // The button sits in the bottom-right corner; the window opens just above it,
+  // anchored by its top edge so resizing still grows it downward.
+  const [dialogTop, setDialogTop] = useState(80);
   const handleClick = useCallback(() => {
+    if (!isOpen) {
+      const height = Math.min(dialogSize.height, Math.max(360, window.innerHeight - 96));
+      if (height !== dialogSize.height) setDialogSize((prev) => ({ ...prev, height }));
+      setDialogPos({ x: 0, y: 0 });
+      setDialogTop(Math.max(12, window.innerHeight - height - 84));
+    }
     setIsOpen((prev) => {
       log.info('Button Clicked', { wasOpen: prev, willOpen: !prev });
       return !prev;
     });
-  }, [log]);
+  }, [log, isOpen, dialogSize.height]);
 
   const handleOpenChange = useCallback((open: boolean) => {
     log.info('Open State Changed', { open });
@@ -468,7 +477,7 @@ ${'---\n\n'}${exportContent}`;
   const canWriteNow = messages.some((m) => m.role === 'user') && lastMessage?.kind !== 'request';
 
   return (
-    <div data-component="floating-ai-button" className="fixed top-3 right-16 z-40" suppressHydrationWarning>
+    <div data-component="floating-ai-button" className="fixed bottom-5 right-5 z-40" suppressHydrationWarning>
       <button
         onClick={handleClick}
         title={lt('Report a problem or suggest an improvement')}
@@ -481,9 +490,10 @@ ${'---\n\n'}${exportContent}`;
       {isOpen && (
         <div
           ref={dialogRef}
-          className="absolute top-14 -right-16 bg-white rounded-lg shadow-2xl border border-gray-200 flex flex-col overflow-hidden"
+          className="fixed right-5 bg-white rounded-lg shadow-2xl border border-gray-200 flex flex-col overflow-hidden"
           suppressHydrationWarning
           style={{
+            top: `${dialogTop}px`,
             width: `${dialogSize.width}px`,
             height: `${dialogSize.height}px`,
             transform: `translate(${dialogPos.x}px, ${dialogPos.y}px)`,

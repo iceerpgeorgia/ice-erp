@@ -22,11 +22,14 @@ export function SendPaymentReportDialog({
   onOpenChange,
   paymentIds,
   maxDate,
+  onSent,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   paymentIds: string[];
   maxDate: string | null;
+  /** Called with the payments of the report once it reached at least one recipient. */
+  onSent?: (paymentIds: string[]) => void;
 }) {
   const [list, setList] = useState<ReportList | null>(null);
   const [listLoading, setListLoading] = useState(false);
@@ -35,9 +38,12 @@ export function SendPaymentReportDialog({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SendResult | null>(null);
+  // The payments as they were when the dialog opened: the page unticks them after a send.
+  const [reportIds, setReportIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!open) return;
+    setReportIds(paymentIds);
     setMessage('');
     setError(null);
     setResult(null);
@@ -53,6 +59,7 @@ export function SendPaymentReportDialog({
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load the mailing list'))
       .finally(() => setListLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the payments are taken once, when the dialog opens
   }, [open]);
 
   const send = async () => {
@@ -62,11 +69,12 @@ export function SendPaymentReportDialog({
       const res = await fetch('/api/payments-report/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paymentIds, message: message.trim() || null, maxDate }),
+        body: JSON.stringify({ paymentIds: reportIds, message: message.trim() || null, maxDate }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body?.error || 'Failed to send the report');
       setResult(body as SendResult);
+      if ((body as SendResult).status !== 'failed') onSent?.(reportIds);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send the report');
     } finally {
@@ -82,7 +90,7 @@ export function SendPaymentReportDialog({
         <DialogHeader>
           <DialogTitle>{lt('Send payments report')}</DialogTitle>
           <DialogDescription>
-            {paymentIds.length}{' '}{lt('selected payment')}{paymentIds.length === 1 ? '' : plS()}
+            {reportIds.length}{' '}{lt('selected payment')}{reportIds.length === 1 ? '' : plS()}
             {maxDate ? lt(', figures up to {v0}', { v0: maxDate }) : ''}{lt('. Every member of the list and you get the table in the email and the payment statements as a zip.')}
           </DialogDescription>
         </DialogHeader>
@@ -154,7 +162,7 @@ export function SendPaymentReportDialog({
               <Button variant="outline" disabled={sending} onClick={() => onOpenChange(false)}>
                 {lt('Cancel')}
               </Button>
-              <Button disabled={sending || listLoading || !list || paymentIds.length === 0} onClick={() => void send()}>
+              <Button disabled={sending || listLoading || !list || reportIds.length === 0} onClick={() => void send()}>
                 {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
                 {sending ? lt('Sending…') : lt('Send')}
               </Button>
