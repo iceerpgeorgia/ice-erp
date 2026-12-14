@@ -1,5 +1,17 @@
 # Deployment Log
 
+## 2026-12-14 (1)
+- Summary: a handover can be emitted for any job with a certificate date, also without payments or distributions; bank files use the IBAN on the paying company's counteragent record when it has no active bank account.
+- Changes:
+  - app/api/handovers/emit/route.ts (GET added, POST records each emitted job in one transaction), app/api/handovers/projects-emission-status/route.ts, components/figma/handovers-table.tsx.
+  - lib/project-jobs/store.ts: an emitted job cannot be detached from its project.
+  - Migration 20261214120000_handover_emission_jobs (applied before deploy; 55 rows filled from the 16 earlier emissions).
+  - app/api/insider-bank-accounts/route.ts: counteragent IBAN fallback.
+  - AGENTS.md and chat textbook updated.
+- Checks: tsc, next lint and next build run with node directly.
+- Commit: a2390e29
+- Production: https://ice-erp.vercel.app (deployment ice-mgmbenbes-iceerp.vercel.app)
+
 ## 2026-12-11 (1)
 - Summary: waybill item matching step 6 (same kind of product, any size, same unit only); BOG/TBC bank files ask for missing phone numbers of natural-person counteragents (AI chat request №9); sent report payments are unticked (№10); AI chat button moved to the bottom-right corner.
 - Changes:
