@@ -369,6 +369,17 @@ export async function PUT(req: NextRequest) {
     }
     const jobUuidValue = currentJob[0].job_uuid;
 
+    // A job whose handover was emitted in a project stays attached to it. Checked before anything is saved.
+    const emittedElsewhere = await prisma.handover_emission_jobs.count({
+      where: { job_uuid: jobUuidValue, project_uuid: { notIn: targetProjectUuids } },
+    });
+    if (emittedElsewhere > 0) {
+      return NextResponse.json(
+        { error: 'The handover of this job was already emitted in a project you are removing, so it cannot be detached from it.' },
+        { status: 409 }
+      );
+    }
+
     // Update job parameters (no project_uuid on jobs table)
     await prisma.$queryRaw`
       UPDATE jobs
@@ -456,6 +467,14 @@ export async function DELETE(req: NextRequest) {
     if (Number(linkedPayments[0].cnt) > 0) {
       return NextResponse.json(
         { error: `Cannot delete this job — it has ${Number(linkedPayments[0].cnt)} active payment(s) linked to it. Remove or reassign the payments first.` },
+        { status: 409 }
+      );
+    }
+
+    const emitted = await prisma.handover_emission_jobs.count({ where: { job_uuid: job[0].job_uuid } });
+    if (emitted > 0) {
+      return NextResponse.json(
+        { error: 'The handover of this job was already emitted, so the job cannot be deleted.' },
         { status: 409 }
       );
     }

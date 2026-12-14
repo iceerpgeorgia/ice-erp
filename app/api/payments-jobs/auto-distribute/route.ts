@@ -202,7 +202,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Replace all existing distributions with new auto-weighted ones
-    await prisma.$transaction(async (tx) => {
+    const emittedCount = await prisma.$transaction(async (tx) => {
       // Build delete WHERE clause to handle old NULL records
       let deleteWhere: any;
       
@@ -229,6 +229,10 @@ export async function POST(req: NextRequest) {
         deleteWhere = { payment_uuid };
       }
 
+      // Emitted distributions are locked (the database refuses to delete them too).
+      const emitted = await tx.payments_jobs.count({ where: { ...deleteWhere, emission_uuid: { not: null } } });
+      if (emitted > 0) return emitted;
+
       await tx.payments_jobs.deleteMany({
         where: deleteWhere,
       });
@@ -250,7 +254,15 @@ export async function POST(req: NextRequest) {
           updated_by: userEmail,
         })),
       });
+      return 0;
     });
+
+    if (emittedCount > 0) {
+      return NextResponse.json(
+        { error: 'This payment is part of an emitted handover, so its distribution cannot be changed.' },
+        { status: 409 },
+      );
+    }
 
     return NextResponse.json({
       success: true,

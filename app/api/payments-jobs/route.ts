@@ -469,6 +469,21 @@ export async function DELETE(req: NextRequest) {
   const batchPartitionUuid = searchParams.get('batch_partition_uuid');
 
   try {
+    if (uuid || paymentUuid) {
+      // Emitted distributions are locked (the database refuses to delete them too).
+      const emitted = await prisma.payments_jobs.count({
+        where: {
+          ...(uuid ? { uuid } : { payment_uuid: paymentUuid!, ...(batchPartitionUuid ? { batch_partition_uuid: batchPartitionUuid } : {}) }),
+          emission_uuid: { not: null },
+        },
+      });
+      if (emitted > 0) {
+        return NextResponse.json(
+          { error: 'This distribution belongs to an emitted handover and cannot be deleted.' },
+          { status: 409 }
+        );
+      }
+    }
     if (uuid) {
       // Delete single distribution by uuid
       await prisma.payments_jobs.delete({

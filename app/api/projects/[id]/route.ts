@@ -345,6 +345,14 @@ export async function DELETE(
       );
     }
 
+    const emittedJobs = await prisma.handover_emission_jobs.count({ where: { project_uuid: projectUuid } });
+    if (emittedJobs > 0) {
+      return NextResponse.json(
+        { error: 'Cannot delete project: its handover was already emitted.' },
+        { status: 409 }
+      );
+    }
+
     await prisma.$queryRaw`
       DELETE FROM projects WHERE id = ${id}
     `;

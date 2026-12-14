@@ -71,9 +71,18 @@ export async function POST(req: NextRequest) {
 
     const recalculatedPayments: string[] = [];
 
+    // Payments with emitted distributions are locked: leave them as they are and report them.
+    const emittedRows = await prisma.payments_jobs.findMany({
+      where: { payment_uuid: { in: Object.keys(paymentGroups) }, emission_uuid: { not: null } },
+      select: { payment_uuid: true },
+      distinct: ['payment_uuid'],
+    });
+    const emittedPayments = new Set(emittedRows.map((r) => r.payment_uuid));
+
     // Recalculate each payment group
     for (const group of Object.values(paymentGroups)) {
       const { payment_uuid, project_uuid, payment } = group as any;
+      if (emittedPayments.has(payment_uuid)) continue;
 
       // Calculate total payment amount from ledger
       const totalAccrual = payment.payments_ledger.reduce(
@@ -173,6 +182,7 @@ export async function POST(req: NextRequest) {
       success: true,
       recalculated: recalculatedPayments.length,
       payment_uuids: recalculatedPayments,
+      skipped_emitted: [...emittedPayments],
     });
   } catch (error: any) {
     console.error('[payments-jobs/recalculate] POST error:', error);

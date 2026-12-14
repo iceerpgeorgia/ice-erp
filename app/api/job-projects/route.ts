@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma';
 
 export const revalidate = 0;
 
+class EmittedJobError extends Error {}
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(request: NextRequest) {
@@ -78,6 +80,12 @@ export async function POST(request: NextRequest) {
       // Remove only bindings not in the target set
       const toRemove = [...currentJobUuids].filter((id) => !targetJobUuids.has(id));
       if (toRemove.length > 0) {
+        const emitted = await tx.handover_emission_jobs.count({
+          where: { project_uuid: normalizedProjectUuid, job_uuid: { in: toRemove } },
+        });
+        if (emitted > 0) {
+          throw new EmittedJobError('The handover of this job was already emitted in this project, so it cannot be detached.');
+        }
         const placeholders = toRemove.map((_, i) => `$${i + 2}::uuid`).join(', ');
         await tx.$executeRawUnsafe(
           `DELETE FROM job_projects WHERE project_uuid = $1::uuid AND job_uuid IN (${placeholders})`,
@@ -128,6 +136,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, count: normalizedJobUuids.length });
   } catch (error) {
+    if (error instanceof EmittedJobError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
     console.error('Error saving job-projects:', error);
     return NextResponse.json({ error: 'Failed to save job-projects' }, { status: 500 });
   }
