@@ -1,5 +1,15 @@
 # Deployment Log
 
+## 2026-12-14 (2)
+- Summary: emitted handovers are locked in the database (distributions, emission records, the job's link to its project, the job and the project); the app refuses with a clear message.
+- Changes:
+  - Migration 20261214160000_handover_emission_locks (applied before deploy).
+  - app/api/payments-jobs (route, auto-distribute, recalculate), app/api/job-projects, app/api/jobs, app/api/projects/[id]: emitted checks (HTTP 409); recalculation skips emitted payments.
+  - AGENTS.md and chat textbook updated.
+- Checks: tsc, next lint and next build run with node directly; locks tested in a rolled-back transaction.
+- Commit: 7a8a5880
+- Production: https://ice-erp.vercel.app (deployment ice-cqwm72a8l-iceerp.vercel.app)
+
 ## 2026-12-14 (1)
 - Summary: a handover can be emitted for any job with a certificate date, also without payments or distributions; bank files use the IBAN on the paying company's counteragent record when it has no active bank account.
 - Changes:
