@@ -904,9 +904,24 @@ model handover_emissions {
   created_by        String?
   description       String?
   payments_jobs     payments_jobs[]
+  emission_jobs     handover_emission_jobs[]
 
   @@index([created_at(sort: Desc)])
   @@map("handover_emissions")
+}
+
+/// One row per lift of every emission, also for lifts without payments. job_uuid and project_uuid have
+/// foreign keys in the database (migration 20261214120000_handover_emission_jobs).
+model handover_emission_jobs {
+  emission_uuid String             @db.Uuid
+  job_uuid      String             @db.Uuid
+  project_uuid  String             @db.Uuid
+  cert_date     DateTime?          @db.Date
+  created_at    DateTime           @default(now()) @db.Timestamptz(6)
+  emission      handover_emissions @relation(fields: [emission_uuid], references: [uuid], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([emission_uuid, job_uuid, project_uuid])
+  @@index([project_uuid, job_uuid], map: "idx_handover_emission_jobs_project_job")
 }
 
 model rs_waybills_in {

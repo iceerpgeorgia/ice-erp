@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const insiderUuidListSql = sqlUuidInList(selection.selectedUuids);
 
     // Pending means: cert-dated jobs that either still have non-emitted distributions,
-    // or have no distributions created yet.
+    // or have no distributions and were never emitted.
     const pendingRows = await withRetry(() =>
       prisma.$queryRawUnsafe<Array<{ project_uuid: string; job_uuid: string }>>(
         `SELECT DISTINCT
@@ -49,11 +49,19 @@ export async function GET(req: NextRequest) {
                  AND pj_pending.job_uuid = j.job_uuid
                  AND pj_pending.emission_uuid IS NULL
              )
-             OR NOT EXISTS (
-               SELECT 1
-               FROM payments_jobs pj_any
-               WHERE pj_any.project_uuid = j.project_uuid
-                 AND pj_any.job_uuid = j.job_uuid
+             OR (
+               NOT EXISTS (
+                 SELECT 1
+                 FROM payments_jobs pj_any
+                 WHERE pj_any.project_uuid = j.project_uuid
+                   AND pj_any.job_uuid = j.job_uuid
+               )
+               AND NOT EXISTS (
+                 SELECT 1
+                 FROM handover_emission_jobs hej
+                 WHERE hej.project_uuid = j.project_uuid
+                   AND hej.job_uuid = j.job_uuid
+               )
              )
              )`,
       ),

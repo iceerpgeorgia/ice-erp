@@ -131,7 +131,7 @@ export async function createAndAttachJobs(projectUuid: string, drafts: JobDraft[
   });
 }
 
-/** Removes the job from the project. Refused while the job has payment distributions to this project. */
+/** Removes the job from the project. Refused while the job has payment distributions to this project, or its handover was emitted. */
 export async function detachJob(projectUuid: string, jobUuid: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const [used] = await withRetry(() =>
     prisma.$queryRawUnsafe<Array<{ n: bigint }>>(
@@ -142,6 +142,16 @@ export async function detachJob(projectUuid: string, jobUuid: string): Promise<{
   );
   if (Number(used?.n ?? 0) > 0) {
     return { ok: false, error: 'This job already has payment distributions in this project. Remove them on the Handovers page first.' };
+  }
+  const [emitted] = await withRetry(() =>
+    prisma.$queryRawUnsafe<Array<{ n: bigint }>>(
+      `SELECT count(*) AS n FROM handover_emission_jobs WHERE job_uuid = $1::uuid AND project_uuid = $2::uuid`,
+      jobUuid,
+      projectUuid
+    )
+  );
+  if (Number(emitted?.n ?? 0) > 0) {
+    return { ok: false, error: 'The handover of this job was already emitted in this project, so it cannot be detached.' };
   }
   await withRetry(() =>
     prisma.$executeRawUnsafe(`DELETE FROM job_projects WHERE job_uuid = $1::uuid AND project_uuid = $2::uuid`, jobUuid, projectUuid)

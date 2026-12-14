@@ -61,13 +61,45 @@ export async function GET(request: NextRequest) {
       ...validUuids
     );
 
-    const accounts = rows.map((row) => ({
+    const accounts: Array<{
+      insiderUuid: string;
+      accountNumber: string;
+      bankName: string | null;
+      currencyCode: string | null;
+      parsingSchemeName: string | null;
+    }> = rows.map((row) => ({
       insiderUuid: row.insider_uuid,
       accountNumber: row.account_number,
       bankName: row.bank_name || null,
       currencyCode: row.currency_code || null,
       parsingSchemeName: row.parsing_scheme_name || null,
     }));
+
+    // A company with no active bank account falls back to the IBAN(s) on its own counteragent record
+    // (comma-separated), so the export does not ask for an account the app already knows (added 2026-12-11:
+    // ICE Service had its IBAN only there). The bank is read from the IBAN's bank code (GE..BG.. = BOG, GE..TB.. = TBC).
+    const withAccounts = new Set(accounts.map((a) => a.insiderUuid));
+    const missing = validUuids.filter((u) => !withAccounts.has(u.toLowerCase()) && !withAccounts.has(u));
+    if (missing.length > 0) {
+      const own = await prisma.$queryRawUnsafe<{ insider_uuid: string; iban: string | null }[]>(
+        `SELECT counteragent_uuid::text AS insider_uuid, iban FROM counteragents WHERE counteragent_uuid = ANY($1::uuid[])`,
+        missing
+      );
+      for (const row of own) {
+        for (const raw of String(row.iban ?? '').split(',')) {
+          const iban = raw.replace(/\s+/g, '').toUpperCase();
+          if (!iban) continue;
+          const bankCode = iban.slice(4, 6);
+          accounts.push({
+            insiderUuid: row.insider_uuid,
+            accountNumber: iban,
+            bankName: bankCode === 'BG' ? 'BOG' : bankCode === 'TB' ? 'TBC' : null,
+            currencyCode: null,
+            parsingSchemeName: null,
+          });
+        }
+      }
+    }
 
     return NextResponse.json(accounts);
   } catch (error) {

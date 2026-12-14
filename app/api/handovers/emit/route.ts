@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { prisma, withRetry } from '@/lib/prisma';
 import { getJobLiftCertInfo } from '@/lib/attachments';
 import { v4 as uuid } from 'uuid';
 
@@ -25,18 +25,44 @@ function isUuid(value: string): boolean {
 }
 
 /**
+ * GET /api/handovers/emit?projectUuid=
+ * The lifts of the project whose handover was emitted: { jobs: [{ job_uuid, emission_date }] }.
+ */
+export async function GET(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const projectUuid = req.nextUrl.searchParams.get('projectUuid') ?? '';
+  if (!isUuid(projectUuid)) {
+    return NextResponse.json({ error: 'projectUuid is required' }, { status: 400 });
+  }
+  try {
+    const jobs = await withRetry(() =>
+      prisma.$queryRawUnsafe<Array<{ job_uuid: string; emission_date: Date }>>(
+        `SELECT job_uuid::text AS job_uuid, max(created_at) AS emission_date
+         FROM handover_emission_jobs WHERE project_uuid = $1::uuid GROUP BY job_uuid`,
+        projectUuid,
+      ),
+    );
+    return NextResponse.json({ jobs });
+  } catch (error) {
+    console.error('[Handovers Emit] GET', error);
+    return NextResponse.json({ error: 'Failed to load emitted jobs' }, { status: 500 });
+  }
+}
+
+/**
  * POST /api/handovers/emit
- * Emit (finalize and lock) all non-emitted distributions for a project.
+ * Emit (finalize) the handover of a project's certified lifts and lock their non-emitted distributions.
  *
- * Supports multiple emissions per project:
- * - Each call creates a new handover_emissions record with unique UUID
- * - Only targets records where emission_uuid IS NULL (non-emitted)
- * - After emission, new distributions can be added and emitted again
- * - All emissions remain in audit trail permanently
- * - UI should display the most recent emission by emission_date
+ * - A lift needs a certificate date. It does not need payments: a lift without distributions is emitted
+ *   once; a lift with distributions can be emitted again whenever it has new, non-emitted ones.
+ * - Each call creates one handover_emissions record, with one handover_emission_jobs row per lift.
+ * - All emissions remain in the audit trail permanently.
  *
  * Request body: { projectUuid: string, certDate?: string, certDates?: string[], jobUuids?: string[] }
- * Response: { success: true, emission: {...}, emitted_count: number, records: [...] }
+ * Response: { success: true, emission: {...}, emitted_jobs: number, emitted_count: number, records: [...] }
  */
 export async function POST(req: NextRequest) {
   try {
@@ -88,92 +114,95 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const emitWhere: any = {
-      project_uuid: projectUuid,
-      emission_uuid: null,
-    };
-
-    if (requestedJobUuids.length > 0) {
-      emitWhere.job_uuid = { in: requestedJobUuids };
+    if (!isUuid(projectUuid)) {
+      return NextResponse.json({ error: 'projectUuid must be a valid UUID' }, { status: 400 });
     }
 
-    if (requestedDates.length > 0) {
-      const nonEmittedJobs = await prisma.payments_jobs.findMany({
-        where: emitWhere,
-        select: { job_uuid: true },
-        distinct: ['job_uuid'],
-      });
-
-      const candidateJobUuids = nonEmittedJobs.map((row) => row.job_uuid);
-      if (candidateJobUuids.length === 0) {
-        return NextResponse.json(
-          { error: 'No non-emitted distributions found for this project' },
-          { status: 400 },
-        );
+    // Only lifts of this project, and only those with a certificate (on one of the chosen dates).
+    const boundJobs = await prisma.$queryRawUnsafe<Array<{ job_uuid: string }>>(
+      `SELECT job_uuid::text AS job_uuid FROM job_projects WHERE project_uuid = $1::uuid`,
+      projectUuid,
+    );
+    const requestedJobs = new Set(requestedJobUuids.map((value) => value.toLowerCase()));
+    const candidateJobUuids = boundJobs
+      .map((row) => row.job_uuid)
+      .filter((jobUuid) => requestedJobs.size === 0 || requestedJobs.has(jobUuid));
+    const liftInfo = await getJobLiftCertInfo(candidateJobUuids);
+    const certDateByJob = new Map<string, string>();
+    for (const jobUuid of candidateJobUuids) {
+      const dateKey = toDateKey(liftInfo[jobUuid]?.date ?? null);
+      if (dateKey && (requestedDates.length === 0 || requestedDates.includes(dateKey))) {
+        certDateByJob.set(jobUuid, dateKey);
       }
-
-      const liftInfo = await getJobLiftCertInfo(candidateJobUuids);
-      const selectedDateSet = new Set(requestedDates);
-
-      const scopedJobUuids = candidateJobUuids.filter((jobUuid) => {
-        const dateKey = toDateKey(liftInfo[jobUuid]?.date ?? null);
-        return Boolean(dateKey && selectedDateSet.has(dateKey));
-      });
-
-      if (scopedJobUuids.length === 0) {
-        return NextResponse.json(
-          { error: 'No non-emitted distributions found for selected cert date(s)' },
-          { status: 400 },
-        );
-      }
-
-      emitWhere.job_uuid = { in: scopedJobUuids };
+    }
+    if (certDateByJob.size === 0) {
+      return NextResponse.json({ error: 'No selected job has a certificate on the selected date(s)' }, { status: 400 });
     }
 
-    // Get scoped non-emitted distributions for this project.
-    // Multiple emissions are supported: each emission locks the current non-emitted records,
-    // and new distributions can be added and emitted again later.
-    const nonEmittedRecords = await prisma.payments_jobs.findMany({
-      where: emitWhere,
-      include: {
-        payment: true,
-        job: true,
-        project: true,
-      },
-    });
-
-    if (nonEmittedRecords.length === 0) {
-      return NextResponse.json(
-        { error: 'No non-emitted distributions found for this project' },
-        { status: 400 }
-      );
-    }
-
-    // Create a new handover emission record
+    const userEmail = session.user.email;
     const emissionUuid = uuid();
     const emissionDate = new Date();
 
-    const emission = await prisma.handover_emissions.create({
-      data: {
-        uuid: emissionUuid,
-        created_by: session.user.email,
-        description:
-          requestedDates.length > 0
-            ? `Handover emission for project ${projectUuid} (cert dates: ${requestedDates.join(', ')})`
-            : `Handover emission for project ${projectUuid}`,
-      },
-    });
+    const outcome = await prisma.$transaction(
+      async (tx) => {
+        // Two people emitting the same project wait for each other, so nothing is emitted twice.
+        await tx.$executeRawUnsafe(`SELECT pg_advisory_xact_lock(hashtext($1))`, `handover-emit:${projectUuid}`);
 
-    // Update all non-emitted records with emission UUID and date
-    const updated = await prisma.payments_jobs.updateMany({
-      where: emitWhere,
-      data: {
-        emission_uuid: emissionUuid,
-        emission_date: emissionDate,
-        updated_by: session.user.email,
-      },
-    });
+        const certifiedJobUuids = Array.from(certDateByJob.keys());
+        const records = await tx.payments_jobs.findMany({
+          where: { project_uuid: projectUuid, emission_uuid: null, job_uuid: { in: certifiedJobUuids } },
+        });
+        const alreadyEmitted = new Set(
+          [
+            ...(await tx.handover_emission_jobs.findMany({
+              where: { project_uuid: projectUuid, job_uuid: { in: certifiedJobUuids } },
+              select: { job_uuid: true },
+            })),
+            ...(await tx.payments_jobs.findMany({
+              where: { project_uuid: projectUuid, emission_uuid: { not: null }, job_uuid: { in: certifiedJobUuids } },
+              select: { job_uuid: true },
+            })),
+          ].map((row) => row.job_uuid),
+        );
+        const withNewDistributions = new Set(records.map((row) => row.job_uuid));
+        const emittedJobUuids = certifiedJobUuids.filter(
+          (jobUuid) => withNewDistributions.has(jobUuid) || !alreadyEmitted.has(jobUuid),
+        );
+        if (emittedJobUuids.length === 0) return null;
 
+        const emission = await tx.handover_emissions.create({
+          data: {
+            uuid: emissionUuid,
+            created_by: userEmail,
+            description:
+              requestedDates.length > 0
+                ? `Handover emission for project ${projectUuid} (cert dates: ${requestedDates.join(', ')})`
+                : `Handover emission for project ${projectUuid}`,
+          },
+        });
+        await tx.handover_emission_jobs.createMany({
+          data: emittedJobUuids.map((jobUuid) => ({
+            emission_uuid: emissionUuid,
+            job_uuid: jobUuid,
+            project_uuid: projectUuid,
+            cert_date: new Date(`${certDateByJob.get(jobUuid)}T00:00:00.000Z`),
+            created_at: emissionDate,
+          })),
+        });
+        const updated = await tx.payments_jobs.updateMany({
+          where: { uuid: { in: records.map((row) => row.uuid) }, emission_uuid: null },
+          data: { emission_uuid: emissionUuid, emission_date: emissionDate, updated_by: userEmail },
+        });
+        return { emission, emittedJobUuids, records, count: updated.count };
+      },
+      { timeout: 30000, maxWait: 10000 },
+    );
+
+    if (!outcome) {
+      return NextResponse.json({ error: 'The handover of the selected job(s) was already emitted' }, { status: 409 });
+    }
+
+    const { emission } = outcome;
     return NextResponse.json(
       {
         success: true,
@@ -184,8 +213,9 @@ export async function POST(req: NextRequest) {
         },
         cert_dates: requestedDates,
         selected_job_count: requestedJobUuids.length,
-        emitted_count: updated.count,
-        records: nonEmittedRecords.map(r => ({
+        emitted_jobs: outcome.emittedJobUuids.length,
+        emitted_count: outcome.count,
+        records: outcome.records.map(r => ({
           uuid: r.uuid,
           payment_uuid: r.payment_uuid,
           job_uuid: r.job_uuid,

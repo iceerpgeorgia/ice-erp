@@ -258,7 +258,11 @@ export function HandoversTable() {
   );
 
   const isJobEmitSelectable = useCallback((job: HandoverJob) => {
-    return Boolean(toDateKey(job.liftCertDate ?? null)) && job.hasNonEmittedDistributions;
+    // A certified lift can be emitted without payments; an emitted one again only with new distributions.
+    return (
+      Boolean(toDateKey(job.liftCertDate ?? null)) &&
+      (job.hasNonEmittedDistributions || !job.hasEmittedDistributions)
+    );
   }, []);
 
   // ── Computed: Is all data fully loaded? ──────────────────────────────────
@@ -533,7 +537,7 @@ export function HandoversTable() {
         const jobUuids = data.map((j: any) => j.jobUuid).filter(Boolean);
 
         // Bulk-fetch lift cert info, attachment counts, distributions, and income payments in parallel
-        const [countRes, liftRes, paymentsRes, distRes] = await Promise.all([
+        const [countRes, liftRes, paymentsRes, distRes, emittedRes] = await Promise.all([
           jobUuids.length > 0
             ? fetch(`/api/jobs/attachments?countsOnly=1&jobUuids=${encodeURIComponent(jobUuids.join(','))}`, { credentials: 'include' })
             : Promise.resolve(null),
@@ -542,6 +546,7 @@ export function HandoversTable() {
             : Promise.resolve(null),
           fetch(`/api/payments-report?projectUuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
           fetch(`/api/payments-jobs?project_uuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
+          fetch(`/api/handovers/emit?projectUuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
         ]);
 
         const countsMap: Record<string, number> = countRes?.ok ? (await countRes.json()).counts ?? {} : {};
@@ -563,6 +568,13 @@ export function HandoversTable() {
         const paidNominalByJob = new Map<string, number>();
         const paidGelByJob = new Map<string, number>();
         const emissionStatusByJob = new Map<string, { hasEmitted: boolean; hasNonEmitted: boolean }>();
+
+        // Lifts emitted before, also those without payments
+        if (emittedRes.ok) {
+          ((await emittedRes.json()).jobs ?? []).forEach((row: any) => {
+            emissionStatusByJob.set(String(row.job_uuid), { hasEmitted: true, hasNonEmitted: false });
+          });
+        }
 
         let distributionsData: any[] = [];
         
@@ -716,12 +728,13 @@ export function HandoversTable() {
     if (!selectedProjectUuid) return;
 
     try {
-      const [paymentsRes, distRes] = await Promise.all([
+      const [paymentsRes, distRes, emittedRes] = await Promise.all([
         fetch(`/api/payments-report?projectUuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
         fetch(`/api/payments-jobs?project_uuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
+        fetch(`/api/handovers/emit?projectUuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
       ]);
 
-      if (!paymentsRes.ok || !distRes.ok) return;
+      if (!paymentsRes.ok || !distRes.ok || !emittedRes.ok) return;
 
       const paymentsData = await paymentsRes.json();
       const distData = await distRes.json();
@@ -736,6 +749,9 @@ export function HandoversTable() {
       const paidNominalByJob = new Map<string, number>();
       const paidGelByJob = new Map<string, number>();
       const emissionStatusByJob = new Map<string, { hasEmitted: boolean; hasNonEmitted: boolean }>();
+      ((await emittedRes.json()).jobs ?? []).forEach((row: any) => {
+        emissionStatusByJob.set(String(row.job_uuid), { hasEmitted: true, hasNonEmitted: false });
+      });
 
       if (Array.isArray(distData)) {
         distData.forEach((dist: any) => {
