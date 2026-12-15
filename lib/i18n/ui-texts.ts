@@ -556,6 +556,8 @@ export const UI_TEXTS: Record<string, string> = {
   "Deconfirm selected payments": "მონიშნული გადახდების დადასტურების გაუქმება",
   "Deconfirm selected salary accruals": "მონიშნული ხელფასის დარიცხვების დადასტურების გაუქმება",
   "Deconfirming...": "დადასტურება უქმდება...",
+  "Assign insider…": "ინსაიდერის მინიჭება…",
+  "Confirm ({v0})": "დადასტურება ({v0})",
   "Deconfirm…": "დადასტურების გაუქმება…",
   "Ded Ins.:": "დაქვ. დაზღ.:",
   "Ded. Fine": "დაქვ. ჯარიმა",
