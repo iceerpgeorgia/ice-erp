@@ -1,5 +1,14 @@
 # Deployment Log
 
+## 2026-12-15 (1)
+- Summary: Salary Accruals page redesigned: the toolbar no longer slides under the menu (two wrapping rows, Import / Export and Selected (N) menus, Confirm (N) button), totals as a grid, the page fits below the top bar so only the table scrolls. Behaviour unchanged.
+- Changes:
+  - components/figma/salary-accruals-table.tsx (header, totals, dialogs moved out of the toolbar).
+  - lib/i18n/ui-texts.ts: 2 new Georgian texts; AGENTS.md and chat textbook updated.
+- Checks: tsc, next lint and next build run with node directly; checked in the browser at narrow and wide sizes.
+- Commit: ca761baa
+- Production: https://ice-erp.vercel.app (deployment ice-6aklklek2-iceerp.vercel.app)
+
 ## 2026-12-14 (2)
 - Summary: emitted handovers are locked in the database (distributions, emission records, the job's link to its project, the job and the project); the app refuses with a clear message.
 - Changes:
