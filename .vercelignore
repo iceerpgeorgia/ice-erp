@@ -11,7 +11,7 @@ create-bog-fx-deconsolidated-table.sql
 create-bog-multi-deconsolidated-tables.sql
 scripts/fix-salary-accruals-insurance-swap.sql
 # local working files (2026-12-16: long Georgian file names broke the Vercel build)
-handover-acts-*/
-.impeccable/
+handover-acts-*
+.impeccable
 /*.xlsx
-~$*
+**/~$*

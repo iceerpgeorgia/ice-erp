@@ -1,5 +1,16 @@
 # Deployment Log
 
+## 2026-12-16 (1)
+- Summary: Add Project (Projects page, Payments Report, Forecasts) can be filled from a document: Claude Haiku 5.5 reads an invoice, contract or offer and fills name, date, value, currency, counteragent and insider (by tax ID), financial code and address; possible duplicate projects are listed, and the document can be kept with the new project.
+- Changes:
+  - lib/projects/document-suggest.ts, lib/projects/document-suggest-match.ts (+ test), app/api/projects/suggest-from-document/route.ts, components/projects/project-from-document.tsx.
+  - components/figma/add-project-dialog.tsx and components/figma/projects-table.tsx use the panel; lib/project-jobs/parse-document.ts exports its document readers.
+  - lib/i18n/ui-texts.ts: 18 new Georgian texts; AGENTS.md (Add Project: Fill from Document) and chat textbook updated.
+  - .vercelignore: local act drafts, root spreadsheets and Word lock files are no longer uploaded (their long Georgian file names failed the first two builds with ENAMETOOLONG).
+- Checks: tsc, next lint and next build run with node directly; unit tests for the matching helpers; three ICE proforma invoices read correctly; tested in the browser on Projects and Forecasts (no project saved).
+- Commits: d1b1a08b, 0421ee50 (+ .vercelignore pattern fix in this log commit)
+- Production: https://ice-erp.vercel.app (deployment ice-f23it4492-iceerp.vercel.app)
+
 ## 2026-12-15 (1)
 - Summary: Salary Accruals page redesigned: the toolbar no longer slides under the menu (two wrapping rows, Import / Export and Selected (N) menus, Confirm (N) button), totals as a grid, the page fits below the top bar so only the table scrolls. Behaviour unchanged.
 - Changes:
