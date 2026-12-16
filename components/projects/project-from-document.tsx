@@ -63,6 +63,7 @@ export function ProjectFromDocument({ onSuggestion, pending, onPendingChange, wa
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ProjectDocumentSuggestion | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [documentTypes, setDocumentTypes] = useState<Array<{ uuid: string; name: string }>>([]);
   // The read takes seconds; the form (and its option lists) may change meanwhile, so the answer is
   // applied with the parent's latest handler, not the one from the moment of the upload.
@@ -122,7 +123,38 @@ export function ProjectFromDocument({ onSuggestion, pending, onPendingChange, wa
   const fmtDate = (iso: string | null) => (iso ? iso.split('-').reverse().join('.') : '—');
 
   return (
-    <div className="rounded-md border border-dashed border-input bg-muted/30 p-3 text-sm">
+    <div
+      className={`rounded-md border border-dashed p-3 text-sm transition-colors ${dragOver ? 'border-primary bg-primary/10' : 'border-input bg-muted/30'}`}
+      onDragOver={(e) => {
+        if (!Array.from(e.dataTransfer.types).includes('Files')) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = reading ? 'none' : 'copy';
+        if (!dragOver) setDragOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false);
+      }}
+      onDrop={(e) => {
+        if (!Array.from(e.dataTransfer.types).includes('Files')) return;
+        e.preventDefault();
+        setDragOver(false);
+        if (reading) return;
+        const files = Array.from(e.dataTransfer.files);
+        if (files.length === 0) return;
+        if (files.length > 1) {
+          setError(lt('Drop one document at a time.'));
+          return;
+        }
+        const file = files[0];
+        const ext = file.name.includes('.') ? `.${file.name.split('.').pop()!.toLowerCase()}` : '';
+        if (!ACCEPT.split(',').includes(ext)) {
+          setError(lt('This file type cannot be read. Use PDF, an image (PNG, JPG, WEBP), Word (.docx), Excel or CSV.'));
+          return;
+        }
+        if (inputRef.current) inputRef.current.value = '';
+        void read(file);
+      }}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <input
           ref={inputRef}
@@ -147,7 +179,7 @@ export function ProjectFromDocument({ onSuggestion, pending, onPendingChange, wa
           </span>
         )}
         {!pending && !reading && (
-          <span className="text-xs text-muted-foreground">{lt('Invoice, contract or offer (PDF, image, Word, Excel). The fields are filled for you to check.')}</span>
+          <span className="text-xs text-muted-foreground">{dragOver ? lt('Drop the document here') : lt('Invoice, contract or offer (PDF, image, Word, Excel): choose it or drag it here. The fields are filled for you to check.')}</span>
         )}
       </div>
 
