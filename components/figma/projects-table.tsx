@@ -55,6 +55,7 @@ import { ColumnName, T, lt, ltx } from '@/lib/i18n/client';
 import type { ProjectDocumentSuggestion } from '@/lib/projects/document-suggest';
 import {
   ProjectFromDocument,
+  pendingProjectDocumentProblem,
   savePendingProjectDocument,
   type PendingProjectDocument,
 } from '@/components/projects/project-from-document';
@@ -932,6 +933,11 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
         setIsEditDialogOpen(false);
         setEditingProject(null);
       } else {
+        const docProblem = pendingProjectDocumentProblem(pendingDoc);
+        if (docProblem) {
+          alert(docProblem);
+          return;
+        }
         // Add new project via API
         const response = await fetch('/api/projects', {
           method: 'POST',

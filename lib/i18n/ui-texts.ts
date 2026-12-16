@@ -2422,7 +2422,7 @@ export const UI_TEXTS: Record<string, string> = {
   "Document type…": "დოკუმენტის ტიპი…",
   "Fill from document (AI)": "შევსება დოკუმენტიდან (AI)",
   "Invoice, contract or offer (PDF, image, Word, Excel). The fields are filled for you to check.": "ინვოისი, ხელშეკრულება ან შეთავაზება (PDF, სურათი, Word, Excel). ველები შეივსება, თქვენ კი გადაამოწმებთ.",
-  "Keep this document with the project": "დოკუმენტის შენახვა პროექტთან",
+  "Saved to the project as": "პროექტთან შეინახება როგორც",
   "Not found in the document": "დოკუმენტში ვერ მოიძებნა",
   "Not in Counteragents: {v0}": "კონტრაგენტებში არ არის: {v0}",
   "Notes": "შენიშვნები",
@@ -2434,7 +2434,8 @@ export const UI_TEXTS: Record<string, string> = {
   "The document is for another counteragent than the one fixed here.": "დოკუმენტი სხვა კონტრაგენტისთვისაა, ვიდრე აქ დაფიქსირებული.",
   "The document is from {v0}, but the insider is fixed by Insider View.": "დოკუმენტი {v0}-საგანაა, მაგრამ ინსაიდერი Insider View-თაა დაფიქსირებული.",
   "The document is from {v0}, which is not ticked in Insider View.": "დოკუმენტი {v0}-საგანაა, რომელიც Insider View-ში მონიშნული არ არის.",
-  "The document was not saved to the project: choose its type and date.": "დოკუმენტი პროექტთან არ შეინახა: აირჩიეთ მისი ტიპი და თარიღი.",
+  "Choose the document type and date under Fill from document: the document is saved to the project.": "აირჩიეთ დოკუმენტის ტიპი და თარიღი „შევსება დოკუმენტიდან (AI)“-ს ქვეშ: დოკუმენტი პროექტთან შეინახება.",
+  "the new project was not returned": "ახალი პროექტი არ დაბრუნდა",
   "The project was saved, but the document was not: {v0}": "პროექტი შეინახა, დოკუმენტი კი ვერა: {v0}",
   "This customer already has a project with the same value. Check it is not the same project:": "ამ კლიენტს უკვე აქვს იმავე ღირებულების პროექტი. გადაამოწმეთ, ეს იგივე პროექტი ხომ არ არის:",
 };

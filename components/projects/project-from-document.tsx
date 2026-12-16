@@ -10,28 +10,43 @@ import { uploadProjectDocument } from './upload-project-document';
 
 // Add Project → "Fill from document": the person uploads an invoice, contract or offer, Claude Haiku
 // reads it (POST /api/projects/suggest-from-document) and the form is filled with what it found.
-// Nothing is saved until the person saves the project; the document can then be kept with it.
+// Nothing is saved until the person saves the project; the document is then always saved to it as a
+// project attachment (its type and date are checked before the project is created).
 
 const ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.xls,.csv';
 
 export type PendingProjectDocument = {
   file: File;
-  keep: boolean;
   documentTypeUuid: string;
   /** yyyy-mm-dd */
   documentDate: string;
 };
 
-/** Saves the read document to the newly created project, when the person chose to keep it. */
-export async function savePendingProjectDocument(projectUuid: string | null | undefined, pending: PendingProjectDocument | null): Promise<string | null> {
-  if (!pending?.keep || !projectUuid) return null;
-  if (!pending.documentTypeUuid || !pending.documentDate) return lt('The document was not saved to the project: choose its type and date.');
-  try {
-    await uploadProjectDocument({ projectUuid, file: pending.file, documentTypeUuid: pending.documentTypeUuid, documentDate: pending.documentDate });
-    return null;
-  } catch (error) {
-    return lt('The project was saved, but the document was not: {v0}', { v0: error instanceof Error ? error.message : String(error) });
+/** Checked before the project is created: the document needs a type and a date to be attached. */
+export function pendingProjectDocumentProblem(pending: PendingProjectDocument | null): string | null {
+  if (!pending) return null;
+  if (!pending.documentTypeUuid || !pending.documentDate) {
+    return lt('Choose the document type and date under Fill from document: the document is saved to the project.');
   }
+  return null;
+}
+
+/** Saves the read document to the newly created project as a project attachment (one retry). */
+export async function savePendingProjectDocument(projectUuid: string | null | undefined, pending: PendingProjectDocument | null): Promise<string | null> {
+  if (!pending) return null;
+  if (!projectUuid) return lt('The project was saved, but the document was not: {v0}', { v0: lt('the new project was not returned') });
+  const problem = pendingProjectDocumentProblem(pending);
+  if (problem) return problem;
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await uploadProjectDocument({ projectUuid, file: pending.file, documentTypeUuid: pending.documentTypeUuid, documentDate: pending.documentDate });
+      return null;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  return lt('The project was saved, but the document was not: {v0}', { v0: lastError instanceof Error ? lastError.message : String(lastError) });
 }
 
 type Props = {
@@ -83,7 +98,6 @@ export function ProjectFromDocument({ onSuggestion, pending, onPendingChange, wa
       setResult(suggestion);
       onPendingChange({
         file,
-        keep: true,
         documentTypeUuid: suggestion.document.documentTypeUuid || '',
         documentDate: suggestion.document.date || new Date().toISOString().slice(0, 10),
       });
@@ -196,32 +210,25 @@ export function ProjectFromDocument({ onSuggestion, pending, onPendingChange, wa
 
           {pending && (
             <div className="flex flex-wrap items-center gap-2 border-t pt-2 text-xs">
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" checked={pending.keep} onChange={(e) => onPendingChange({ ...pending, keep: e.target.checked })} />
-                {lt('Keep this document with the project')}
-              </label>
-              {pending.keep && (
-                <>
-                  <select
-                    className="h-8 rounded-md border border-input bg-background px-2"
-                    value={pending.documentTypeUuid}
-                    onChange={(e) => onPendingChange({ ...pending, documentTypeUuid: e.target.value })}
-                    aria-label={lt('Document type')}
-                  >
-                    <option value="">{lt('Document type…')}</option>
-                    {documentTypes.map((d) => (
-                      <option key={d.uuid} value={d.uuid}>{d.name}</option>
-                    ))}
-                  </select>
-                  <Input
-                    type="date"
-                    className="h-8 w-[150px]"
-                    value={pending.documentDate}
-                    onChange={(e) => onPendingChange({ ...pending, documentDate: e.target.value })}
-                    aria-label={lt('Document date')}
-                  />
-                </>
-              )}
+              <span>{lt('Saved to the project as')}</span>
+              <select
+                className={`h-8 rounded-md border bg-background px-2 ${pending.documentTypeUuid ? 'border-input' : 'border-red-500'}`}
+                value={pending.documentTypeUuid}
+                onChange={(e) => onPendingChange({ ...pending, documentTypeUuid: e.target.value })}
+                aria-label={lt('Document type')}
+              >
+                <option value="">{lt('Document type…')}</option>
+                {documentTypes.map((d) => (
+                  <option key={d.uuid} value={d.uuid}>{d.name}</option>
+                ))}
+              </select>
+              <Input
+                type="date"
+                className={`h-8 w-[150px] ${pending.documentDate ? '' : 'border-red-500'}`}
+                value={pending.documentDate}
+                onChange={(e) => onPendingChange({ ...pending, documentDate: e.target.value })}
+                aria-label={lt('Document date')}
+              />
             </div>
           )}
           <p className="text-xs text-muted-foreground">{lt('Read by {v0}. Check every field before saving.', { v0: result.model })}</p>

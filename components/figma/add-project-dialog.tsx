@@ -19,6 +19,7 @@ import { lt } from '@/lib/i18n/client';
 import type { ProjectDocumentSuggestion } from '@/lib/projects/document-suggest';
 import {
   ProjectFromDocument,
+  pendingProjectDocumentProblem,
   savePendingProjectDocument,
   type PendingProjectDocument,
 } from '@/components/projects/project-from-document';
@@ -259,6 +260,11 @@ export function AddProjectDialog({
     setIsSaving(true);
     try {
       if (!validateForm()) return;
+      const docProblem = pendingProjectDocumentProblem(pendingDoc);
+      if (docProblem) {
+        alert(docProblem);
+        return;
+      }
 
       const response = await fetch('/api/projects', {
         method: 'POST',
