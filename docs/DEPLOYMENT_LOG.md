@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-16 (3)
+- Summary: Add Project → Fill from document accepts a document dragged onto the panel (Projects page, Payments Report, Forecasts); one file at a time, unreadable file types refused with a message.
+- Changes: components/projects/project-from-document.tsx; lib/i18n/ui-texts.ts; AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build; browser test on Projects (drop read and filled the form, wrong type and several files refused, nothing saved).
+- Commit: f73cbdea
+- Production: https://ice-erp.vercel.app (deployment ice-4kj54nvnr-iceerp.vercel.app)
+
 ## 2026-12-16 (2)
 - Summary: a project created after Add Project → Fill from document always gets the read document as a project attachment; the "Keep this document" box was removed.
 - Changes: components/projects/project-from-document.tsx (no opt-out, "Saved to the project as" type and date, upload tried twice, `pendingProjectDocumentProblem`); components/figma/add-project-dialog.tsx and components/figma/projects-table.tsx refuse to create the project while the document type or date is empty; lib/i18n/ui-texts.ts; AGENTS.md and chat textbook.
