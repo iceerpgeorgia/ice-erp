@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-16 (2)
+- Summary: a project created after Add Project → Fill from document always gets the read document as a project attachment; the "Keep this document" box was removed.
+- Changes: components/projects/project-from-document.tsx (no opt-out, "Saved to the project as" type and date, upload tried twice, `pendingProjectDocumentProblem`); components/figma/add-project-dialog.tsx and components/figma/projects-table.tsx refuse to create the project while the document type or date is empty; lib/i18n/ui-texts.ts; AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build; browser test on Projects (invoice read, type cleared → save refused, no project created).
+- Commit: 8a57d721
+- Production: https://ice-erp.vercel.app (deployment ice-qkx73bqqf-iceerp.vercel.app)
+
 ## 2026-12-16 (1)
 - Summary: Add Project (Projects page, Payments Report, Forecasts) can be filled from a document: Claude Haiku 5.5 reads an invoice, contract or offer and fills name, date, value, currency, counteragent and insider (by tax ID), financial code and address; possible duplicate projects are listed, and the document can be kept with the new project.
 - Changes:
