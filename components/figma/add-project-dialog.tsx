@@ -16,6 +16,12 @@ import {
 import { Combobox } from '@/components/ui/combobox';
 import { MultiCombobox } from '@/components/ui/multi-combobox';
 import { lt } from '@/lib/i18n/client';
+import type { ProjectDocumentSuggestion } from '@/lib/projects/document-suggest';
+import {
+  ProjectFromDocument,
+  savePendingProjectDocument,
+  type PendingProjectDocument,
+} from '@/components/projects/project-from-document';
 
 const SERVICE_STATE_OPTIONS = ['Active', 'Conversion', 'Others', 'Free', 'Recovery'];
 const DEPARTMENT_OPTIONS = ['Batumi', 'Tbilisi'];
@@ -86,6 +92,36 @@ export function AddProjectDialog({
     employees: [] as string[],
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [pendingDoc, setPendingDoc] = useState<PendingProjectDocument | null>(null);
+  const [docWarnings, setDocWarnings] = useState<string[]>([]);
+
+  // Fill from document: every value the document gave replaces the field; what cannot be applied is listed.
+  const applySuggestion = (s: ProjectDocumentSuggestion) => {
+    const warnings: string[] = [];
+    const f = s.fields;
+    const next = { ...formData };
+    if (f.projectName) next.projectName = f.projectName;
+    if (f.date) { const [y, m, d] = f.date.split('-'); next.date = `${d}.${m}.${y}`; }
+    if (f.value != null) next.value = String(f.value);
+    if (f.currencyUuid) {
+      if (currenciesList.some((c) => c.uuid === f.currencyUuid)) next.currencyUuid = f.currencyUuid;
+      else warnings.push(lt('The currency {v0} cannot be chosen for a project.', { v0: s.document.currency || '' }));
+    }
+    if (f.financialCodeUuid) next.financialCodeUuid = f.financialCodeUuid;
+    if (f.address) next.address = f.address;
+    if (f.counteragentUuid) {
+      if (fixedCounteragentUuid && fixedCounteragentUuid !== f.counteragentUuid) warnings.push(lt('The document is for another counteragent than the one fixed here.'));
+      else if (!fixedCounteragentUuid) next.counteragentUuid = f.counteragentUuid;
+    }
+    if (f.insiderUuid && f.insiderUuid !== next.insiderUuid) {
+      if (isInsiderFixed) warnings.push(lt('The document is from {v0}, but the insider is fixed by Insider View.', { v0: s.insider?.label || '' }));
+      else if (insidersList.some((i) => i.insiderUuid === f.insiderUuid)) next.insiderUuid = f.insiderUuid;
+      else warnings.push(lt('The document is from {v0}, which is not ticked in Insider View.', { v0: s.insider?.label || '' }));
+    }
+    setFormData(next);
+    setFormErrors({});
+    setDocWarnings(warnings);
+  };
 
   const resetForm = useCallback(() => {
     setFormData({
@@ -104,6 +140,8 @@ export function AddProjectDialog({
       employees: [],
     });
     setFormErrors({});
+    setPendingDoc(null);
+    setDocWarnings([]);
   }, [fixedCounteragentUuid, fixedInsider, insidersList]);
 
   // Controlled mode is opened from outside, which bypasses the Dialog's own open handler.
@@ -249,6 +287,10 @@ export function AddProjectDialog({
         return;
       }
 
+      const created = await response.json().catch(() => ({}));
+      const docError = await savePendingProjectDocument(created?.project_uuid, pendingDoc);
+      if (docError) alert(docError);
+
       setOpen(false);
       resetForm();
       onSuccess?.();
@@ -280,6 +322,8 @@ export function AddProjectDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
+          <ProjectFromDocument onSuggestion={applySuggestion} pending={pendingDoc} onPendingChange={setPendingDoc} warnings={docWarnings} />
+
           {/* Insider */}
           <div className="grid grid-cols-4 items-center gap-4">
             <Label className="text-right">{lt('Insider *')}</Label>

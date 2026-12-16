@@ -59,7 +59,7 @@ const INSTRUCTION = { type: 'text', text: 'Suggest the lifts (jobs) this documen
 type ContentBlock = Anthropic.ContentBlockParam;
 
 /** A scan, photo or PDF as content for the model itself (used when OCR is off or found too little). */
-function directBlocks(buffer: Buffer, fileName: string): ContentBlock[] {
+export function directBlocks(buffer: Buffer, fileName: string): ContentBlock[] {
   const ext = fileName.split('.').pop()?.toLowerCase() || '';
   if (documentKind(fileName) === 'pdf') {
     return [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: buffer.toString('base64') } }];
@@ -69,7 +69,7 @@ function directBlocks(buffer: Buffer, fileName: string): ContentBlock[] {
 }
 
 /** Text of a spreadsheet or Word file, read locally. */
-async function localText(buffer: Buffer, fileName: string): Promise<string> {
+export async function localText(buffer: Buffer, fileName: string): Promise<string> {
   const ext = fileName.split('.').pop()?.toLowerCase() || '';
   if (documentKind(fileName) === 'word') {
     const text = await docxText(buffer);

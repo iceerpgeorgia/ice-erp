@@ -52,6 +52,12 @@ import {
   TableRow 
 } from './ui/table';
 import { ColumnName, T, lt, ltx } from '@/lib/i18n/client';
+import type { ProjectDocumentSuggestion } from '@/lib/projects/document-suggest';
+import {
+  ProjectFromDocument,
+  savePendingProjectDocument,
+  type PendingProjectDocument,
+} from '@/components/projects/project-from-document';
 
 
 
@@ -380,6 +386,8 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
   
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isBundleFC, setIsBundleFC] = useState(false);
+  const [pendingDoc, setPendingDoc] = useState<PendingProjectDocument | null>(null);
+  const [docWarnings, setDocWarnings] = useState<string[]>([]);
   
   const filtersStorageKey = 'projects-table:column-filters';
   const pageSizeOptions = [50, 100, 200, 500, 1000];
@@ -953,6 +961,10 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
           alert(lt('Failed to add: {v0}', { v0: error.error || 'Unknown error' }));
           return;
         }
+
+        const created = await response.json().catch(() => ({}));
+        const docError = await savePendingProjectDocument(created?.project_uuid, pendingDoc);
+        if (docError) alert(docError);
         
         // Refresh data
         const refreshResponse = await fetch('/api/projects');
@@ -992,6 +1004,34 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
     });
     setFormErrors({});
     setIsBundleFC(false);
+    setPendingDoc(null);
+    setDocWarnings([]);
+  };
+
+  // Add Project → Fill from document: every value the document gave replaces the field; what cannot be
+  // applied is listed under the summary.
+  const applyDocumentSuggestion = (s: ProjectDocumentSuggestion) => {
+    const warnings: string[] = [];
+    const f = s.fields;
+    const next = { ...formData };
+    if (f.projectName) next.projectName = f.projectName;
+    if (f.date) next.date = f.date;
+    if (f.value != null) next.value = String(f.value);
+    if (f.currencyUuid) {
+      if (currenciesList.some((c) => c.uuid === f.currencyUuid)) next.currencyUuid = f.currencyUuid;
+      else warnings.push(lt('The currency {v0} cannot be chosen for a project.', { v0: s.document.currency || '' }));
+    }
+    if (f.financialCodeUuid) next.financialCodeUuid = f.financialCodeUuid;
+    if (f.address) next.address = f.address;
+    if (f.counteragentUuid) next.counteragentUuid = f.counteragentUuid;
+    if (f.insiderUuid && f.insiderUuid !== next.insiderUuid) {
+      if (isInsiderFixed) warnings.push(lt('The document is from {v0}, but the insider is fixed by Insider View.', { v0: s.insider?.label || '' }));
+      else if (insidersList.some((i) => i.insiderUuid === f.insiderUuid)) next.insiderUuid = f.insiderUuid;
+      else warnings.push(lt('The document is from {v0}, which is not ticked in Insider View.', { v0: s.insider?.label || '' }));
+    }
+    setFormData(next);
+    setFormErrors({});
+    setDocWarnings(warnings);
   };
 
   // ?edit=<projectUuid> (the pencil in the Payments Report's Project column) opens that project's
@@ -1218,6 +1258,8 @@ export function ProjectsTable({ data }: { data?: Project[] }) {
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
+                <ProjectFromDocument onSuggestion={applyDocumentSuggestion} pending={pendingDoc} onPendingChange={setPendingDoc} warnings={docWarnings} />
+
                 {/* Insider - mandatory */}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="add-insider" className="text-right">{lt('Insider *')}</Label>
