@@ -27,6 +27,7 @@ import {
   type PaymentLookupEntry,
 } from '@/lib/handovers-job-distributions';
 import { ColumnName, T, useT, lt, plS } from '@/lib/i18n/client';
+import { appAlert, appConfirm } from '@/components/app-dialogs';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -210,6 +211,34 @@ const exportKeyMap: Record<BankTxColKey, string> = {
   id1: 'id1',
   id2: 'id2',
 };
+
+// What the distribution window sends to auto-distribute for one bank transaction row
+// (the same amount, currency and rate the briefcase dialog uses). Null: the row cannot be distributed.
+function autoDistributeParams(
+  row: BankTransactionRow,
+  paymentMap: Map<string, PaymentMapEntry>,
+  paymentIdMap: Map<string, PaymentMapEntry[]>,
+  projectUuid: string,
+) {
+  const paymentInfo = resolvePaymentInfo(row, paymentMap, paymentIdMap);
+  const paymentUuid = paymentInfo?.paymentUuid ?? null;
+  if (!paymentUuid || !row.payment_id) return null;
+  const nominalAmount = Number(row.nominal_amount ?? 0);
+  const accountAmount = Number(row.account_currency_amount ?? 0);
+  const hasNominal = Number.isFinite(nominalAmount) && nominalAmount !== 0;
+  const paymentAmount = hasNominal ? nominalAmount : (Number.isFinite(accountAmount) ? accountAmount : 0);
+  const rawRate = hasNominal && Number.isFinite(accountAmount) ? accountAmount / nominalAmount : 1;
+  const accountCurrencyRate = Number.isFinite(rawRate) && rawRate !== 0 ? rawRate : 1;
+  return {
+    payment_uuid: paymentUuid,
+    batch_partition_uuid: row.batch_partition_uuid ?? null,
+    raw_record_uuid: row.raw_record_uuid ?? null,
+    project_uuid: projectUuid,
+    payment_amount: paymentAmount,
+    payment_currency_code: row.nominal_currency_code || paymentInfo?.currencyCode || 'GEL',
+    account_currency_rate: accountCurrencyRate,
+  };
+}
 
 function buildDistributionExportRows(
   rows: BankTransactionRow[],
@@ -479,6 +508,67 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
     fetchData();
   }, [fetchData]);
 
+  // ── Batch distribution of the ticked transactions ─────────────────────────
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null);
+
+  useEffect(() => {
+    setSelectedIds(new Set());
+  }, [projectUuid]);
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleBatchDistribute = async () => {
+    // only ticked rows still shown (filters and search may hide some)
+    const rows = sortedData.filter((row) => selectedIds.has(String(row.id)));
+    const jobs = rows
+      .map((row) => ({ row, params: autoDistributeParams(row, paymentMap, paymentIdMap, projectUuid) }))
+      .filter((x): x is { row: BankTransactionRow; params: NonNullable<ReturnType<typeof autoDistributeParams>> } => x.params != null);
+    if (jobs.length === 0) return;
+    const ok = await appConfirm(
+      lt('Distribute {v0} selected payment{v1} across the project\'s jobs by selling price? Each payment is split like All (Weighted) in the distribution window, and replaces what was distributed for it before.', {
+        v0: jobs.length,
+        v1: jobs.length !== 1 ? plS() : '',
+      }),
+    );
+    if (!ok) return;
+
+    const failures: string[] = [];
+    let done = 0;
+    setBatchProgress({ done: 0, total: jobs.length });
+    for (const { row, params } of jobs) {
+      try {
+        const res = await fetch('/api/payments-jobs/auto-distribute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(params),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+        done += 1;
+      } catch (error: any) {
+        failures.push(`${row.transaction_date ?? ''} ${row.payment_id ?? ''}: ${error?.message || String(error)}`);
+      }
+      setBatchProgress((prev) => (prev ? { ...prev, done: prev.done + 1 } : prev));
+    }
+    setBatchProgress(null);
+    setSelectedIds(new Set());
+    await fetchData();
+    if (onDistributionsSaved) onDistributionsSaved();
+    await appAlert(
+      failures.length === 0
+        ? lt('Distributed {v0} payment{v1}.', { v0: done, v1: done !== 1 ? plS() : '' })
+        : lt('Distributed {v0} of {v1}. Not distributed:', { v0: done, v1: jobs.length }) + '\n' + failures.join('\n'),
+    );
+  };
+
   // ── Persist columns to localStorage ───────────────────────────────────────
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -638,6 +728,16 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
     return sorted;
   }, [filteredData, sortColumn, sortDirection]);
 
+  // rows shown that can be distributed (they resolve to an income payment)
+  const selectableIds = useMemo(
+    () =>
+      sortedData
+        .filter((row) => autoDistributeParams(row, paymentMap, paymentIdMap, projectUuid) != null)
+        .map((row) => String(row.id)),
+    [sortedData, paymentMap, paymentIdMap, projectUuid],
+  );
+  const selectedShownCount = selectableIds.filter((id) => selectedIds.has(id)).length;
+
   const totals = useMemo(() => {
     return {
       amount: sortedData.reduce((sum, row) => sum + Number(row.account_currency_amount ?? 0), 0),
@@ -744,6 +844,22 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
 
 
         <Button
+          size="sm"
+          onClick={handleBatchDistribute}
+          disabled={selectedShownCount === 0 || batchProgress != null || loading}
+          title={lt('Split each ticked payment across the jobs by selling price, like All (Weighted)')}
+        >
+          {batchProgress ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              {lt('Distributing {v0} / {v1}…', { v0: batchProgress.done, v1: batchProgress.total })}
+            </>
+          ) : (
+            lt('Distribute selected ({v0})', { v0: selectedShownCount })
+          )}
+        </Button>
+
+        <Button
           variant="outline"
           size="sm"
           onClick={fetchData}
@@ -775,6 +891,16 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
             <table style={{ tableLayout: 'fixed', width: '100%' }} className="border-collapse">
               <thead className="sticky top-0 z-10 bg-white">
                 <tr className="border-b-2 border-gray-200">
+                  <th className="px-3 py-3 sticky top-0 z-10 bg-gray-50" style={{ width: 44, minWidth: 44, maxWidth: 44 }}>
+                    <Checkbox
+                      aria-label={lt('Select all transactions shown')}
+                      checked={selectableIds.length > 0 && selectableIds.every((id) => selectedIds.has(id))}
+                      disabled={selectableIds.length === 0 || batchProgress != null}
+                      onCheckedChange={(checked) => {
+                        setSelectedIds(checked ? new Set(selectableIds) : new Set());
+                      }}
+                    />
+                  </th>
                   {visibleColumns.map(column => (
                     <th
                       key={column.key}
@@ -895,7 +1021,17 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                 const paymentFinancialCodeUuid = row.financial_code_uuid || paymentInfo?.financialCodeUuid || null;
 
                 return (
-                  <tr key={row.id} className="hover:bg-gray-50">
+                  <tr key={row.id} className={selectedIds.has(String(row.id)) ? 'bg-blue-50' : 'hover:bg-gray-50'}>
+                    <td className="px-3 py-2" style={{ width: 44 }}>
+                      {paymentUuid && row.payment_id ? (
+                        <Checkbox
+                          aria-label={lt('Select transaction')}
+                          checked={selectedIds.has(String(row.id))}
+                          disabled={batchProgress != null}
+                          onCheckedChange={() => toggleSelected(String(row.id))}
+                        />
+                      ) : null}
+                    </td>
                     {visibleColumns.map(column => {
                       const value = getRowValue(row, column.key);
                       const formatted = fmtVal(value, column.format, column.key);

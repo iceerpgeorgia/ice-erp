@@ -2442,4 +2442,12 @@ export const UI_TEXTS: Record<string, string> = {
   "the new project was not returned": "ახალი პროექტი არ დაბრუნდა",
   "The project was saved, but the document was not: {v0}": "პროექტი შეინახა, დოკუმენტი კი ვერა: {v0}",
   "This customer already has a project with the same value. Check it is not the same project:": "ამ კლიენტს უკვე აქვს იმავე ღირებულების პროექტი. გადაამოწმეთ, ეს იგივე პროექტი ხომ არ არის:",
+  "Distribute selected ({v0})": "მონიშნულის განაწილება ({v0})",
+  "Distribute {v0} selected payment{v1} across the project's jobs by selling price? Each payment is split like All (Weighted) in the distribution window, and replaces what was distributed for it before.": "გავანაწილოთ {v0} მონიშნული გადახდა პროექტის სამუშაოებზე გასაყიდი ფასის მიხედვით? თითოეული გადახდა გაიყოფა ისე, როგორც განაწილების ფანჯარაში „ყველა (შეწონილი)“, და ჩაანაცვლებს მის წინა განაწილებას.",
+  "Distributed {v0} of {v1}. Not distributed:": "განაწილდა {v0} / {v1}-დან. არ განაწილდა:",
+  "Distributed {v0} payment{v1}.": "განაწილდა {v0} გადახდა.",
+  "Distributing {v0} / {v1}…": "ნაწილდება {v0} / {v1}…",
+  "Select all transactions shown": "ყველა ნაჩვენები ტრანზაქციის მონიშვნა",
+  "Select transaction": "ტრანზაქციის მონიშვნა",
+  "Split each ticked payment across the jobs by selling price, like All (Weighted)": "თითოეული მონიშნული გადახდის გაყოფა სამუშაოებზე გასაყიდი ფასის მიხედვით, როგორც „ყველა (შეწონილი)“",
 };
