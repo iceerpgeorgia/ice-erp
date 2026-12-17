@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-17 (3)
+- Summary: Handovers → Job Distributions rows have checkboxes; Distribute selected splits each ticked payment across the project's jobs by selling price like All (Weighted) in the distribution window (one auto-distribute call per row, refused rows listed in a summary).
+- Changes: components/figma/handover-job-distributions-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build; tested locally on New Group University with the save requests intercepted in the page (two rows sent the same parameters as the window; a refused row was listed).
+- Commit: b6da110e
+- Production: https://ice-erp.vercel.app (deployment ice-rx2p050kp-iceerp.vercel.app)
+
 ## 2026-12-17 (2)
 - Summary: Handovers values a handed-over lift in GEL as at its handover date: Paid GEL counts only payments dated before the certificate date; later payments go into Debit GEL at the certificate-date NBG rate (56 distributions on 11 projects were paid after the handover). Same rule in the Handovers table, print page and handover act; GET /api/payments-jobs returns payment_date.
 - Changes: lib/handovers/job-gel.ts (+ test), lib/handovers/payment-dates.ts (new), app/api/payments-jobs/route.ts, app/api/export/handover-print-form/route.ts, app/handovers/print/page.tsx, components/figma/handovers-table.tsx, AGENTS.md and chat textbook.
