@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-17 (4)
+- Summary: Handovers distribution window: per-job checkboxes (only ticked jobs share the payment; All (Weighted) sends job_uuids to auto-distribute, Manual has Split ticked by selling price), Distributed before and Balance columns with totals; saved rows show the job's selling price. Every column of the Handovers jobs grid can be filtered.
+- Changes: components/figma/job-distribution-grid.tsx, app/api/payments-jobs/auto-distribute/route.ts, components/figma/handovers-table.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build; tested locally on New Group University with save requests intercepted (ticked-job request body, manual split sums, balances matching Debit Nominal).
+- Commit: 7b7d841c
+- Production: https://ice-erp.vercel.app (deployment ice-95z792o1r-iceerp.vercel.app)
+
 ## 2026-12-17 (3)
 - Summary: Handovers → Job Distributions rows have checkboxes; Distribute selected splits each ticked payment across the project's jobs by selling price like All (Weighted) in the distribution window (one auto-distribute call per row, refused rows listed in a summary).
 - Changes: components/figma/handover-job-distributions-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
