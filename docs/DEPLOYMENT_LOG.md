@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-17 (8)
+- Summary: Distribution window: Fill works for non-bundle payments (fills the job's balance, capped at what is left of the payment); Percent and Amount are wider plain decimal fields (1000.55 no longer cut off or nudged by spinner arrows).
+- Changes: components/figma/job-distribution-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build; checked locally on Shartava payment 679518_ac_b1aa63 with saves blocked.
+- Commit: 40206d9a
+- Production: https://ice-erp.vercel.app (deployment ice-dvv5fbhtx-iceerp.vercel.app)
+
 ## 2026-12-17 (7)
 - Summary: Handovers: a lift with Paid % over 100 cannot be emitted (checkbox disabled, Paid % red, emit API 409); Job Distributions gets Remove distributions (N) for ticked payments; DELETE /api/payments-jobs honours raw_record_uuid so Clear All removes only that transaction's distributions.
 - Changes: app/api/handovers/emit/route.ts, app/api/payments-jobs/route.ts, components/figma/handovers-table.tsx, components/figma/handover-job-distributions-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
