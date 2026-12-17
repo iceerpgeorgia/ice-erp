@@ -47,6 +47,8 @@ export type OrisLine = {
   projectName: string | null;
   /** The project's ORIS 1630 account, e.g. "1 6 30 2492". */
   project1630: string | null;
+  /** The line's project (its own, or its waybill's). */
+  projectUuid?: string | null;
 };
 
 export type OrisScheme = 'goods' | 'expense' | 'project' | 'fixed_asset' | 'none' | 'excluded';

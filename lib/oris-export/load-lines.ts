@@ -31,6 +31,7 @@ export async function loadOrisLines(insiderUuid: string, from: string, to: strin
         inventory_code: string | null;
         project_name: string | null;
         project_1630: string | null;
+        project_uuid: string | null;
       }>
     >(
       `SELECT i.id, coalesce(w.waybill_no, i.waybill_no) AS waybill_no, w.activation_time,
@@ -41,7 +42,8 @@ export async function loadOrisLines(insiderUuid: string, from: string, to: strin
               coalesce(nullif(nullif(btrim(i.end_address), ''), 'null'), w.shipping_address) AS end_address,
               nullif(btrim(coalesce(i.corresponding_account, w.corresponding_account)), '') AS account,
               nullif(btrim(v.internal_number), '') AS inventory_code,
-              p.project_name, nullif(btrim(p.oris_1630), '') AS project_1630
+              p.project_name, nullif(btrim(p.oris_1630), '') AS project_1630,
+              p.project_uuid::text AS project_uuid
          FROM rs_waybills_in_items i
          JOIN rs_waybills_in_api w ON w.rs_id = i.rs_id
          LEFT JOIN counteragents c ON c.counteragent_uuid = w.counteragent_uuid
@@ -82,5 +84,6 @@ export async function loadOrisLines(insiderUuid: string, from: string, to: strin
     inventoryCode: row.inventory_code,
     projectName: row.project_name,
     project1630: row.project_1630,
+    projectUuid: row.project_uuid,
   }));
 }

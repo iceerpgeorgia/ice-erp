@@ -257,6 +257,9 @@ export function OrisExport() {
               {fixing === SUPPLIER_ORIS_PROBLEM && (
                 <SupplierOrisPanel period={preview.period} onDone={() => void load()} />
               )}
+              {fixing === PROJECT_1630_PROBLEM && (
+                <SupplierOrisPanel period={preview.period} onDone={() => void load()} kind="project" />
+              )}
               <OrisExportGrid storageKey="oris-export-problems-grid" columns={PROBLEM_COLUMNS} rows={problemRows} defaultSort="waybillNo" />
             </div>
           )}
@@ -278,12 +281,23 @@ async function readJson(res: Response) {
 }
 
 const SUPPLIER_ORIS_PROBLEM = 'Supplier has no ORIS ID';
-const FIXABLE_PROBLEMS = [SUPPLIER_ORIS_PROBLEM];
+const PROJECT_1630_PROBLEM = 'Project has no ORIS 1630 account';
+const FIXABLE_PROBLEMS = [SUPPLIER_ORIS_PROBLEM, PROJECT_1630_PROBLEM];
 
 type UploadResult = { updated: number; unchanged: number; skipped: Array<{ row: number; supplier: string; reason: string }> };
 
 /** Download the suppliers without an ORIS ID, fill the ORIS ID column, upload it back. */
-function SupplierOrisPanel({ period, onDone }: { period: { from: string; to: string }; onDone: () => void }) {
+function SupplierOrisPanel({
+  period,
+  onDone,
+  kind = 'supplier',
+}: {
+  period: { from: string; to: string };
+  onDone: () => void;
+  /** supplier: counteragents' ORIS ID; project: projects' ORIS 1630 account. */
+  kind?: 'supplier' | 'project';
+}) {
+  const endpoint = kind === 'project' ? '/api/oris-export/project-oris' : '/api/oris-export/supplier-oris';
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState<UploadResult | null>(null);
@@ -296,7 +310,7 @@ function SupplierOrisPanel({ period, onDone }: { period: { from: string; to: str
     try {
       const form = new FormData();
       form.append('file', file);
-      const res = await fetch('/api/oris-export/supplier-oris', { method: 'POST', body: form });
+      const res = await fetch(endpoint, { method: 'POST', body: form });
       const body = await readJson(res);
       if (!res.ok) throw new Error(body.error || 'Upload failed');
       setResult(body);
@@ -311,13 +325,21 @@ function SupplierOrisPanel({ period, onDone }: { period: { from: string; to: str
 
   return (
     <div className="rounded border border-amber-300 bg-amber-50/50 p-3 text-sm space-y-2">
-      <div className="text-muted-foreground">
-        1. Download the suppliers of this period that have no ORIS ID. 2. Type each supplier&apos;s ORIS ID in the
-        <b> ORIS ID</b>{' '}{lt('column (leave it empty to skip). 3. Upload the file: the ORIS IDs are saved on the counteragents. Suppliers that already have an ORIS ID are not changed.')}
-      </div>
+      {kind === 'project' ? (
+        <div className="text-muted-foreground">
+          {lt('1. Download the projects of this period that have no ORIS 1630 account. 2. Type each project\'s account in the ORIS 1630 column, like 1 6 30 2492 (1630 2492 or 2492 alone also work; leave it empty to skip). 3. Upload the file: the accounts are saved on the projects. Projects that already have an account are not changed.')}
+        </div>
+      ) : (
+        <div className="text-muted-foreground">
+          1. Download the suppliers of this period that have no ORIS ID. 2. Type each supplier&apos;s ORIS ID in the
+          <b> ORIS ID</b>{' '}{lt('column (leave it empty to skip). 3. Upload the file: the ORIS IDs are saved on the counteragents. Suppliers that already have an ORIS ID are not changed.')}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild variant="outline" size="sm">
-          <a href={`/api/oris-export/supplier-oris?from=${period.from}&to=${period.to}`}>{lt('Download suppliers (.xlsx)')}</a>
+          <a href={`${endpoint}?from=${period.from}&to=${period.to}`}>
+            {kind === 'project' ? lt('Download projects (.xlsx)') : lt('Download suppliers (.xlsx)')}
+          </a>
         </Button>
         <Button size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
           {uploading ? lt('Uploading…') : lt('Upload filled file')}
@@ -337,8 +359,10 @@ function SupplierOrisPanel({ period, onDone }: { period: { from: string; to: str
       {result && (
         <div className="space-y-1">
           <div>
-            {lt('Saved')}{' '}<b>{result.updated}</b>{' '}{lt('ORIS IDs')}
-            {result.unchanged > 0 && <>, {result.unchanged}{' '}{lt('already had the same ID')}</>}
+            {lt('Saved')}{' '}<b>{result.updated}</b>{' '}{kind === 'project' ? lt('ORIS 1630 accounts') : lt('ORIS IDs')}
+            {result.unchanged > 0 && (
+              <>, {result.unchanged}{' '}{kind === 'project' ? lt('already had the same account') : lt('already had the same ID')}</>
+            )}
             {result.skipped.length > 0 && <>, <b className="text-red-700">{result.skipped.length}{' '}{lt('not saved')}</b></>}.
           </div>
           {result.skipped.length > 0 && (
@@ -352,7 +376,7 @@ function SupplierOrisPanel({ period, onDone }: { period: { from: string; to: str
           )}
         </div>
       )}
-      <OrganisationsUpload onDone={onDone} />
+      {kind === 'supplier' && <OrganisationsUpload onDone={onDone} />}
     </div>
   );
 }

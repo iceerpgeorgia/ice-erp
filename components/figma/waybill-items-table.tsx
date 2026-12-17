@@ -13,6 +13,7 @@ import { Checkbox } from './ui/checkbox';
 import { Search, Eye, Edit2, Settings, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Check, FileText, X, Plus } from 'lucide-react';
 import { openWaybillPdf } from '@/lib/waybills/open-waybill-pdf';
 import { ColumnFilterPopover } from './shared/column-filter-popover';
+import { MATCH_METHOD_STEP, MATCH_STEP_NAMES, matchLabel } from '@/lib/waybills/match-label';
 import { InventoryCellPicker, type InventoryOption } from './inventory-cell-picker';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import { BLANK_FACET_TOKEN } from './shared/table-filters';
@@ -45,6 +46,7 @@ type WaybillItem = {
   // Pending items with the same goods name and suggestion (this row included).
   suggestion_group_count?: number;
   inventory_match_method?: string | null;
+  inventory_match?: string;
   inventory_match_score?: number | null;
   inventory_match_status?: string | null;
   inventory_matched_at?: string | null;
@@ -108,8 +110,8 @@ const defaultColumns: ColumnConfig[] = [
   { key: 'inventory_name', label: 'Inventory', visible: true, sortable: true, filterable: true, width: 260 },
   // Inventory suggestion from the insert trigger; a person confirms it (suggest only).
   { key: 'suggested_inventory_name', label: 'Suggested Inventory', visible: true, sortable: false, filterable: true, width: 260 },
-  { key: 'inventory_match_status', label: 'Match Status', visible: true, sortable: false, filterable: true, width: 130 },
-  { key: 'inventory_match_method', label: 'Match Method', visible: false, sortable: false, filterable: true, width: 130 },
+  // Step and status in one, e.g. "6 (suggested)" (lib/waybills/match-label.ts); replaces Match Status + Match Method.
+  { key: 'inventory_match', label: 'Match', visible: true, sortable: false, filterable: true, width: 130 },
   { key: 'taxation', label: 'Taxation', visible: true, sortable: true, filterable: true, width: 120 },
   { key: 'project_uuid', label: 'Project', visible: true, sortable: true, filterable: true, width: 200 },
   { key: 'financial_code_uuid', label: 'Financial Code', visible: true, sortable: true, filterable: true, width: 220 },
@@ -162,6 +164,14 @@ const sortDateRawValues = (values: any[]) =>
     const tb = b ? new Date(b).getTime() : 0;
     return (Number.isNaN(tb) ? 0 : tb) - (Number.isNaN(ta) ? 0 : ta);
   });
+
+// Tooltip of the Match column: the step's name, e.g. "6. Same kind — suggested"
+const matchTooltip = (row: { inventory_match_method?: string | null; inventory_match_status?: string | null }) => {
+  const step = row.inventory_match_method ? MATCH_METHOD_STEP[row.inventory_match_method] : undefined;
+  const status = row.inventory_match_status ?? '';
+  if (!step) return status;
+  return `${step}. ${lt(MATCH_STEP_NAMES[step])}${status ? ` — ${status}` : ''}`;
+};
 
 const formatCell = (value: any, format?: ColumnConfig['format']) => {
   if (value === null || value === undefined || value === '') return '';
@@ -378,7 +388,8 @@ export function WaybillItemsTable() {
               typeof item[0] === 'string' &&
               Array.isArray(item[1])
             ) {
-              restored.push({ id: item[0], value: item[1] });
+              // filters of removed columns (e.g. the old Match Status / Match Method) are dropped
+              if (defaultColumns.some((col) => col.key === item[0])) restored.push({ id: item[0], value: item[1] });
             }
           }
           setColumnFilters(restored);
@@ -725,6 +736,7 @@ export function WaybillItemsTable() {
       const codeUuid = row[columnKey];
       return financialCodeLabelMap.get(codeUuid || '') || codeUuid || '';
     }
+    if (columnKey === 'inventory_match') return matchLabel(row.inventory_match_method, row.inventory_match_status);
     return (row as any)[columnKey];
   }, [financialCodeLabelMap, projectLabelMap, projects]);
 
@@ -1319,7 +1331,7 @@ export function WaybillItemsTable() {
               ) : (
                 <div
                   className="truncate"
-                  title={String(formatCell(getCellValue(row, col.key), col.format))}
+                  title={String(col.key === 'inventory_match' ? matchTooltip(row) : formatCell(getCellValue(row, col.key), col.format))}
                 >
                   {formatCell(getCellValue(row, col.key), col.format)}
                 </div>

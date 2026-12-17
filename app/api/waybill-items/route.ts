@@ -6,6 +6,7 @@ import { getRequiredInsider } from "@/lib/required-insider";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { formatActivationDate, parseActivationDateRange } from '@/lib/waybills/activation-date';
 import { UNIT_MISMATCH_MESSAGE, isUnitMismatchError } from '@/lib/waybills/unit-mismatch';
+import { matchLabel, parseMatchLabel } from '@/lib/waybills/match-label';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const UUID_FILTER_FIELDS = new Set(['project_uuid', 'financial_code_uuid', 'dimension_uuid', 'inventory_uuid']);
@@ -140,7 +141,7 @@ export async function GET(req: NextRequest) {
       'waybill_state', 'waybill_condition', 'waybill_category', 'waybill_type',
       'waybill_counteragent_name', 'waybill_counteragent_inn', 'waybill_vat', 'waybill_sum',
       'waybill_driver', 'waybill_vehicle', 'waybill_activation_time', 'waybill_activation_date',
-      'inventory_match_status', 'inventory_match_method', 'suggested_inventory_name',
+      'inventory_match_status', 'inventory_match_method', 'inventory_match', 'suggested_inventory_name',
       'rs_id', ...EXTRA_WAYBILL_COLUMNS,
     ]);
 
@@ -310,6 +311,23 @@ export async function GET(req: NextRequest) {
       for (const [key, value] of itemFilters) {
         const { nonBlank, includeBlank, requireNonBlank } = value;
 
+        // inventory_match is the combined "step (status)" label, e.g. "6 (suggested)" (lib/waybills/match-label.ts).
+        if (key === 'inventory_match') {
+          const noMatch: Prisma.rs_waybills_in_itemsWhereInput = { inventory_match_status: null, inventory_match_method: null };
+          if (requireNonBlank && nonBlank.length === 0 && !includeBlank) {
+            clauses.push({ NOT: noMatch });
+            continue;
+          }
+          const picked: Prisma.rs_waybills_in_itemsWhereInput[] = [];
+          for (const label of nonBlank) {
+            const parsed = parseMatchLabel(String(label));
+            if (parsed) picked.push({ inventory_match_method: parsed.method, inventory_match_status: parsed.status });
+          }
+          if (includeBlank) picked.push(noMatch);
+          clauses.push(picked.length > 0 ? { OR: picked } : { id: { in: [] } });
+          continue;
+        }
+
         // dimension_name lives on the dimensions relation, not on the items table.
         if (key === 'dimension_name') {
           if (requireNonBlank && nonBlank.length === 0 && !includeBlank) {
@@ -402,7 +420,7 @@ export async function GET(req: NextRequest) {
 
       // Handle advanced text filters
       for (const [key, filter] of parsedAdvancedFilters) {
-        if (!allowedFilterFields.has(key) || key === excludeField) continue;
+        if (!allowedFilterFields.has(key) || key === excludeField || key === 'inventory_match') continue;
         const val = String(filter.value || '').trim();
         if (!val) continue;
         const op = filter.operator || 'contains';
@@ -615,6 +633,17 @@ export async function GET(req: NextRequest) {
         values = Array.from(new Set(values))
           .filter((value) => matchesSearch(value))
           .sort((a, b) => a.localeCompare(b))
+          .slice(0, facetLimit);
+      } else if (facetField === 'inventory_match') {
+        const itemRows = await withRetry(() => prisma.rs_waybills_in_items.findMany({
+          where: facetWhere,
+          distinct: ['inventory_match_method', 'inventory_match_status'],
+          select: { inventory_match_method: true, inventory_match_status: true },
+        }));
+        const stepOf = (label: string) => (/^\d+/.test(label) ? Number(label.match(/^\d+/)![0]) : 99);
+        values = Array.from(new Set(itemRows.map((row) => matchLabel(row.inventory_match_method, row.inventory_match_status))))
+          .filter((value) => matchesSearch(value))
+          .sort((a, b) => stepOf(a) - stepOf(b) || a.localeCompare(b))
           .slice(0, facetLimit);
       } else if (facetField === 'dimension_name') {
         const itemRows = await withRetry(() => prisma.rs_waybills_in_items.findMany({

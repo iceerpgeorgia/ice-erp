@@ -150,6 +150,7 @@ export const COLUMN_LABELS: Record<string, string> = {
   'Lift Cert Doc No': 'ლიფტის სერტ. დოკ. №',
   Lock: 'დაბლოკვა',
   'Match Method': 'დამთხვევის მეთოდი',
+  'Match': 'დამთხვევა',
   'Match Status': 'დამთხვევის სტატუსი',
   Month: 'თვე',
   'Month Balance': 'თვის ნაშთი',
