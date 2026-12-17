@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-17 (1)
+- Summary: Handovers job distribution finds a project's jobs through job_projects; All (Weighted) failed with "No active jobs with selling prices found for this project" on 12 projects (Maza Development). Saving with no amounts now explains instead of failing with "distributions array is required".
+- Changes: lib/payments-jobs/distributable-jobs.ts (new), app/api/payments-jobs/auto-distribute/route.ts, app/api/payments-jobs/recalculate/route.ts, components/figma/job-distribution-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build; read-only lookup test (Maza Development 3 jobs, project 9f39081e 12 jobs as before). The dialog was not opened locally because All (Weighted) saves on open.
+- Commit: 56404def
+- Production: https://ice-erp.vercel.app (deployment ice-bx9if15w8-iceerp.vercel.app)
+
 ## 2026-12-16 (3)
 - Summary: Add Project → Fill from document accepts a document dragged onto the panel (Projects page, Payments Report, Forecasts); one file at a time, unreadable file types refused with a message.
 - Changes: components/projects/project-from-document.tsx; lib/i18n/ui-texts.ts; AGENTS.md and chat textbook.
