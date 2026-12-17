@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-17 (6)
+- Summary: Handovers jobs grid shows Paid % with 6 decimals (grid, total row and Excel exports), so Paid % × Selling Price gives Paid Nominal to the cent.
+- Changes: lib/handovers/job-gel.ts, components/figma/handovers-table.tsx, lib/export-xlsx.ts (percent column decimals), AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build, jest; checked locally on New Group University (total 96.165134%).
+- Commit: 21445cdf
+- Production: https://ice-erp.vercel.app (deployment ice-kcx5ag4nx-iceerp.vercel.app)
+
 ## 2026-12-17 (5)
 - Summary: ORIS Export: "Project has no ORIS 1630 account" opens a panel to download the period's projects without an account and upload the filled file (fills empty projects.oris_1630 only, audited). Waybill Items: Match Status and Match Method merged into one Match column ("1 (auto)", "6 (suggested)"; hover shows the step name), filterable.
 - Changes: app/api/oris-export/project-oris/route.ts (new), lib/oris-export/project-1630.ts (+ test), lib/oris-export/load-lines.ts, lib/oris-export/entries.ts, components/oris-export.tsx, lib/waybills/match-label.ts (+ test), app/api/waybill-items/route.ts, components/figma/waybill-items-table.tsx, i18n texts, AGENTS.md and chat textbook.
