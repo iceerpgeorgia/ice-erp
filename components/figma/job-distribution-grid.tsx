@@ -5,6 +5,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
+import { Checkbox } from './ui/checkbox';
 import { AlertCircle, Loader2, Briefcase, TrendingUp } from 'lucide-react';
 import {
   Dialog,
@@ -83,6 +84,10 @@ export function JobDistributionGrid({
   const [distributionMode, setDistributionMode] = useState<'all' | 'manual'>('all');
   const [bundlePercent, setBundlePercent] = useState<number | null>(null);
   const [otherAllocationsByJob, setOtherAllocationsByJob] = useState<Map<string, number>>(new Map());
+  // jobs ticked to take part in the weighted distribution
+  const [includedJobs, setIncludedJobs] = useState<Set<string>>(new Set());
+  // per job: what other bank transactions of this project already distributed to it (nominal)
+  const [distributedElsewhereByJob, setDistributedElsewhereByJob] = useState<Map<string, number>>(new Map());
 
   // Load jobs when dialog opens
   useEffect(() => {
@@ -103,8 +108,15 @@ export function JobDistributionGrid({
 
           // Always include all jobs, merging with existing distributions
           const existingByUuid = new Map(value.map(v => [v.jobUuid, v]));
-          const nextValue = jobsList.map(job => 
-            existingByUuid.get(job.uuid) || {
+          const nextValue = jobsList.map(job => {
+            const existing = existingByUuid.get(job.uuid);
+            // saved rows may lack the job's details: take them from the jobs list
+            return existing ? {
+              ...existing,
+              jobName: existing.jobName || job.name,
+              factoryNo: existing.factoryNo ?? job.factory_no,
+              sellingPrice: existing.sellingPrice ?? job.selling_price,
+            } : {
               jobUuid: job.uuid,
               jobName: job.name,
               factoryNo: job.factory_no,
@@ -112,13 +124,18 @@ export function JobDistributionGrid({
               percentage: '',
               amount: '',
               amountAccountCurr: '',
-            }
-          );
+            };
+          });
 
           setLocalValue(nextValue);
 
+          // ticked: the jobs this transaction is already distributed to, otherwise every job
+          const distributedTo = value.filter((v) => toNumber(v.amount) > 0).map((v) => v.jobUuid);
+          const nextIncluded = new Set(distributedTo.length > 0 ? distributedTo : jobsList.map((j) => j.uuid));
+          setIncludedJobs(nextIncluded);
+
           if (value.length === 0 && distributionMode === 'all') {
-            handleAutoDistribute(nextValue);
+            handleAutoDistribute(nextValue, nextIncluded);
           }
         }
         setLoading(false);
@@ -138,6 +155,7 @@ export function JobDistributionGrid({
       setFillDataLoading(true);
       setBundlePercent(null);
       setOtherAllocationsByJob(new Map());
+      setDistributedElsewhereByJob(new Map());
 
       try {
         const bundleRequest = financialCodeUuid
@@ -146,11 +164,34 @@ export function JobDistributionGrid({
         const paymentJobsRequest = fetch(
           `/api/payments-jobs?payment_uuid=${encodeURIComponent(paymentUuid)}`,
         );
+        const projectJobsRequest = fetch(
+          `/api/payments-jobs?project_uuid=${encodeURIComponent(projectUuid)}`,
+        );
 
-        const [bundleRes, paymentJobsRes] = await Promise.all([
+        const [bundleRes, paymentJobsRes, projectJobsRes] = await Promise.all([
           bundleRequest,
           paymentJobsRequest,
+          projectJobsRequest,
         ]);
+
+        const nextElsewhere = new Map<string, number>();
+        if (projectJobsRes.ok) {
+          const projectDists = await projectJobsRes.json();
+          if (Array.isArray(projectDists)) {
+            projectDists.forEach((dist: any) => {
+              if (!dist?.job_uuid) return;
+              const isCurrent = batchPartitionUuid
+                ? dist.batch_partition_uuid === batchPartitionUuid
+                : rawRecordUuid
+                ? dist.raw_record_uuid === rawRecordUuid
+                : dist.payment_uuid === paymentUuid && !dist.batch_partition_uuid && !dist.raw_record_uuid;
+              if (isCurrent) return;
+              const amount = Number(dist.amount ?? 0);
+              if (!Number.isFinite(amount) || amount === 0) return;
+              nextElsewhere.set(dist.job_uuid, (nextElsewhere.get(dist.job_uuid) ?? 0) + amount);
+            });
+          }
+        }
 
         let nextBundlePercent: number | null = null;
         if (bundleRes && bundleRes.ok && financialCodeUuid) {
@@ -195,6 +236,7 @@ export function JobDistributionGrid({
         if (!isActive) return;
         setBundlePercent(nextBundlePercent);
         setOtherAllocationsByJob(nextOtherTotals);
+        setDistributedElsewhereByJob(nextElsewhere);
       } catch (error) {
         console.error('Error loading fill data:', error);
         if (!isActive) return;
@@ -344,7 +386,12 @@ export function JobDistributionGrid({
   };
 
   // Auto-distribute by selling price
-  const handleAutoDistribute = async (baseRows = localValue) => {
+  const handleAutoDistribute = async (baseRows = localValue, included = includedJobs) => {
+    const tickedUuids = baseRows.map((row) => row.jobUuid).filter((uuid) => included.has(uuid));
+    if (tickedUuids.length === 0) {
+      alert(lt('Tick at least one job to distribute the payment to.'));
+      return;
+    }
     setLoading(true);
     try {
       const response = await fetch('/api/payments-jobs/auto-distribute', {
@@ -358,6 +405,8 @@ export function JobDistributionGrid({
           payment_amount: paymentAmount,
           payment_currency_code: paymentCurrencyCode,
           account_currency_rate: accountCurrencyRate,
+          // only the ticked jobs share the payment (all ticked = every job, as before)
+          job_uuids: tickedUuids.length < baseRows.length ? tickedUuids : undefined,
         }),
       });
 
@@ -376,7 +425,8 @@ export function JobDistributionGrid({
             weight: dist.weight,
           };
         }
-        return row;
+        // a job left out of the distribution gets nothing
+        return { ...row, percentage: '', amount: '', amountAccountCurr: '' };
       });
 
       setLocalValue(updated);
@@ -386,6 +436,39 @@ export function JobDistributionGrid({
       alert(error.message || lt('Failed to auto-distribute'));
       setLoading(false);
     }
+  };
+
+  // Manual mode: split the payment across the ticked jobs by selling price, in the window only (Save stores it)
+  const handleSplitTicked = () => {
+    const ticked = localValue.filter((row) => includedJobs.has(row.jobUuid) && toNumber(row.sellingPrice) > 0);
+    if (ticked.length === 0) {
+      alert(lt('Tick at least one job with a selling price.'));
+      return;
+    }
+    const totalPrice = ticked.reduce((sum, row) => sum + toNumber(row.sellingPrice), 0);
+    const round2 = (n: number) => Math.round(n * 100) / 100;
+    const totalAcct = round2(paymentAmount * accountCurrencyRate);
+    let usedAmount = 0;
+    let usedAcct = 0;
+    const lastUuid = ticked[ticked.length - 1].jobUuid;
+    const amounts = new Map<string, { amount: number; acct: number; percent: number }>();
+    ticked.forEach((row) => {
+      const weight = toNumber(row.sellingPrice) / totalPrice;
+      const isLast = row.jobUuid === lastUuid;
+      const amount = isLast ? round2(paymentAmount - usedAmount) : round2(paymentAmount * weight);
+      const acct = isLast ? round2(totalAcct - usedAcct) : round2(amount * accountCurrencyRate);
+      usedAmount = round2(usedAmount + amount);
+      usedAcct = round2(usedAcct + acct);
+      amounts.set(row.jobUuid, { amount, acct, percent: weight * 100 });
+    });
+    setLocalValue(
+      localValue.map((row) => {
+        const a = amounts.get(row.jobUuid);
+        return a
+          ? { ...row, amount: a.amount.toFixed(2), amountAccountCurr: a.acct.toFixed(2), percentage: a.percent.toFixed(6), weight: a.percent / 100 }
+          : { ...row, amount: '', amountAccountCurr: '', percentage: '' };
+      }),
+    );
   };
 
   // Save distributions
@@ -567,33 +650,80 @@ export function JobDistributionGrid({
                     {lt('Recalculate')}
                   </Button>
                 )}
+
+                {distributionMode === 'manual' && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleSplitTicked}
+                    disabled={loading}
+                    className="gap-2"
+                  >
+                    <TrendingUp className="h-4 w-4" />
+                    {lt('Split ticked by selling price')}
+                  </Button>
+                )}
               </div>
+
+              <p className="text-xs text-muted-foreground">
+                {distributionMode === 'all'
+                  ? lt('Only ticked jobs share the payment by selling price. Untick the jobs this payment does not concern, then Recalculate.')
+                  : lt('Split ticked by selling price fills the amounts of the ticked jobs; change them if needed, then Save Distribution.')}
+              </p>
 
               {/* Distribution Grid */}
               <div className="border rounded-md overflow-hidden">
                 <table className="w-full text-sm">
                   <thead className="bg-muted">
                     <tr>
+                      <th className="p-2 w-8">
+                        <Checkbox
+                          aria-label={lt('Tick all jobs')}
+                          checked={adjustedLocalValue.length > 0 && adjustedLocalValue.every((row) => includedJobs.has(row.jobUuid))}
+                          onCheckedChange={(checked) =>
+                            setIncludedJobs(checked ? new Set(adjustedLocalValue.map((row) => row.jobUuid)) : new Set())
+                          }
+                        />
+                      </th>
                       <th className="text-left p-2">{lt('Job')}</th>
                       <th className="text-left p-2">{lt('Factory No')}</th>
                       <th className="text-right p-2">{lt('Selling Price')}</th>
+                      <th className="text-right p-2" title={lt('Distributed to this job from the project\'s other bank transactions')}>{lt('Distributed before')}</th>
                       <th className="text-right p-2">{lt('Percent %')}</th>
                       <th className="text-right p-2">{lt('Amount (')}{paymentCurrencyCode})</th>
                       <th className="text-center p-2">{lt('Fill')}</th>
                       {accountCurrencyRate !== 1 && (
                         <th className="text-right p-2">{lt('Amount (GEL)')}</th>
                       )}
+                      <th className="text-right p-2" title={lt('Selling price minus what was distributed before and this payment\'s amount')}>{lt('Balance')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {adjustedLocalValue.map((row, index) => (
-                      <tr key={row.jobUuid} className="border-t">
+                      <tr key={row.jobUuid} className={`border-t ${includedJobs.has(row.jobUuid) ? '' : 'opacity-60'}`}>
+                        <td className="p-2">
+                          <Checkbox
+                            aria-label={lt('Include job {v0}', { v0: row.jobName })}
+                            checked={includedJobs.has(row.jobUuid)}
+                            onCheckedChange={() =>
+                              setIncludedJobs((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(row.jobUuid)) next.delete(row.jobUuid);
+                                else next.add(row.jobUuid);
+                                return next;
+                              })
+                            }
+                          />
+                        </td>
                         <td className="p-2">
                           <div className="font-medium">{row.jobName}</div>
                         </td>
                         <td className="p-2 text-muted-foreground">{row.factoryNo || '—'}</td>
                         <td className="p-2 text-right text-muted-foreground">
                           {row.sellingPrice ? row.sellingPrice.toFixed(2) : '—'}
+                        </td>
+                        <td className="p-2 text-right text-muted-foreground">
+                          {fillDataLoading ? '…' : (distributedElsewhereByJob.get(row.jobUuid) ?? 0).toFixed(2)}
                         </td>
                         <td className="p-2">
                           <Input
@@ -637,12 +767,36 @@ export function JobDistributionGrid({
                             {row.amountAccountCurr || '—'}
                           </td>
                         )}
+                        <td className="p-2 text-right">
+                          {fillDataLoading || row.sellingPrice == null ? '—' : (() => {
+                            const rawBalance =
+                              toNumber(row.sellingPrice) -
+                              (distributedElsewhereByJob.get(row.jobUuid) ?? 0) -
+                              toNumber(row.amount);
+                            const balance = Math.abs(rawBalance) < 0.005 ? 0 : rawBalance;
+                            return (
+                              <span className={balance < -0.005 ? 'text-red-600 font-medium' : ''}>
+                                {balance.toFixed(2)}
+                              </span>
+                            );
+                          })()}
+                        </td>
                       </tr>
                     ))}
                     {/* Totals Row */}
                     <tr className="border-t bg-muted font-semibold">
                       <td colSpan={3} className="p-2">
                         {lt('Total')}
+                      </td>
+                      <td className="p-2 text-right">
+                        {adjustedLocalValue.reduce((sum, row) => sum + toNumber(row.sellingPrice), 0).toFixed(2)}
+                      </td>
+                      <td className="p-2 text-right">
+                        {fillDataLoading
+                          ? '…'
+                          : adjustedLocalValue
+                              .reduce((sum, row) => sum + (distributedElsewhereByJob.get(row.jobUuid) ?? 0), 0)
+                              .toFixed(2)}
                       </td>
                       <td className="p-2 text-right">
                         <span className={totals.percentValid ? 'text-green-600' : 'text-red-600'}>
@@ -658,6 +812,20 @@ export function JobDistributionGrid({
                       {accountCurrencyRate !== 1 && (
                         <td className="p-2 text-right">{totals.amountAcct.toFixed(2)}</td>
                       )}
+                      <td className="p-2 text-right">
+                        {fillDataLoading
+                          ? '…'
+                          : adjustedLocalValue
+                              .reduce(
+                                (sum, row) =>
+                                  sum +
+                                  toNumber(row.sellingPrice) -
+                                  (distributedElsewhereByJob.get(row.jobUuid) ?? 0) -
+                                  toNumber(row.amount),
+                                0,
+                              )
+                              .toFixed(2)}
+                      </td>
                     </tr>
                   </tbody>
                 </table>

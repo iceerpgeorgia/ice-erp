@@ -96,15 +96,15 @@ const defaultColumns: ColumnConfig[] = [
   { key: 'floors', label: 'Floors', width: 90, visible: true, sortable: true, filterable: true },
   { key: 'weight', label: 'Weight (kg)', width: 110, visible: true, sortable: true, filterable: true },
   { key: 'sellingPrice', label: 'Selling Price', width: 140, visible: true, sortable: true, filterable: true, format: 'number' },
-  { key: 'paidNominal', label: 'Paid Nominal', width: 140, visible: true, sortable: true, filterable: false, format: 'number' },
-  { key: 'paidPercent', label: 'Paid %', width: 110, visible: true, sortable: true, filterable: false, format: 'percent' },
-  { key: 'paidGel', label: 'Paid GEL', width: 140, visible: true, sortable: true, filterable: false, format: 'number' },
-  { key: 'debitNominal', label: 'Debit Nominal', width: 140, visible: true, sortable: true, filterable: false, format: 'number' },
-  { key: 'debitGel', label: 'Debit GEL', width: 140, visible: true, sortable: true, filterable: false, format: 'number' },
-  { key: 'totalGel', label: 'Total GEL', width: 140, visible: true, sortable: true, filterable: false, format: 'number' },
+  { key: 'paidNominal', label: 'Paid Nominal', width: 140, visible: true, sortable: true, filterable: true, format: 'number' },
+  { key: 'paidPercent', label: 'Paid %', width: 110, visible: true, sortable: true, filterable: true, format: 'percent' },
+  { key: 'paidGel', label: 'Paid GEL', width: 140, visible: true, sortable: true, filterable: true, format: 'number' },
+  { key: 'debitNominal', label: 'Debit Nominal', width: 140, visible: true, sortable: true, filterable: true, format: 'number' },
+  { key: 'debitGel', label: 'Debit GEL', width: 140, visible: true, sortable: true, filterable: true, format: 'number' },
+  { key: 'totalGel', label: 'Total GEL', width: 140, visible: true, sortable: true, filterable: true, format: 'number' },
   { key: 'isFf', label: 'FF', width: 80, visible: true, sortable: true, filterable: true },
-  { key: 'liftCertDate', label: 'Cert. Date', width: 130, visible: true, sortable: true, filterable: false },
-  { key: 'liftCertDocNo', label: 'Doc. No', width: 150, visible: true, sortable: true, filterable: false },
+  { key: 'liftCertDate', label: 'Cert. Date', width: 130, visible: true, sortable: true, filterable: true, format: 'date' },
+  { key: 'liftCertDocNo', label: 'Doc. No', width: 150, visible: true, sortable: true, filterable: true },
 ];
 
 const STORAGE_KEY = 'handovers-table-columns';
@@ -221,7 +221,14 @@ export function HandoversTable() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         const version = localStorage.getItem(`${STORAGE_KEY}-v`);
-        if (saved && version === STORAGE_VERSION) return JSON.parse(saved);
+        if (saved && version === STORAGE_VERSION) {
+          // keep the user's widths, order and visibility; filterable / format come from the defaults
+          const parsed = JSON.parse(saved) as ColumnConfig[];
+          return parsed.map((col) => {
+            const def = defaultColumns.find((d) => d.key === col.key);
+            return def ? { ...col, filterable: def.filterable, sortable: def.sortable, format: def.format } : col;
+          });
+        }
       } catch {}
     }
     return defaultColumns;

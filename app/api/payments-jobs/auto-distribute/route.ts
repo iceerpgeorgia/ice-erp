@@ -80,6 +80,7 @@ export async function POST(req: NextRequest) {
       account_currency_rate = 1, // Rate to convert to GEL (account currency)
       batch_partition_uuid, // Optional: link to specific batch partition
       raw_record_uuid, // Optional: link to specific raw bank transaction (fallback)
+      job_uuids, // Optional: distribute only across these jobs (ticked in the distribution window)
     } = body;
 
     if (!payment_uuid || !project_uuid || !payment_amount) {
@@ -90,7 +91,16 @@ export async function POST(req: NextRequest) {
     }
 
     // Active jobs with a selling price bound to the project (job_projects, see the helper).
-    const jobs = await loadDistributableJobs(project_uuid);
+    const allJobs = await loadDistributableJobs(project_uuid);
+    const onlyJobs = Array.isArray(job_uuids) ? new Set(job_uuids.map((u: unknown) => String(u))) : null;
+    const jobs = onlyJobs ? allJobs.filter((job) => onlyJobs.has(job.job_uuid)) : allJobs;
+
+    if (onlyJobs && jobs.length === 0) {
+      return NextResponse.json(
+        { error: 'None of the ticked jobs has a selling price: tick at least one job with a selling price' },
+        { status: 400 }
+      );
+    }
 
     if (jobs.length === 0) {
       return NextResponse.json(
