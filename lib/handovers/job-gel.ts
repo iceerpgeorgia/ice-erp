@@ -65,7 +65,8 @@ export function computeHandoverGel(params: {
 
   return {
     paidNominal: round2(paidNominal),
-    paidPercent: sellingPrice ? round2((paidNominal / sellingPrice) * 100) : null,
+    // 6 decimals, so Paid % × Selling Price gives Paid Nominal to the cent
+    paidPercent: sellingPrice ? Number(((paidNominal / sellingPrice) * 100).toFixed(6)) : null,
     debitNominal: round2(sellingPrice - paidNominal),
     paidGel,
     debitGel,

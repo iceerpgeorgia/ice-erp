@@ -6,6 +6,13 @@ type ExportColumn = {
   label: string;
   visible?: boolean;
   format?: string;
+  /** decimals of a percent column (default 2) */
+  decimals?: number;
+};
+
+const percentFormat = (col: ExportColumn | undefined) => {
+  const d = Math.max(0, Math.min(10, col?.decimals ?? 2));
+  return d > 0 ? `0.${'0'.repeat(d)}%` : '0%';
 };
 
 type ExportOptions<T> = {
@@ -192,7 +199,7 @@ export function exportRowsToXlsx<T extends Record<string, any>>({
       const cellRef = XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex });
       const cell = worksheet[cellRef];
       if (cell) {
-        cell.z = '0.00%';
+        cell.z = percentFormat(visibleColumns[columnIndex]);
       }
     }
   });
@@ -386,7 +393,7 @@ export function exportMultiSheetsToXlsx<T extends Record<string, any>>({
         const cellRef = XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex });
         const cell = worksheet[cellRef];
         if (cell) {
-          cell.z = '0.00%';
+          cell.z = percentFormat(visibleColumns[columnIndex]);
         }
       }
     });

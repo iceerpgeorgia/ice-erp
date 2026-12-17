@@ -967,7 +967,7 @@ export function HandoversTable() {
       case 'paidPercent':
         return job.paidPercent == null
           ? <span className="text-muted-foreground text-sm">—</span>
-          : <span>{job.paidPercent.toFixed(2)}%</span>;
+          : <span>{job.paidPercent.toFixed(6)}%</span>;
       case 'paidGel':
         return <span>{formatMoney(job.paidGel)}</span>;
       case 'debitNominal':
@@ -1048,7 +1048,7 @@ export function HandoversTable() {
         { key: 'weight', label: 'Weight (kg)', visible: true },
         { key: 'sellingPrice', label: 'Selling Price', visible: true, format: 'currency' },
         { key: 'paidNominal', label: 'Paid Nominal', visible: true, format: 'currency' },
-        { key: 'paidPercent', label: 'Paid %', visible: true, format: 'percent' },
+        { key: 'paidPercent', label: 'Paid %', visible: true, format: 'percent', decimals: 6 },
         { key: 'paidGel', label: 'Paid GEL', visible: true, format: 'currency' },
         { key: 'debitNominal', label: 'Debit Nominal', visible: true, format: 'currency' },
         { key: 'debitGel', label: 'Debit GEL', visible: true, format: 'currency' },
@@ -1304,7 +1304,7 @@ export function HandoversTable() {
         { key: 'weight', label: 'Weight (kg)', visible: true, format: 'number' },
         { key: 'sellingPrice', label: 'Selling Price', visible: true, format: 'currency' },
         { key: 'paidNominal', label: 'Paid Nominal', visible: true, format: 'currency' },
-        { key: 'paidPercent', label: 'Paid %', visible: true, format: 'percent' },
+        { key: 'paidPercent', label: 'Paid %', visible: true, format: 'percent', decimals: 6 },
         { key: 'paidGel', label: 'Paid GEL', visible: true, format: 'currency' },
         { key: 'debitNominal', label: 'Debit Nominal', visible: true, format: 'currency' },
         { key: 'debitGel', label: 'Debit GEL', visible: true, format: 'currency' },
@@ -2140,7 +2140,7 @@ export function HandoversTable() {
                                 ) : col.key === 'paidNominal' ? (
                                   <span>{formatMoney(totalPaidNominal)}</span>
                                 ) : col.key === 'paidPercent' ? (
-                                  <span>{totalPaidPercent == null ? '—' : `${totalPaidPercent.toFixed(2)}%`}</span>
+                                  <span>{totalPaidPercent == null ? '—' : `${totalPaidPercent.toFixed(6)}%`}</span>
                                 ) : col.key === 'paidGel' ? (
                                   <span>{formatMoney(totalPaidGel)}</span>
                                 ) : col.key === 'debitNominal' ? (
