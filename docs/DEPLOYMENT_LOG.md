@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-17 (7)
+- Summary: Handovers: a lift with Paid % over 100 cannot be emitted (checkbox disabled, Paid % red, emit API 409); Job Distributions gets Remove distributions (N) for ticked payments; DELETE /api/payments-jobs honours raw_record_uuid so Clear All removes only that transaction's distributions.
+- Changes: app/api/handovers/emit/route.ts, app/api/payments-jobs/route.ts, components/figma/handovers-table.tsx, components/figma/handover-job-distributions-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build; checked locally on Shartava with deletes blocked in the page.
+- Commit: 0aa5eda1
+- Production: https://ice-erp.vercel.app (deployment ice-4syvpaye4-iceerp.vercel.app)
+
 ## 2026-12-17 (6)
 - Summary: Handovers jobs grid shows Paid % with 6 decimals (grid, total row and Excel exports), so Paid % × Selling Price gives Paid Nominal to the cent.
 - Changes: lib/handovers/job-gel.ts, components/figma/handovers-table.tsx, lib/export-xlsx.ts (percent column decimals), AGENTS.md and chat textbook.
