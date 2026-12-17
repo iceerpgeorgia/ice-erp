@@ -406,6 +406,12 @@ export function JobDistributionGrid({
           weight_snapshot: row.weight || null,
         }));
 
+      if (distributions.length === 0) {
+        alert(lt('Nothing to save: no job has an amount. Choose All (Weighted) to distribute by selling price, or enter amounts in Manual. To remove the distribution, use Clear All.'));
+        setSaving(false);
+        return;
+      }
+
       console.log('[Job Dist Save] Saving distributions:', {
         payment_uuid: paymentUuid,
         batch_partition_uuid: batchPartitionUuid,

@@ -1,3 +1,4 @@
+import { loadDistributableJobs } from '@/lib/payments-jobs/distributable-jobs';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
@@ -100,20 +101,7 @@ export async function POST(req: NextRequest) {
       }
 
       // Fetch current jobs with selling prices
-      const jobs = await prisma.jobs.findMany({
-        where: {
-          project_uuid,
-          is_active: true,
-          selling_price: {
-            not: null,
-            gt: 0,
-          },
-        },
-        select: {
-          job_uuid: true,
-          selling_price: true,
-        },
-      });
+      const jobs = await loadDistributableJobs(project_uuid);
 
       if (jobs.length === 0) {
         continue;

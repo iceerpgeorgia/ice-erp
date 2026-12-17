@@ -1,3 +1,4 @@
+import { loadDistributableJobs } from '@/lib/payments-jobs/distributable-jobs';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
@@ -88,22 +89,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Fetch all active jobs for this project with selling prices
-    const jobs = await prisma.jobs.findMany({
-      where: {
-        project_uuid,
-        is_active: true,
-        selling_price: {
-          not: null,
-          gt: 0,
-        },
-      },
-      select: {
-        job_uuid: true,
-        job_name: true,
-        selling_price: true,
-      },
-    });
+    // Active jobs with a selling price bound to the project (job_projects, see the helper).
+    const jobs = await loadDistributableJobs(project_uuid);
 
     if (jobs.length === 0) {
       return NextResponse.json(

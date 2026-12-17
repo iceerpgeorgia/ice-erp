@@ -2423,6 +2423,7 @@ export const UI_TEXTS: Record<string, string> = {
   "Fill from document (AI)": "შევსება დოკუმენტიდან (AI)",
   "Invoice, contract or offer (PDF, image, Word, Excel): choose it or drag it here. The fields are filled for you to check.": "ინვოისი, ხელშეკრულება ან შეთავაზება (PDF, სურათი, Word, Excel): აირჩიეთ ან გადმოიტანეთ აქ. ველები შეივსება, თქვენ კი გადაამოწმებთ.",
   "Drop the document here": "ჩააგდეთ დოკუმენტი აქ",
+  "Nothing to save: no job has an amount. Choose All (Weighted) to distribute by selling price, or enter amounts in Manual. To remove the distribution, use Clear All.": "შესანახი არაფერია: არცერთ სამუშაოს არ აქვს თანხა. აირჩიეთ „ყველა (შეწონილი)“ გასაყიდი ფასის მიხედვით გასანაწილებლად, ან შეიყვანეთ თანხები „ხელით“ რეჟიმში. განაწილების მოსახსნელად გამოიყენეთ „ყველას გასუფთავება“.",
   "Drop one document at a time.": "ჩააგდეთ ერთი დოკუმენტი ერთ ჯერზე.",
   "This file type cannot be read. Use PDF, an image (PNG, JPG, WEBP), Word (.docx), Excel or CSV.": "ამ ტიპის ფაილი ვერ წაიკითხება. გამოიყენეთ PDF, სურათი (PNG, JPG, WEBP), Word (.docx), Excel ან CSV.",
   "Saved to the project as": "პროექტთან შეინახება როგორც",
