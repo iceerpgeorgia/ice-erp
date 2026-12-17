@@ -1,5 +1,13 @@
 # Deployment Log
 
+## 2026-12-17 (2)
+- Summary: Handovers values a handed-over lift in GEL as at its handover date: Paid GEL counts only payments dated before the certificate date; later payments go into Debit GEL at the certificate-date NBG rate (56 distributions on 11 projects were paid after the handover). Same rule in the Handovers table, print page and handover act; GET /api/payments-jobs returns payment_date.
+- Changes: lib/handovers/job-gel.ts (+ test), lib/handovers/payment-dates.ts (new), app/api/payments-jobs/route.ts, app/api/export/handover-print-form/route.ts, app/handovers/print/page.tsx, components/figma/handovers-table.tsx, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build, jest lib/handovers; Handovers page locally (New Group University L0001 Total GEL 151,521.48).
+- Data (not part of the deploy): Shartava (1.1.3) emission of 17.12.2026 reversed and its 96 job distributions deleted on request; rows kept in AuditLog.
+- Commit: bf267879
+- Production: https://ice-erp.vercel.app (deployment ice-aj1nlgfwe-iceerp.vercel.app)
+
 ## 2026-12-17 (1)
 - Summary: Handovers job distribution finds a project's jobs through job_projects; All (Weighted) failed with "No active jobs with selling prices found for this project" on 12 projects (Maza Development). Saving with no amounts now explains instead of failing with "distributions array is required".
 - Changes: lib/payments-jobs/distributable-jobs.ts (new), app/api/payments-jobs/auto-distribute/route.ts, app/api/payments-jobs/recalculate/route.ts, components/figma/job-distribution-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
