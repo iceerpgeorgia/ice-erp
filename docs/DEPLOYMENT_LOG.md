@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-17 (9)
+- Summary: Distribution window no longer saves on open: opening it, All (Weighted) and Recalculate only fill amounts in the window; Save Distribution stores them. Fill works in All (Weighted) too (switches to Manual).
+- Changes: components/figma/job-distribution-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build; checked locally on Shartava with writes blocked (no request sent on open).
+- Commit: 67fad5ec
+- Production: https://ice-erp.vercel.app (deployment ice-dga4cmt8u-iceerp.vercel.app)
+
 ## 2026-12-17 (8)
 - Summary: Distribution window: Fill works for non-bundle payments (fills the job's balance, capped at what is left of the payment); Percent and Amount are wider plain decimal fields (1000.55 no longer cut off or nudged by spinner arrows).
 - Changes: components/figma/job-distribution-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
