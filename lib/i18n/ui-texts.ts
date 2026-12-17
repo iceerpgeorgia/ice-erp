@@ -2478,4 +2478,6 @@ export const UI_TEXTS: Record<string, string> = {
   "Remove the job distributions of {v0} selected payment{v1}? The payments stay; only how they are split across the jobs is deleted.": "მოიხსნას {v0} მონიშნული გადახდის განაწილება სამუშაოებზე? გადახდები რჩება; იშლება მხოლოდ მათი გადანაწილება სამუშაოებზე.",
   "Removed the distributions of {v0} payment{v1}.": "მოიხსნა {v0} გადახდის განაწილება.",
   "Removed {v0} of {v1}. Not removed:": "მოიხსნა {v0} / {v1}-დან. არ მოიხსნა:",
+  "Fill this lift's balance: selling price minus what was distributed to it before (up to what is left of the payment)": "ლიფტის ნაშთის შევსება: გასაყიდი ფასი გამოკლებული ადრე განაწილებული (არაუმეტეს გადახდის დარჩენილი თანხისა)",
+  "Fill this lift's share of the stage: selling price × {v0}% minus what this payment already gave it": "ლიფტის ეტაპის წილის შევსება: გასაყიდი ფასი × {v0}% გამოკლებული ამ გადახდით უკვე მიღებული",
 };

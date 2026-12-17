@@ -358,10 +358,15 @@ export function JobDistributionGrid({
 
     const percent = bundlePercent ?? 0;
     const sellingPrice = toNumber(row.sellingPrice);
-    if (!percent || sellingPrice <= 0 || paymentAmount <= 0) return;
+    if (sellingPrice <= 0 || paymentAmount <= 0) return;
 
-    const targetAmount = (sellingPrice * percent) / 100;
-    const alreadyFilled = otherAllocationsByJob.get(row.jobUuid) ?? 0;
+    // Bundle payment: the lift's share for this stage (selling price × stage %) minus what this payment's other
+    // transactions gave it. Any other payment: the lift's balance (selling price − what the project's other
+    // transactions distributed to it).
+    const targetAmount = percent ? (sellingPrice * percent) / 100 : sellingPrice;
+    const alreadyFilled = percent
+      ? otherAllocationsByJob.get(row.jobUuid) ?? 0
+      : distributedElsewhereByJob.get(row.jobUuid) ?? 0;
 
     const otherRowsTotal = localValue.reduce(
       (sum, item, idx) => (idx === index ? sum : sum + toNumber(item.amount)),
@@ -727,21 +732,21 @@ export function JobDistributionGrid({
                         </td>
                         <td className="p-2">
                           <Input
-                            type="number"
-                            step="0.01"
+                            type="text"
+                            inputMode="decimal"
                             value={row.percentage}
-                            onChange={(e) => handlePercentageChange(index, e.target.value)}
-                            className="text-right"
+                            onChange={(e) => handlePercentageChange(index, e.target.value.replace(',', '.').replace(/[^0-9.\-]/g, ''))}
+                            className="text-right min-w-[110px] tabular-nums"
                             disabled={distributionMode === 'all'}
                           />
                         </td>
                         <td className="p-2">
                           <Input
-                            type="number"
-                            step="0.01"
+                            type="text"
+                            inputMode="decimal"
                             value={row.amount}
-                            onChange={(e) => handleAmountChange(index, e.target.value)}
-                            className="text-right"
+                            onChange={(e) => handleAmountChange(index, e.target.value.replace(',', '.').replace(/[^0-9.\-]/g, ''))}
+                            className="text-right min-w-[110px] tabular-nums"
                             disabled={distributionMode === 'all'}
                           />
                         </td>
@@ -751,10 +756,14 @@ export function JobDistributionGrid({
                             variant="outline"
                             size="sm"
                             onClick={() => handleFillRow(index)}
+                            title={
+                              bundlePercent
+                                ? lt('Fill this lift\'s share of the stage: selling price × {v0}% minus what this payment already gave it', { v0: bundlePercent })
+                                : lt('Fill this lift\'s balance: selling price minus what was distributed to it before (up to what is left of the payment)')
+                            }
                             disabled={
                               distributionMode !== 'manual' ||
                               fillDataLoading ||
-                              !bundlePercent ||
                               toNumber(row.sellingPrice) <= 0 ||
                               paymentAmount <= 0
                             }
