@@ -135,7 +135,7 @@ export function JobDistributionGrid({
           setIncludedJobs(nextIncluded);
 
           if (value.length === 0 && distributionMode === 'all') {
-            handleAutoDistribute(nextValue, nextIncluded);
+            handleAutoDistribute(nextValue, nextIncluded, true);
           }
         }
         setLoading(false);
@@ -351,9 +351,15 @@ export function JobDistributionGrid({
   };
 
   const handleFillRow = (index: number) => {
-    if (distributionMode !== 'manual') return;
+    // Fill is a manual edit: from All (Weighted) it switches the window to Manual and starts from empty amounts,
+    // as choosing Manual does.
+    const base =
+      distributionMode === 'manual'
+        ? localValue
+        : localValue.map((r) => ({ ...r, percentage: '', amount: '', amountAccountCurr: '' }));
+    if (distributionMode !== 'manual') setDistributionMode('manual');
 
-    const row = localValue[index];
+    const row = base[index];
     if (!row) return;
 
     const percent = bundlePercent ?? 0;
@@ -368,14 +374,14 @@ export function JobDistributionGrid({
       ? otherAllocationsByJob.get(row.jobUuid) ?? 0
       : distributedElsewhereByJob.get(row.jobUuid) ?? 0;
 
-    const otherRowsTotal = localValue.reduce(
+    const otherRowsTotal = base.reduce(
       (sum, item, idx) => (idx === index ? sum : sum + toNumber(item.amount)),
       0,
     );
     const paymentRemaining = Math.max(paymentAmount - otherRowsTotal, 0);
     const fillAmount = Math.max(Math.min(targetAmount - alreadyFilled, paymentRemaining), 0);
 
-    const updated = [...localValue];
+    const updated = [...base];
     updated[index] = {
       ...row,
       amount: fillAmount > 0 ? fillAmount.toFixed(2) : '',
@@ -390,66 +396,11 @@ export function JobDistributionGrid({
     setLocalValue(updated);
   };
 
-  // Auto-distribute by selling price
-  const handleAutoDistribute = async (baseRows = localValue, included = includedJobs) => {
-    const tickedUuids = baseRows.map((row) => row.jobUuid).filter((uuid) => included.has(uuid));
-    if (tickedUuids.length === 0) {
-      alert(lt('Tick at least one job to distribute the payment to.'));
-      return;
-    }
-    setLoading(true);
-    try {
-      const response = await fetch('/api/payments-jobs/auto-distribute', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          payment_uuid: paymentUuid,
-          batch_partition_uuid: batchPartitionUuid,
-          raw_record_uuid: rawRecordUuid,
-          project_uuid: projectUuid,
-          payment_amount: paymentAmount,
-          payment_currency_code: paymentCurrencyCode,
-          account_currency_rate: accountCurrencyRate,
-          // only the ticked jobs share the payment (all ticked = every job, as before)
-          job_uuids: tickedUuids.length < baseRows.length ? tickedUuids : undefined,
-        }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Failed to auto-distribute');
-
-      // Update local value with auto-distributed amounts
-      const updated = baseRows.map(row => {
-        const dist = data.distributions.find((d: any) => d.job_uuid === row.jobUuid);
-        if (dist) {
-          return {
-            ...row,
-            percentage: dist.percent.toFixed(6),
-            amount: dist.amount.toFixed(2),
-            amountAccountCurr: dist.amount_account_curr.toFixed(2),
-            weight: dist.weight,
-          };
-        }
-        // a job left out of the distribution gets nothing
-        return { ...row, percentage: '', amount: '', amountAccountCurr: '' };
-      });
-
-      setLocalValue(updated);
-      setLoading(false);
-    } catch (error: any) {
-      console.error('Auto-distribute error:', error);
-      alert(error.message || lt('Failed to auto-distribute'));
-      setLoading(false);
-    }
-  };
-
-  // Manual mode: split the payment across the ticked jobs by selling price, in the window only (Save stores it)
-  const handleSplitTicked = () => {
-    const ticked = localValue.filter((row) => includedJobs.has(row.jobUuid) && toNumber(row.sellingPrice) > 0);
-    if (ticked.length === 0) {
-      alert(lt('Tick at least one job with a selling price.'));
-      return;
-    }
+  // Split the payment across the ticked jobs by selling price (last job takes the rounding remainder).
+  // Only in the window: nothing is stored until Save Distribution.
+  const weightedRows = (baseRows: JobDistributionRow[], included: Set<string>) => {
+    const ticked = baseRows.filter((row) => included.has(row.jobUuid) && toNumber(row.sellingPrice) > 0);
+    if (ticked.length === 0) return null;
     const totalPrice = ticked.reduce((sum, row) => sum + toNumber(row.sellingPrice), 0);
     const round2 = (n: number) => Math.round(n * 100) / 100;
     const totalAcct = round2(paymentAmount * accountCurrencyRate);
@@ -466,15 +417,26 @@ export function JobDistributionGrid({
       usedAcct = round2(usedAcct + acct);
       amounts.set(row.jobUuid, { amount, acct, percent: weight * 100 });
     });
-    setLocalValue(
-      localValue.map((row) => {
-        const a = amounts.get(row.jobUuid);
-        return a
-          ? { ...row, amount: a.amount.toFixed(2), amountAccountCurr: a.acct.toFixed(2), percentage: a.percent.toFixed(6), weight: a.percent / 100 }
-          : { ...row, amount: '', amountAccountCurr: '', percentage: '' };
-      }),
-    );
+    return baseRows.map((row) => {
+      const a = amounts.get(row.jobUuid);
+      return a
+        ? { ...row, amount: a.amount.toFixed(2), amountAccountCurr: a.acct.toFixed(2), percentage: a.percent.toFixed(6), weight: a.percent / 100 }
+        : { ...row, amount: '', amountAccountCurr: '', percentage: '' };
+    });
   };
+
+  // All (Weighted): fill the window by selling price among the ticked jobs (not saved)
+  const handleAutoDistribute = (baseRows = localValue, included = includedJobs, quiet = false) => {
+    const next = weightedRows(baseRows, included);
+    if (!next) {
+      if (!quiet) alert(lt('Tick at least one job with a selling price.'));
+      return;
+    }
+    setLocalValue(next);
+  };
+
+  // Manual mode: the same split, in the window only (Save stores it)
+  const handleSplitTicked = () => handleAutoDistribute();
 
   // Save distributions
   const handleSave = async (dataToSave = adjustedLocalValue) => {
@@ -672,7 +634,7 @@ export function JobDistributionGrid({
 
               <p className="text-xs text-muted-foreground">
                 {distributionMode === 'all'
-                  ? lt('Only ticked jobs share the payment by selling price. Untick the jobs this payment does not concern, then Recalculate.')
+                  ? lt('Only ticked jobs share the payment by selling price. Untick the jobs this payment does not concern, Recalculate, then Save Distribution. Nothing is stored before you save.')
                   : lt('Split ticked by selling price fills the amounts of the ticked jobs; change them if needed, then Save Distribution.')}
               </p>
 
@@ -762,7 +724,6 @@ export function JobDistributionGrid({
                                 : lt('Fill this lift\'s balance: selling price minus what was distributed to it before (up to what is left of the payment)')
                             }
                             disabled={
-                              distributionMode !== 'manual' ||
                               fillDataLoading ||
                               toNumber(row.sellingPrice) <= 0 ||
                               paymentAmount <= 0

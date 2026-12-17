@@ -2480,4 +2480,5 @@ export const UI_TEXTS: Record<string, string> = {
   "Removed {v0} of {v1}. Not removed:": "მოიხსნა {v0} / {v1}-დან. არ მოიხსნა:",
   "Fill this lift's balance: selling price minus what was distributed to it before (up to what is left of the payment)": "ლიფტის ნაშთის შევსება: გასაყიდი ფასი გამოკლებული ადრე განაწილებული (არაუმეტეს გადახდის დარჩენილი თანხისა)",
   "Fill this lift's share of the stage: selling price × {v0}% minus what this payment already gave it": "ლიფტის ეტაპის წილის შევსება: გასაყიდი ფასი × {v0}% გამოკლებული ამ გადახდით უკვე მიღებული",
+  "Only ticked jobs share the payment by selling price. Untick the jobs this payment does not concern, Recalculate, then Save Distribution. Nothing is stored before you save.": "გადახდას მხოლოდ მონიშნული სამუშაოები ინაწილებენ გასაყიდი ფასის მიხედვით. მოხსენით მონიშვნა სამუშაოებს, რომლებსაც ეს გადახდა არ ეხება, დააჭირეთ „ხელახლა გამოთვლას“, შემდეგ „განაწილების შენახვას“. შენახვამდე არაფერი ინახება.",
 };
