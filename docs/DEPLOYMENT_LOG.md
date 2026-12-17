@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-17 (5)
+- Summary: ORIS Export: "Project has no ORIS 1630 account" opens a panel to download the period's projects without an account and upload the filled file (fills empty projects.oris_1630 only, audited). Waybill Items: Match Status and Match Method merged into one Match column ("1 (auto)", "6 (suggested)"; hover shows the step name), filterable.
+- Changes: app/api/oris-export/project-oris/route.ts (new), lib/oris-export/project-1630.ts (+ test), lib/oris-export/load-lines.ts, lib/oris-export/entries.ts, components/oris-export.tsx, lib/waybills/match-label.ts (+ test), app/api/waybill-items/route.ts, components/figma/waybill-items-table.tsx, i18n texts, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build, jest; tested locally (project file download, refused-rows upload with no writes, save statement in a rolled-back transaction; Match filter "6 (suggested)" = 2,365 lines).
+- Commit: 53cf6c37
+- Production: https://ice-erp.vercel.app (deployment ice-5j32omp94-iceerp.vercel.app)
+
 ## 2026-12-17 (4)
 - Summary: Handovers distribution window: per-job checkboxes (only ticked jobs share the payment; All (Weighted) sends job_uuids to auto-distribute, Manual has Split ticked by selling price), Distributed before and Balance columns with totals; saved rows show the job's selling price. Every column of the Handovers jobs grid can be filtered.
 - Changes: components/figma/job-distribution-grid.tsx, app/api/payments-jobs/auto-distribute/route.ts, components/figma/handovers-table.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
