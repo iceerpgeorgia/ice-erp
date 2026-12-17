@@ -463,7 +463,8 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// DELETE /api/payments-jobs?uuid=xxx or ?payment_uuid=xxx&batch_partition_uuid=xxx
+// DELETE /api/payments-jobs?uuid=xxx or ?payment_uuid=xxx[&batch_partition_uuid=xxx | &raw_record_uuid=xxx]
+// With batch_partition_uuid or raw_record_uuid only that bank transaction's distributions are deleted.
 export async function DELETE(req: NextRequest) {
   const auth = await requireAuth();
   if (isAuthError(auth)) return auth;
@@ -472,13 +473,20 @@ export async function DELETE(req: NextRequest) {
   const uuid = searchParams.get('uuid');
   const paymentUuid = searchParams.get('payment_uuid');
   const batchPartitionUuid = searchParams.get('batch_partition_uuid');
+  const rawRecordUuid = searchParams.get('raw_record_uuid');
+  // One bank transaction: its batch partition, or (not in a batch) its raw record.
+  const transactionWhere = batchPartitionUuid
+    ? { batch_partition_uuid: batchPartitionUuid }
+    : rawRecordUuid
+      ? { raw_record_uuid: rawRecordUuid, batch_partition_uuid: null }
+      : {};
 
   try {
     if (uuid || paymentUuid) {
       // Emitted distributions are locked (the database refuses to delete them too).
       const emitted = await prisma.payments_jobs.count({
         where: {
-          ...(uuid ? { uuid } : { payment_uuid: paymentUuid!, ...(batchPartitionUuid ? { batch_partition_uuid: batchPartitionUuid } : {}) }),
+          ...(uuid ? { uuid } : { payment_uuid: paymentUuid!, ...transactionWhere }),
           emission_uuid: { not: null },
         },
       });
@@ -497,10 +505,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ success: true, deleted: 1 });
     } else if (paymentUuid) {
       // Delete distributions for a payment (optionally filtered by batch_partition_uuid)
-      const deleteWhere: any = { payment_uuid: paymentUuid };
-      if (batchPartitionUuid) {
-        deleteWhere.batch_partition_uuid = batchPartitionUuid;
-      }
+      const deleteWhere = { payment_uuid: paymentUuid, ...transactionWhere };
 
       const result = await prisma.payments_jobs.deleteMany({
         where: deleteWhere,

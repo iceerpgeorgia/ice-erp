@@ -2470,4 +2470,12 @@ export const UI_TEXTS: Record<string, string> = {
   "Download projects (.xlsx)": "პროექტების ჩამოტვირთვა (.xlsx)",
   "ORIS 1630 accounts": "ORIS 1630 ანგარიში",
   "already had the same account": "უკვე ჰქონდა იგივე ანგარიში",
+  "Cannot emit: these lifts are paid more than their selling price (Paid % over 100). Correct their job distributions first: {v0}": "ემისია შეუძლებელია: ამ ლიფტებზე გადახდილია გასაყიდ ფასზე მეტი (გადახდილი % 100-ზე მეტია). ჯერ შეასწორეთ მათი სამუშაოების განაწილება: {v0}",
+  "Paid more than the selling price (Paid % over 100): correct its job distributions before emitting": "გადახდილია გასაყიდ ფასზე მეტი (გადახდილი % 100-ზე მეტია): ემისიამდე შეასწორეთ სამუშაოს განაწილება",
+  "Delete the job distributions of each ticked payment (emitted ones cannot be deleted)": "მონიშნული თითოეული გადახდის სამუშაოებზე განაწილების წაშლა (ემიტირებულის წაშლა შეუძლებელია)",
+  "None of the selected payments is distributed to jobs.": "მონიშნული გადახდებიდან არცერთი არ არის განაწილებული სამუშაოებზე.",
+  "Remove distributions ({v0})": "განაწილების მოხსნა ({v0})",
+  "Remove the job distributions of {v0} selected payment{v1}? The payments stay; only how they are split across the jobs is deleted.": "მოიხსნას {v0} მონიშნული გადახდის განაწილება სამუშაოებზე? გადახდები რჩება; იშლება მხოლოდ მათი გადანაწილება სამუშაოებზე.",
+  "Removed the distributions of {v0} payment{v1}.": "მოიხსნა {v0} გადახდის განაწილება.",
+  "Removed {v0} of {v1}. Not removed:": "მოიხსნა {v0} / {v1}-დან. არ მოიხსნა:",
 };

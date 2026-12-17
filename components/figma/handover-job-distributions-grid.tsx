@@ -569,6 +569,59 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
     );
   };
 
+  // Remove the job distributions of every ticked transaction (only that transaction's; emitted ones are refused).
+  const handleBatchRemove = async () => {
+    const rows = sortedData.filter((row) => selectedIds.has(String(row.id)));
+    const targets = rows
+      .map((row) => ({ row, params: autoDistributeParams(row, paymentMap, paymentIdMap, projectUuid) }))
+      .filter((x) => x.params != null && (x.params.batch_partition_uuid || x.params.raw_record_uuid))
+      .map(({ row, params }) => {
+        const key = params!.batch_partition_uuid
+          ? `${params!.payment_uuid}:batch:${params!.batch_partition_uuid}`
+          : `${params!.payment_uuid}:raw:${params!.raw_record_uuid}`;
+        return { row, params: params!, count: (distributionMap.get(key) ?? []).length };
+      })
+      .filter((x) => x.count > 0);
+    if (targets.length === 0) {
+      await appAlert(lt('None of the selected payments is distributed to jobs.'));
+      return;
+    }
+    const ok = await appConfirm(
+      lt('Remove the job distributions of {v0} selected payment{v1}? The payments stay; only how they are split across the jobs is deleted.', {
+        v0: targets.length,
+        v1: targets.length !== 1 ? plS() : '',
+      }),
+    );
+    if (!ok) return;
+
+    const failures: string[] = [];
+    let done = 0;
+    setBatchProgress({ done: 0, total: targets.length });
+    for (const { row, params } of targets) {
+      try {
+        const query = new URLSearchParams({ payment_uuid: params.payment_uuid });
+        if (params.batch_partition_uuid) query.set('batch_partition_uuid', params.batch_partition_uuid);
+        else query.set('raw_record_uuid', params.raw_record_uuid!);
+        const res = await fetch(`/api/payments-jobs?${query.toString()}`, { method: 'DELETE' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+        done += 1;
+      } catch (error: any) {
+        failures.push(`${row.transaction_date ?? ''} ${row.payment_id ?? ''}: ${error?.message || String(error)}`);
+      }
+      setBatchProgress((prev) => (prev ? { ...prev, done: prev.done + 1 } : prev));
+    }
+    setBatchProgress(null);
+    setSelectedIds(new Set());
+    await fetchData();
+    if (onDistributionsSaved) onDistributionsSaved();
+    await appAlert(
+      failures.length === 0
+        ? lt('Removed the distributions of {v0} payment{v1}.', { v0: done, v1: done !== 1 ? plS() : '' })
+        : lt('Removed {v0} of {v1}. Not removed:', { v0: done, v1: targets.length }) + '\n' + failures.join('\n'),
+    );
+  };
+
   // ── Persist columns to localStorage ───────────────────────────────────────
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -857,6 +910,16 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
           ) : (
             lt('Distribute selected ({v0})', { v0: selectedShownCount })
           )}
+        </Button>
+
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={handleBatchRemove}
+          disabled={selectedShownCount === 0 || batchProgress != null || loading}
+          title={lt('Delete the job distributions of each ticked payment (emitted ones cannot be deleted)')}
+        >
+          {lt('Remove distributions ({v0})', { v0: selectedShownCount })}
         </Button>
 
         <Button

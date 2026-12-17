@@ -16,6 +16,27 @@ function toDateKey(value: string | Date | null | undefined): string | null {
   return parsed.toISOString().split('T')[0];
 }
 
+/** Emission refused: some lifts are paid more than their selling price. */
+class OverpaidError extends Error {
+  constructor(readonly jobs: Array<{ job_name: string | null; selling_price: string; paid: string }>) {
+    super('overpaid');
+  }
+  response() {
+    const list = this.jobs.map((j) => {
+      const price = Number(j.selling_price);
+      const paid = Number(j.paid);
+      return `${j.job_name ?? '?'}: paid ${paid.toFixed(2)} of ${price.toFixed(2)} (${((paid / price) * 100).toFixed(6)}%)`;
+    });
+    return NextResponse.json(
+      {
+        error: `Cannot emit: ${list.length} lift(s) are paid more than their selling price (Paid % over 100). Correct their job distributions first. ${list.join('; ')}`,
+        overpaid_jobs: this.jobs,
+      },
+      { status: 409 },
+    );
+  }
+}
+
 function isIsoDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
@@ -170,6 +191,19 @@ export async function POST(req: NextRequest) {
         );
         if (emittedJobUuids.length === 0) return null;
 
+        // A lift paid more than its selling price (Paid % > 100) cannot be handed over: fix its distributions first.
+        const overpaid = await tx.$queryRawUnsafe<Array<{ job_name: string | null; selling_price: string; paid: string }>>(
+          `SELECT j.job_name, j.selling_price::text AS selling_price, sum(pj.amount)::text AS paid
+             FROM jobs j JOIN payments_jobs pj ON pj.job_uuid = j.job_uuid AND pj.project_uuid = $1::uuid
+            WHERE j.job_uuid = ANY($2::uuid[]) AND j.selling_price > 0
+            GROUP BY j.job_uuid, j.job_name, j.selling_price
+           HAVING sum(pj.amount) > j.selling_price + 0.005
+            ORDER BY j.job_name`,
+          projectUuid,
+          emittedJobUuids,
+        );
+        if (overpaid.length > 0) throw new OverpaidError(overpaid);
+
         const emission = await tx.handover_emissions.create({
           data: {
             uuid: emissionUuid,
@@ -196,8 +230,12 @@ export async function POST(req: NextRequest) {
         return { emission, emittedJobUuids, records, count: updated.count };
       },
       { timeout: 30000, maxWait: 10000 },
-    );
+    ).catch((error) => {
+      if (error instanceof OverpaidError) return error;
+      throw error;
+    });
 
+    if (outcome instanceof OverpaidError) return outcome.response();
     if (!outcome) {
       return NextResponse.json({ error: 'The handover of the selected job(s) was already emitted' }, { status: 409 });
     }

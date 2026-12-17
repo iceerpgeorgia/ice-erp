@@ -265,13 +265,20 @@ export function HandoversTable() {
     [projects, selectedProjectUuid],
   );
 
+  // Paid more than the selling price (Paid % over 100): cannot be handed over until its distributions are corrected.
+  const isJobOverpaid = useCallback((job: HandoverJob) => {
+    const price = Number(job.sellingPrice || 0);
+    return price > 0 && Number(job.paidNominal || 0) > price + 0.005;
+  }, []);
+
   const isJobEmitSelectable = useCallback((job: HandoverJob) => {
     // A certified lift can be emitted without payments; an emitted one again only with new distributions.
     return (
       Boolean(toDateKey(job.liftCertDate ?? null)) &&
-      (job.hasNonEmittedDistributions || !job.hasEmittedDistributions)
+      (job.hasNonEmittedDistributions || !job.hasEmittedDistributions) &&
+      !isJobOverpaid(job)
     );
-  }, []);
+  }, [isJobOverpaid]);
 
   // ── Computed: Is all data fully loaded? ──────────────────────────────────
   const isTableFullyLoaded = useMemo(() => {
@@ -967,7 +974,7 @@ export function HandoversTable() {
       case 'paidPercent':
         return job.paidPercent == null
           ? <span className="text-muted-foreground text-sm">—</span>
-          : <span>{job.paidPercent.toFixed(6)}%</span>;
+          : <span className={isJobOverpaid(job) ? 'text-red-600 font-medium' : undefined}>{job.paidPercent.toFixed(6)}%</span>;
       case 'paidGel':
         return <span>{formatMoney(job.paidGel)}</span>;
       case 'debitNominal':
@@ -1391,6 +1398,15 @@ export function HandoversTable() {
     if (!selectedProjectUuid || emittingHandover) return;
 
     const selectedJobs = sortedJobs.filter((job) => selectedJobUuids.has(job.jobUuid));
+    const overpaidSelected = selectedJobs.filter((job) => isJobOverpaid(job));
+    if (overpaidSelected.length > 0) {
+      alert(
+        lt('Cannot emit: these lifts are paid more than their selling price (Paid % over 100). Correct their job distributions first: {v0}', {
+          v0: overpaidSelected.map((job) => `${job.jobName} (${(job.paidPercent ?? 0).toFixed(6)}%)`).join(', '),
+        }),
+      );
+      return;
+    }
     if (selectedJobs.length === 0) {
       alert(lt('Select at least one job row using the checkbox column before emitting handover.'));
       return;
@@ -1456,6 +1472,7 @@ export function HandoversTable() {
   }, [
     emittingHandover,
     fetchJobs,
+    isJobOverpaid,
     selectedJobUuids,
     selectedProject?.currencyCode,
     selectedProjectUuid,
@@ -2032,7 +2049,14 @@ export function HandoversTable() {
                             return 'bg-green-50/70';
                           })()}
                         >
-                          <TableCell className="w-10">
+                          <TableCell
+                            className="w-10"
+                            title={
+                              isJobOverpaid(job)
+                                ? lt('Paid more than the selling price (Paid % over 100): correct its job distributions before emitting')
+                                : undefined
+                            }
+                          >
                             <Checkbox
                               checked={selectedJobUuids.has(job.jobUuid)}
                               disabled={!isJobEmitSelectable(job)}
