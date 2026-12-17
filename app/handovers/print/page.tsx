@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { toGenitiveCase } from '@/lib/georgian-genitive';
 import { lt } from '@/lib/i18n/client';
+import { computeHandoverGel, toGelDistribution, type HandoverGelDistribution } from '@/lib/handovers/job-gel';
 
 type ProjectRecord = {
   project_uuid: string;
@@ -47,6 +48,7 @@ type DistributionRecord = {
   job_uuid?: string | null;
   amount?: string | number | null;
   amount_account_curr?: string | number | null;
+  payment_date?: string | null;
 };
 
 type LiftCertInfo = {
@@ -229,15 +231,15 @@ function HandoversPrintPageContent() {
           }
         });
 
-        const paidNominalByJob = new Map<string, number>();
-        const paidGelByJob = new Map<string, number>();
+        const distsByJob = new Map<string, HandoverGelDistribution[]>();
 
         (Array.isArray(distributionsPayload) ? distributionsPayload : []).forEach((dist) => {
           if (!dist?.payment_id || !incomePaymentIds.has(String(dist.payment_id))) return;
           if (!dist?.job_uuid) return;
           const jobKey = String(dist.job_uuid);
-          paidNominalByJob.set(jobKey, (paidNominalByJob.get(jobKey) ?? 0) + Number(dist.amount ?? 0));
-          paidGelByJob.set(jobKey, (paidGelByJob.get(jobKey) ?? 0) + Number(dist.amount_account_curr ?? 0));
+          const list = distsByJob.get(jobKey) ?? [];
+          list.push(toGelDistribution(dist));
+          distsByJob.set(jobKey, list);
         });
 
         const uniqueCertDateKeys = Array.from(
@@ -256,14 +258,14 @@ function HandoversPrintPageContent() {
 
         const computedRows: PrintableRow[] = jobsPayload.map((job) => {
           const sellingPrice = job.sellingPrice != null ? Number(job.sellingPrice) : 0;
-          const paidNominal = paidNominalByJob.get(String(job.jobUuid)) ?? 0;
-          const paidGel = paidGelByJob.get(String(job.jobUuid)) ?? 0;
-          const debitNominal = sellingPrice - paidNominal;
-
           const certDateKey = toDateKey(liftInfo[job.jobUuid]?.date ?? null);
           const rate = certDateKey ? (rateByDate.get(certDateKey) ?? null) : null;
-          const debitGel = certDateKey && rate != null ? Number((debitNominal * rate).toFixed(2)) : null;
-          const totalGel = certDateKey && debitGel != null ? Number((paidGel + debitGel).toFixed(2)) : null;
+          const { totalGel } = computeHandoverGel({
+            sellingPrice,
+            certDate: certDateKey,
+            rate,
+            distributions: distsByJob.get(String(job.jobUuid)) ?? [],
+          });
 
           return {
             index: 0,

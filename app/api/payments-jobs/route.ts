@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { loadDistributionPaymentDates } from '@/lib/handovers/payment-dates';
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
@@ -106,6 +107,9 @@ export async function GET(req: NextRequest) {
       ])
     );
 
+    // date of the bank transaction behind each distribution (Handovers values handed-over lifts by it)
+    const paymentDates = await loadDistributionPaymentDates(distributions);
+
     const result = distributions.map(d => ({
       id: Number(d.id),
       uuid: d.uuid,
@@ -129,6 +133,7 @@ export async function GET(req: NextRequest) {
       weight_snapshot: d.weight_snapshot ? Number(d.weight_snapshot) : null,
       raw_record_uuid: d.raw_record_uuid,
       batch_partition_uuid: d.batch_partition_uuid,
+      payment_date: paymentDates.get(d.uuid) ?? null,
       emission_uuid: d.emission_uuid,
       emission_date: d.emission_date ? d.emission_date.toISOString() : null,
       created_at: d.created_at.toISOString(),

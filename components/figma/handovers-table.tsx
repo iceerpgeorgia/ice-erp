@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { computeHandoverGel, toGelDistribution, type HandoverGelDistribution } from '@/lib/handovers/job-gel';
 import {
   ArrowUpDown,
   ArrowUp,
@@ -565,8 +566,7 @@ export function HandoversTable() {
         }
 
         // Calculate Paid Nominal and Paid GEL: directly sum income distributions by job
-        const paidNominalByJob = new Map<string, number>();
-        const paidGelByJob = new Map<string, number>();
+        const distsByJob = new Map<string, HandoverGelDistribution[]>();
         const emissionStatusByJob = new Map<string, { hasEmitted: boolean; hasNonEmitted: boolean }>();
 
         // Lifts emitted before, also those without payments
@@ -602,8 +602,9 @@ export function HandoversTable() {
               if (!dist?.job_uuid) return;
 
               const jobKey = String(dist.job_uuid);
-              paidNominalByJob.set(jobKey, (paidNominalByJob.get(jobKey) ?? 0) + Number(dist.amount ?? 0));
-              paidGelByJob.set(jobKey, (paidGelByJob.get(jobKey) ?? 0) + Number(dist.amount_account_curr ?? 0));
+              const list = distsByJob.get(jobKey) ?? [];
+              list.push(toGelDistribution(dist));
+              distsByJob.set(jobKey, list);
             });
           }
         }
@@ -670,38 +671,22 @@ export function HandoversTable() {
             certificateDate: null,
             liftCertDate: liftCertMap[job.jobUuid]?.date ?? null,
             liftCertDocNo: liftCertMap[job.jobUuid]?.docNo ?? null,
-            paidNominal: paidNominalByJob.get(String(job.jobUuid)) ?? 0,
-            paidPercent: (() => {
-              const price = job.sellingPrice != null ? Number(job.sellingPrice) : 0;
-              if (!price) return null;
-              const paidNominal = paidNominalByJob.get(String(job.jobUuid)) ?? 0;
-              return Number(((paidNominal / price) * 100).toFixed(2));
-            })(),
-            paidGel: paidGelByJob.get(String(job.jobUuid)) ?? 0,
-            debitNominal: (job.sellingPrice != null ? Number(job.sellingPrice) : 0) - (paidNominalByJob.get(String(job.jobUuid)) ?? 0),
-            debitGel: (() => {
+            ...(() => {
               const certDate = liftCertMap[job.jobUuid]?.date ?? null;
-              if (!certDate) return null;
-              const rate = rateByDate.get(certDate);
-              if (rate === undefined) return null; // Rate not fetched yet
-              if (rate == null) return null; // Rate lookup failed
-              const debitNominal = (job.sellingPrice != null ? Number(job.sellingPrice) : 0) - (paidNominalByJob.get(String(job.jobUuid)) ?? 0);
-              const calculated = Number((debitNominal * rate).toFixed(2));
-              console.log(`[Handovers] Job ${job.jobUuid} debitGel: ${debitNominal} × ${rate} = ${calculated}`);
-              return calculated;
-            })(),
-            totalGel: (() => {
-              const certDate = liftCertMap[job.jobUuid]?.date ?? null;
-              if (!certDate) return null;
-              const paidGel = paidGelByJob.get(String(job.jobUuid)) ?? 0;
-              const rate = rateByDate.get(certDate);
-              if (rate === undefined) return null; // Rate not fetched yet
-              if (rate == null) return null; // Rate lookup failed
-              const debitNominal = (job.sellingPrice != null ? Number(job.sellingPrice) : 0) - (paidNominalByJob.get(String(job.jobUuid)) ?? 0);
-              const debitGel = Number((debitNominal * rate).toFixed(2));
-              const total = Number((paidGel + debitGel).toFixed(2));
-              console.log(`[Handovers] Job ${job.jobUuid} totalGel: ${paidGel} + ${debitGel} = ${total}`);
-              return total;
+              const gel = computeHandoverGel({
+                sellingPrice: job.sellingPrice != null ? Number(job.sellingPrice) : null,
+                certDate,
+                rate: certDate ? rateByDate.get(certDate) : null,
+                distributions: distsByJob.get(String(job.jobUuid)) ?? [],
+              });
+              return {
+                paidNominal: gel.paidNominal,
+                paidPercent: gel.paidPercent,
+                paidGel: gel.paidGel,
+                debitNominal: gel.debitNominal,
+                debitGel: gel.debitGel,
+                totalGel: gel.totalGel,
+              };
             })(),
             hasEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasEmitted ?? false,
             hasNonEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasNonEmitted ?? false,
@@ -746,8 +731,7 @@ export function HandoversTable() {
         }
       });
 
-      const paidNominalByJob = new Map<string, number>();
-      const paidGelByJob = new Map<string, number>();
+      const distsByJob = new Map<string, HandoverGelDistribution[]>();
       const emissionStatusByJob = new Map<string, { hasEmitted: boolean; hasNonEmitted: boolean }>();
       ((await emittedRes.json()).jobs ?? []).forEach((row: any) => {
         emissionStatusByJob.set(String(row.job_uuid), { hasEmitted: true, hasNonEmitted: false });
@@ -773,8 +757,9 @@ export function HandoversTable() {
           if (!dist?.job_uuid) return;
 
           const jobKey = String(dist.job_uuid);
-          paidNominalByJob.set(jobKey, (paidNominalByJob.get(jobKey) ?? 0) + Number(dist.amount ?? 0));
-          paidGelByJob.set(jobKey, (paidGelByJob.get(jobKey) ?? 0) + Number(dist.amount_account_curr ?? 0));
+          const list = distsByJob.get(jobKey) ?? [];
+          list.push(toGelDistribution(dist));
+          distsByJob.set(jobKey, list);
         });
       }
 
@@ -796,24 +781,22 @@ export function HandoversTable() {
 
       setJobs((prevJobs) =>
         prevJobs.map((job) => {
-          const paidNominal = paidNominalByJob.get(String(job.jobUuid)) ?? 0;
-          const paidGel = paidGelByJob.get(String(job.jobUuid)) ?? 0;
-          const sellingPrice = job.sellingPrice != null ? Number(job.sellingPrice) : 0;
-          const debitNominal = sellingPrice - paidNominal;
-
           const certDate = job.liftCertDate ? String(job.liftCertDate).split('T')[0] : null;
-          const rate = certDate ? rateByDate.get(certDate) : null;
-          const debitGel = certDate && rate != null ? Number((debitNominal * rate).toFixed(2)) : null;
-          const totalGel = certDate && rate != null ? Number((paidGel + (debitGel ?? 0)).toFixed(2)) : null;
+          const gel = computeHandoverGel({
+            sellingPrice: job.sellingPrice,
+            certDate,
+            rate: certDate ? rateByDate.get(certDate) : null,
+            distributions: distsByJob.get(String(job.jobUuid)) ?? [],
+          });
 
           return {
             ...job,
-            paidNominal,
-            paidPercent: sellingPrice ? Number(((paidNominal / sellingPrice) * 100).toFixed(2)) : null,
-            paidGel,
-            debitNominal,
-            debitGel,
-            totalGel,
+            paidNominal: gel.paidNominal,
+            paidPercent: gel.paidPercent,
+            paidGel: gel.paidGel,
+            debitNominal: gel.debitNominal,
+            debitGel: gel.debitGel,
+            totalGel: gel.totalGel,
             hasEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasEmitted ?? false,
             hasNonEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasNonEmitted ?? false,
           };

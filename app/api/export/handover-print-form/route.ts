@@ -25,6 +25,8 @@ import { getJobLiftCertInfo } from '@/lib/attachments';
 import { toGenitiveCase } from '@/lib/georgian-genitive';
 import { findMissingActFields } from '@/lib/handovers/act-fields';
 import { fitColumnWidthsWithFont } from '@/lib/handovers/act-table-widths';
+import { computeHandoverGel, toGelDistribution, type HandoverGelDistribution } from '@/lib/handovers/job-gel';
+import { loadDistributionPaymentDates } from '@/lib/handovers/payment-dates';
 import { convertDocxToPdf, isPdfConversionConfigured } from '@/lib/export/docx-to-pdf';
 import fs from 'fs';
 import { createRequire } from 'module';
@@ -74,6 +76,9 @@ type JobData = {
 
 type DistributionData = {
   payment_id: string;
+  uuid: string;
+  raw_record_uuid: string | null;
+  batch_partition_uuid: string | null;
   job_uuid: string;
   amount: number;
   amount_account_curr: number;
@@ -114,8 +119,7 @@ type PrintableBaseData = {
   project: ProjectData;
   jobs: JobData[];
   liftInfo: Record<string, LiftCertInfo>;
-  paidNominalByJob: Map<string, number>;
-  paidGelByJob: Map<string, number>;
+  distsByJob: Map<string, HandoverGelDistribution[]>;
   rateByDate: Map<string, number | null>;
 };
 
@@ -408,6 +412,9 @@ async function loadPrintableBaseData(projectUuid: string): Promise<PrintableBase
     prisma.$queryRawUnsafe<DistributionData[]>(
       `SELECT
          p.payment_id,
+         pj.uuid::text AS uuid,
+         pj.raw_record_uuid::text AS raw_record_uuid,
+         pj.batch_partition_uuid::text AS batch_partition_uuid,
          pj.job_uuid::text AS job_uuid,
          pj.amount::numeric AS amount,
          COALESCE(pj.amount_account_curr, 0)::numeric AS amount_account_curr
@@ -418,14 +425,16 @@ async function loadPrintableBaseData(projectUuid: string): Promise<PrintableBase
     ),
   );
 
-  const paidNominalByJob = new Map<string, number>();
-  const paidGelByJob = new Map<string, number>();
+  // date of the bank transaction behind each distribution: handed-over lifts are valued as at the handover
+  const paymentDates = await loadDistributionPaymentDates(distributions);
+  const distsByJob = new Map<string, HandoverGelDistribution[]>();
 
   distributions.forEach((dist) => {
     if (!dist.payment_id || !incomePaymentIds.has(String(dist.payment_id))) return;
     const key = String(dist.job_uuid);
-    paidNominalByJob.set(key, (paidNominalByJob.get(key) ?? 0) + Number(dist.amount ?? 0));
-    paidGelByJob.set(key, (paidGelByJob.get(key) ?? 0) + Number(dist.amount_account_curr ?? 0));
+    const list = distsByJob.get(key) ?? [];
+    list.push(toGelDistribution({ ...dist, payment_date: paymentDates.get(dist.uuid) ?? null }));
+    distsByJob.set(key, list);
   });
 
   const rateByDate = new Map<string, number | null>();
@@ -448,14 +457,13 @@ async function loadPrintableBaseData(projectUuid: string): Promise<PrintableBase
     project,
     jobs,
     liftInfo,
-    paidNominalByJob,
-    paidGelByJob,
+    distsByJob,
     rateByDate,
   };
 }
 
 function buildPrintableDataForDate(base: PrintableBaseData, certDate: string): PrintableData {
-  const { project, jobs, liftInfo, paidNominalByJob, paidGelByJob, rateByDate } = base;
+  const { project, jobs, liftInfo, distsByJob, rateByDate } = base;
 
   const normalizedSelectedDate = toDateKey(certDate);
   if (!normalizedSelectedDate) {
@@ -465,14 +473,14 @@ function buildPrintableDataForDate(base: PrintableBaseData, certDate: string): P
   const rows: PrintableRow[] = jobs
     .map((job) => {
       const sellingPrice = job.selling_price != null ? Number(job.selling_price) : 0;
-      const paidNominal = paidNominalByJob.get(String(job.job_uuid)) ?? 0;
-      const paidGel = paidGelByJob.get(String(job.job_uuid)) ?? 0;
-      const debitNominal = sellingPrice - paidNominal;
-
       const certDateKey = toDateKey(liftInfo[job.job_uuid]?.date ?? null);
       const rate = certDateKey ? (rateByDate.get(certDateKey) ?? null) : null;
-      const debitGel = certDateKey && rate != null ? Number((debitNominal * rate).toFixed(2)) : null;
-      const totalGel = certDateKey && debitGel != null ? Number((paidGel + debitGel).toFixed(2)) : null;
+      const { totalGel } = computeHandoverGel({
+        sellingPrice,
+        certDate: certDateKey,
+        rate,
+        distributions: distsByJob.get(String(job.job_uuid)) ?? [],
+      });
 
       return {
         index: 0,
