@@ -17,6 +17,7 @@ import { RowAttachments } from './row-attachments';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Combobox } from '../ui/combobox';
 import { ColumnName, T, lt, ltx, plS } from '@/lib/i18n/client';
+import { savePaymentRequest } from '@/components/payment-phone-prompt';
 
 type FinancialCode = {
   uuid: string;
@@ -971,7 +972,7 @@ export function ServicesReportTable() {
 
     setPaymentEditDialog((prev) => ({ ...prev, saving: true, error: null }));
     try {
-      const response = await fetch(`/api/payments?id=${paymentEditDialog.paymentRowId}`, {
+      const response = await savePaymentRequest(`/api/payments?id=${paymentEditDialog.paymentRowId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1116,7 +1117,7 @@ export function ServicesReportTable() {
 
     setIsCreatingCostPayment(true);
     try {
-      const response = await fetch('/api/payments', {
+      const response = await savePaymentRequest('/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

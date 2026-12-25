@@ -42,6 +42,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { ColumnName, T, useT, lt, plS } from '@/lib/i18n/client';
+import { savePaymentRequest } from '@/components/payment-phone-prompt';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -602,7 +603,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
     setEditSaving(true);
     setEditError(null);
     try {
-      const res = await fetch(`/api/payments?id=${editRowId}`, {
+      const res = await savePaymentRequest(`/api/payments?id=${editRowId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

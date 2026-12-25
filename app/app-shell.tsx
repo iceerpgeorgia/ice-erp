@@ -21,6 +21,12 @@ import dynamic from 'next/dynamic';
 import { useI18n, lt } from '@/lib/i18n/client';
 import { AppDialogs } from '@/components/app-dialogs';
 
+// Asks for a natural person's phone number before a payment to them is registered.
+const PaymentPhonePrompt = dynamic(
+  () => import('@/components/payment-phone-prompt').then((m) => ({ default: m.PaymentPhonePrompt })),
+  { ssr: false }
+);
+
 // Client-only: the chat uses useSession, so it must never render on the server (see AGENTS.md AppShell rules).
 const FloatingAIButton = dynamic(
   () => import('@/components/floating-ai-button').then((m) => m.FloatingAIButton),
@@ -140,6 +146,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </WithErrorBoundary>
         <WithErrorBoundary componentName="AppDialogs" fallback={null}>
           <AppDialogs />
+        </WithErrorBoundary>
+        <WithErrorBoundary componentName="PaymentPhonePrompt" fallback={null}>
+          <PaymentPhonePrompt />
         </WithErrorBoundary>
       </SidebarProvider>
     </NavConfigProvider>

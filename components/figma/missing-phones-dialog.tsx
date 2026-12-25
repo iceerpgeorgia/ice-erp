@@ -22,14 +22,17 @@ export const isValidPhone = (value: string) => {
 
 /**
  * Asks for the phone numbers of natural-person counteragents (ფიზ. პირი, ინდ. მეწარმე, მცირე
- * მეწარმე…) that have none, before a bank file (payment order) is made for them. Each number is
- * saved on its counteragent; closing the dialog without saving stops the bank file.
+ * მეწარმე…) that have none, before a payment is registered or a bank file (payment order) is made for them. Each number is
+ * saved on its counteragent; closing the dialog without saving stops the payment or the bank file.
  */
 export function MissingPhonesDialog({
   items,
+  description,
   onDone,
 }: {
   items: MissingPhoneItem[] | null;
+  /** Why the number is asked for; the bank file text when left out. */
+  description?: string;
   /** Called with the saved numbers by counteragent row id, or null when cancelled. */
   onDone: (saved: Map<number, string> | null) => void;
 }) {
@@ -84,7 +87,7 @@ export function MissingPhonesDialog({
         <DialogHeader>
           <DialogTitle>{lt('Phone number required')}</DialogTitle>
           <DialogDescription>
-            {lt('These counteragents are natural persons or entrepreneurs and have no phone number. Enter it to make the bank file; it is saved on the counteragent.')}
+            {description ?? lt('These counteragents are natural persons or entrepreneurs and have no phone number. Enter it to make the bank file; it is saved on the counteragent.')}
           </DialogDescription>
         </DialogHeader>
         <form

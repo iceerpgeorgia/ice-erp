@@ -3,6 +3,7 @@ import { prisma, withRetry } from '@/lib/prisma';
 import { reparseByPaymentId } from '@/lib/bank-import/reparse';
 import { getInsiderOptions, resolveInsiderSelection, sqlUuidInList } from '@/lib/insider-selection';
 import { sendPaymentNotifications } from '@/lib/payment-notifications';
+import { findMissingPhone } from '@/lib/payments/phone-required';
 
 export const revalidate = 0;
 
@@ -219,6 +220,10 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
+
+    // A cost payment to a natural person is not registered before the phone number is collected.
+    const missingPhone = await findMissingPhone(counteragentUuid, financialCodeUuid);
+    if (missingPhone) return NextResponse.json(missingPhone, { status: 409 });
 
     const insertPayment = async (includeLabel: boolean) => {
       if (includeLabel) {
@@ -539,6 +544,13 @@ export async function PATCH(request: NextRequest) {
         },
         { status: 409 }
       );
+    }
+
+    // Moving a payment to another counteragent or code needs the phone like registering it does;
+    // other edits of older payments (label, active…) stay possible without it.
+    if (nextCounteragentUuid !== existing.counteragent_uuid || nextFinancialCodeUuid !== existing.financial_code_uuid) {
+      const missingPhone = await findMissingPhone(nextCounteragentUuid, nextFinancialCodeUuid);
+      if (missingPhone) return NextResponse.json(missingPhone, { status: 409 });
     }
 
     const buildUpdate = (includeLabel: boolean) => {

@@ -93,6 +93,7 @@ import { WaybillDetailDialog } from './waybill-detail-dialog';
 import { SendPaymentReportDialog } from './send-payment-report-dialog';
 import { CounteragentEditDialog } from './counteragent-edit-dialog';
 import { ColumnName, T, lt, plS } from '@/lib/i18n/client';
+import { savePaymentRequest } from '@/components/payment-phone-prompt';
 
 
 type PaymentReport = {
@@ -1129,7 +1130,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
 
     setIsCreatingPayment(true);
     try {
-      const response = await fetch('/api/payments', {
+      const response = await savePaymentRequest('/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1261,7 +1262,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
     setIsEditPaymentSaving(true);
     setEditPaymentError(null);
     try {
-      const response = await fetch(`/api/payments?id=${editPaymentRowId}`, {
+      const response = await savePaymentRequest(`/api/payments?id=${editPaymentRowId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

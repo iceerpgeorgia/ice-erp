@@ -29,6 +29,7 @@ import type { FilterState, ColumnFilter, ColumnFormat } from '../../../component
 import { matchesFilter, buildFacetBaseData, buildUniqueValuesCache } from '../../../components/figma/shared/table-filters';
 import { normalizeToIsoDate, toDateInputValue, toDateSortTimestamp, toDisplayDate } from '../../../lib/date-normalization';
 import { ColumnName, T, lt } from '@/lib/i18n/client';
+import { savePaymentRequest } from '@/components/payment-phone-prompt';
 
 const formatDate = (date: string | Date): string => {
   return toDisplayDate(date);
@@ -1023,7 +1024,7 @@ export default function CounteragentStatementPage() {
 
     setIsCreatingPayment(true);
     try {
-      const response = await fetch('/api/payments', {
+      const response = await savePaymentRequest('/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -863,6 +863,8 @@ export const UI_TEXTS: Record<string, string> = {
   "Failed to create job: {v0}": "ჯობის შექმნა ვერ მოხერხდა: {v0}",
   "Enter a phone number (at least 6 digits).": "შეიყვანეთ ტელეფონის ნომერი (მინიმუმ 6 ციფრი).",
   "Failed to save the phone number: {v0}": "ტელეფონის ნომრის შენახვა ვერ მოხერხდა: {v0}",
+  "The payment was not saved: the phone number of {v0} is needed first.": "გადახდა არ შენახულა: ჯერ შეიყვანეთ ტელეფონის ნომერი ({v0}).",
+  "This counteragent is a natural person or entrepreneur and has no phone number. The payment is registered only after you enter it; it is saved on the counteragent.": "ეს კონტრაგენტი ფიზიკური პირი ან მეწარმეა და ტელეფონის ნომერი არ აქვს. გადახდა დარეგისტრირდება მხოლოდ ნომრის შეყვანის შემდეგ; ის შეინახება კონტრაგენტზე.",
   "Phone number required": "საჭიროა ტელეფონის ნომერი",
   "Save and continue": "შენახვა და გაგრძელება",
   "These counteragents are natural persons or entrepreneurs and have no phone number. Enter it to make the bank file; it is saved on the counteragent.": "ეს კონტრაგენტები ფიზიკური პირები ან მეწარმეები არიან და ტელეფონის ნომერი არ აქვთ. საბანკო ფაილის შესაქმნელად შეიყვანეთ ნომერი; ის შეინახება კონტრაგენტზე.",

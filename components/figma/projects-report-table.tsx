@@ -11,6 +11,7 @@ import { Checkbox } from './ui/checkbox';
 import { Combobox } from '../ui/combobox';
 import * as XLSX from 'xlsx-js-style';
 import { T, lt, ltx, plS } from '@/lib/i18n/client';
+import { savePaymentRequest } from '@/components/payment-phone-prompt';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1055,7 +1056,7 @@ export function ProjectsReportTable() {
           const match = row.date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
           if (match) isoDate = `${match[3]}-${match[2]}-${match[1]}`;
         }
-        const payRes = await fetch('/api/payments', {
+        const payRes = await savePaymentRequest('/api/payments', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1130,7 +1131,7 @@ export function ProjectsReportTable() {
           const match = row.date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
           if (match) isoDate = `${match[3]}-${match[2]}-${match[1]}`;
         }
-        const payRes = await fetch('/api/payments', {
+        const payRes = await savePaymentRequest('/api/payments', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1172,7 +1173,7 @@ export function ProjectsReportTable() {
     }
     setIsCreatingPayment(true);
     try {
-      const response = await fetch('/api/payments', {
+      const response = await savePaymentRequest('/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

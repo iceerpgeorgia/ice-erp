@@ -36,6 +36,7 @@ import { Combobox } from '@/components/ui/combobox';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
 import { PaymentAttachments } from './payment-attachments';
 import { ColumnName, T, lt, plS } from '@/lib/i18n/client';
+import { savePaymentRequest } from '@/components/payment-phone-prompt';
 
 export type Payment = {
   id: number;
@@ -692,7 +693,7 @@ export function PaymentsTable() {
     }
 
     try {
-      const response = await fetch('/api/payments', {
+      const response = await savePaymentRequest('/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -823,7 +824,7 @@ export function PaymentsTable() {
         return;
       }
 
-      const response = await fetch(`/api/payments?id=${editingPayment.id}`, {
+      const response = await savePaymentRequest(`/api/payments?id=${editingPayment.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
