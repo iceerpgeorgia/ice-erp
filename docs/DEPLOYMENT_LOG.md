@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-25
+- Summary: A cost payment to a natural person or entrepreneur without a phone number cannot be registered until the number is entered: the payment forms ask for it, save it on the counteragent and then register the payment. Also when a payment is moved to another counteragent or financial code.
+- Changes: app/api/payments/route.ts, lib/payments/phone-required.ts, components/payment-phone-prompt.tsx (in app/app-shell.tsx), missing-phones-dialog.tsx, the payment forms, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build, jest; rule checked read-only on real counteragents, window checked on a temporary page with stubbed requests (not in the signed-in forms).
+- Commit: 36da3689
+- Production: https://ice-erp.vercel.app (deployment ice-66h685at8-iceerp.vercel.app)
+
 ## 2026-12-17 (9)
 - Summary: Distribution window no longer saves on open: opening it, All (Weighted) and Recalculate only fill amounts in the window; Save Distribution stores them. Fill works in All (Weighted) too (switches to Manual).
 - Changes: components/figma/job-distribution-grid.tsx, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
