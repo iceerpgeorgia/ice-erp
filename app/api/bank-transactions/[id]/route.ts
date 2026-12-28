@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Decimal } from '@prisma/client/runtime/library';
 import { prisma } from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
+import { findBindablePayment } from "@/lib/bank-transactions/bindable-payment";
 
 export const revalidate = 0;
 
@@ -536,43 +537,7 @@ export async function PATCH(
       if (normalizedPaymentId) {
         try {
           // Pull payment attributes used to keep transaction fields aligned.
-          let payment:
-            | {
-                currency_uuid: string | null;
-                counteragent_uuid: string | null;
-                project_uuid: string | null;
-                financial_code_uuid: string | null;
-              }
-            | null = await prisma.payments.findUnique({
-            where: { payment_id: normalizedPaymentId },
-            select: {
-              currency_uuid: true,
-              counteragent_uuid: true,
-              project_uuid: true,
-              financial_code_uuid: true,
-            }
-          });
-
-          if (!payment) {
-            const salaryAccrual = await prisma.salary_accruals.findFirst({
-              where: { payment_id: normalizedPaymentId },
-              select: {
-                nominal_currency_uuid: true,
-                counteragent_uuid: true,
-                financial_code_uuid: true,
-              },
-              orderBy: { salary_month: 'desc' },
-            });
-
-            if (salaryAccrual) {
-              payment = {
-                currency_uuid: salaryAccrual.nominal_currency_uuid,
-                counteragent_uuid: salaryAccrual.counteragent_uuid,
-                project_uuid: null,
-                financial_code_uuid: salaryAccrual.financial_code_uuid,
-              };
-            }
-          }
+          const payment = await findBindablePayment(normalizedPaymentId);
 
           if (!payment) {
             return NextResponse.json(

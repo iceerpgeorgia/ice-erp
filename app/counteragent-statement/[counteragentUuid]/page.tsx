@@ -179,6 +179,7 @@ export default function CounteragentStatementPage() {
     financialCode?: string;
     incomeTax?: boolean;
     currencyCode?: string;
+    isProjection?: boolean;
   }>>([]);
   const [selectedPaymentId, setSelectedPaymentId] = useState('');
   const [effectiveDate, setEffectiveDate] = useState('');
@@ -512,6 +513,7 @@ export default function CounteragentStatementPage() {
           financialCode: p.financialCode || p.financialCodeValidation || p.financial_code || null,
           incomeTax: p.incomeTax ?? null,
           currencyCode: p.currencyCode || p.currency_code || null,
+          isProjection: p.source === 'salary_projection',
         })));
       } catch (error) {
         console.error('Error fetching payments:', error);
@@ -1094,7 +1096,9 @@ export default function CounteragentStatementPage() {
       displayLabel: '-- No Payment (Clear) --',
       keywords: 'no payment clear none'
     };
-    return [noPaymentOption, ...counteragentPayments.map((p) => {
+    // Projected future salary months have no accrual yet, so nothing can be bound to them.
+    const bindablePayments = counteragentPayments.filter((p) => !p.isProjection);
+    return [noPaymentOption, ...bindablePayments.map((p) => {
       const parts = [p.paymentId];
       if (p.projectName) parts.push(p.projectName);
       if (p.jobName) parts.push(p.jobName);

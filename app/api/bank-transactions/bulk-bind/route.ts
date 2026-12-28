@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Decimal } from "@prisma/client/runtime/library";
 import { prisma } from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
+import { findBindablePayment } from "@/lib/bank-transactions/bindable-payment";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 
@@ -144,17 +145,10 @@ export async function PATCH(req: NextRequest) {
     let paymentCounteragentUuid: string | null = null;
     let paymentProjectUuid: string | null = null;
     let paymentFinancialCodeUuid: string | null = null;
+    let isSalary = false;
 
     if (normalizedPaymentId) {
-      const payment = await prisma.payments.findUnique({
-        where: { payment_id: normalizedPaymentId },
-        select: {
-          currency_uuid: true,
-          counteragent_uuid: true,
-          project_uuid: true,
-          financial_code_uuid: true,
-        },
-      });
+      const payment = await findBindablePayment(normalizedPaymentId);
       if (!payment) {
         return NextResponse.json(
           { error: `Payment not found: ${normalizedPaymentId}` },
@@ -171,6 +165,7 @@ export async function PATCH(req: NextRequest) {
       paymentCounteragentUuid = payment.counteragent_uuid;
       paymentProjectUuid = payment.project_uuid;
       paymentFinancialCodeUuid = payment.financial_code_uuid;
+      isSalary = payment.source === "salary_accruals";
     }
 
     /* ── 4. Process each table ── */
@@ -328,7 +323,8 @@ export async function PATCH(req: NextRequest) {
           const counteragentUuid =
             row.counteragent_uuid || paymentCounteragentUuid || null;
 
-          const projectUuid = paymentProjectUuid ?? row.project_uuid ?? null;
+          // A salary has no project: do not keep the project of the previous payment.
+          const projectUuid = isSalary ? null : paymentProjectUuid ?? row.project_uuid ?? null;
           const financialCodeUuid = paymentFinancialCodeUuid ?? row.financial_code_uuid ?? null;
 
           valueFragments.push(
