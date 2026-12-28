@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { lt } from '@/lib/i18n/client';
+import { findMatchingJobsByLiftNo, parseCertificateFields } from '@/lib/handovers/certificate-fields';
 
 type Attachment = {
   linkUuid: string;
@@ -40,15 +41,6 @@ type DocumentType = {
 type Currency = { uuid: string; code: string; name: string };
 type ProjectJob = { jobUuid: string; jobName: string; factoryNo: string | null };
 
-type ParsedCertificateFields = {
-  certificateNo: string | null;
-  reportNo: string | null;
-  liftNo: string | null;
-  inspectionDate: string | null;
-  issueDate: string | null;
-  validUntil: string | null;
-};
-
 type AutoAttachResult = {
   fileName: string;
   status: 'attached' | 'skipped' | 'error';
@@ -60,68 +52,6 @@ type AutoAttachResult = {
 };
 
 const LIFT_CERT_DOC_TYPE_UUID = '77e8c811-3b1c-409d-a1e4-7cc40e1b0132';
-
-function normalizeLiftIdentifier(value: string | null | undefined): string {
-  if (!value) return '';
-  return String(value).toUpperCase().replace(/[^A-Z0-9]/g, '');
-}
-
-function parseDateToIso(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const match = String(value).match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
-  if (!match) return null;
-  const day = match[1].padStart(2, '0');
-  const month = match[2].padStart(2, '0');
-  const year = match[3];
-  return `${year}-${month}-${day}`;
-}
-
-function parseCertificateFields(rawText: string): ParsedCertificateFields {
-  const text = String(rawText || '').replace(/\u00a0/g, ' ');
-
-  const certNoMatch = text.match(/ინსპექტირების\s*სერტიფიკატი\s*№?\s*([A-Z0-9-]{3,})/i);
-  const reportNoMatch = text.match(/ინსპექტირების\s*ანგარიში\s*№?\s*([A-Z0-9-]{3,})/i);
-
-  const liftCandidates = Array.from(
-    text.matchAll(/(?:ლიფტი|LIFT)\s*(?:N[Oo]|NO|№|#)?\s*[-–—:]*\s*([A-Z0-9-]{4,})/gi),
-  )
-    .map((match) => match[1]?.toUpperCase())
-    .filter((value): value is string => Boolean(value));
-
-  // Prefer serial-like candidates that include digits (e.g. D022360E) over brand words.
-  const liftNo =
-    liftCandidates.find((candidate) => /\d/.test(candidate)) ??
-    liftCandidates[0] ??
-    null;
-
-  const inspectionDateMatch = text.match(/ინსპექტირების\s*თარიღი\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{4})/i);
-  const issueDateMatch = text.match(/სერტ\.?\s*გაცემის\s*თარიღი\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{4})/i);
-  const validUntilMatch = text.match(/მოქმედებაშია\s*(\d{1,2}[./-]\d{1,2}[./-]\d{4})/i);
-
-  return {
-    certificateNo: certNoMatch?.[1] ?? null,
-    reportNo: reportNoMatch?.[1] ?? null,
-    liftNo,
-    inspectionDate: parseDateToIso(inspectionDateMatch?.[1]),
-    issueDate: parseDateToIso(issueDateMatch?.[1]),
-    validUntil: parseDateToIso(validUntilMatch?.[1]),
-  };
-}
-
-function findMatchingJobsByLiftNo(liftNo: string | null, jobs: ProjectJob[]): ProjectJob[] {
-  const liftKey = normalizeLiftIdentifier(liftNo);
-  if (!liftKey) return [];
-
-  const exact = jobs.filter((job) => normalizeLiftIdentifier(job.factoryNo) === liftKey);
-  if (exact.length > 0) return exact;
-
-  // Fallback for minor OCR noise around separators.
-  return jobs.filter((job) => {
-    const factoryKey = normalizeLiftIdentifier(job.factoryNo);
-    if (!factoryKey || factoryKey.length < 4) return false;
-    return factoryKey.includes(liftKey) || liftKey.includes(factoryKey);
-  });
-}
 
 export type ProjectAttachmentsProps = {
   projectUuid: string;
