@@ -459,6 +459,7 @@ When a payment is assigned to a bank transaction via `PATCH /api/bank-transactio
   - `counteragent_uuid` is auto-assigned from payment if transaction has no counteragent yet
   - `parsing_lock` is set to `true` to prevent re-processing
 - **Salary payment IDs** (e.g. `NP_…_PRL122026`) are found in Salary Accruals when they are not ordinary payments, both when editing one transaction and in bulk edit on the Counteragent Statement (`findBindablePayment`, `lib/bank-transactions/bindable-payment.ts`). Fixed 2026-12-28: bulk edit looked only in payments and refused them with "Payment not found". A salary has no project, so binding to it clears the transaction's project. Bulk edit no longer offers projected future salary months: a month can be bound once its salary accrual exists.
+- **Salary financial code** (fixed 2026-12-28, migration `20261228120000_salary_transaction_financial_code`): a transaction bound to a salary payment ID takes the financial code of its salary accrual. Before, the database trigger `sync_transaction_project_from_payment` looked only in payments and emptied the code of every salary transaction; 396 of them (386 BOG GEL, 10 TBC GEL) were filled from their accruals the same day (AuditLog 12308 and 12309).
 - **When payment is cleared:**
   - All above fields are reset: `project_uuid`, `financial_code_uuid`, `nominal_currency_uuid` revert to defaults
   - `parsing_lock` is set to `false`
