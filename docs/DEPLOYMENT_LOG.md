@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-28 (3)
+- Summary: Auto-attach certificates matches lift numbers written "N K6NC 0409" (it took the maker's name, OTIS, as the lift number); numbers with spaces, dashes, slashes and Cyrillic look-alike letters match too.
+- Changes: lib/handovers/certificate-fields.ts (new, with tests; moved out of components/figma/project-attachments.tsx), AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build, jest; four Nutsubidze certificates read with real OCR match L0001-L0004; all 181 factory numbers in the database match in eight written forms. Upload window not tried.
+- Commit: 77ad3e71
+- Production: https://ice-erp.vercel.app (deployment ice-8ka7i181l-iceerp.vercel.app)
+
 ## 2026-12-28 (2)
 - Summary: Bank transactions bound to a salary payment ID keep the financial code of the salary accrual (database trigger, already active before this deploy). The 396 salary transactions without a code were filled (AuditLog 12308, 12309).
 - Changes: migration 20261228120000_salary_transaction_financial_code (applied to production), AGENTS.md and chat textbook. No app code.
