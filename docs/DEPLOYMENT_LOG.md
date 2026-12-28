@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-28
+- Summary: Bulk edit on the Counteragent Statement binds bank transactions to salary payment IDs (it answered "Payment not found"); projected future salary months are no longer offered there.
+- Changes: lib/bank-transactions/bindable-payment.ts (shared by app/api/bank-transactions/bulk-bind/route.ts and [id]/route.ts), app/counteragent-statement/[counteragentUuid]/page.tsx, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build, jest; lookup checked read-only on NP_73e075_NJ_4532f8_PRL122026 (no real transaction bound).
+- Commit: d9c0540d
+- Production: https://ice-erp.vercel.app (deployment ice-g09npqjq7-iceerp.vercel.app)
+
 ## 2026-12-25
 - Summary: A cost payment to a natural person or entrepreneur without a phone number cannot be registered until the number is entered: the payment forms ask for it, save it on the counteragent and then register the payment. Also when a payment is moved to another counteragent or financial code.
 - Changes: app/api/payments/route.ts, lib/payments/phone-required.ts, components/payment-phone-prompt.tsx (in app/app-shell.tsx), missing-phones-dialog.tsx, the payment forms, lib/i18n/ui-texts.ts, AGENTS.md and chat textbook.
