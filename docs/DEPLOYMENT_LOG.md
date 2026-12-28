@@ -1,5 +1,13 @@
 # Deployment Log
 
+## 2026-12-28 (2)
+- Summary: Bank transactions bound to a salary payment ID keep the financial code of the salary accrual (database trigger, already active before this deploy). The 396 salary transactions without a code were filled (AuditLog 12308, 12309).
+- Changes: migration 20261228120000_salary_transaction_financial_code (applied to production), AGENTS.md and chat textbook. No app code.
+- Data: Nutsubidze (549,980 USD) jobs L0001-L0008 got factory numbers K6NC0409-K6NC0416 and selling prices (AuditLog 12326-12333).
+- Checks: tsc, next lint, next build, jest; both data changes rehearsed with rollback first.
+- Commit: e901227e
+- Production: https://ice-erp.vercel.app (deployment ice-bu0yikjvu-iceerp.vercel.app)
+
 ## 2026-12-28
 - Summary: Bulk edit on the Counteragent Statement binds bank transactions to salary payment IDs (it answered "Payment not found"); projected future salary months are no longer offered there.
 - Changes: lib/bank-transactions/bindable-payment.ts (shared by app/api/bank-transactions/bulk-bind/route.ts and [id]/route.ts), app/counteragent-statement/[counteragentUuid]/page.tsx, AGENTS.md and chat textbook.
