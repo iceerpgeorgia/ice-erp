@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29 (9)
+- Summary: in the split window several parts can take the same payment (marked "also in another part"); deactivated payments are no longer offered.
+- Changes: components/batch-editor.tsx, one Georgian text, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; selection tested locally with sample data.
+- Commit: 700f897e
+- Production: https://ice-erp.vercel.app (deployment ice-9x832e2nu-iceerp.vercel.app)
+
 ## 2026-12-29 (8)
 - Summary: Handovers updates its three tables and the PENDING EMIT marks in the background after every save, without blanking them. The payment paperclip shows the files of the payment's project as a separate green +N.
 - Changes: Handovers tables, attachment windows, payments and payments report tables, lib/attachments.ts, payment attachments API, one Georgian text, AGENTS.md and chat textbook. No migration.
