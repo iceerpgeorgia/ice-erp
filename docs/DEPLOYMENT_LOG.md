@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-30 (2)
+- Summary: Handovers has a Copy email template button: it copies a ready email for the customer (greeting, lifts, payments, payments split by lift in the project currency and GEL) to paste into Outlook.
+- Changes: lib/handovers/email-template.ts with tests, handovers-table.tsx, handover-job-distributions-grid.tsx, Georgian texts, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; the Nutsubidze email compared with the user's workbook (all texts and figures equal) and pasted into Word.
+- Commit: 9e161a80
+- Production: https://ice-erp.vercel.app (deployment ice-qxxlthimi-iceerp.vercel.app)
+
 ## 2026-12-30
 - Summary: Deassign batch explains why a split cannot be removed: it names the parts distributed to jobs, or in an emitted handover, and their project.
 - Changes: /api/bank-transaction-batches DELETE (409 with a code), lib/bank-transactions/batch-edit.ts with tests, bank-transactions-table.tsx, two Georgian texts, AGENTS.md and chat textbook. No migration.
