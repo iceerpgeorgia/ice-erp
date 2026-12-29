@@ -90,6 +90,8 @@ export type BankTransaction = {
   batchId?: string | null;
   nominalCurrencyCode: string | null;
   accountCurrencyCode?: string | null;
+  /** A cash entry that mirrors a bank transaction: it cannot be bound to a payment. */
+  isBankLinked?: boolean;
 };
 
 type BackparsePreviewItem = {
@@ -152,6 +154,19 @@ const defaultColumns: ColumnConfig[] = [
   { key: 'createdAt', label: 'Created', width: 140, visible: false, sortable: true, filterable: true, format: 'datetime' },
   { key: 'updatedAt', label: 'Updated', width: 140, visible: false, sortable: true, filterable: true, format: 'datetime' }
 ];
+
+/** The cash ledger: the account is an employee, the bank is the company, and nothing comes from a bank file. */
+const BANK_ONLY_COLUMNS: ColumnKey[] = ['processingCase', 'parsingLock', 'appliedRuleId', 'counteragentAccountNumber', 'document', 'id1', 'id2'];
+const cashColumns: ColumnConfig[] = defaultColumns
+  .filter((col) => !BANK_ONLY_COLUMNS.includes(col.key))
+  .flatMap((col): ColumnConfig[] => {
+    if (col.key === 'accountNumber') return [{ ...col, label: 'Employee', width: 220 }];
+    if (col.key === 'bankName') return [{ ...col, label: 'Company', width: 110 }];
+    if (col.key === 'accountCurrencyAmount') {
+      return [col, { key: 'accountCurrencyCode', label: 'Currency', width: 90, visible: true, sortable: true, filterable: true }];
+    }
+    return [col];
+  });
 
 // Helper function to format date as dd.mm.yyyy
 const formatDate = (dateString: string | null | undefined): string => {
@@ -253,6 +268,9 @@ export function BankTransactionsTable({
   selectionEnabled,
   selectedIds,
   onSelectionChange,
+  ledger = 'bank',
+  toolbarStart,
+  rowActions,
 }: {
   data?: BankTransaction[];
   currencySummaries?: any[];
@@ -268,7 +286,17 @@ export function BankTransactionsTable({
   selectionEnabled?: boolean;
   selectedIds?: Set<string>;
   onSelectionChange?: (ids: Set<string>) => void;
+  /** 'cash' shows the employees' cash ledger: no bank file import or reparse, Employee instead of Account. */
+  ledger?: 'bank' | 'cash';
+  /** Extra buttons at the start of the toolbar. */
+  toolbarStart?: React.ReactNode;
+  /** Extra buttons in the Actions cell of a row. */
+  rowActions?: (row: BankTransaction) => React.ReactNode;
 }) {
+  const isCashLedger = ledger === 'cash';
+  const ledgerColumns = isCashLedger ? cashColumns : defaultColumns;
+  const columnsStorageKey = isCashLedger ? 'cash-transactions-table-columns' : 'bank-transactions-table-columns';
+  const columnsVersionKey = isCashLedger ? 'cash-transactions-table-version' : 'bank-transactions-table-version';
   const resolvedFiltersStorageKey = filterStorageKey ?? 'bank-transactions-table-filters';
   const [transactions, setTransactions] = useState<BankTransaction[]>(data ?? []);
   const resolvedListBasePath = listBasePath ?? apiBasePath;
@@ -396,7 +424,7 @@ export function BankTransactionsTable({
 
       const mappedRows = rows
         .map((row: any) => mapApiRowToTransaction(row, fallback))
-        .filter((row: BankTransaction) => Boolean(row.id));
+        .filter((row: BankTransaction) => Number(row.id) > 0); // not the balance records (negative ids)
 
       setTransactions((prev) => {
         const firstIndex = prev.findIndex((t) => t.recordUuid === rawRecordUuid);
@@ -555,8 +583,8 @@ export function BankTransactionsTable({
   // Initialize columns from localStorage or use defaults
   const [columns, setColumns] = useState<ColumnConfig[]>(() => {
     if (typeof window !== 'undefined') {
-      const savedColumns = localStorage.getItem('bank-transactions-table-columns');
-      const savedVersion = localStorage.getItem('bank-transactions-table-version');
+      const savedColumns = localStorage.getItem(columnsStorageKey);
+      const savedVersion = localStorage.getItem(columnsVersionKey);
       const currentVersion = '12'; // Increment this when defaultColumns structure changes
       
       if (savedColumns && savedVersion === currentVersion) {
@@ -567,10 +595,10 @@ export function BankTransactionsTable({
         }
       } else {
         // Clear old version data
-        localStorage.setItem('bank-transactions-table-version', currentVersion);
+        localStorage.setItem(columnsVersionKey, currentVersion);
       }
     }
-    return defaultColumns;
+    return ledgerColumns;
   });
   
   const [isResizing, setIsResizing] = useState<{ column: ColumnKey; startX: number; startWidth: number } | null>(null);
@@ -758,8 +786,8 @@ export function BankTransactionsTable({
 
   // Save column settings
   useEffect(() => {
-    localStorage.setItem('bank-transactions-table-columns', JSON.stringify(columns));
-  }, [columns]);
+    localStorage.setItem(columnsStorageKey, JSON.stringify(columns));
+  }, [columns, columnsStorageKey]);
 
   // Mouse events for column resizing
   useEffect(() => {
@@ -855,6 +883,10 @@ export function BankTransactionsTable({
     return { inflow, outflow, balance };
   }, [filteredData]);
 
+  // Cash of several currencies is in one list; sums across currencies would mean nothing.
+  const showMoneyStats = !isCashLedger || new Set(filteredData.map((row) => row.accountCurrencyUuid)).size <= 1;
+  const isCashRow = isCashLedger || editingTransaction?.sourceTable === 'cash_transactions';
+
   // Sorting is locked to date descending - no handleSort needed
 
   const toggleColumnVisibility = (columnKey: ColumnKey) => {
@@ -864,8 +896,8 @@ export function BankTransactionsTable({
   };
 
   const resetColumns = () => {
-    setColumns(defaultColumns);
-    localStorage.removeItem('bank-transactions-table-columns');
+    setColumns(ledgerColumns);
+    localStorage.removeItem(columnsStorageKey);
   };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -2250,6 +2282,7 @@ export function BankTransactionsTable({
         </div>
         
         <div className="flex items-center gap-2">
+          {toolbarStart}
           <ClearFiltersButton
             activeCount={activeFilterCount + (searchTerm.trim() ? 1 : 0)}
             onClear={() => {
@@ -2273,6 +2306,7 @@ export function BankTransactionsTable({
             onChange={handleImportFileChange}
             className="hidden"
           />
+          {!isCashLedger && (<>
           <Button 
             variant="outline" 
             size="sm"
@@ -2292,6 +2326,7 @@ export function BankTransactionsTable({
             <Upload className="h-4 w-4 mr-2" />
             {isImporting ? lt('Importing...') : lt('Import XLSX')}
           </Button>
+          </>)}
 
           <Button
             variant="outline"
@@ -2303,6 +2338,7 @@ export function BankTransactionsTable({
             {isExporting ? lt('Exporting...') : lt('Export XLSX')}
           </Button>
 
+          {!isCashLedger && (
           <Button
             variant="outline"
             size="sm"
@@ -2314,6 +2350,7 @@ export function BankTransactionsTable({
             <RefreshCw className="h-4 w-4 mr-2" />
             {lt('Backparse Preview')}
           </Button>
+          )}
           
           {/* Column Settings */}
           <Popover open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
@@ -2368,6 +2405,7 @@ export function BankTransactionsTable({
           <span className="text-gray-600">{lt('Showing:')}</span>
           <span className="ml-2 font-semibold text-blue-900">{paginatedData.length}</span>
         </div>
+        {showMoneyStats && (<>
         <div className="border-l pl-6">
           {currencySummaries && currencySummaries.length > 0 && (
             <span className="mr-4">
@@ -2394,6 +2432,7 @@ export function BankTransactionsTable({
             {summaryStats.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
+        </>)}
       </div>
 
       {/* Table */}
@@ -2475,7 +2514,7 @@ export function BankTransactionsTable({
                     />
                   </th>
                 ))}
-                <th className="font-semibold text-left px-4 py-3 text-sm" style={{ width: 140 }}><ColumnName label="Actions" /></th>
+                <th className="font-semibold text-left px-4 py-3 text-sm" style={{ width: rowActions ? 200 : 140 }}><ColumnName label="Actions" /></th>
               </tr>
             </thead>
             <tbody>
@@ -2534,7 +2573,7 @@ export function BankTransactionsTable({
                         </div>
                       </td>
                     ))}
-                    <td className="px-4 py-2 text-sm" style={{ width: 140 }}>
+                    <td className="px-4 py-2 text-sm" style={{ width: rowActions ? 200 : 140 }}>
                       <div className="flex items-center space-x-1">
                         {!row.isBalanceRecord && (
                           <>
@@ -2547,7 +2586,7 @@ export function BankTransactionsTable({
                             >
                               <Eye className="h-3 w-3" />
                             </Button>
-                            {enableEditing && (
+                            {enableEditing && !row.isBankLinked && (
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -2558,6 +2597,7 @@ export function BankTransactionsTable({
                                 <Edit2 className="h-3 w-3" />
                               </Button>
                             )}
+                            {rowActions?.(row)}
                           </>
                         )}
                         {row.isBalanceRecord && (
@@ -2636,7 +2676,7 @@ export function BankTransactionsTable({
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-[1456px]">
           <DialogHeader>
-            <DialogTitle>{lt('Edit Bank Transaction')}</DialogTitle>
+            <DialogTitle>{isCashRow ? lt('Edit Cash Transaction') : lt('Edit Bank Transaction')}</DialogTitle>
             <DialogDescription>
               {lt('Update transaction details and link to a payment')}
             </DialogDescription>
@@ -2741,6 +2781,7 @@ export function BankTransactionsTable({
                       />
                       <Label className="text-sm">{lt('Only due')}</Label>
                     </div>
+                    {!isCashRow && (
                     <div className="flex items-center gap-2">
                       <Checkbox
                         checked={formData.parsing_lock}
@@ -2753,6 +2794,7 @@ export function BankTransactionsTable({
                       />
                       <Label className="text-sm">{lt('Parsing lock (skip during backparse)')}</Label>
                     </div>
+                    )}
                   </div>
                   <div className="pt-2 flex items-center gap-2">
                     <Button
@@ -3152,6 +3194,7 @@ export function BankTransactionsTable({
               )}
 
               <div className="flex justify-end gap-2 pt-4">
+                {!isCashRow && (<>
                 <Button
                   variant="outline"
                   onClick={runReparseTransaction}
@@ -3166,6 +3209,7 @@ export function BankTransactionsTable({
                 >
                   {isReparseRunning ? lt('Reparsing...') : lt('Reparse Payment')}
                 </Button>
+                </>)}
                 <Button variant="outline" onClick={cancelEdit} disabled={isSaving}>
                   {lt('Cancel')}
                 </Button>

@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma, withRetry } from '@/lib/prisma';
 import { resolveInsiderSelection } from '@/lib/insider-selection';
 import { getSourceTables } from '@/lib/source-tables';
+import { accountLabelSql, CASH_OFFSET, CASH_TABLE, transactionSource } from '@/lib/cash/constants';
 
 export const revalidate = 0;
 
@@ -118,6 +119,7 @@ export async function GET(request: NextRequest) {
     bankAccountRows.forEach((row) => {
       offsetMap.set(row.raw_table_name, Number(row.id) * 10000000000);
     });
+    offsetMap.set(CASH_TABLE, CASH_OFFSET);
     const SOURCE_TABLES = sourceTableNames.map((name) => ({
       name,
       offset: offsetMap.get(name) ?? 0,
@@ -141,7 +143,7 @@ export async function GET(request: NextRequest) {
             account_currency_uuid,
             '${table.name}' as source_table,
             ${table.offset}::bigint as source_offset
-          FROM "${table.name}"`).join(' UNION ALL ')
+          FROM ${transactionSource(table.name, insiderUuids)}`).join(' UNION ALL ')
       : `SELECT
            NULL::bigint as id,
            NULL::uuid as uuid,
@@ -248,7 +250,7 @@ export async function GET(request: NextRequest) {
           cba.created_at,
           cba.bank_account_uuid,
           cba.account_currency_uuid,
-          ba.account_number as bank_account_number,
+          ${accountLabelSql('cba', 'ba.account_number', 'Cash: ')} as bank_account_number,
           curr.code as account_currency_code
         FROM (
           ${rawBankUnionQuery}
@@ -283,7 +285,7 @@ export async function GET(request: NextRequest) {
           cba.created_at,
           cba.bank_account_uuid,
           cba.account_currency_uuid,
-          ba.account_number as bank_account_number,
+          ${accountLabelSql('cba', 'ba.account_number', 'Cash: ')} as bank_account_number,
           curr.code as account_currency_code
         FROM (
           ${rawBankUnionQuery}

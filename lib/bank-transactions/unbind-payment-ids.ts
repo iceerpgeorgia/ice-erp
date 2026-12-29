@@ -1,13 +1,13 @@
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 
-/** Raw bank account tables (one per account, e.g. GE78BG..._BOG_GEL) that carry payment bindings. */
+/** Raw bank account tables (one per account, e.g. GE78BG..._BOG_GEL) and the cash ledger: all that carry payment bindings. */
 async function rawBankTables(): Promise<string[]> {
   const rows = await prisma.$queryRawUnsafe<Array<{ table_name: string }>>(
     `SELECT t.table_name
        FROM information_schema.tables t
       WHERE t.table_schema = 'public'
-        AND (t.table_name LIKE '%\\_BOG\\_%' ESCAPE '\\' OR t.table_name LIKE '%\\_TBC\\_%' ESCAPE '\\')
+        AND (t.table_name LIKE '%\\_BOG\\_%' ESCAPE '\\' OR t.table_name LIKE '%\\_TBC\\_%' ESCAPE '\\' OR t.table_name = 'cash_transactions')
         AND EXISTS (SELECT 1 FROM information_schema.columns c
                      WHERE c.table_schema = t.table_schema AND c.table_name = t.table_name AND c.column_name = 'payment_id')
         AND EXISTS (SELECT 1 FROM information_schema.columns c

@@ -22,6 +22,7 @@ const ALLOWED_TABLES = new Set([
   'GE43BG0000000609494201_BOG_USD',
   'GE43BG0000000609494201_BOG_GEL',
   'GE91BG0000000611354670_BOG_GEL',
+  'cash_transactions',
 ]);
 
 export async function GET(

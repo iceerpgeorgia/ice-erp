@@ -3,6 +3,7 @@ import { Decimal } from "@prisma/client/runtime/library";
 import { prisma } from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
 import { findBindablePayment } from "@/lib/bank-transactions/bindable-payment";
+import { CASH_OFFSET, CASH_TABLE } from "@/lib/cash/constants";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 
@@ -23,6 +24,7 @@ async function buildOffsetMap(): Promise<Map<bigint, string>> {
   for (const row of rows) {
     map.set(BigInt(row.id) * OFFSET_SPACING, row.raw_table_name);
   }
+  map.set(BigInt(CASH_OFFSET), CASH_TABLE);
   return map;
 }
 
@@ -182,6 +184,12 @@ export async function PATCH(req: NextRequest) {
       );
 
       if (rows.length === 0) continue;
+      if (normalizedPaymentId && rows.some((r) => r.source_bank_uuid)) {
+        return NextResponse.json(
+          { error: "A cash entry that mirrors a bank transaction cannot be bound to a payment: bind the bank transaction instead." },
+          { status: 409 }
+        );
+      }
 
       if (normalizedPaymentId && paymentCurrencyUuid) {
         /* ── payment is being SET ── */

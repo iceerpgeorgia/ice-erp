@@ -9,6 +9,7 @@ export type MasterNavItem = {
 export const MASTER_NAV: MasterNavItem[] = [
   // Banking
   { routeKey: '/dictionaries/bank-transactions', label: 'Bank Transactions', defaultIcon: 'Landmark', defaultGroup: 'Banking', desc: 'BOG/NBG statement import' },
+  { routeKey: '/dictionaries/cash-transactions', label: 'Cash Transactions', defaultIcon: 'Banknote', defaultGroup: 'Banking', desc: 'Cash held by employees' },
   { routeKey: '/bank-transaction-batches', label: 'TX Batches', defaultIcon: 'Layers2', defaultGroup: 'Banking', desc: 'Batch payment processing' },
   { routeKey: '/dictionaries/waybills', label: 'Waybills In', defaultIcon: 'ClipboardList', defaultGroup: 'Banking', desc: 'RS.ge buyer waybills' },
   { routeKey: '/dictionaries/waybill-items', label: 'Waybill Items', defaultIcon: 'ListTree', defaultGroup: 'Banking', desc: 'Line-item detail' },

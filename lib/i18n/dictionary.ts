@@ -51,6 +51,7 @@ export const DICTIONARY = {
   // ── Menu items and page titles (keyed by route) ──────────────────────
   'nav./': { ka: 'მთავარი', en: 'Home' },
   'nav./dictionaries': { ka: 'მენიუს ორგანიზატორი', en: 'Navigation Organizer' },
+  'nav./dictionaries/cash-transactions': { ka: 'ნაღდი ფულის ტრანზაქციები', en: 'Cash Transactions' },
   'nav./dictionaries/bank-transactions': { ka: 'საბანკო ტრანზაქციები', en: 'Bank Transactions' },
   'nav./bank-transaction-batches': { ka: 'ტრანზაქციების ბეჩები', en: 'TX Batches' },
   'nav./dictionaries/waybills': { ka: 'შემოსული ზედნადებები', en: 'Waybills In' },

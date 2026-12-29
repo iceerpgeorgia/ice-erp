@@ -41,6 +41,7 @@ export const DEFAULT_ITEMS: DefaultItem[] = [
   { routeKey: '/bank-transaction-batches',            folderIndex: 0, sortOrder: 5, icon: null },
   { routeKey: '/dictionaries/parsing-scheme-rules',   folderIndex: 0, sortOrder: 6, icon: null },
   { routeKey: '/dictionaries/payment-redistribution', folderIndex: 0, sortOrder: 7, icon: null },
+  { routeKey: '/dictionaries/cash-transactions',      folderIndex: 0, sortOrder: 8, icon: null },
 
   // Dictionaries (1)
   { routeKey: '/admin/projects',             folderIndex: 1, sortOrder: 0, icon: null },

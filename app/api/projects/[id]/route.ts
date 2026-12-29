@@ -325,6 +325,10 @@ export async function DELETE(
               WHERE r.payment_id = p.payment_id
             )
             OR EXISTS (
+              SELECT 1 FROM cash_transactions r
+              WHERE r.payment_id = p.payment_id
+            )
+            OR EXISTS (
               SELECT 1 FROM bank_transaction_batches btb
               WHERE btb.payment_id = p.payment_id
             )

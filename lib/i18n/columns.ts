@@ -55,6 +55,7 @@ export const COLUMN_LABELS: Record<string, string> = {
   Check: 'შემოწმება',
   Code: 'კოდი',
   Comment: 'კომენტარი',
+  Company: 'კომპანია',
   Condition: 'პირობა',
   Confirmed: 'დადასტურებული',
   'Contract No': 'ხელშეკრულების №',

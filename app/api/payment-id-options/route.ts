@@ -98,13 +98,20 @@ export async function GET(request: NextRequest) {
         where: { uuid: requestedBankAccountUuid },
         select: { insiderUuid: true },
       });
-      if (!bankAccount) {
+      // A cash transaction has no bank account: it sends the UUID of the company the cash belongs to.
+      const cashInsider = bankAccount
+        ? null
+        : await prisma.counteragents.findFirst({
+            where: { counteragent_uuid: requestedBankAccountUuid, insider: true },
+            select: { counteragent_uuid: true },
+          });
+      if (!bankAccount && !cashInsider) {
         return NextResponse.json(
           { error: 'Bank account not found' },
           { status: 404 }
         );
       }
-      insiderUuid = bankAccount.insiderUuid;
+      insiderUuid = bankAccount ? bankAccount.insiderUuid : cashInsider!.counteragent_uuid;
     }
     const currentPaymentId = searchParams.get('currentPaymentId')?.trim() || null;
 

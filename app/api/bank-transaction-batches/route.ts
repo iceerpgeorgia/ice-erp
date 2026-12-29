@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { prisma, withRetry } from '@/lib/prisma';
 import { getSourceTables } from '@/lib/source-tables';
+import { CASH_TABLE } from '@/lib/cash/constants';
 
 const formatBatchId = (uuid: string) => {
   const compact = uuid.replace(/-/g, '').toUpperCase();
@@ -164,7 +165,9 @@ export async function GET(request: NextRequest) {
     // Get all batches summary
     const batches = await withRetry(() => prisma.$queryRawUnsafe(`
       WITH raw_union AS (
-        ${sourceTables.map((table) => `SELECT raw_record_uuid, docnomination, docvaluedate FROM "${table}"`).join(' UNION ALL ')}
+        ${sourceTables.map((table) => table === CASH_TABLE
+          ? `SELECT raw_record_uuid, description AS docnomination, transaction_date AS docvaluedate FROM "${table}"`
+          : `SELECT raw_record_uuid, docnomination, docvaluedate FROM "${table}"`).join(' UNION ALL ')}
       ),
       payment_breakdown AS (
         SELECT

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getSourceTables } from '@/lib/source-tables';
+import { transactionSource } from '@/lib/cash/constants';
 
 export const revalidate = 0;
 
@@ -80,7 +81,7 @@ export async function GET(request: NextRequest) {
              nominal_amount::numeric AS nominal_amount,
              transaction_date::date AS transaction_date,
              account_currency_amount::numeric AS account_currency_amount
-           FROM "${table}"`
+           FROM ${transactionSource(table, insiderUuids)}`
         )).join(' UNION ALL ')
       : 'SELECT NULL::text AS raw_record_uuid, NULL::uuid AS counteragent_uuid, NULL::text AS payment_id, NULL::numeric AS nominal_amount, NULL::date AS transaction_date, NULL::numeric AS account_currency_amount WHERE false';
 

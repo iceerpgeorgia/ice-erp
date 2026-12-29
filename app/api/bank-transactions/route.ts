@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { extractPaymentID } from "@/lib/bank-import/db-utils";
+import { accountLabelSql, CASH_OFFSET, CASH_TABLE } from "@/lib/cash/constants";
 
 export const revalidate = 0;
 
@@ -102,6 +103,12 @@ const SOURCE_TABLES = [
     offset: 1090000000000,
     isTbc: false,
   },
+  // The cash ledger: its "account" is the employee (see lib/cash/constants.ts).
+  {
+    name: CASH_TABLE,
+    offset: CASH_OFFSET,
+    isTbc: false,
+  },
 ];
 
 const BATCH_OFFSET = 2000000000000;
@@ -112,7 +119,7 @@ const isBatchPaymentId = (value?: string | null) =>
 
 const UNION_SQL = SOURCE_TABLES.map((table) => {
   const baseAlias = table.isTbc ? 't' : 'cba';
-  const bankAccountUuidSelect = `(SELECT ba.uuid FROM bank_accounts ba WHERE ba.raw_table_name = '${table.name}' LIMIT 1)::uuid as bank_account_uuid`;
+  const bankAccountUuidSelect = table.name === CASH_TABLE ? `${baseAlias}.bank_account_uuid` : `(SELECT ba.uuid FROM bank_accounts ba WHERE ba.raw_table_name = '${table.name}' LIMIT 1)::uuid as bank_account_uuid`;
   const conversionSelect = table.isTbc
     ? 'NULL::uuid as conversion_id'
     : `${baseAlias}.conversion_id`;
@@ -463,8 +470,8 @@ export async function GET(req: NextRequest) {
       transactions = await prisma.$queryRawUnsafe<any[]>(
         `SELECT 
            cba.*,
-           ba.account_number,
-           b.bank_name,
+           ${accountLabelSql('cba', 'ba.account_number')} as account_number,
+           CASE WHEN cba.source_table = '${CASH_TABLE}' THEN 'Cash' ELSE b.bank_name END as bank_name,
            ca.counteragent as counteragent_name,
            p.project_index,
            fc.validation as financial_code,
@@ -486,8 +493,8 @@ export async function GET(req: NextRequest) {
       transactions = await prisma.$queryRawUnsafe<any[]>(
         `SELECT 
            cba.*,
-           ba.account_number,
-           b.bank_name,
+           ${accountLabelSql('cba', 'ba.account_number')} as account_number,
+           CASE WHEN cba.source_table = '${CASH_TABLE}' THEN 'Cash' ELSE b.bank_name END as bank_name,
            ca.counteragent as counteragent_name,
            p.project_index,
            fc.validation as financial_code,
@@ -510,8 +517,8 @@ export async function GET(req: NextRequest) {
       transactions = await prisma.$queryRawUnsafe<any[]>(
         `SELECT 
            cba.*,
-           ba.account_number,
-           b.bank_name,
+           ${accountLabelSql('cba', 'ba.account_number')} as account_number,
+           CASE WHEN cba.source_table = '${CASH_TABLE}' THEN 'Cash' ELSE b.bank_name END as bank_name,
            ca.counteragent as counteragent_name,
            p.project_index,
            fc.validation as financial_code,
@@ -534,8 +541,8 @@ export async function GET(req: NextRequest) {
       transactions = await prisma.$queryRawUnsafe<any[]>(
         `SELECT 
            cba.*,
-           ba.account_number,
-           b.bank_name,
+           ${accountLabelSql('cba', 'ba.account_number')} as account_number,
+           CASE WHEN cba.source_table = '${CASH_TABLE}' THEN 'Cash' ELSE b.bank_name END as bank_name,
            ca.counteragent as counteragent_name,
            p.project_index,
            fc.validation as financial_code,
@@ -783,7 +790,7 @@ export async function GET(req: NextRequest) {
         project_index: row.project_index ?? null, // From JOIN
         financial_code: row.financial_code ?? null, // From JOIN
         account_currency_code: accountCurrencyCode,
-        account_number: accountNumber && accountCurrencyCode ? `${accountNumber}${accountCurrencyCode}` : accountNumber,
+        account_number: accountNumber && accountCurrencyCode && row.source_table !== CASH_TABLE ? `${accountNumber}${accountCurrencyCode}` : accountNumber,
         nominal_currency_code: nominalCurrencyCode,
       };
     });

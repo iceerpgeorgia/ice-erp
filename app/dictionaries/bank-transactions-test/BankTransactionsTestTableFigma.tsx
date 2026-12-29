@@ -1,10 +1,13 @@
 "use client";
 /* eslint-disable react-hooks/exhaustive-deps */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import type { BankTransaction } from "../../../components/figma/bank-transactions-table";
 import { lt, plS } from '@/lib/i18n/client';
+import { HandCoins } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { CashLinkDialog, type BankLink } from '@/components/cash/cash-link-dialog';
 
 // Dynamically import the heavy table component
 const BankTransactionsTableDynamic = dynamic(
@@ -82,6 +85,20 @@ export default function BankTransactionsTestTableFigma() {
   const [bulkPaymentId, setBulkPaymentId] = useState("");
   const [bulkAssigning, setBulkAssigning] = useState(false);
   const [bulkResult, setBulkResult] = useState<string | null>(null);
+
+  // Bank transactions marked as cash given to (or returned by) an employee
+  const [cashLinks, setCashLinks] = useState<BankLink[]>([]);
+  const [cashRow, setCashRow] = useState<BankTransaction | null>(null);
+  const linkByUuid = useMemo(() => new Map(cashLinks.map((l) => [l.bank_uuid, l])), [cashLinks]);
+  const loadCashLinks = useCallback(async () => {
+    try {
+      const res = await fetch('/api/cash-transactions/bank-link', { cache: 'no-store' });
+      if (res.ok) setCashLinks((await res.json()).links ?? []);
+    } catch (err) {
+      console.error('[BankTransactions] Cash links not loaded:', err);
+    }
+  }, []);
+  useEffect(() => { void loadCashLinks(); }, [loadCashLinks]);
 
   const handleBulkAssign = async () => {
     if (selectedIds.size === 0) return;
@@ -531,6 +548,27 @@ export default function BankTransactionsTestTableFigma() {
         selectionEnabled={true}
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
+        rowActions={(row: BankTransaction) => {
+          if (row.isBalanceRecord || row.batchId) return null;
+          const link = linkByUuid.get(row.uuid);
+          return (
+            <Button
+              size="sm"
+              variant={link ? 'default' : 'outline'}
+              className="h-7 w-7 p-0"
+              title={link ? lt('Cash of {v0}', { v0: link.employee }) : lt('Cash to an employee')}
+              onClick={() => setCashRow(row)}
+            >
+              <HandCoins className="h-3 w-3" />
+            </Button>
+          );
+        }}
+      />
+      <CashLinkDialog
+        row={cashRow}
+        link={cashRow ? linkByUuid.get(cashRow.uuid) ?? null : null}
+        onClose={() => setCashRow(null)}
+        onChanged={() => void loadCashLinks()}
       />
     </div>
   );

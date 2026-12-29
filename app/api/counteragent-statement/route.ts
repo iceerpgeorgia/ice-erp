@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma, withRetry } from '@/lib/prisma';
 import { resolveInsiderSelection } from '@/lib/insider-selection';
 import { getSourceTables } from '@/lib/source-tables';
+import { accountLabelSql, CASH_OFFSET, CASH_TABLE, transactionSource } from '@/lib/cash/constants';
 
 export const revalidate = 0;
 
@@ -58,6 +59,7 @@ export async function GET(request: NextRequest) {
       offsetMap.set(row.raw_table_name, Number(row.id) * 10000000000);
     });
 
+    offsetMap.set(CASH_TABLE, CASH_OFFSET);
     const SOURCE_TABLES = sourceTableNames.map((name) => ({
       name,
       offset: offsetMap.get(name) ?? 0,
@@ -213,7 +215,7 @@ export async function GET(request: NextRequest) {
                counteragent_uuid,
                '${table.name}' as source_table,
                ${table.offset}::bigint as source_offset
-             FROM "${table.name}"`
+             FROM ${transactionSource(table.name, insiderUuids)}`
           )).join(' UNION ALL ')
         : `SELECT
              NULL::bigint as id,
@@ -298,7 +300,7 @@ export async function GET(request: NextRequest) {
            cba.counteragent_account_number,
            cba.description,
            cba.created_at,
-           ba.account_number as bank_account_number,
+           ${accountLabelSql('cba', 'ba.account_number', 'Cash: ')} as bank_account_number,
            curr.code as account_currency_code,
            nominal_curr.code as nominal_currency_code
          FROM (
@@ -336,7 +338,7 @@ export async function GET(request: NextRequest) {
            cba.counteragent_account_number,
            cba.description,
            cba.created_at,
-           ba.account_number as bank_account_number,
+           ${accountLabelSql('cba', 'ba.account_number', 'Cash: ')} as bank_account_number,
            curr.code as account_currency_code,
            nominal_curr.code as nominal_currency_code
          FROM (
@@ -439,7 +441,7 @@ export async function GET(request: NextRequest) {
         counteragentAccountNumber: tx.counteragent_account_number,
         description: tx.description,
         createdAt: tx.created_at,
-        accountLabel: `${tx.bank_account_number || ''}${tx.account_currency_code || ''}`.trim() || '-',
+        accountLabel: [tx.bank_account_number, tx.account_currency_code].filter(Boolean).join(tx.source_table === CASH_TABLE ? ' ' : '') || '-',
           project: info?.project || null,
           financialCode: info?.financialCode || null,
           job: info?.job || null,

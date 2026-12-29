@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { computeHandoverGel, toGelDistribution, type HandoverGelDistribution } from '@/lib/handovers/job-gel';
+import { coverDebitNominal, type UndistributedPayment } from '@/lib/handovers/late-payments';
 import {
   ArrowUpDown,
   ArrowUp,
@@ -59,11 +60,31 @@ type HandoverJob = Job & {
   paidPercent: number | null;
   paidGel: number;
   debitNominal: number;
+  /** Part of the debt paid after the handover and not distributed yet; already taken off debitNominal. */
+  lateCovered?: number;
   debitGel: number | null;
   totalGel: number | null;
   hasEmittedDistributions: boolean;
   hasNonEmittedDistributions: boolean;
 };
+
+/** Takes income received after the handover, but not distributed yet, off Debit Nominal. The GEL columns stay. */
+function withLatePayments(jobs: HandoverJob[], payments: UndistributedPayment[]): HandoverJob[] {
+  const covered = coverDebitNominal(
+    jobs.map((j) => ({ jobUuid: j.jobUuid, certDate: j.liftCertDate, debitNominal: j.debitNominal })),
+    payments,
+  );
+  return jobs.map((j) => {
+    const lateCovered = covered.get(j.jobUuid) ?? 0;
+    return { ...j, lateCovered, debitNominal: Number((j.debitNominal - lateCovered).toFixed(2)) };
+  });
+}
+
+async function readUndistributed(res: Response): Promise<UndistributedPayment[]> {
+  if (res.ok) return (await res.json()).payments ?? [];
+  console.error('[Handovers] Undistributed payments not loaded:', res.status);
+  return [];
+}
 
 type HandoverProject = {
   projectUuid: string;
@@ -552,7 +573,7 @@ export function HandoversTable() {
         const jobUuids = data.map((j: any) => j.jobUuid).filter(Boolean);
 
         // Bulk-fetch lift cert info, attachment counts, distributions, and income payments in parallel
-        const [countRes, liftRes, paymentsRes, distRes, emittedRes] = await Promise.all([
+        const [countRes, liftRes, paymentsRes, distRes, emittedRes, lateRes] = await Promise.all([
           jobUuids.length > 0
             ? fetch(`/api/jobs/attachments?countsOnly=1&jobUuids=${encodeURIComponent(jobUuids.join(','))}`, { credentials: 'include' })
             : Promise.resolve(null),
@@ -562,7 +583,9 @@ export function HandoversTable() {
           fetch(`/api/payments-report?projectUuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
           fetch(`/api/payments-jobs?project_uuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
           fetch(`/api/handovers/emit?projectUuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
+          fetch(`/api/handovers/undistributed?projectUuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
         ]);
+        const undistributed = await readUndistributed(lateRes);
 
         const countsMap: Record<string, number> = countRes?.ok ? (await countRes.json()).counts ?? {} : {};
         const liftCertMap: Record<string, { date: string | null; docNo: string | null }> = liftRes?.ok ? (await liftRes.json()).info ?? {} : {};
@@ -661,7 +684,7 @@ export function HandoversTable() {
         });
         
         setJobs(
-          data.map((job, idx) => ({
+          withLatePayments(data.map((job, idx) => ({
             id: Number(job.id ?? 0),
             jobUuid: String(job.jobUuid ?? ''),
             jobName: String(job.jobName ?? ''),
@@ -705,7 +728,7 @@ export function HandoversTable() {
             hasEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasEmitted ?? false,
             hasNonEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasNonEmitted ?? false,
             _rowKey: String(job.jobUuid ?? idx),
-          })),
+          })), undistributed),
         );
       } else {
         setJobs([]);
@@ -727,13 +750,15 @@ export function HandoversTable() {
     if (!selectedProjectUuid) return;
 
     try {
-      const [paymentsRes, distRes, emittedRes] = await Promise.all([
+      const [paymentsRes, distRes, emittedRes, lateRes] = await Promise.all([
         fetch(`/api/payments-report?projectUuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
         fetch(`/api/payments-jobs?project_uuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
         fetch(`/api/handovers/emit?projectUuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
+        fetch(`/api/handovers/undistributed?projectUuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
       ]);
 
       if (!paymentsRes.ok || !distRes.ok || !emittedRes.ok) return;
+      const undistributed = await readUndistributed(lateRes);
 
       const paymentsData = await paymentsRes.json();
       const distData = await distRes.json();
@@ -794,7 +819,7 @@ export function HandoversTable() {
       );
 
       setJobs((prevJobs) =>
-        prevJobs.map((job) => {
+        withLatePayments(prevJobs.map((job) => {
           const certDate = job.liftCertDate ? String(job.liftCertDate).split('T')[0] : null;
           const gel = computeHandoverGel({
             sellingPrice: job.sellingPrice,
@@ -814,7 +839,7 @@ export function HandoversTable() {
             hasEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasEmitted ?? false,
             hasNonEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasNonEmitted ?? false,
           };
-        }),
+        }), undistributed),
       );
     } catch (error) {
       console.error('[Handovers] Failed to refresh derived job values:', error);
@@ -978,7 +1003,16 @@ export function HandoversTable() {
       case 'paidGel':
         return <span>{formatMoney(job.paidGel)}</span>;
       case 'debitNominal':
-        return <span>{formatMoney(job.debitNominal)}</span>;
+        return job.lateCovered ? (
+          <span
+            className="underline decoration-dotted underline-offset-2"
+            title={lt('Includes {v0} received after the certificate date and not distributed to the lifts yet', { v0: formatMoney(job.lateCovered) })}
+          >
+            {formatMoney(job.debitNominal)}
+          </span>
+        ) : (
+          <span>{formatMoney(job.debitNominal)}</span>
+        );
       case 'debitGel':
         if (!job.liftCertDate || job.debitGel == null) {
           return <span className="text-muted-foreground text-sm">—</span>;

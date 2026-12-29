@@ -74,6 +74,7 @@ const NAV: NavGroup[] = [
     title: 'Banking',
     items: [
       { label: 'Bank Transactions', href: '/dictionaries/bank-transactions', icon: Landmark, matchPrefix: '/dictionaries/bank-transactions' },
+      { label: 'Cash Transactions', href: '/dictionaries/cash-transactions', icon: Banknote },
       { label: 'TX Batches', href: '/bank-transaction-batches', icon: Layers2 },
       { label: 'Waybills In', href: '/dictionaries/waybills', icon: ClipboardList },
       { label: 'Waybill Items', href: '/dictionaries/waybill-items', icon: ListTree },

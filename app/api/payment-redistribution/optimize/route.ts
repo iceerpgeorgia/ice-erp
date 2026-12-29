@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 const SOURCE_TABLES = new Set([
   "GE78BG0000000893486000_BOG_GEL",
   "GE65TB7856036050100002_TBC_GEL",
+  "cash_transactions",
 ]);
 
 const toDateKey = (value: string | null): string | null => {

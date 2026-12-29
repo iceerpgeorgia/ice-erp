@@ -36,7 +36,8 @@ export async function loadDistributionPaymentDates(
   if (rawUuids.length > 0) {
     const tables = (
       await prisma.$queryRawUnsafe<Array<{ t: string }>>(
-        `SELECT DISTINCT raw_table_name AS t FROM bank_accounts WHERE raw_table_name IS NOT NULL AND raw_table_name <> ''`,
+        `SELECT DISTINCT raw_table_name AS t FROM bank_accounts WHERE raw_table_name IS NOT NULL AND raw_table_name <> ''
+         UNION SELECT 'cash_transactions'`,
       )
     )
       .map((r) => r.t)

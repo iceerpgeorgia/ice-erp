@@ -9,6 +9,7 @@ import { countTransactionsByPaymentIds, unbindTransactionsFromPaymentIds } from 
 const SOURCE_TABLES = [
   "GE78BG0000000893486000_BOG_GEL",
   "GE65TB7856036050100002_TBC_GEL",
+  "cash_transactions",
 ];
 
 const UNION_SQL = SOURCE_TABLES.map((table) => (
