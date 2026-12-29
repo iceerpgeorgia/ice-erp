@@ -30,7 +30,7 @@ describe('planBatchEdit', () => {
   });
   it('refuses changing the amount of, or removing, a distributed part', () => {
     expect(refusal(() => plan([edit(a, { partitionAmount: 1 }), edit(b)]))).toEqual(['distributed_amount', 1]);
-    expect(refusal(() => plan([edit(a), { ...edit(b), uuid: null }]))).toEqual(['distributed_removed', 2]);
+    expect(refusal(() => plan([edit(a), { ...edit(b), uuid: null, partitionAmount: 5 }]))).toEqual(['distributed_removed', 2]);
   });
   it('locks parts of an emitted handover but lets the others change', () => {
     const e = stored('a', { emitted: 4 });
@@ -39,9 +39,18 @@ describe('planBatchEdit', () => {
   });
   it('lets parts without distributions change freely', () => {
     const f = stored('a', { distributions: 0 }), g = stored('b', { distributions: 0 });
-    const p = plan([edit(f, { partitionAmount: 5, paymentUuid: 'other' }), { ...edit(g), uuid: null }], [f, g]);
+    const p = plan([edit(f, { partitionAmount: 5, paymentUuid: 'other' }), { ...edit(g), uuid: null, partitionAmount: 7 }], [f, g]);
     expect(p.parts.map((x) => x.storedUuid)).toEqual(['a', null]);
     expect(p.removed).toEqual(['b']);
+  });
+  it('recognises parts sent without uuid, also when two have the same amount and payment', () => {
+    const noId = (e: EditedPart): EditedPart => ({ ...e, uuid: undefined });
+    const p = plan([noId(edit(a)), noId(edit(b, { paymentUuid: 'p2' }))]);
+    expect(p.parts.map((x) => [x.storedUuid, x.moveDistributions])).toEqual([['a', false], ['b', true]]);
+    expect(p.removed).toEqual([]);
+    // the first of the two changes: the unchanged one keeps a part, the changed one takes the other
+    const q = plan([noId(edit(a, { paymentUuid: 'p2' })), noId(edit(b))]);
+    expect(q.parts.map((x) => [x.storedUuid, x.moveDistributions])).toEqual([['a', true], ['b', false]]);
   });
   it('refuses a part that is no longer stored', () => {
     expect(refusal(() => plan([edit(a), edit(stored('gone'))]))).toEqual(['stale', null]);

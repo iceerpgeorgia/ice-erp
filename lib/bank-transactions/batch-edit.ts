@@ -56,6 +56,29 @@ export type BatchEditPlan = {
   removed: string[];
 };
 
+/**
+ * Finds the stored part of every edited part sent without its uuid (a page opened before the uuid was
+ * sent, or a list rebuilt from payment IDs): first the same payment and amount, then the same amount,
+ * the part at the same place first. What is left is a new part.
+ */
+export function matchParts(stored: StoredPart[], edited: EditedPart[]): EditedPart[] {
+  const out = edited.map((e) => ({ ...e, uuid: e.uuid || null }));
+  const used = new Set(out.map((e) => e.uuid).filter(Boolean));
+  const claim = (fits: (s: StoredPart, e: EditedPart) => boolean) =>
+    out.forEach((e, i) => {
+      if (e.uuid) return;
+      const free = (s: StoredPart | undefined) =>
+        Boolean(s && !used.has(s.uuid) && same(s.partitionAmount, e.partitionAmount) && fits(s, e));
+      const found = free(stored[i]) ? stored[i] : stored.find(free);
+      if (!found) return;
+      e.uuid = found.uuid;
+      used.add(found.uuid);
+    });
+  claim((s, e) => (s.paymentUuid ?? null) === (e.paymentUuid ?? null));
+  claim(() => true);
+  return out;
+}
+
 /** Decides what happens to each part; throws BatchEditError when job distributions would break. */
 export function planBatchEdit(
   stored: StoredPart[],
@@ -65,7 +88,7 @@ export function planBatchEdit(
 ): BatchEditPlan {
   const byUuid = new Map(stored.map((s) => [s.uuid, s]));
   const used = new Set<string>();
-  const parts = edited.map((e, i) => {
+  const parts = matchParts(stored, edited).map((e, i) => {
     if (!e.uuid) return { storedUuid: null, nominalAmount: e.nominalAmount, moveDistributions: false };
     const s = byUuid.get(e.uuid);
     if (!s || used.has(e.uuid)) throw new BatchEditError('stale', null);
