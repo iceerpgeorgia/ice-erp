@@ -64,6 +64,10 @@ type PaymentAttachmentsProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
+/** The payment's own files; its project's files are listed too but not counted. */
+const countOwnAttachments = (items?: Attachment[]) =>
+  (items ?? []).filter((item) => item.ownerTable === 'payments').length;
+
 export function PaymentAttachments({
   paymentId,
   initialCount = null,
@@ -153,7 +157,7 @@ export function PaymentAttachments({
       if (!response.ok) return;
       
       const data = await response.json();
-      const nextCount = data.attachments?.length || 0;
+      const nextCount = countOwnAttachments(data.attachments);
       setAttachments(data.attachments || []);
       setCount(nextCount);
       onAttachmentsChange?.(nextCount);
@@ -172,8 +176,8 @@ export function PaymentAttachments({
       
       const data = await response.json();
       setAttachments(data.attachments || []);
-      setCount(data.attachments?.length || 0);
-      onAttachmentsChange?.(data.attachments?.length || 0);
+      setCount(countOwnAttachments(data.attachments));
+      onAttachmentsChange?.(countOwnAttachments(data.attachments));
     } catch (error) {
       console.error('Error loading attachments:', error);
       setAttachments([]);
@@ -666,6 +670,7 @@ export function PaymentAttachments({
     title: string,
     items: Attachment[],
     emptyMessage: string,
+    canDelete: boolean,
   ) => (
     <div className="space-y-2">
       <div className="flex items-center justify-between px-1">
@@ -674,7 +679,7 @@ export function PaymentAttachments({
       </div>
       {items.length === 0 ? (
         <div className="text-sm text-muted-foreground px-3 py-4 border rounded-lg bg-background">
-          {emptyMessage}
+          {ltx(emptyMessage)}
         </div>
       ) : (
         <div className="space-y-2 min-w-[900px]">
@@ -725,15 +730,17 @@ export function PaymentAttachments({
                 >
                   {lt('Edit')}
                 </button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleDelete(attachment)}
-                  title={lt('Delete')}
-                  className="text-destructive hover:text-destructive h-8 w-8 p-0"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {canDelete && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(attachment)}
+                    title={lt('Delete')}
+                    className="text-destructive hover:text-destructive h-8 w-8 p-0"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
             </div>
           ))}
@@ -799,8 +806,9 @@ export function PaymentAttachments({
               </div>
             ) : (
               <div className="space-y-4 min-w-[900px]">
-                {renderAttachmentSection('Payment Attachments', paymentLinkedAttachments, 'No attachments are linked directly to this payment.')}
-                {renderAttachmentSection('Project Attachments', projectLinkedAttachments, 'No attachments are linked through this payment\'s project.')}
+                {renderAttachmentSection('Payment Attachments', paymentLinkedAttachments, 'No attachments are linked directly to this payment.', true)}
+                {/* A project's file belongs to all its payments: it is deleted in the project's window. */}
+                {renderAttachmentSection('Project Attachments', projectLinkedAttachments, 'No attachments are linked through this payment\'s project.', false)}
               </div>
             )}
 

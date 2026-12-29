@@ -56,7 +56,7 @@ export function RowAttachments({
           if (paymentId) {
             fetch(`/api/payments/attachments?paymentId=${encodeURIComponent(paymentId)}`, { cache: 'no-store' })
               .then((r) => (r.ok ? r.json() : null))
-              .then((data) => setPaymentCount(data?.attachments?.length ?? 0))
+              .then((data) => setPaymentCount((data?.attachments ?? []).filter((a: { ownerTable?: string }) => a.ownerTable === 'payments').length))
               .catch(() => setPaymentCount(0));
           } else {
             setPaymentCount(0);

@@ -125,8 +125,8 @@ export async function getPaymentAttachments(paymentId: string): Promise<Attachme
 }
 
 /**
- * Bulk fetch: count of payment-visible attachments per paymentId.
- * Counts both direct payment links and project links for the payment's project_uuid.
+ * Bulk fetch: count of the payment's own attachments per paymentId. The files of the payment's
+ * project are listed in its window but not counted (decided 2026-12-29).
  */
 export async function getPaymentAttachmentCounts(paymentIds: string[]): Promise<Record<string, number>> {
   const unique = Array.from(new Set(paymentIds.filter((value) => typeof value === 'string' && value.length > 0)));
@@ -137,8 +137,7 @@ export async function getPaymentAttachmentCounts(paymentIds: string[]): Promise<
     `WITH payment_context AS (
        SELECT DISTINCT ON (payment_id)
          payment_id,
-         record_uuid,
-         project_uuid
+         record_uuid
        FROM payments
        WHERE payment_id IN (${placeholders})
        ORDER BY payment_id
@@ -146,11 +145,7 @@ export async function getPaymentAttachmentCounts(paymentIds: string[]): Promise<
      SELECT pc.payment_id, COUNT(a.uuid)::bigint AS cnt
      FROM payment_context pc
      JOIN attachment_links al
-       ON (
-         (al.owner_table = 'payments' AND al.owner_uuid = pc.record_uuid::uuid)
-         OR
-         (pc.project_uuid IS NOT NULL AND al.owner_table = 'projects' AND al.owner_uuid = pc.project_uuid::uuid)
-       )
+       ON al.owner_table = 'payments' AND al.owner_uuid = pc.record_uuid::uuid
      JOIN attachments a ON a.uuid = al.attachment_uuid
      WHERE a.is_active = true
      GROUP BY pc.payment_id`,

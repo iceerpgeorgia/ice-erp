@@ -2485,4 +2485,8 @@ export const UI_TEXTS: Record<string, string> = {
   "Only ticked jobs share the payment by selling price. Untick the jobs this payment does not concern, Recalculate, then Save Distribution. Nothing is stored before you save.": "გადახდას მხოლოდ მონიშნული სამუშაოები ინაწილებენ გასაყიდი ფასის მიხედვით. მოხსენით მონიშვნა სამუშაოებს, რომლებსაც ეს გადახდა არ ეხება, დააჭირეთ „ხელახლა გამოთვლას“, შემდეგ „განაწილების შენახვას“. შენახვამდე არაფერი ინახება.",
   "This certificate is already attached to the lift": "ეს სერტიფიკატი ლიფტს უკვე მიმაგრებული აქვს",
   "The copy already saved on the project was linked to the lift": "პროექტზე უკვე შენახული ასლი მიება ლიფტს",
+  "Payment Attachments": "გადახდის დანართები",
+  "Project Attachments": "პროექტის დანართები",
+  "No attachments are linked directly to this payment.": "ამ გადახდას საკუთარი დანართი არ აქვს.",
+  "No attachments are linked through this payment's project.": "ამ გადახდის პროექტს დანართი არ აქვს.",
 };
