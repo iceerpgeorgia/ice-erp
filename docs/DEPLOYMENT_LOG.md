@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29 (4)
+- Summary: new cash ledger (Cash Transactions page, form and Excel entry, cash held per employee, bank transactions linked as cash given to or returned by an employee), counted wherever bank transactions are. Handovers: income received after the lifts' certificate date and not distributed yet is taken off Debit Nominal; the GEL columns are unchanged.
+- Changes: migration 20261230120000_cash_transactions (applied to production before this deploy), lib/cash, components/cash, app/api/cash-transactions, app/api/handovers/undistributed, lib/handovers/late-payments.ts (tested), the routes that read bank tables, AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build, jest; cash binding, split, upload and bank link run on live data with rollback; the late payment rule compared on 10 real projects (6 covered). The cash page was seen with sample data only; Handovers not opened. Services Report, salary reports, redistribution and job distribution not run with a cash entry.
+- Commit: 34642148
+- Production: https://ice-erp.vercel.app (deployment ice-7z37mgdcw-iceerp.vercel.app)
+
 ## 2026-12-29 (3)
 - Summary: the paperclip on payments (Payments, Payments Report, Handovers) counts only the payment's own files; the project's files stay listed in its window but can no longer be deleted there. The Services Report paperclip no longer counts project files twice.
 - Changes: lib/attachments.ts, payment-attachments.tsx, row-attachments.tsx, four Georgian texts, AGENTS.md and chat textbook. No migration.
