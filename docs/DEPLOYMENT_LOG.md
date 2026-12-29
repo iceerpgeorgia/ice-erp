@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29
+- Summary: ELEVATOR's second BOG GEL account GE91BG0000000611354670 has its table and shows on Bank Transactions. An account whose table does not exist is now left out of reports and logged; before, it failed the Payments Report's bank query, which showed 0 paid from the bank for every company from 12:46 until the table was created that afternoon.
+- Changes: migration 20261229120000_bog_raw_table_ge91_elevator (applied to production before this deploy), app/api/bank-transactions routes (offset 1,090,000,000,000), lib/source-tables.ts (with tests), AGENTS.md and chat textbook.
+- Checks: tsc, next lint, next build, jest; table creation rehearsed with rollback, structure identical to GE02BG0000000611652025_BOG_GEL; the report's bank query run over all 19 tables. Pages not opened.
+- Commit: fca50884
+- Production: https://ice-erp.vercel.app (deployment ice-2o7z478kd-iceerp.vercel.app)
+
 ## 2026-12-28 (3)
 - Summary: Auto-attach certificates matches lift numbers written "N K6NC 0409" (it took the maker's name, OTIS, as the lift number); numbers with spaces, dashes, slashes and Cyrillic look-alike letters match too.
 - Changes: lib/handovers/certificate-fields.ts (new, with tests; moved out of components/figma/project-attachments.tsx), AGENTS.md and chat textbook.
