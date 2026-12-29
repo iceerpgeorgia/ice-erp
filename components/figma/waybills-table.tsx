@@ -16,7 +16,6 @@ import { openWaybillPdf } from '@/lib/waybills/open-waybill-pdf';
 import { ColumnFilterPopover } from './shared/column-filter-popover';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import { RequiredInsiderBadge } from './shared/required-insider-badge';
-import { useRequiredInsiderName } from './shared/use-required-insider';
 import { BLANK_FACET_TOKEN } from './shared/table-filters';
 import type { ColumnFilter, ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
@@ -66,6 +65,7 @@ type Waybill = {
   date?: string | null;
   period?: string | null;
   insiderName?: string | null;
+  insider_name?: string | null;
   // Synthesized column
   check?: boolean;
 };
@@ -173,7 +173,6 @@ function fetchWaybillsQuery(params: URLSearchParams) {
 }
 
 export function WaybillsTable() {
-  const requiredInsiderName = useRequiredInsiderName();
   const filtersStorageKey = 'waybillsFiltersV1';
   const [data, setData] = useState<Waybill[]>([]);
   const [total, setTotal] = useState(0);
@@ -937,7 +936,7 @@ export function WaybillsTable() {
 
   const getCellValue = useCallback((row: Waybill, columnKey: ColumnKey) => {
     if (columnKey === 'insiderName') {
-      return requiredInsiderName;
+      return row.insider_name ?? null;
     }
     // Split at item level: show every value the items carry.
     const split =
@@ -1004,7 +1003,7 @@ export function WaybillsTable() {
       return financialCodeLabelMap.get(row.financial_code_uuid || '') || row.financial_code_uuid || '';
     }
     return (row as any)[columnKey];
-  }, [financialCodeLabelMap, projectLabelMap, requiredInsiderName, projects]);
+  }, [financialCodeLabelMap, projectLabelMap, projects]);
 
   const visibleColumns = useMemo(() => columns.filter((col) => col.visible), [columns]);
 

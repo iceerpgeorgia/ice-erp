@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma, withRetry } from '@/lib/prisma';
-import { resolveInsiderSelection } from '@/lib/insider-selection';
+import { getInsiderOptions, resolveInsiderSelection } from '@/lib/insider-selection';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
 import { syncWaybillPayment } from '@/lib/waybills/sync-waybill-payment';
 import { formatActivationDate, parseActivationDateRange } from '@/lib/waybills/activation-date';
@@ -732,6 +732,7 @@ export async function GET(req: NextRequest) {
       facets = Object.fromEntries(facetResults);
     }
 
+    const insiderNames = new Map((await getInsiderOptions()).map((o) => [o.insiderUuid, o.insiderName]));
     return NextResponse.json({
       data: rows.map((row: any) => {
         const resolved = counteragentMap.get(row.counteragent_uuid) || row.counteragent_name || row.counteragent;
@@ -745,7 +746,7 @@ export async function GET(req: NextRequest) {
           split_accounts: splitOf(split?.accounts, row.corresponding_account),
           counteragent_name: resolved,
           insider_uuid: row.insider_uuid ?? insider?.insiderUuid ?? null,
-          insider_name: insider?.insiderName ?? null,
+          insider_name: insiderNames.get(row.insider_uuid ?? insider?.insiderUuid ?? '') ?? null,
         });
       }),
       total,
@@ -900,11 +901,13 @@ export async function PATCH(req: NextRequest) {
       }
     }
 
+    const waybillInsiderUuid = updated.insider_uuid ?? insider?.insiderUuid ?? null;
+    const insiderNames = new Map((await getInsiderOptions()).map((o) => [o.insiderUuid, o.insiderName]));
     return NextResponse.json({
       data: serializeWaybill({
         ...updated,
-        insider_uuid: insider?.insiderUuid ?? null,
-        insider_name: insider?.insiderName ?? null,
+        insider_uuid: waybillInsiderUuid,
+        insider_name: insiderNames.get(waybillInsiderUuid ?? '') ?? null,
       }),
     });
   } catch (error: any) {

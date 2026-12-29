@@ -75,6 +75,7 @@ import { ColumnFilterPopover } from './shared/column-filter-popover';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import type { ColumnFilter, ColumnFormat } from './shared/table-filters';
 import { useTableFilters } from './shared/use-table-filters';
+import { dropSavedFilterOnce } from './shared/table-filters';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -204,6 +205,8 @@ const defaultColumns: ColumnConfig[] = [
 
 export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: { preFilterPaymentIds?: string | null; preFilterIsIncome?: boolean }) {
   const filtersStorageKey = 'paymentsReportFiltersV2';
+  // Insiders are shown by their short name since 2026-12-29.
+  useState(() => dropSavedFilterOnce(filtersStorageKey, 'insiderName', `${filtersStorageKey}:insider-short-names`));
   const [data, setData] = useState<PaymentReport[]>([]);
   const [attachmentCounts, setAttachmentCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);

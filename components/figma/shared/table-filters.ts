@@ -438,6 +438,20 @@ export function loadFilterState(storageKey: string): FilterState {
   }
 }
 
+/**
+ * Drops one column's saved filter, once per browser, when the values of that column changed (a saved
+ * filter on the old values would leave the table empty).
+ */
+export function dropSavedFilterOnce(storageKey: string, columnKey: string, marker: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (localStorage.getItem(marker)) return;
+    localStorage.setItem(marker, '1');
+    const filters = loadFilterState(storageKey);
+    if (filters.delete(columnKey)) saveFilterState(storageKey, filters);
+  } catch { /* ignore */ }
+}
+
 export function saveFilterState(storageKey: string, filters: FilterState): void {
   if (typeof window === 'undefined') return;
   try {

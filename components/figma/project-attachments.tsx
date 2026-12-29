@@ -412,6 +412,39 @@ export function ProjectAttachments({
           }
 
           const targetJob = matches[0];
+          const found = {
+            fileName: file.name,
+            jobName: targetJob.jobName,
+            liftNo: parsed.liftNo,
+            documentNo: parsed.certificateNo || undefined,
+            documentDate: parsed.issueDate || parsed.inspectionDate || undefined,
+          };
+
+          // Do not save a certificate the lift or the project already has a second time.
+          const reuseResponse = await fetch('/api/jobs/attachments/reuse', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              jobUuid: targetJob.jobUuid,
+              projectUuid,
+              documentTypeUuid,
+              documentNo: parsed.certificateNo || undefined,
+              fileName: file.name,
+              fileSizeBytes: file.size,
+            }),
+          });
+          const reuse = await reuseResponse.json().catch(() => ({}));
+          if (!reuseResponse.ok) throw new Error(reuse?.error || 'Failed to check existing attachments');
+          if (reuse.result === 'exists') {
+            results.push({ ...found, status: 'skipped', reason: lt('This certificate is already attached to the lift') });
+            continue;
+          }
+          if (reuse.result === 'linked') {
+            results.push({ ...found, status: 'attached', reason: lt('The copy already saved on the project was linked to the lift') });
+            continue;
+          }
+
           await uploadJobAttachmentWithMetadata({
             file,
             jobUuid: targetJob.jobUuid,
@@ -430,14 +463,7 @@ export function ProjectAttachments({
             },
           });
 
-          results.push({
-            fileName: file.name,
-            status: 'attached',
-            jobName: targetJob.jobName,
-            liftNo: parsed.liftNo,
-            documentNo: parsed.certificateNo || undefined,
-            documentDate: parsed.issueDate || parsed.inspectionDate || undefined,
-          });
+          results.push({ ...found, status: 'attached' });
         } catch (error: any) {
           results.push({
             fileName: file.name,

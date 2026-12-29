@@ -27,6 +27,7 @@ import { Checkbox } from './ui/checkbox';
 import { ColumnFilterPopover } from './shared/column-filter-popover';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import { useTableFilters } from './shared/use-table-filters';
+import { dropSavedFilterOnce } from './shared/table-filters';
 import type { ColumnFormat } from './shared/table-filters';
 import { exportRowsToXlsx } from '@/lib/export-xlsx';
 import {
@@ -243,6 +244,8 @@ export function CounteragentsTable({ data, initialSearch }: { data?: Counteragen
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [loadingAudit, setLoadingAudit] = useState(false);
   const filtersStorageKey = 'counteragents-table:column-filters';
+  // Insiders are shown by their short name since 2026-12-29.
+  useState(() => dropSavedFilterOnce(filtersStorageKey, 'insiderName', `${filtersStorageKey}:insider-short-names`));
   const [isExporting, setIsExporting] = useState(false);
   
   // Initialize columns from localStorage or use defaults

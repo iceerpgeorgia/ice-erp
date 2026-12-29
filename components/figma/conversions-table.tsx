@@ -9,7 +9,6 @@ import { Checkbox } from './ui/checkbox';
 import { ColumnFilterPopover } from './shared/column-filter-popover';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import { RequiredInsiderBadge } from './shared/required-insider-badge';
-import { useRequiredInsiderName } from './shared/use-required-insider';
 import { useTableFilters } from './shared/use-table-filters';
 import type { ColumnFormat } from './shared/table-filters';
 import { ColumnName, T, lt } from '@/lib/i18n/client';
@@ -76,7 +75,6 @@ const defaultColumns: ColumnConfig[] = [
 ];
 
 export function ConversionsTable() {
-  const requiredInsiderName = useRequiredInsiderName();
   const [data, setData] = useState<ConversionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [columns, setColumns] = useState<ColumnConfig[]>(defaultColumns);
@@ -347,7 +345,7 @@ export function ConversionsTable() {
                     {visibleColumns.map((col) => (
                       <td key={`${row.uuid}-${col.key}`} className="px-3 py-2 border-r last:border-r-0">
                         {col.key === 'insiderName'
-                          ? (requiredInsiderName || '-')
+                          ? (row.insiderName || '-')
                           : formatValue((row as any)[col.key], col.format)}
                       </td>
                     ))}

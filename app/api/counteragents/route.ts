@@ -110,12 +110,13 @@ async function enrichWithInsiderName<T extends { insider_uuid?: string | null; i
       counteragent_uuid: true,
       counteragent: true,
       name: true,
+      insider_name: true,
     },
   }));
 
   const insiderMap = new Map<string, string>();
   insiderRows.forEach((row) => {
-    insiderMap.set(row.counteragent_uuid, row.counteragent || row.name || row.counteragent_uuid);
+    insiderMap.set(row.counteragent_uuid, row.insider_name || row.counteragent || row.name || row.counteragent_uuid);
   });
 
   return rows.map((row) => ({
@@ -147,10 +148,10 @@ async function resolveStoredInsiderName(params: {
 
   const linked = await withRetry(() => prisma.counteragents.findFirst({
     where: { counteragent_uuid: insiderUuid },
-    select: { counteragent: true, name: true },
+    select: { counteragent: true, name: true, insider_name: true },
   }));
 
-  const label = (linked?.counteragent ?? linked?.name ?? '').trim();
+  const label = (linked?.insider_name ?? linked?.counteragent ?? linked?.name ?? '').trim();
   return label || null;
 }
 

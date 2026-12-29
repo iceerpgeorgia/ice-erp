@@ -287,7 +287,7 @@ export function computeForecast(doc: Pick<ForecastDoc, 'settings' | 'lines' | 'g
 export async function listForecasts() {
   const rows = await withRetry(() =>
     prisma.$queryRawUnsafe<any[]>(
-      `SELECT f.project_uuid::text AS project_uuid, p.project_name, p.project_index, cur.code AS currency, ca.name AS insider_name, f.template_name, f.updated_at, f.updated_by
+      `SELECT f.project_uuid::text AS project_uuid, p.project_name, p.project_index, cur.code AS currency, COALESCE(ca.insider_name, ca.name) AS insider_name, f.template_name, f.updated_at, f.updated_by
          FROM project_forecasts f
          JOIN projects p ON p.project_uuid = f.project_uuid
          LEFT JOIN currencies cur ON cur.uuid = p.currency_uuid

@@ -2483,4 +2483,6 @@ export const UI_TEXTS: Record<string, string> = {
   "Fill this lift's balance: selling price minus what was distributed to it before (up to what is left of the payment)": "ლიფტის ნაშთის შევსება: გასაყიდი ფასი გამოკლებული ადრე განაწილებული (არაუმეტეს გადახდის დარჩენილი თანხისა)",
   "Fill this lift's share of the stage: selling price × {v0}% minus what this payment already gave it": "ლიფტის ეტაპის წილის შევსება: გასაყიდი ფასი × {v0}% გამოკლებული ამ გადახდით უკვე მიღებული",
   "Only ticked jobs share the payment by selling price. Untick the jobs this payment does not concern, Recalculate, then Save Distribution. Nothing is stored before you save.": "გადახდას მხოლოდ მონიშნული სამუშაოები ინაწილებენ გასაყიდი ფასის მიხედვით. მოხსენით მონიშვნა სამუშაოებს, რომლებსაც ეს გადახდა არ ეხება, დააჭირეთ „ხელახლა გამოთვლას“, შემდეგ „განაწილების შენახვას“. შენახვამდე არაფერი ინახება.",
+  "This certificate is already attached to the lift": "ეს სერტიფიკატი ლიფტს უკვე მიმაგრებული აქვს",
+  "The copy already saved on the project was linked to the lift": "პროექტზე უკვე შენახული ასლი მიება ლიფტს",
 };

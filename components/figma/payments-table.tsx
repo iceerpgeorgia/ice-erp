@@ -23,7 +23,6 @@ import {
 import { useTableFilters } from './shared/use-table-filters';
 import type { ColumnFormat } from './shared/table-filters';
 import { RequiredInsiderBadge } from './shared/required-insider-badge';
-import { useRequiredInsiderName } from './shared/use-required-insider';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
@@ -104,7 +103,6 @@ const defaultColumns: ColumnConfig[] = [
 ];
 
 export function PaymentsTable() {
-  const requiredInsiderName = useRequiredInsiderName();
   const [payments, setPayments] = useState<Payment[]>([]);
   const [attachmentCounts, setAttachmentCounts] = useState<Record<string, number>>({});
   const [projects, setProjects] = useState<Array<{ projectUuid: string; projectIndex: string; projectName: string }>>([]);
@@ -428,6 +426,7 @@ export function PaymentsTable() {
     jobIdentifier: payment.jobIdentifier || payment.job_identifier || null,
     currencyCode: payment.currencyCode || payment.currency_code || null,
     insiderUuid: payment.insider_uuid || payment.insiderUuid || null,
+    insiderName: payment.insiderName || payment.insider_name || null,
   });
 
   const fetchInsiderSelection = async () => {
@@ -742,6 +741,7 @@ export function PaymentsTable() {
         jobName: jobs.find(j => j.jobUuid === newPayment.job_uuid)?.jobName || null,
         jobIdentifier: newPayment.job_uuid || null,
         currencyCode: currencies.find(c => c.uuid === newPayment.currency_uuid)?.code || null,
+        insiderUuid: newPayment.insider_uuid || null,
       };
 
       // Insert new payment at the top of the list
@@ -1504,7 +1504,7 @@ export function PaymentsTable() {
                               <span className="text-muted-foreground text-xs">{lt('No')}</span>
                             )
                           ) : col.key === 'insiderName' ? (
-                            (requiredInsiderName || '-')
+                            (payment.insiderName || insidersList.find((i) => i.insiderUuid === payment.insiderUuid)?.insiderName || '-')
                           ) : (
                             String(payment[col.key] || '')
                           )}

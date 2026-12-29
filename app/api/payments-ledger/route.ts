@@ -68,7 +68,8 @@ export async function GET(request: NextRequest) {
         fc.validation as financial_code_validation,
         fc.code as financial_code,
         j.job_name,
-        curr.code as currency_code
+        curr.code as currency_code,
+        COALESCE(ins.insider_name, ins.name) as insider_name
       FROM payments_ledger pl
       LEFT JOIN payments p ON pl.payment_id = p.payment_id
       LEFT JOIN projects proj ON p.project_uuid = proj.project_uuid
@@ -76,6 +77,7 @@ export async function GET(request: NextRequest) {
       LEFT JOIN financial_codes fc ON p.financial_code_uuid = fc.uuid
       LEFT JOIN jobs j ON p.job_uuid = j.job_uuid
       LEFT JOIN currencies curr ON p.currency_uuid = curr.uuid
+      LEFT JOIN counteragents ins ON ins.counteragent_uuid = COALESCE(proj.insider_uuid, p.insider_uuid)
     `;
 
     const params: any[] = [];
@@ -123,6 +125,7 @@ export async function GET(request: NextRequest) {
       financialCode: entry.financial_code,
       jobName: entry.job_name,
       currencyCode: entry.currency_code,
+      insiderName: entry.insider_name ?? null,
     }));
 
     return NextResponse.json(formattedEntries);

@@ -10,7 +10,6 @@ import {
   Download,
 } from 'lucide-react';
 import { RequiredInsiderBadge } from './shared/required-insider-badge';
-import { useRequiredInsiderName } from './shared/use-required-insider';
 import { ClearFiltersButton } from './shared/clear-filters-button';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -90,7 +89,6 @@ const defaultColumns: ColumnConfig[] = [
 ];
 
 export function PaymentsLedgerTable() {
-  const requiredInsiderName = useRequiredInsiderName();
   const [entries, setEntries] = useState<PaymentLedgerEntry[]>([]);
   const [payments, setPayments] = useState<Array<{ 
     paymentId: string; 
@@ -682,7 +680,7 @@ export function PaymentsLedgerTable() {
                         >
                           <div className="truncate">
                             {col.key === 'insiderName'
-                              ? (requiredInsiderName || '-')
+                              ? (entry.insiderName || '-')
                               : formatValue(col.key, entry[col.key], entry)}
                           </div>
                         </td>

@@ -91,13 +91,15 @@ export async function GET(request: NextRequest) {
         fc.validation as financial_code,
         j.job_name,
         j.job_uuid as job_identifier,
-        curr.code as currency_code
+        curr.code as currency_code,
+        COALESCE(ins.insider_name, ins.name) as insider_name
       FROM payments p
       LEFT JOIN projects proj ON p.project_uuid = proj.project_uuid
       LEFT JOIN counteragents c ON p.counteragent_uuid = c.counteragent_uuid
       LEFT JOIN financial_codes fc ON p.financial_code_uuid = fc.uuid
       LEFT JOIN jobs j ON p.job_uuid = j.job_uuid
       LEFT JOIN currencies curr ON p.currency_uuid = curr.uuid
+      LEFT JOIN counteragents ins ON ins.counteragent_uuid = COALESCE(proj.insider_uuid, p.insider_uuid)
       WHERE p.insider_uuid IN (${insiderUuidListSql})
       ${paymentIdsClause}
       ORDER BY p.created_at ${orderClause}
@@ -130,6 +132,7 @@ export async function GET(request: NextRequest) {
       jobName: payment.job_name,
       jobIdentifier: payment.job_identifier,
       currencyCode: payment.currency_code,
+      insiderName: payment.insider_name ?? null,
     }));
 
     return NextResponse.json(formattedPayments);

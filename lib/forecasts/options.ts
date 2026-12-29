@@ -17,7 +17,7 @@ export async function loadProjectHeader(projectUuid: string) {
   const [p] = await withRetry(() =>
     prisma.$queryRawUnsafe<any[]>(
       `SELECT p.project_uuid::text AS project_uuid, p.project_name, p.project_index, p.value, cur.code AS currency,
-              ins.name AS insider_name, ctr.name AS counteragent_name
+              COALESCE(ins.insider_name, ins.name) AS insider_name, ctr.name AS counteragent_name
          FROM projects p
          LEFT JOIN currencies cur ON cur.uuid = p.currency_uuid
          LEFT JOIN counteragents ins ON ins.counteragent_uuid = p.insider_uuid
