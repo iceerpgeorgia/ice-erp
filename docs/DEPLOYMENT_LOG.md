@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29 (8)
+- Summary: Handovers updates its three tables and the PENDING EMIT marks in the background after every save, without blanking them. The payment paperclip shows the files of the payment's project as a separate green +N.
+- Changes: Handovers tables, attachment windows, payments and payments report tables, lib/attachments.ts, payment attachments API, one Georgian text, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; table refresh tested locally with simulated saves; paperclip numbers seen on the live site after the deploy.
+- Commit: bedfae6c
+- Production: https://ice-erp.vercel.app (deployment ice-e51xlmg38-iceerp.vercel.app)
+
 ## 2026-12-29 (7)
 - Summary: on the Counteragent Statement and the Payment Statement the edit window opens the part of a split that was clicked; it always opened the first part. Saving a payment, project or code on one part now points to the split window.
 - Changes: counteragent-statement and payment-statement APIs (batchPartitionId) and pages, bank-transactions-table.tsx, two Georgian texts, AGENTS.md and chat textbook. No migration.
