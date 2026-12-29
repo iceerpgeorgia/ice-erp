@@ -54,6 +54,7 @@ type TransactionRow = {
   id: string;
   ledgerId?: number; // Add ledger ID for editing
   bankUuid?: string;
+  batchPartitionId?: number | null;
   bankId?: number;
   adjustmentId?: number;
   type: 'ledger' | 'bank' | 'adjustment';
@@ -511,6 +512,7 @@ export default function PaymentStatementPage() {
       return {
       id: `bank-${tx.id}`,
       bankUuid: tx.uuid,
+      batchPartitionId: tx.batchPartitionId ?? null,
       bankId: tx.id,
       type: 'bank' as const,
       date: formatDate(tx.date),
@@ -1304,7 +1306,7 @@ export default function PaymentStatementPage() {
     }
   };
 
-  const openBankEditDialog = async (bankUuid?: string | null) => {
+  const openBankEditDialog = async (bankUuid?: string | null, partId?: number | null) => {
     if (!bankUuid) return;
     setIsBankEditDialogOpen(true);
     setBankEditLoading(true);
@@ -1358,7 +1360,12 @@ export default function PaymentStatementPage() {
       }));
       setBankEditData(mapped);
       if (mapped.length > 0) {
-        setBankEditId(Number(mapped[0].id));
+        // Every part of a split has the same bank transaction: open the part that was clicked
+        const index = partId == null ? 0 : records.findIndex((row: any) => Number(row.batch_partition_id) === partId);
+        if (index < 0) {
+          throw new Error(lt('This split was changed meanwhile. Reload the page.'));
+        }
+        setBankEditId(Number(mapped[index].id));
       }
     } catch (error: any) {
       alert(error?.message || lt('Failed to fetch bank transaction'));
@@ -1896,7 +1903,7 @@ export default function PaymentStatementPage() {
                             )}
                             {row.type === 'bank' && row.bankUuid && (
                               <button
-                                onClick={() => openBankEditDialog(row.bankUuid as string)}
+                                onClick={() => openBankEditDialog(row.bankUuid as string, row.batchPartitionId)}
                                 className="p-1 hover:bg-gray-200 rounded"
                                 title={lt('Edit bank transaction')}
                               >

@@ -56,6 +56,7 @@ type StatementRow = {
   dateSort: number;
   ledgerId?: number;
   bankId?: number;
+  batchPartitionId?: number | null;
   bankSourceId?: number;
   bankUuid?: string;
   adjustmentId?: number;
@@ -620,6 +621,7 @@ export default function CounteragentStatementPage() {
           bankId: tx.id,
           bankSourceId: tx.sourceId ?? tx.id,
           bankUuid: tx.uuid,
+          batchPartitionId: tx.batchPartitionId ?? null,
           project: tx.project ?? info.project ?? null,
           financialCode: tx.financialCode ?? info.financialCode ?? null,
           job: tx.job ?? info.job ?? null,
@@ -1361,7 +1363,7 @@ export default function CounteragentStatementPage() {
     }
   };
 
-  const openBankEditDialog = async (bankUuid?: string | null) => {
+  const openBankEditDialog = async (bankUuid?: string | null, partId?: number | null) => {
     if (!bankUuid) return;
     setIsBankEditDialogOpen(true);
     setBankEditLoading(true);
@@ -1415,7 +1417,12 @@ export default function CounteragentStatementPage() {
       }));
       setBankEditData(mapped);
       if (mapped.length > 0) {
-        setBankEditId(Number(mapped[0].id));
+        // Every part of a split has the same bank transaction: open the part that was clicked
+        const index = partId == null ? 0 : records.findIndex((row: any) => Number(row.batch_partition_id) === partId);
+        if (index < 0) {
+          throw new Error(lt('This split was changed meanwhile. Reload the page.'));
+        }
+        setBankEditId(Number(mapped[index].id));
       }
     } catch (err: any) {
       alert(err.message || lt('Failed to fetch bank transaction'));
@@ -2149,7 +2156,7 @@ export default function CounteragentStatementPage() {
                         ) : null}
                         {row.type === 'bank' && row.bankUuid ? (
                           <button
-                            onClick={() => openBankEditDialog(row.bankUuid)}
+                            onClick={() => openBankEditDialog(row.bankUuid, row.batchPartitionId)}
                             className="p-1 hover:bg-gray-200 rounded"
                             title={lt('Edit bank transaction')}
                           >

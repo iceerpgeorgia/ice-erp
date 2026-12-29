@@ -1746,6 +1746,15 @@ export function BankTransactionsTable({
 
       const { parsing_lock, ...mainUpdate } = updateData;
 
+      // The payment of one part of a split belongs to the part, not to the whole bank transaction
+      if (
+        editingTransaction.batchId &&
+        ['payment_uuid', 'project_uuid', 'financial_code_uuid', 'nominal_currency_uuid'].some((k) => k in mainUpdate)
+      ) {
+        alert(lt('This is one part of a split transaction. To change its payment, press Split into batches and choose the payment of that part.'));
+        return;
+      }
+
       if (Object.keys(mainUpdate).length === 0 && parsing_lock === undefined) {
         setSaveNotice('No changes detected. Update a field or choose a different payment to save.');
         return;
