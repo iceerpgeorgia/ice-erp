@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29 (6)
+- Summary: saving a split from a page opened before deploy (5) no longer fails with "Part 1 is distributed to jobs and cannot be removed": parts sent without their uuid are recognised by payment and amount, then by amount.
+- Changes: lib/bank-transactions/batch-edit.ts (tested), AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; the Nutsubidze change run on the real split as an old page sends it, with rollback.
+- Commit: 5b86f418
+- Production: https://ice-erp.vercel.app (deployment ice-ixx0o7i4y-iceerp.vercel.app)
+
 ## 2026-12-29 (5)
 - Summary: a split (batch) with parts distributed to jobs can be edited again; it failed with a foreign key error. A part moved to another income payment of the same project takes its job distributions along; changing the amount of, or removing, a distributed part is refused with a clear message.
 - Changes: lib/bank-transactions/batch-edit.ts (new, tested), app/api/bank-transaction-batches, batch-editor.tsx, the two pages that open it, five Georgian texts, AGENTS.md and chat textbook. No migration.
