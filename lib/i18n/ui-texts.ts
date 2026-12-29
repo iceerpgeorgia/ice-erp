@@ -2541,4 +2541,9 @@ export const UI_TEXTS: Record<string, string> = {
   "Upload Excel": "Excel-ის ატვირთვა",
   "Upload cash transactions": "ნაღდი ფულის ტრანზაქციების ატვირთვა",
   "Includes {v0} received after the certificate date and not distributed to the lifts yet": "ითვალისწინებს სერტიფიკატის თარიღის შემდეგ მიღებულ {v0}-ს, რომელიც ლიფტებზე ჯერ არ არის განაწილებული",
+  "This split was changed meanwhile. Close the window, open it again and repeat the change.": "ეს ბეჩი ამასობაში შეიცვალა. დახურეთ ფანჯარა, ხელახლა გახსენით და გაიმეორეთ ცვლილება.",
+  "Part {v0} is distributed to jobs and cannot be removed. Remove its job distributions on Handovers first.": "ნაწილი {v0} განაწილებულია ლიფტებზე და ვერ წაიშლება. ჯერ წაშალეთ მისი განაწილება მიღება-ჩაბარებების გვერდზე.",
+  "Part {v0} is distributed to jobs, so its amount and currency cannot be changed. Remove its job distributions on Handovers first.": "ნაწილი {v0} განაწილებულია ლიფტებზე, ამიტომ მისი თანხა და ვალუტა ვერ შეიცვლება. ჯერ წაშალეთ მისი განაწილება მიღება-ჩაბარებების გვერდზე.",
+  "Part {v0} is distributed to jobs and can only be moved to another income payment of the same project. Remove its job distributions on Handovers first.": "ნაწილი {v0} განაწილებულია ლიფტებზე და მხოლოდ იმავე პროექტის სხვა შემოსავლის გადახდაზე შეიძლება გადატანა. სხვა შემთხვევაში ჯერ წაშალეთ მისი განაწილება მიღება-ჩაბარებების გვერდზე.",
+  "Part {v0} belongs to an emitted handover, so its payment and amount cannot be changed.": "ნაწილი {v0} ეკუთვნის ემიტირებულ მიღება-ჩაბარებას, ამიტომ მისი გადახდა და თანხა ვერ შეიცვლება.",
 };

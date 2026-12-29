@@ -1299,6 +1299,7 @@ export function BankTransactionsTable({
         const partitions = Array.isArray(batchData?.partitions) ? batchData.partitions : [];
         const mapped = partitions.map((p: any, index: number) => ({
           id: String(index + 1),
+          uuid: p.uuid || null,
           partitionAmount: Number(p.partition_amount ?? p.partitionAmount ?? 0),
           paymentUuid: p.payment_uuid || p.paymentUuid || null,
           paymentId: p.payment_id || p.paymentId || null,

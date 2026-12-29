@@ -2,6 +2,7 @@ import { NextResponse, NextRequest } from 'next/server';
 import { prisma, withRetry } from '@/lib/prisma';
 import { getSourceTables } from '@/lib/source-tables';
 import { CASH_TABLE } from '@/lib/cash/constants';
+import { BatchEditError, planBatchEdit } from '@/lib/bank-transactions/batch-edit';
 
 const formatBatchId = (uuid: string) => {
   const compact = uuid.replace(/-/g, '').toUpperCase();
@@ -240,6 +241,117 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/**
+ * Saves an edited split in place: kept parts keep their uuid (and so their job distributions), a part
+ * moved to another payment takes its distributions along, new parts are added, missing ones removed.
+ */
+async function updateBatch(batchUuid: string, rawRecordUuid: string, partitions: any[]): Promise<string> {
+  return prisma.$transaction(async (tx) => {
+    const stored = await tx.$queryRawUnsafe<any[]>(
+      `SELECT b.uuid::text AS uuid, b.batch_id, b.bank_account_uuid::text AS bank_account_uuid, b.raw_record_id_1, b.raw_record_id_2,
+              b.partition_amount::float8 AS partition_amount, b.nominal_amount::float8 AS nominal_amount,
+              b.nominal_currency_uuid::text AS nominal_currency_uuid, b.payment_uuid
+         FROM bank_transaction_batches b
+        WHERE b.batch_uuid = $1::uuid AND b.raw_record_uuid::text = $2::text
+        ORDER BY b.partition_sequence FOR UPDATE`,
+      batchUuid,
+      rawRecordUuid
+    );
+    if (stored.length === 0) throw new BatchEditError('stale', null);
+
+    const dists = await tx.$queryRawUnsafe<any[]>(
+      `SELECT batch_partition_uuid::text AS part, min(project_uuid::text) AS project_uuid,
+              count(*)::int AS n, count(emission_uuid)::int AS emitted
+         FROM payments_jobs WHERE batch_partition_uuid = ANY($1::uuid[]) GROUP BY 1`,
+      stored.map((s) => s.uuid)
+    );
+    const distByPart = new Map(dists.map((d) => [d.part as string, d]));
+    const targets = await tx.$queryRawUnsafe<any[]>(
+      `SELECT p.record_uuid::text AS uuid, p.project_uuid::text AS project_uuid, f.is_income
+         FROM payments p JOIN financial_codes f ON f.uuid = p.financial_code_uuid
+        WHERE p.record_uuid::text = ANY($1::text[]) AND p.is_active = true`,
+      partitions.map((p) => p.paymentUuid).filter(Boolean)
+    );
+
+    const plan = planBatchEdit(
+      stored.map((s) => ({
+        uuid: s.uuid,
+        partitionAmount: s.partition_amount,
+        nominalAmount: s.nominal_amount,
+        nominalCurrencyUuid: s.nominal_currency_uuid,
+        paymentUuid: s.payment_uuid,
+        distributions: distByPart.get(s.uuid)?.n ?? 0,
+        emitted: distByPart.get(s.uuid)?.emitted ?? 0,
+      })),
+      partitions.map((p) => ({
+        uuid: p.uuid || null,
+        partitionAmount: Math.abs(Number(p.partitionAmount)),
+        nominalAmount: p.nominalAmount === null || p.nominalAmount === undefined ? null : Math.abs(Number(p.nominalAmount)),
+        nominalCurrencyUuid: p.nominalCurrencyUuid || null,
+        paymentUuid: p.paymentUuid || null,
+      })),
+      new Map(dists.map((d) => [d.part as string, d.project_uuid as string])),
+      new Map(targets.map((t) => [t.uuid as string, { projectUuid: t.project_uuid, isIncome: Boolean(t.is_income) }]))
+    );
+
+    if (plan.removed.length > 0) {
+      await tx.$executeRawUnsafe(`DELETE FROM bank_transaction_batches WHERE uuid = ANY($1::uuid[])`, plan.removed);
+    }
+    const head = stored[0];
+    for (let index = 0; index < partitions.length; index++) {
+      const partition = partitions[index];
+      const { storedUuid, nominalAmount, moveDistributions } = plan.parts[index];
+      const values = [
+        Math.abs(Number(partition.partitionAmount)),
+        index + 1,
+        partition.paymentUuid || null,
+        partition.paymentId || null,
+        partition.counteragentUuid || null,
+        partition.projectUuid || null,
+        partition.financialCodeUuid || null,
+        partition.nominalCurrencyUuid || null,
+        nominalAmount,
+        partition.partitionNote || null,
+      ];
+      if (storedUuid) {
+        await tx.$executeRawUnsafe(
+          `UPDATE bank_transaction_batches
+              SET partition_amount = $1, partition_sequence = $2, payment_uuid = $3, payment_id = $4,
+                  counteragent_uuid = $5::uuid, project_uuid = $6::uuid, financial_code_uuid = $7::uuid,
+                  nominal_currency_uuid = $8::uuid, nominal_amount = $9, partition_note = $10
+            WHERE uuid = $11::uuid`,
+          ...values,
+          storedUuid
+        );
+        if (moveDistributions) {
+          await tx.$executeRawUnsafe(
+            `UPDATE payments_jobs SET payment_uuid = $1, updated_at = NOW() WHERE batch_partition_uuid = $2::uuid`,
+            partition.paymentUuid,
+            storedUuid
+          );
+        }
+      } else {
+        await tx.$executeRawUnsafe(
+          `INSERT INTO bank_transaction_batches (
+             partition_amount, partition_sequence, payment_uuid, payment_id, counteragent_uuid, project_uuid,
+             financial_code_uuid, nominal_currency_uuid, nominal_amount, partition_note,
+             bank_account_uuid, raw_record_id_1, raw_record_id_2, raw_record_uuid, batch_id, batch_uuid
+           ) VALUES ($1, $2, $3, $4, $5::uuid, $6::uuid, $7::uuid, $8::uuid, $9, $10,
+                     $11::uuid, $12, $13, $14, $15, $16::uuid)`,
+          ...values,
+          head.bank_account_uuid,
+          head.raw_record_id_1,
+          head.raw_record_id_2,
+          rawRecordUuid,
+          head.batch_id,
+          batchUuid
+        );
+      }
+    }
+    return head.batch_id as string;
+  }, { timeout: 30000 });
+}
+
 export async function POST(request: Request) {
   try {
     const sourceTables = await getSourceTables();
@@ -268,8 +380,13 @@ export async function POST(request: Request) {
       );
     }
 
-    // When not replacing, check for existing batches
-    if (!replaceBatchUuid) {
+    if (replaceBatchUuid) {
+      const batchId = await updateBatch(replaceBatchUuid, rawRecordUuid, partitions);
+      return NextResponse.json({ success: true, batchUuid: replaceBatchUuid, batchId });
+    }
+
+    // A transaction can be split only once
+    {
       const existingBatches = await prisma.$queryRawUnsafe<Array<{ batch_id: string }>>(
         `SELECT DISTINCT batch_id FROM bank_transaction_batches WHERE raw_record_uuid::text = $1::text`,
         rawRecordUuid
@@ -292,14 +409,6 @@ export async function POST(request: Request) {
     const batchId = formatBatchId(newBatchUuid);
 
     await prisma.$transaction(async (tx) => {
-      // If replacing, delete old batch partitions first (atomic)
-      if (replaceBatchUuid) {
-        await tx.$executeRawUnsafe(
-          `DELETE FROM bank_transaction_batches WHERE batch_uuid = $1::uuid`,
-          replaceBatchUuid
-        );
-      }
-
       // Insert partitions one-by-one with parameterized queries
       for (let index = 0; index < partitions.length; index++) {
         const partition = partitions[index];
@@ -357,6 +466,9 @@ export async function POST(request: Request) {
       batchId,
     });
   } catch (error: any) {
+    if (error instanceof BatchEditError) {
+      return NextResponse.json({ error: error.message, code: error.code, part: error.part }, { status: 409 });
+    }
     console.error('Error creating batch:', error);
     return NextResponse.json(
       { error: error.message || 'Failed to create batch' },

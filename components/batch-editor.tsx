@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
 import { X, Plus, Check, AlertCircle, ClipboardPaste } from 'lucide-react';
 import { lt, ltx } from '@/lib/i18n/client';
+import { BATCH_EDIT_MESSAGES, type BatchEditRefusal } from '@/lib/bank-transactions/batch-edit';
 
 interface Payment {
   recordUuid: string;
@@ -31,6 +32,8 @@ interface Payment {
 
 interface Partition {
   id: string;
+  /** The saved part this row edits; empty for a new part. */
+  uuid?: string | null;
   partitionAmount: number;
   paymentUuid: string | null;
   paymentId: string | null;
@@ -788,6 +791,7 @@ export function BatchEditor({
           rawRecordUuid,
           replaceBatchUuid: batchUuid || undefined,
           partitions: normalizedPartitions.map((p) => ({
+            uuid: p.uuid || null,
             partitionAmount: p.partitionAmount,
             paymentUuid: p.paymentUuid,
             paymentId: p.paymentId,
@@ -805,7 +809,8 @@ export function BatchEditor({
         onSave();
       } else {
         const error = await response.json();
-        alert(lt('Error: {v0}', { v0: error.error }));
+        const refusal = BATCH_EDIT_MESSAGES[error.code as BatchEditRefusal];
+        alert(refusal ? lt(refusal, { v0: error.part ?? '' }) : lt('Error: {v0}', { v0: error.error }));
       }
     } catch (error) {
       console.error('Error saving batch:', error);
