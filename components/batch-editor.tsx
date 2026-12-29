@@ -28,6 +28,7 @@ interface Payment {
   incomeTax?: boolean | null;
   financialCode: string;
   counteragentUuid: string;
+  isActive: boolean;
 }
 
 interface Partition {
@@ -166,23 +167,39 @@ export function BatchEditor({
     return result;
   })();
 
-  // Track payment IDs already used in partitions or the pending chips list
-  const usedPaymentIds = new Set(
-    [
-      ...partitions
-        .filter((p) => p.paymentId)
-        .map((p) => normalizePaymentId(p.paymentId!)),
-      ...paymentIdsInput
-        .split(/[,;\n]+/)
-        .map((id) => id.trim())
-        .filter(Boolean)
-        .map(normalizePaymentId),
-    ]
+  // The list above the parts replaces all parts, so it hides only what is already in it.
+  const pendingPaymentIds = new Set(
+    paymentIdsInput
+      .split(/[,;\n]+/)
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .map(normalizePaymentId)
   );
 
   const availablePayments = filteredPayments.filter(
-    (p) => !usedPaymentIds.has(normalizePaymentId(p.paymentId))
+    (p) => p.isActive && !pendingPaymentIds.has(normalizePaymentId(p.paymentId))
   );
+
+  /** Payments a part can take: several parts may share one payment, so those in use are marked, not hidden. */
+  const partPaymentOptions = (partition: Partition) => {
+    const current = partition.paymentId ? normalizePaymentId(partition.paymentId) : null;
+    const usedByOthers = new Set(
+      partitions
+        .filter((p) => p.id !== partition.id && p.paymentId)
+        .map((p) => normalizePaymentId(p.paymentId!))
+    );
+    return filteredPayments
+      .filter((p) => p.isActive || normalizePaymentId(p.paymentId) === current)
+      .map((p) => {
+        const label = buildPaymentOptionLabel(p, counteragentLabel);
+        return {
+          value: p.recordUuid,
+          label: usedByOthers.has(normalizePaymentId(p.paymentId))
+            ? `${label} (${lt('also in another part')})`
+            : label,
+        };
+      });
+  };
 
   const counteragentLabel = counteragentUuid
     ? (filteredPayments[0]?.counteragentName || null)
@@ -264,6 +281,7 @@ export function BatchEditor({
             incomeTax: payment.incomeTax ?? payment.income_tax ?? null,
             financialCode: payment.financialCode || payment.financial_code || '',
             counteragentUuid: payment.counteragentUuid || payment.counteragent_uuid || '',
+            isActive: (payment.isActive ?? payment.is_active) !== false,
           }))
         : [];
 
@@ -291,6 +309,7 @@ export function BatchEditor({
             incomeTax: opt.incomeTax ?? opt.income_tax ?? null,
             financialCode: opt.financialCode || opt.financial_code || '',
             counteragentUuid: opt.counteragentUuid || opt.counteragent_uuid || '',
+            isActive: true,
           });
         }
       }
@@ -996,19 +1015,7 @@ export function BatchEditor({
                       placeholder={lt('Enter payment ID or pick from the list')}
                     />
                     <Combobox
-                      options={(() => {
-                        const currentNormalized = partition.paymentId ? normalizePaymentId(partition.paymentId) : null;
-                        return filteredPayments
-                          .filter((p) => {
-                            const norm = normalizePaymentId(p.paymentId);
-                            if (currentNormalized && norm === currentNormalized) return true;
-                            return !usedPaymentIds.has(norm);
-                          })
-                          .map((p) => ({
-                            value: p.recordUuid,
-                            label: buildPaymentOptionLabel(p, counteragentLabel),
-                          }));
-                      })()}
+                      options={partPaymentOptions(partition)}
                       value={
                         partition.paymentUuid
                           || (partition.paymentId
