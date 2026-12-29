@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -82,7 +82,7 @@ type PaymentMapEntry = PaymentLookupEntry;
 
 type Props = {
   projectUuid: string;
-  onDistributionsSaved?: () => void;
+  onDistributionsSaved?: () => void | Promise<void>;
 };
 
 export type HandoverJobDistributionsGridHandle = {
@@ -378,7 +378,11 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
   const [draggedColumn, setDraggedColumn] = useState<BankTxColKey | null>(null);
   const [dragOverColumn, setDragOverColumn] = useState<BankTxColKey | null>(null);
 
-  const fetchData = useCallback(async () => {
+  // quiet = keep the rows on screen and swap in the new figures when they arrive
+  const latestFetchRef = useRef(0);
+  const fetchData = useCallback(async (quiet = false) => {
+    const fetchId = ++latestFetchRef.current;
+    const superseded = () => fetchId !== latestFetchRef.current;
     if (!projectUuid) {
       setTransactions([]);
       setPaymentMap(new Map());
@@ -386,7 +390,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
       return;
     }
 
-    setLoading(true);
+    if (!quiet) setLoading(true);
     try {
       const [txRes, paymentsRes, distRes] = await Promise.all([
         fetch(`/api/bank-transactions?project_uuid=${encodeURIComponent(projectUuid)}&limit=5000`),
@@ -394,7 +398,11 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
         fetch(`/api/payments-jobs?project_uuid=${encodeURIComponent(projectUuid)}`),
       ]);
 
+      if (quiet && (!txRes.ok || !paymentsRes.ok || !distRes.ok)) return;
       const txPayload = txRes.ok ? await txRes.json() : null;
+      const paymentsData: any[] = paymentsRes.ok ? await paymentsRes.json() : [];
+      const distData: any[] = distRes.ok ? await distRes.json() : [];
+      if (superseded()) return;
       const txRows = Array.isArray(txPayload)
         ? txPayload
         : Array.isArray(txPayload?.data)
@@ -405,7 +413,6 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
       let nextPaymentMap = new Map<string, PaymentMapEntry>();
       let nextPaymentIdMap = new Map<string, PaymentMapEntry[]>();
       if (paymentsRes.ok) {
-        const paymentsData = await paymentsRes.json();
         const incomePayments = paymentsData.filter((payment: any) => payment.financialCodeIsIncome);
         console.log('[Job Dist] Income payments count:', incomePayments.length);
         console.log('[Job Dist] Income payment IDs:', incomePayments.map((p: any) => p.paymentId));
@@ -457,7 +464,6 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
 
       const nextDistributionMap = new Map<string, JobDistributionRow[]>();
       if (distRes.ok) {
-        const distData = await distRes.json();
         console.log('[Job Dist] Loaded distributions:', distData.length);
         distData.forEach((dist: any) => {
           if (!dist.payment_uuid) return;
@@ -496,13 +502,21 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
       setDistributionMap(nextDistributionMap);
     } catch (error) {
       console.error('Failed to fetch bank transactions:', error);
-      setTransactions([]);
-      setPaymentMap(new Map());
-      setDistributionMap(new Map());
+      if (!quiet && !superseded()) {
+        setTransactions([]);
+        setPaymentMap(new Map());
+        setDistributionMap(new Map());
+      }
     } finally {
-      setLoading(false);
+      if (!superseded()) setLoading(false);
     }
   }, [projectUuid]);
+
+  // After a save the page refreshes all three tables, this one included
+  const dataChanged = async () => {
+    if (onDistributionsSaved) await onDistributionsSaved();
+    else await fetchData(true);
+  };
 
   useEffect(() => {
     fetchData();
@@ -560,8 +574,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
     }
     setBatchProgress(null);
     setSelectedIds(new Set());
-    await fetchData();
-    if (onDistributionsSaved) onDistributionsSaved();
+    await dataChanged();
     await appAlert(
       failures.length === 0
         ? lt('Distributed {v0} payment{v1}.', { v0: done, v1: done !== 1 ? plS() : '' })
@@ -613,8 +626,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
     }
     setBatchProgress(null);
     setSelectedIds(new Set());
-    await fetchData();
-    if (onDistributionsSaved) onDistributionsSaved();
+    await dataChanged();
     await appAlert(
       failures.length === 0
         ? lt('Removed the distributions of {v0} payment{v1}.', { v0: done, v1: done !== 1 ? plS() : '' })
@@ -829,7 +841,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
       };
     },
     refreshData: async () => {
-      await fetchData();
+      await fetchData(true);
     },
   }), [distributionMap, fetchData, paymentIdMap, paymentMap, sortedData, visibleColumns]);
 
@@ -925,7 +937,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
         <Button
           variant="outline"
           size="sm"
-          onClick={fetchData}
+          onClick={() => fetchData()}
           disabled={loading}
           title={lt('Refresh transactions')}
         >
@@ -1114,11 +1126,14 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                                 projectUuid={projectUuid}
                                 financialCodeUuid={paymentFinancialCodeUuid}
                                 value={distributionValue}
-                                onChange={() => {}}
-                                onSave={() => {
-                                  fetchData();
-                                  if (onDistributionsSaved) onDistributionsSaved();
+                                onChange={(saved) => {
+                                  // Saved: show it at once, the refresh of the tables follows
+                                  if (!distributionKey) return;
+                                  setDistributionMap((prev) =>
+                                    new Map(prev).set(distributionKey, saved.filter((r) => Number(r.amount) > 0)),
+                                  );
                                 }}
+                                onSave={() => void dataChanged()}
                               />
                             ) : null}
                           </td>

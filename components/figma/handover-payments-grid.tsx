@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, forwardRef, useImperativeHandle } from 'react';
 import {
   ArrowUpDown,
   ArrowUp,
@@ -160,6 +160,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
     const [incomeRows, setIncomeRows] = useState<IncomePaymentRow[]>([]);
     const [loading, setLoading] = useState(false);
   const [attachmentCounts, setAttachmentCounts] = useState<Record<string, number>>({});
+  const [projectFileCounts, setProjectFileCounts] = useState<Record<string, number>>({});
 
   // ── Column config ─────────────────────────────────────────────────────────
   const [columns, setColumns] = useState<IncomeColumnConfig[]>(() => {
@@ -284,17 +285,23 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
   }, [isResizing]);
 
   // ── Fetch income payments ─────────────────────────────────────────────────
-  const fetchIncomePayments = useCallback(async (uuid: string) => {
+  // quiet = keep the rows on screen and swap in the new figures when they arrive
+  const latestFetchRef = useRef(0);
+  const fetchIncomePayments = useCallback(async (uuid: string, quiet = false) => {
+    const fetchId = ++latestFetchRef.current;
+    const superseded = () => fetchId !== latestFetchRef.current;
     if (!uuid) {
       setIncomeRows([]);
       setAttachmentCounts({});
       return;
     }
-    setLoading(true);
+    if (!quiet) setLoading(true);
     try {
       const res = await fetch(`/api/payments-report?projectUuid=${encodeURIComponent(uuid)}`);
-      if (!res.ok) { setIncomeRows([]); return; }
+      if (superseded()) return;
+      if (!res.ok) { if (!quiet) setIncomeRows([]); return; }
       const data: any[] = await res.json();
+      if (superseded()) return;
       const incomeOnly = data.filter(r => r.financialCodeIsIncome);
       setIncomeRows(
         incomeOnly.map(r => ({
@@ -332,19 +339,27 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
           body: JSON.stringify({ paymentIds: ids, countsOnly: true }),
         });
         if (countRes.ok) {
-          const { counts } = await countRes.json();
+          const { counts, projectCounts } = await countRes.json();
+          if (superseded()) return;
           setAttachmentCounts(counts || {});
+          setProjectFileCounts(projectCounts || {});
         }
       } else {
         setAttachmentCounts({});
       }
     } catch (e) {
       console.error('Failed to fetch income payments:', e);
-      setIncomeRows([]);
+      if (!quiet && !superseded()) setIncomeRows([]);
     } finally {
-      setLoading(false);
+      if (!superseded()) setLoading(false);
     }
   }, []);
+
+  // After a save the page refreshes all three tables, this one included
+  const dataChanged = () => {
+    if (onDataChanged) onDataChanged();
+    else void fetchIncomePayments(projectUuid, true);
+  };
 
   useEffect(() => {
     fetchIncomePayments(projectUuid);
@@ -421,7 +436,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
       };
     },
     refreshData: async () => {
-      await fetchIncomePayments(projectUuid);
+      await fetchIncomePayments(projectUuid, true);
     },
   }), [fetchIncomePayments, incomeRows, projectUuid, visibleColumns]);
 
@@ -628,8 +643,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
         return;
       }
       setIsEditOpen(false);
-      await fetchIncomePayments(projectUuid);
-      onDataChanged?.();
+      dataChanged();
     } catch {
       setEditError('Failed to update payment.');
     } finally {
@@ -674,8 +688,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
         return;
       }
       setIsAddLedgerOpen(false);
-      await fetchIncomePayments(projectUuid);
-      onDataChanged?.();
+      dataChanged();
     } catch {
       setAddLedgerError('Failed to create ledger entry.');
     } finally {
@@ -717,8 +730,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || 'Failed to confirm payments');
       }
-      await fetchIncomePayments(projectUuid);
-      onDataChanged?.();
+      dataChanged();
       setIsConfirmOpen(false);
       setSelectedIds(new Set());
     } catch (e: any) {
@@ -742,8 +754,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || 'Failed to de-confirm payments');
       }
-      await fetchIncomePayments(projectUuid);
-      onDataChanged?.();
+      dataChanged();
       setIsDeconfirmOpen(false);
       setSelectedIds(new Set());
     } catch (e: any) {
@@ -1060,6 +1071,8 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                           <PaymentAttachments
                             paymentId={row.paymentId}
                             initialCount={attachmentCounts[row.paymentId] ?? 0}
+                            initialProjectCount={projectFileCounts[row.paymentId] ?? 0}
+                            onChanged={dataChanged}
                           />
                           <button
                             onClick={() => openBaseInfo(row.paymentId)}

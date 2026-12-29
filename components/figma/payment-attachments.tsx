@@ -55,7 +55,11 @@ type Project = {
 type PaymentAttachmentsProps = {
   paymentId: string;
   initialCount?: number | null;
+  /** Number of its project's files, when the page has it already. */
+  initialProjectCount?: number | null;
   onAttachmentsChange?: (count: number) => void;
+  /** Called after a file (or a ledger entry made from it) is added, changed or deleted. */
+  onChanged?: () => void;
   /** When true, render only the dialog (no trigger button). Pair with `initiallyOpen` and `onOpenChange` for controlled use. */
   hideTrigger?: boolean;
   /** Open the dialog as soon as the component mounts. */
@@ -64,20 +68,25 @@ type PaymentAttachmentsProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
-/** The payment's own files; its project's files are listed too but not counted. */
+/** The payment's own files; its project's files are counted apart (shown as +N). */
 const countOwnAttachments = (items?: Attachment[]) =>
   (items ?? []).filter((item) => item.ownerTable === 'payments').length;
+const countProjectAttachments = (items?: Attachment[]) =>
+  (items ?? []).filter((item) => item.ownerTable === 'projects').length;
 
 export function PaymentAttachments({
   paymentId,
   initialCount = null,
+  initialProjectCount = null,
   onAttachmentsChange,
+  onChanged,
   hideTrigger = false,
   initiallyOpen = false,
   onOpenChange,
 }: PaymentAttachmentsProps) {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [count, setCount] = useState<number>(initialCount ?? 0);
+  const [projectCount, setProjectCount] = useState<number>(initialProjectCount ?? 0);
   const [documentTypes, setDocumentTypes] = useState<DocumentType[]>([]);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -129,6 +138,10 @@ export function PaymentAttachments({
     }
   }, [initialCount]);
 
+  useEffect(() => {
+    if (initialProjectCount !== null && initialProjectCount !== undefined) setProjectCount(initialProjectCount);
+  }, [initialProjectCount]);
+
   // Lazy-load attachment count when the component scrolls into view
   useEffect(() => {
     hasFetchedRef.current = false;
@@ -160,6 +173,7 @@ export function PaymentAttachments({
       const nextCount = countOwnAttachments(data.attachments);
       setAttachments(data.attachments || []);
       setCount(nextCount);
+      setProjectCount(countProjectAttachments(data.attachments));
       onAttachmentsChange?.(nextCount);
     } catch (error) {
       console.error('Error loading attachment count:', error);
@@ -177,6 +191,7 @@ export function PaymentAttachments({
       const data = await response.json();
       setAttachments(data.attachments || []);
       setCount(countOwnAttachments(data.attachments));
+      setProjectCount(countProjectAttachments(data.attachments));
       onAttachmentsChange?.(countOwnAttachments(data.attachments));
     } catch (error) {
       console.error('Error loading attachments:', error);
@@ -368,6 +383,8 @@ export function PaymentAttachments({
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         alert(err.error || lt('Failed to create ledger entry'));
+      } else {
+        onChanged?.();
       }
     } catch (e: any) {
       alert(e?.message || lt('Failed to create ledger entry'));
@@ -470,6 +487,7 @@ export function PaymentAttachments({
 
       // Success - reload attachments and reset form
       await loadAttachments();
+      onChanged?.();
       const uploadedValue = documentValue ? parseFloat(documentValue) : 0;
       const uploadedDate = documentDate || new Date().toISOString().split('T')[0];
       setSelectedFile(null);
@@ -580,6 +598,7 @@ export function PaymentAttachments({
       }
 
       await loadAttachments();
+      onChanged?.();
     } catch (error) {
       console.error('Error deleting attachment:', error);
       alert(lt('Failed to delete attachment'));
@@ -647,6 +666,7 @@ export function PaymentAttachments({
       }
 
       await loadAttachments();
+      onChanged?.();
       handleCancelEdit();
     } catch (error) {
       console.error('Error updating attachment:', error);
@@ -768,7 +788,7 @@ export function PaymentAttachments({
           <DropdownMenuTrigger asChild>
             <button
               className="inline-flex items-center gap-1 rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none"
-              title={count > 0 ? lt('{v0} attachment{v1}', { v0: count, v1: count !== 1 ? plS() : '' }) : lt('No attachments')}
+              title={projectCount > 0 ? lt('Files of this payment: {v0}. Files of its project: {v1}.', { v0: count, v1: projectCount }) : count > 0 ? lt('{v0} attachment{v1}', { v0: count, v1: count !== 1 ? plS() : '' }) : lt('No attachments')}
             >
               <Paperclip className="h-4 w-4 shrink-0" />
               <span
@@ -776,6 +796,9 @@ export function PaymentAttachments({
               >
                 {count}
               </span>
+              {projectCount > 0 && (
+                <span className="text-xs font-semibold tabular-nums leading-none text-emerald-700">+{projectCount}</span>
+              )}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

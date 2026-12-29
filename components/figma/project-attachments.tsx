@@ -64,6 +64,8 @@ export type ProjectAttachmentsProps = {
   onOpenChange?: (open: boolean) => void;
   /** Callback whenever the count changes. */
   onAttachmentsChange?: (count: number) => void;
+  /** Called after a file (or a ledger entry made from it) is added, changed or deleted. */
+  onChanged?: () => void;
   /** If true, render only an icon trigger (no count chip). */
   iconOnly?: boolean;
   /** Optional initial count (e.g. from a bulk-counts fetch) to skip the per-row API call. */
@@ -85,6 +87,7 @@ export function ProjectAttachments({
   initiallyOpen = false,
   onOpenChange,
   onAttachmentsChange,
+  onChanged,
   iconOnly = false,
   initialCount = null,
   className,
@@ -476,6 +479,7 @@ export function ProjectAttachments({
       setAutoAttachRunning(false);
       setAutoAttachResults(results);
       await loadAttachments();
+      onChanged?.();
       const successCount = results.filter((r) => r.status === 'attached').length;
       const skippedCount = results.filter((r) => r.status === 'skipped').length;
       const errorCount = results.filter((r) => r.status === 'error').length;
@@ -541,6 +545,7 @@ export function ProjectAttachments({
       if (!confirmResponse.ok) throw new Error('Failed to confirm upload');
 
       await loadAttachments();
+      onChanged?.();
       setSelectedFile(null);
       setSelectedDocumentType('');
       setDocumentDate('');
@@ -590,6 +595,7 @@ export function ProjectAttachments({
       );
       if (!response.ok) throw new Error('Failed to delete attachment');
       await loadAttachments();
+      onChanged?.();
     } catch (error) {
       console.error('Error deleting attachment:', error);
       alert(lt('Failed to delete attachment'));
@@ -645,6 +651,7 @@ export function ProjectAttachments({
         throw new Error(errorData.error || 'Failed to update attachment');
       }
       await loadAttachments();
+      onChanged?.();
       handleCancelEdit();
     } catch (error) {
       console.error('Error updating attachment:', error);

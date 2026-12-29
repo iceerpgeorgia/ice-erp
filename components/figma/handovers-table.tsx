@@ -475,15 +475,43 @@ export function HandoversTable() {
     };
   }, [isResizing]);
 
+  // Which projects have certificates not emitted yet (marks in the project list)
+  const loadEmissionStatus = async () => {
+    try {
+      const res = await fetch('/api/handovers/projects-emission-status', { credentials: 'include' });
+      if (!res.ok) {
+        console.error('[Handovers] emission status not ok:', { status: res.status });
+        return;
+      }
+      const payload = await res.json();
+      const list: ProjectEmissionStatus[] = Array.isArray(payload?.projectStatuses) ? payload.projectStatuses : [];
+      const map = new Map<string, ProjectEmissionStatus>();
+      list.forEach((item) => {
+        if (!item?.projectUuid) return;
+        map.set(String(item.projectUuid), {
+          projectUuid: String(item.projectUuid),
+          certDatesWithoutEmission: Array.isArray(item.certDatesWithoutEmission)
+            ? item.certDatesWithoutEmission.map((d: any) => String(d))
+            : [],
+          missingEmissionCount: Number(item.missingEmissionCount || 0),
+          hasMissingEmissions: Boolean(item.hasMissingEmissions),
+        });
+      });
+      setProjectEmissionStatusMap(map);
+    } catch (error) {
+      console.error('[Handovers] Failed to load emission status:', error);
+    }
+  };
+
   // ── Initial data fetch ────────────────────────────────────────────────────
   useEffect(() => {
     (async () => {
       try {
-        const [projRes, brandRes, insiderRes, emissionStatusRes] = await Promise.all([
+        const [projRes, brandRes, insiderRes] = await Promise.all([
           fetch('/api/projects-v2', { credentials: 'include' }),
           fetch('/api/brands', { credentials: 'include' }),
           fetch('/api/insider-selection', { cache: 'no-store', credentials: 'include' }),
-          fetch('/api/handovers/projects-emission-status', { credentials: 'include' }),
+          loadEmissionStatus(),
         ]);
         
         if (projRes.ok) {
@@ -526,29 +554,6 @@ export function HandoversTable() {
         } else {
           console.error('[Handovers] insiderRes not ok:', { status: insiderRes.status });
         }
-
-        if (emissionStatusRes.ok) {
-          const payload = await emissionStatusRes.json().catch(() => ({}));
-          const list: ProjectEmissionStatus[] = Array.isArray(payload?.projectStatuses)
-            ? payload.projectStatuses
-            : [];
-          const map = new Map<string, ProjectEmissionStatus>();
-          list.forEach((item) => {
-            if (!item?.projectUuid) return;
-            map.set(String(item.projectUuid), {
-              projectUuid: String(item.projectUuid),
-              certDatesWithoutEmission: Array.isArray(item.certDatesWithoutEmission)
-                ? item.certDatesWithoutEmission.map((d: any) => String(d))
-                : [],
-              missingEmissionCount: Number(item.missingEmissionCount || 0),
-              hasMissingEmissions: Boolean(item.hasMissingEmissions),
-            });
-          });
-          setProjectEmissionStatusMap(map);
-        } else {
-          console.error('[Handovers] emissionStatusRes not ok:', { status: emissionStatusRes.status });
-          setProjectEmissionStatusMap(new Map());
-        }
       } catch (e) {
         console.error('Failed to fetch initial data:', e);
         console.error('[Handovers] Error details:', { message: e instanceof Error ? e.message : String(e) });
@@ -559,13 +564,17 @@ export function HandoversTable() {
   }, []);
 
   // ── Jobs fetch ────────────────────────────────────────────────────────────
-  const fetchJobs = async (projectUuid: string, projectCurrencyCode: string | null) => {
+  // quiet = keep the rows on screen and swap in the new figures when they arrive
+  const latestJobsFetchRef = useRef(0);
+  const fetchJobs = async (projectUuid: string, projectCurrencyCode: string | null, quiet = false) => {
+    const fetchId = ++latestJobsFetchRef.current;
+    const superseded = () => fetchId !== latestJobsFetchRef.current;
     if (!projectUuid) {
       setJobs([]);
       setAttachmentCounts({});
       return;
     }
-    setLoadingJobs(true);
+    if (!quiet) setLoadingJobs(true);
     try {
       const res = await fetch(`/api/jobs?projectUuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' });
       if (res.ok) {
@@ -585,6 +594,8 @@ export function HandoversTable() {
           fetch(`/api/handovers/emit?projectUuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
           fetch(`/api/handovers/undistributed?projectUuid=${encodeURIComponent(projectUuid)}`, { credentials: 'include' }),
         ]);
+        // A failed part would show wrong figures: keep what is on screen
+        if (quiet && [countRes, liftRes, paymentsRes, distRes, emittedRes, lateRes].some((part) => part && !part.ok)) return;
         const undistributed = await readUndistributed(lateRes);
 
         const countsMap: Record<string, number> = countRes?.ok ? (await countRes.json()).counts ?? {} : {};
@@ -654,15 +665,17 @@ export function HandoversTable() {
           ),
         );
 
+        if (superseded()) return;
         const rateByDate = new Map<string, number | null>();
         if (uniqueCertDates.length > 0) {
-          setRatesLoading(true);
+          if (!quiet) setRatesLoading(true);
           console.log(`[Handovers] Looking up rates for ${uniqueCertDates.length} unique cert dates, currency: ${projectCurrencyCode}`);
           await Promise.all(uniqueCertDates.map(async (date) => {
             const rate = await lookupNbgRate(date, projectCurrencyCode);
             rateByDate.set(date, rate);
             console.log(`[Handovers] Rate for ${date} (${projectCurrencyCode}): ${rate}`);
           }));
+          if (superseded()) return;
           setRatesLoading(false);
         }
 
@@ -730,14 +743,17 @@ export function HandoversTable() {
             _rowKey: String(job.jobUuid ?? idx),
           })), undistributed),
         );
-      } else {
+      } else if (!quiet && !superseded()) {
         setJobs([]);
         setAttachmentCounts({});
       }
     } catch (e) {
       console.error('Failed to fetch jobs:', e);
     } finally {
-      setLoadingJobs(false);
+      if (!superseded()) {
+        setLoadingJobs(false);
+        setRatesLoading(false);
+      }
     }
   };
 
@@ -746,124 +762,20 @@ export function HandoversTable() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProjectUuid, selectedProject?.currencyCode]);
 
-  const refreshDerivedJobValues = useCallback(async () => {
-    if (!selectedProjectUuid) return;
-
-    try {
-      const [paymentsRes, distRes, emittedRes, lateRes] = await Promise.all([
-        fetch(`/api/payments-report?projectUuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
-        fetch(`/api/payments-jobs?project_uuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
-        fetch(`/api/handovers/emit?projectUuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
-        fetch(`/api/handovers/undistributed?projectUuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' }),
-      ]);
-
-      if (!paymentsRes.ok || !distRes.ok || !emittedRes.ok) return;
-      const undistributed = await readUndistributed(lateRes);
-
-      const paymentsData = await paymentsRes.json();
-      const distData = await distRes.json();
-
-      const incomePaymentIds = new Set<string>();
-      (Array.isArray(paymentsData) ? paymentsData : []).forEach((payment: any) => {
-        if (payment?.financialCodeIsIncome && payment?.paymentId) {
-          incomePaymentIds.add(String(payment.paymentId));
-        }
-      });
-
-      const distsByJob = new Map<string, HandoverGelDistribution[]>();
-      const emissionStatusByJob = new Map<string, { hasEmitted: boolean; hasNonEmitted: boolean }>();
-      ((await emittedRes.json()).jobs ?? []).forEach((row: any) => {
-        emissionStatusByJob.set(String(row.job_uuid), { hasEmitted: true, hasNonEmitted: false });
-      });
-
-      if (Array.isArray(distData)) {
-        distData.forEach((dist: any) => {
-          if (dist?.job_uuid) {
-            const jobKey = String(dist.job_uuid);
-            const current = emissionStatusByJob.get(jobKey) ?? {
-              hasEmitted: false,
-              hasNonEmitted: false,
-            };
-            if (dist?.emission_uuid) {
-              current.hasEmitted = true;
-            } else {
-              current.hasNonEmitted = true;
-            }
-            emissionStatusByJob.set(jobKey, current);
-          }
-
-          if (!dist?.payment_id || !incomePaymentIds.has(String(dist.payment_id))) return;
-          if (!dist?.job_uuid) return;
-
-          const jobKey = String(dist.job_uuid);
-          const list = distsByJob.get(jobKey) ?? [];
-          list.push(toGelDistribution(dist));
-          distsByJob.set(jobKey, list);
-        });
-      }
-
-      const certDates = Array.from(
-        new Set(
-          jobs
-            .map((job) => (job.liftCertDate ? String(job.liftCertDate).split('T')[0] : null))
-            .filter((date): date is string => Boolean(date)),
-        ),
-      );
-
-      const rateByDate = new Map<string, number | null>();
-      await Promise.all(
-        certDates.map(async (date) => {
-          const rate = await lookupNbgRate(date, selectedProject?.currencyCode ?? null);
-          rateByDate.set(date, rate);
-        }),
-      );
-
-      setJobs((prevJobs) =>
-        withLatePayments(prevJobs.map((job) => {
-          const certDate = job.liftCertDate ? String(job.liftCertDate).split('T')[0] : null;
-          const gel = computeHandoverGel({
-            sellingPrice: job.sellingPrice,
-            certDate,
-            rate: certDate ? rateByDate.get(certDate) : null,
-            distributions: distsByJob.get(String(job.jobUuid)) ?? [],
-          });
-
-          return {
-            ...job,
-            paidNominal: gel.paidNominal,
-            paidPercent: gel.paidPercent,
-            paidGel: gel.paidGel,
-            debitNominal: gel.debitNominal,
-            debitGel: gel.debitGel,
-            totalGel: gel.totalGel,
-            hasEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasEmitted ?? false,
-            hasNonEmittedDistributions: emissionStatusByJob.get(String(job.jobUuid))?.hasNonEmitted ?? false,
-          };
-        }), undistributed),
-      );
-    } catch (error) {
-      console.error('[Handovers] Failed to refresh derived job values:', error);
-    }
-  }, [jobs, lookupNbgRate, selectedProject?.currencyCode, selectedProjectUuid]);
-
-  const handleCrossTableDataChange = useCallback(
-    async (source: 'jobs' | 'income-payments' | 'job-distributions') => {
-      if (!selectedProjectUuid) return;
-
-      if (source !== 'jobs') {
-        await refreshDerivedJobValues();
-      }
-
-      if (source !== 'income-payments') {
-        await paymentsGridRef.current?.refreshData?.();
-      }
-
-      if (source !== 'job-distributions') {
-        await distributionsGridRef.current?.refreshData?.();
-      }
-    },
-    [refreshDerivedJobValues, selectedProjectUuid],
-  );
+  // After any change on the page: jobs, payments, distributions and the project list's
+  // PENDING EMIT marks are read again in the background, without clearing the tables.
+  const currentProjectRef = useRef<{ uuid: string; currencyCode: string | null }>({ uuid: '', currencyCode: null });
+  currentProjectRef.current = { uuid: selectedProjectUuid, currencyCode: selectedProject?.currencyCode ?? null };
+  const refreshAllTables = async () => {
+    const { uuid, currencyCode } = currentProjectRef.current;
+    if (!uuid) return;
+    await Promise.all([
+      fetchJobs(uuid, currencyCode, true),
+      paymentsGridRef.current?.refreshData?.(),
+      distributionsGridRef.current?.refreshData?.(),
+      loadEmissionStatus(),
+    ]);
+  };
 
   useEffect(() => {
     // Reset selections when changing project or reloading jobs list
@@ -976,10 +888,9 @@ export function HandoversTable() {
         }),
       });
       if (res.ok) {
-        await fetchJobs(selectedProjectUuid, selectedProject?.currencyCode ?? null);
-        void handleCrossTableDataChange('jobs');
         setIsEditDialogOpen(false);
         setEditingJob(null);
+        void refreshAllTables();
       }
     } catch (e) {
       console.error('Failed to update job:', e);
@@ -1495,8 +1406,8 @@ export function HandoversTable() {
           : lt('Handover emitted successfully for {v0} jobs on {v1}. Locked distributions: {v2}.', { v0: selectedJobs.length, v1: selectedDates[0], v2: emittedCount }),
       );
 
-      await fetchJobs(selectedProjectUuid, selectedProject?.currencyCode ?? null);
       setSelectedJobUuids(new Set());
+      void refreshAllTables();
     } catch (error) {
       console.error('[Handovers] Failed to emit handover:', error);
       alert(lt('Emit failed. Please try again.'));
@@ -1505,10 +1416,9 @@ export function HandoversTable() {
     }
   }, [
     emittingHandover,
-    fetchJobs,
+    refreshAllTables,
     isJobOverpaid,
     selectedJobUuids,
-    selectedProject?.currencyCode,
     selectedProjectUuid,
     sortedJobs,
   ]);
@@ -1716,6 +1626,7 @@ export function HandoversTable() {
               projectUuid={selectedProjectUuid}
               projectName={projects.find(p => p.projectUuid === selectedProjectUuid)?.projectName ?? null}
               lazyLoad={false}
+              onChanged={() => void refreshAllTables()}
             />
           )}
         </div>
@@ -2133,6 +2044,7 @@ export function HandoversTable() {
                                 jobName={job.jobName}
                                 triggerTitle="Attachments"
                                 initialCount={attachmentCounts[job.jobUuid] ?? null}
+                                onChanged={() => void refreshAllTables()}
                               />
                               <Button
                                 variant="ghost"
@@ -2271,9 +2183,7 @@ export function HandoversTable() {
           <HandoverPaymentsGrid
             ref={paymentsGridRef}
             projectUuid={selectedProjectUuid}
-            onDataChanged={() => {
-              void handleCrossTableDataChange('income-payments');
-            }}
+            onDataChanged={() => void refreshAllTables()}
           />
         </ErrorBoundary>
       )}
@@ -2296,9 +2206,7 @@ export function HandoversTable() {
             <HandoverJobDistributionsGrid
               ref={distributionsGridRef}
               projectUuid={selectedProjectUuid}
-              onDistributionsSaved={() => {
-                void handleCrossTableDataChange('job-distributions');
-              }}
+              onDistributionsSaved={refreshAllTables}
             />
           </ErrorBoundary>
         </div>

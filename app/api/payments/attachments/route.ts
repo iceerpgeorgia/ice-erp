@@ -16,8 +16,7 @@ export async function GET(request: NextRequest) {
 
     if (countsOnly && paymentIdsCsv) {
       const paymentIds = paymentIdsCsv.split(',').map((value) => value.trim()).filter(Boolean);
-      const counts = await getPaymentAttachmentCounts(paymentIds);
-      return NextResponse.json({ counts });
+      return NextResponse.json(await getPaymentAttachmentCounts(paymentIds));
     }
 
     if (!paymentId) {
@@ -87,8 +86,7 @@ export async function POST(request: NextRequest) {
       .filter(Boolean);
 
     if (body.countsOnly) {
-      const counts = await getPaymentAttachmentCounts(paymentIds);
-      return NextResponse.json({ counts });
+      return NextResponse.json(await getPaymentAttachmentCounts(paymentIds));
     }
 
     return NextResponse.json(

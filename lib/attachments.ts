@@ -125,37 +125,45 @@ export async function getPaymentAttachments(paymentId: string): Promise<Attachme
 }
 
 /**
- * Bulk fetch: count of the payment's own attachments per paymentId. The files of the payment's
- * project are listed in its window but not counted (decided 2026-12-29).
+ * Bulk fetch per paymentId: the number of the payment's own files (`counts`) and of its project's
+ * files (`projectCounts`), kept apart because a project's files belong to all its payments.
  */
-export async function getPaymentAttachmentCounts(paymentIds: string[]): Promise<Record<string, number>> {
+export async function getPaymentAttachmentCounts(
+  paymentIds: string[],
+): Promise<{ counts: Record<string, number>; projectCounts: Record<string, number> }> {
   const unique = Array.from(new Set(paymentIds.filter((value) => typeof value === 'string' && value.length > 0)));
-  if (unique.length === 0) return {};
+  if (unique.length === 0) return { counts: {}, projectCounts: {} };
 
   const placeholders = unique.map((_, index) => `$${index + 1}`).join(', ');
-  const rows = await withRetry(() => prisma.$queryRawUnsafe<Array<{ payment_id: string; cnt: bigint }>>(
+  const rows = await withRetry(() => prisma.$queryRawUnsafe<Array<{ payment_id: string; owner_table: string; cnt: bigint }>>(
     `WITH payment_context AS (
        SELECT DISTINCT ON (payment_id)
          payment_id,
-         record_uuid
+         record_uuid,
+         project_uuid
        FROM payments
        WHERE payment_id IN (${placeholders})
        ORDER BY payment_id
      )
-     SELECT pc.payment_id, COUNT(a.uuid)::bigint AS cnt
+     SELECT pc.payment_id, al.owner_table, COUNT(a.uuid)::bigint AS cnt
      FROM payment_context pc
      JOIN attachment_links al
-       ON al.owner_table = 'payments' AND al.owner_uuid = pc.record_uuid::uuid
+       ON (al.owner_table = 'payments' AND al.owner_uuid = pc.record_uuid::uuid)
+       OR (al.owner_table = 'projects' AND al.owner_uuid = pc.project_uuid::uuid)
      JOIN attachments a ON a.uuid = al.attachment_uuid
      WHERE a.is_active = true
-     GROUP BY pc.payment_id`,
+     GROUP BY pc.payment_id, al.owner_table`,
     ...unique,
   ));
 
-  const out: Record<string, number> = {};
-  for (const paymentId of unique) out[paymentId] = 0;
-  for (const row of rows) out[row.payment_id] = Number(row.cnt);
-  return out;
+  const counts: Record<string, number> = {};
+  const projectCounts: Record<string, number> = {};
+  for (const paymentId of unique) {
+    counts[paymentId] = 0;
+    projectCounts[paymentId] = 0;
+  }
+  for (const row of rows) (row.owner_table === 'payments' ? counts : projectCounts)[row.payment_id] = Number(row.cnt);
+  return { counts, projectCounts };
 }
 
 /**

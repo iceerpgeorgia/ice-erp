@@ -47,6 +47,8 @@ export type JobAttachmentsProps = {
   initiallyOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   onAttachmentsChange?: (count: number) => void;
+  /** Called after a file (or a ledger entry made from it) is added, changed or deleted. */
+  onChanged?: () => void;
   iconOnly?: boolean;
   initialCount?: number | null;
   className?: string;
@@ -62,6 +64,7 @@ export function JobAttachments({
   initiallyOpen = false,
   onOpenChange,
   onAttachmentsChange,
+  onChanged,
   iconOnly = false,
   initialCount = null,
   className,
@@ -287,6 +290,7 @@ export function JobAttachments({
       if (!confirmResponse.ok) throw new Error('Failed to confirm upload');
 
       await loadAttachments();
+      onChanged?.();
       setSelectedFile(null);
       setSelectedDocumentType('');
       setDocumentDate('');
@@ -337,6 +341,7 @@ export function JobAttachments({
       );
       if (!response.ok) throw new Error('Failed to delete attachment');
       await loadAttachments();
+      onChanged?.();
     } catch (error) {
       console.error('Error deleting attachment:', error);
       alert(lt('Failed to delete attachment'));
@@ -392,6 +397,7 @@ export function JobAttachments({
         throw new Error(errorData.error || 'Failed to update attachment');
       }
       await loadAttachments();
+      onChanged?.();
       handleCancelEdit();
     } catch (error) {
       console.error('Error updating attachment:', error);

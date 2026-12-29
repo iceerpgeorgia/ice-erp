@@ -209,6 +209,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   useState(() => dropSavedFilterOnce(filtersStorageKey, 'insiderName', `${filtersStorageKey}:insider-short-names`));
   const [data, setData] = useState<PaymentReport[]>([]);
   const [attachmentCounts, setAttachmentCounts] = useState<Record<string, number>>({});
+  const [projectFileCounts, setProjectFileCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [insiderUuids, setInsiderUuids] = useState<string[]>([]);
   const [columns, setColumns] = useState<ColumnConfig[]>(defaultColumns);
@@ -1416,6 +1417,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
           // Merge new counts into existing state so stale counts stay visible
           // during re-fetches (prevents flash to 0 on filter/data change)
           setAttachmentCounts((prev) => ({ ...prev, ...(result.counts || {}) }));
+          setProjectFileCounts((prev) => ({ ...prev, ...(result.projectCounts || {}) }));
         }
       } catch (error) {
         console.error('Error fetching payment attachment counts:', error);
@@ -4521,7 +4523,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                       )}
                       {!isBundleAgg && (
                       <>
-                      <PaymentAttachments paymentId={row.paymentId} initialCount={attachmentCounts[row.paymentId] ?? 0} />
+                      <PaymentAttachments paymentId={row.paymentId} initialCount={attachmentCounts[row.paymentId] ?? 0} initialProjectCount={projectFileCounts[row.paymentId] ?? 0} />
                       <button
                         onClick={() => handleOpenBaseInfo(row.paymentId)}
                         className="inline-block text-gray-600 hover:text-gray-800 hover:bg-gray-50 p-1 rounded transition-colors"
