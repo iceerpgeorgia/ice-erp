@@ -125,3 +125,31 @@ export function planBatchEdit(
   }
   return { parts, removed: removed.map((s) => s.uuid) };
 }
+
+export type BatchDeleteRefusal = 'batch_distributed' | 'batch_emitted';
+
+/** Shown through lt(); {v0} = part numbers, {v1} = the projects of the distributions. */
+export const BATCH_DELETE_MESSAGES: Record<BatchDeleteRefusal, string> = {
+  batch_distributed:
+    'This split cannot be removed: part {v0} is distributed to jobs ({v1}). Remove these job distributions on Handovers first, then remove the split.',
+  batch_emitted:
+    'This split cannot be removed: part {v0} belongs to an emitted handover ({v1}).',
+};
+
+/** Why parts of a split cannot be deleted, or null when none of them is distributed to jobs. */
+export function batchDeleteRefusal(
+  parts: Array<{ part: number; distributions: number; emitted: number; projects: string | null }>
+): { code: BatchDeleteRefusal; parts: string; projects: string; error: string } | null {
+  const emitted = parts.filter((p) => p.emitted > 0);
+  const blocked = emitted.length > 0 ? emitted : parts.filter((p) => p.distributions > 0);
+  if (blocked.length === 0) return null;
+  const code: BatchDeleteRefusal = emitted.length > 0 ? 'batch_emitted' : 'batch_distributed';
+  const numbers = blocked.map((p) => p.part).join(', ');
+  const projects = [...new Set(blocked.flatMap((p) => (p.projects ? p.projects.split('; ') : [])))].join(', ') || '-';
+  return {
+    code,
+    parts: numbers,
+    projects,
+    error: BATCH_DELETE_MESSAGES[code].replace('{v0}', numbers).replace('{v1}', projects),
+  };
+}

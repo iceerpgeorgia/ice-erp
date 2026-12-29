@@ -29,6 +29,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Checkbox } from './ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import { BatchEditor } from '@/components/batch-editor';
+import { BATCH_DELETE_MESSAGES, type BatchDeleteRefusal } from '@/lib/bank-transactions/batch-edit';
 import {
   Select,
   SelectContent,
@@ -1401,6 +1402,8 @@ export function BankTransactionsTable({
       });
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
+        const refusal = BATCH_DELETE_MESSAGES[error?.code as BatchDeleteRefusal];
+        if (refusal) throw new Error(lt(refusal, { v0: error.parts, v1: error.projects }));
         throw new Error(error?.error || 'Failed to deassign payment from batches');
       }
 

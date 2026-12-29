@@ -2,7 +2,7 @@ import { NextResponse, NextRequest } from 'next/server';
 import { prisma, withRetry } from '@/lib/prisma';
 import { getSourceTables } from '@/lib/source-tables';
 import { CASH_TABLE } from '@/lib/cash/constants';
-import { BatchEditError, planBatchEdit } from '@/lib/bank-transactions/batch-edit';
+import { BatchEditError, batchDeleteRefusal, planBatchEdit } from '@/lib/bank-transactions/batch-edit';
 
 const formatBatchId = (uuid: string) => {
   const compact = uuid.replace(/-/g, '').toUpperCase();
@@ -599,6 +599,40 @@ export async function DELETE(request: Request) {
         );
       }
     };
+
+    // Job distributions point at the parts, so a distributed part cannot be deleted: say which one.
+    const target = batchUuid
+      ? { column: 'batch_uuid', value: batchUuid }
+      : partitionUuid
+        ? { column: 'uuid', value: partitionUuid }
+        : paymentId
+          ? { column: 'payment_id', value: paymentId }
+          : paymentUuid
+            ? { column: 'payment_uuid', value: paymentUuid }
+            : rawRecordUuid
+              ? { column: 'raw_record_uuid', value: rawRecordUuid }
+              : null;
+    if (target) {
+      const distributed = await prisma.$queryRawUnsafe<
+        Array<{ part: number; distributions: number; emitted: number; projects: string | null }>
+      >(
+        `SELECT
+           (SELECT COUNT(*)::int FROM bank_transaction_batches o
+             WHERE o.batch_uuid = b.batch_uuid AND o.partition_sequence <= b.partition_sequence) AS part,
+           COUNT(pj.uuid)::int AS distributions,
+           COUNT(pj.emission_uuid)::int AS emitted,
+           STRING_AGG(DISTINCT pr.project_name, '; ') AS projects
+         FROM bank_transaction_batches b
+         JOIN payments_jobs pj ON pj.batch_partition_uuid = b.uuid
+         LEFT JOIN projects pr ON pr.project_uuid = pj.project_uuid
+         WHERE b.${target.column}::text = $1::text
+         GROUP BY b.uuid, b.batch_uuid, b.partition_sequence
+         ORDER BY 1`,
+        target.value
+      );
+      const refusal = batchDeleteRefusal(distributed);
+      if (refusal) return NextResponse.json(refusal, { status: 409 });
+    }
 
     const affectedRawRecordUuids = await getAffectedRawRecordUuids();
     const fallbackCounteragentByRawUuid = await getFallbackCounteragentMap(affectedRawRecordUuids);

@@ -2547,6 +2547,8 @@ export const UI_TEXTS: Record<string, string> = {
   "Part {v0} is distributed to jobs and can only be moved to another income payment of the same project. Remove its job distributions on Handovers first.": "ნაწილი {v0} განაწილებულია ლიფტებზე და მხოლოდ იმავე პროექტის სხვა შემოსავლის გადახდაზე შეიძლება გადატანა. სხვა შემთხვევაში ჯერ წაშალეთ მისი განაწილება მიღება-ჩაბარებების გვერდზე.",
   "Part {v0} belongs to an emitted handover, so its payment and amount cannot be changed.": "ნაწილი {v0} ეკუთვნის ემიტირებულ მიღება-ჩაბარებას, ამიტომ მისი გადახდა და თანხა ვერ შეიცვლება.",
   "This is one part of a split transaction. To change its payment, press Split into batches and choose the payment of that part.": "ეს გაყოფილი ტრანზაქციის ერთი ნაწილია. გადახდის შესაცვლელად დააჭირეთ ღილაკს „ბეჩებად დაყოფა“ და აირჩიეთ ამ ნაწილის გადახდა.",
+  "This split cannot be removed: part {v0} is distributed to jobs ({v1}). Remove these job distributions on Handovers first, then remove the split.": "ბეჩი ვერ მოიხსნება: ნაწილი {v0} განაწილებულია ლიფტებზე ({v1}). ჯერ წაშალეთ ეს განაწილება მიღება-ჩაბარებების გვერდზე, შემდეგ მოხსენით ბეჩი.",
+  "This split cannot be removed: part {v0} belongs to an emitted handover ({v1}).": "ბეჩი ვერ მოიხსნება: ნაწილი {v0} ემიტირებულ მიღება-ჩაბარებას ეკუთვნის ({v1}).",
   "also in another part": "სხვა ნაწილშიც არის",
   "Files of this payment: {v0}. Files of its project: {v1}.": "ამ გადახდის ფაილები: {v0}. პროექტის ფაილები: {v1}.",
   "This split was changed meanwhile. Reload the page.": "ეს ბეჩი ამასობაში შეიცვალა. განაახლეთ გვერდი.",

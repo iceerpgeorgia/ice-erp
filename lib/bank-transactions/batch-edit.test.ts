@@ -1,4 +1,4 @@
-import { planBatchEdit, type EditedPart, type StoredPart } from './batch-edit';
+import { batchDeleteRefusal, planBatchEdit, type EditedPart, type StoredPart } from './batch-edit';
 
 const stored = (uuid: string, o: Partial<StoredPart> = {}): StoredPart => ({
   uuid, partitionAmount: 38205.63, nominalAmount: 13897, nominalCurrencyUuid: 'usd', paymentUuid: 'p1', distributions: 4, emitted: 0, ...o,
@@ -54,5 +54,23 @@ describe('planBatchEdit', () => {
   });
   it('refuses a part that is no longer stored', () => {
     expect(refusal(() => plan([edit(a), edit(stored('gone'))]))).toEqual(['stale', null]);
+  });
+});
+
+describe('batchDeleteRefusal', () => {
+  const part = (n: number, distributions: number, emitted = 0, projects: string | null = 'Nutsubidze') => ({
+    part: n, distributions, emitted, projects,
+  });
+  it('allows a split without distributions', () => {
+    expect(batchDeleteRefusal([])).toBeNull();
+    expect(batchDeleteRefusal([part(1, 0)])).toBeNull();
+  });
+  it('names the distributed parts and their project once', () => {
+    const r = batchDeleteRefusal([part(1, 4), part(3, 4)]);
+    expect(r).toMatchObject({ code: 'batch_distributed', parts: '1, 3', projects: 'Nutsubidze' });
+    expect(r?.error).toContain('part 1, 3 is distributed to jobs (Nutsubidze)');
+  });
+  it('reports emitted parts first', () => {
+    expect(batchDeleteRefusal([part(1, 4), part(2, 4, 4)])).toMatchObject({ code: 'batch_emitted', parts: '2' });
   });
 });
