@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29 (2)
+- Summary: every table shows the insider of the row by its short name (ICE, ELEVATOR, MEP, ICE-SERVICE, HEAD); Payments, Payments Ledger, Conversions and Waybills used to show the user's primary insider on every row. Certificate auto-attach no longer saves a certificate twice.
+- Changes: payments, payments-ledger, payments-report, waybills and counteragents APIs, forecasts, the four tables, new POST /api/jobs/attachments/reuse with lib/handovers/existing-certificate.ts (tested), AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; changed queries run on live data (test link rolled back). Pages not opened.
+- Commit: 712ee69e
+- Production: https://ice-erp.vercel.app (deployment ice-pr0lin5io-iceerp.vercel.app)
+
 ## 2026-12-29
 - Summary: ELEVATOR's second BOG GEL account GE91BG0000000611354670 has its table and shows on Bank Transactions. An account whose table does not exist is now left out of reports and logged; before, it failed the Payments Report's bank query, which showed 0 paid from the bank for every company from 12:46 until the table was created that afternoon.
 - Changes: migration 20261229120000_bog_raw_table_ge91_elevator (applied to production before this deploy), app/api/bank-transactions routes (offset 1,090,000,000,000), lib/source-tables.ts (with tests), AGENTS.md and chat textbook.
