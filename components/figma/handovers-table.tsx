@@ -12,6 +12,8 @@ import {
   Settings,
   RefreshCw,
   Download,
+  Mail,
+  Check,
 } from 'lucide-react';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
@@ -52,6 +54,8 @@ import { exportMultiSheetsToXlsx, exportRowsToXlsx } from '@/lib/export-xlsx';
 import { toGenitiveCase } from '@/lib/georgian-genitive';
 import { ColumnName, useT, T, lt, plS } from '@/lib/i18n/client';
 import type { ActFieldKey } from '@/lib/handovers/act-fields';
+import { buildEmailTemplate } from '@/lib/handovers/email-template';
+import { appAlert } from '@/components/app-dialogs';
 
 type ColumnKey = keyof HandoverJob;
 
@@ -1171,6 +1175,61 @@ export function HandoversTable() {
     }
   }, [sortedJobs, selectedProject, selectedProjectUuid]);
 
+  // ── Email template (copied as formatted text and tables, to paste into Outlook) ──
+  const [copyingEmail, setCopyingEmail] = useState<'idle' | 'busy' | 'copied'>('idle');
+  const handleCopyEmailTemplate = useCallback(async () => {
+    if (!selectedProjectUuid) return;
+    // All lifts of the project, not only the rows shown: a filtered table must not send a part of the picture
+    if (!jobs.some((j) => String(j.liftCertDocNo ?? '').trim())) {
+      void appAlert(lt('No lift of this project has a certificate number yet, so there is nothing to put in the email.'));
+      return;
+    }
+    const distributions = distributionsGridRef.current?.getEmailDistributions() ?? null;
+    const rateMissing = jobs.some((j) => String(j.liftCertDocNo ?? '').trim() && j.sellingPrice != null && j.totalGel == null);
+    if (!distributions || rateMissing) {
+      void appAlert(lt('The payments or exchange rates are not loaded yet. Try again in a moment, or refresh the page.'));
+      return;
+    }
+    setCopyingEmail('busy');
+    try {
+      const res = await fetch(`/api/projects?uuid=${encodeURIComponent(selectedProjectUuid)}`, { credentials: 'include' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = await res.json();
+      const project = Array.isArray(payload) ? payload[0] : payload;
+      const { html, text } = buildEmailTemplate({
+        contractDate: project?.date ? new Date(project.date).toISOString().split('T')[0] : null,
+        currency: project?.currency || selectedProject?.currencyCode || '',
+        distributions,
+        jobs: jobs.map((j) => ({
+          jobUuid: j.jobUuid,
+          jobName: j.jobName || '',
+          factoryNo: j.factoryNo || null,
+          brandName: j.brandName || null,
+          floors: j.floors ?? null,
+          sellingPrice: Number(j.sellingPrice ?? 0),
+          paidNominal: j.paidNominal ?? 0,
+          paidGel: j.paidGel ?? 0,
+          paidPercent: j.paidPercent ?? 0,
+          debitNominal: j.debitNominal ?? 0,
+          totalGel: j.totalGel ?? 0,
+          certDate: j.liftCertDate ?? null,
+          certDocNo: j.liftCertDocNo || null,
+        })),
+      });
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' }),
+        }),
+      ]);
+      setCopyingEmail('copied');
+      setTimeout(() => setCopyingEmail('idle'), 2500);
+    } catch (error) {
+      setCopyingEmail('idle');
+      void appAlert(lt('The email was not copied: {v0}', { v0: error instanceof Error ? error.message : String(error) }));
+    }
+  }, [jobs, selectedProject, selectedProjectUuid]);
+
   // ── Full Template Export ───────────────────────────────────────────────────
   const handleTemplateExport = useCallback(async () => {
     if (!selectedProjectUuid || !selectedProject) {
@@ -1722,6 +1781,17 @@ export function HandoversTable() {
             >
               <Download className="h-4 w-4 mr-2" />
               {t('handovers.exportAll')}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCopyEmailTemplate}
+              title={lt('Copy the email for the customer (text and tables) and paste it into Outlook')}
+              disabled={!isTableFullyLoaded || jobs.length === 0 || copyingEmail === 'busy'}
+            >
+              {copyingEmail === 'copied' ? <Check className="h-4 w-4 mr-2" /> : <Mail className="h-4 w-4 mr-2" />}
+              {copyingEmail === 'copied' ? lt('Copied') : lt('Copy email template')}
             </Button>
 
             {/* Individual exports */}

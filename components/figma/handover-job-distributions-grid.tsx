@@ -28,6 +28,7 @@ import {
 } from '@/lib/handovers-job-distributions';
 import { ColumnName, T, useT, lt, plS } from '@/lib/i18n/client';
 import { appAlert, appConfirm } from '@/components/app-dialogs';
+import type { EmailDistribution } from '@/lib/handovers/email-template';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -91,6 +92,8 @@ export type HandoverJobDistributionsGridHandle = {
     columns: ExportColumn[];
     sheetName: string;
   } | null;
+  /** Every transaction of the project with its lifts, whatever is filtered; null while loading or after a failed load. */
+  getEmailDistributions: () => EmailDistribution[] | null;
   refreshData: () => Promise<void>;
 };
 
@@ -262,6 +265,7 @@ function buildDistributionExportRows(
 
     if (distributions.length === 0) {
       exportRows.push({
+        jobUuid: null,
         date: row.transaction_date ?? '',
         account: row.account_number ?? '',
         caAccount: row.counteragent_account_number ?? '',
@@ -303,6 +307,7 @@ function buildDistributionExportRows(
         description: row.description ?? '',
         id1: row.dockey ?? '',
         id2: row.entriesid ?? '',
+        jobUuid: dist.jobUuid,
         jobName: dist.jobName ?? '',
         factoryNo: dist.factoryNo ?? '',
         sellingPrice: dist.sellingPrice ?? '',
@@ -324,6 +329,8 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
   const [paymentIdMap, setPaymentIdMap] = useState<Map<string, PaymentMapEntry[]>>(new Map());
   const [distributionMap, setDistributionMap] = useState<Map<string, JobDistributionRow[]>>(new Map());
   const [loading, setLoading] = useState(false);
+  // False after a failed load, when the tables may be missing payments
+  const [dataComplete, setDataComplete] = useState(false);
 
   // ── Column config ─────────────────────────────────────────────────────────
   const [columns, setColumns] = useState<BankTxColumnConfig[]>(() => {
@@ -403,6 +410,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
       const paymentsData: any[] = paymentsRes.ok ? await paymentsRes.json() : [];
       const distData: any[] = distRes.ok ? await distRes.json() : [];
       if (superseded()) return;
+      setDataComplete(txRes.ok && paymentsRes.ok && distRes.ok);
       const txRows = Array.isArray(txPayload)
         ? txPayload
         : Array.isArray(txPayload?.data)
@@ -503,6 +511,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
     } catch (error) {
       console.error('Failed to fetch bank transactions:', error);
       if (!quiet && !superseded()) {
+        setDataComplete(false);
         setTransactions([]);
         setPaymentMap(new Map());
         setDistributionMap(new Map());
@@ -840,10 +849,21 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
         sheetName: 'Job Distributions',
       };
     },
+    getEmailDistributions: () => {
+      if (loading || !dataComplete) return null;
+      return buildDistributionExportRows(transactions, paymentMap, paymentIdMap, distributionMap).map((r) => ({
+        id1: String(r.id1 ?? ''),
+        id2: String(r.id2 ?? ''),
+        date: r.date || null,
+        jobUuid: r.jobUuid ?? null,
+        amount: Number(r.distributedAmount || 0),
+        amountGel: Number(r.distributedAmountAccountCurr || 0),
+      }));
+    },
     refreshData: async () => {
       await fetchData(true);
     },
-  }), [distributionMap, fetchData, paymentIdMap, paymentMap, sortedData, visibleColumns]);
+  }), [dataComplete, distributionMap, fetchData, loading, paymentIdMap, paymentMap, sortedData, transactions, visibleColumns]);
 
   // Export functionality moved to parent HandoversTable for global XLSX export
   // This component now exposes data via props callback if needed
