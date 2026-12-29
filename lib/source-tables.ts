@@ -16,6 +16,9 @@ const RAW_TABLE_NAME_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
  * in the bank_accounts table. This replaces hardcoded SOURCE_TABLES / DECONSOLIDATED_TABLES
  * constants so that adding a new bank account automatically includes it in all queries.
  *
+ * An account whose table does not exist yet is left out (and logged): one missing table would
+ * otherwise fail the UNION of every report that reads all accounts.
+ *
  * @param insiderUuids  Optional list of insider UUIDs to restrict to specific insiders' accounts.
  */
 export async function getSourceTables(insiderUuids?: string[]): Promise<string[]> {
@@ -23,10 +26,15 @@ export async function getSourceTables(insiderUuids?: string[]): Promise<string[]
   const insiderFilter = clean.length > 0
     ? `AND insider_uuid = ANY(ARRAY[${clean.map((u) => `'${u}'::uuid`).join(', ')}]::uuid[])`
     : '';
-  const rows = await prisma.$queryRawUnsafe<{ raw_table_name: string }[]>(
-    `SELECT raw_table_name FROM bank_accounts WHERE raw_table_name IS NOT NULL AND raw_table_name <> '' AND is_active = true ${insiderFilter} ORDER BY id`
+  const rows = await prisma.$queryRawUnsafe<{ raw_table_name: string; table_exists: boolean }[]>(
+    `SELECT raw_table_name, to_regclass(quote_ident(raw_table_name)) IS NOT NULL AS table_exists FROM bank_accounts WHERE raw_table_name IS NOT NULL AND raw_table_name <> '' AND is_active = true ${insiderFilter} ORDER BY id`
   );
   return rows
+    .filter((r) => {
+      if (r.table_exists) return true;
+      console.error(`[source-tables] Bank table does not exist, left out: ${JSON.stringify(r.raw_table_name)}`);
+      return false;
+    })
     .map((r) => r.raw_table_name)
     .filter((name) => {
       if (RAW_TABLE_NAME_RE.test(name)) return true;

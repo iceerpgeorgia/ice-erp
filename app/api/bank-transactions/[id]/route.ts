@@ -26,6 +26,7 @@ const ALLOWED_TABLES = new Set([
   "GE02BG0000000611652025_BOG_GEL",
   "GE43BG0000000609494201_BOG_USD",
   "GE43BG0000000609494201_BOG_GEL",
+  "GE91BG0000000611354670_BOG_GEL",
 ]);
 type AllowedTable =
   | "GE78BG0000000893486000_BOG_GEL"
@@ -45,7 +46,8 @@ type AllowedTable =
   | "GE21BG0000000611354669_BOG_GEL"
   | "GE02BG0000000611652025_BOG_GEL"
   | "GE43BG0000000609494201_BOG_USD"
-  | "GE43BG0000000609494201_BOG_GEL";
+  | "GE43BG0000000609494201_BOG_GEL"
+  | "GE91BG0000000611354670_BOG_GEL";
 
 const BOG_USD_2_OFFSET = 300000000000n;
 const BOG_USD_OFFSET = 500000000000n;
@@ -64,6 +66,7 @@ const BOG_GEL_2_OFFSET = 1050000000000n;
 const BOG_GEL_3_OFFSET = 1060000000000n; // GE02BG0000000611652025 (MEP)
 const BOG_USD_3_OFFSET = 1070000000000n; // GE43BG0000000609494201 USD
 const BOG_GEL_4_OFFSET = 1080000000000n; // GE43BG0000000609494201 GEL
+const BOG_GEL_5_OFFSET = 1090000000000n; // GE91BG0000000611354670 (ELEVATOR)
 const BATCH_OFFSET = 2000000000000n;
 
 const normalizeDateToISO = (value?: string | null): string | null => {
@@ -97,6 +100,9 @@ function resolveSyntheticId(rawId: bigint): { tableName: AllowedTable; recordId:
   if (rawId < 0n) return null;
   if (rawId >= BATCH_OFFSET) {
     const adjusted = rawId - BATCH_OFFSET;
+    if (adjusted >= BOG_GEL_5_OFFSET) {
+      return { tableName: "GE91BG0000000611354670_BOG_GEL", recordId: adjusted - BOG_GEL_5_OFFSET, isBatch: true };
+    }
     if (adjusted >= BOG_GEL_4_OFFSET) {
       return { tableName: "GE43BG0000000609494201_BOG_GEL", recordId: adjusted - BOG_GEL_4_OFFSET, isBatch: true };
     }
@@ -149,6 +155,9 @@ function resolveSyntheticId(rawId: bigint): { tableName: AllowedTable; recordId:
       return { tableName: "GE74BG0000000586388146_BOG_USD", recordId: adjusted - BOG_USD_2_OFFSET, isBatch: true };
     }
     return { tableName: "GE78BG0000000893486000_BOG_GEL", recordId: adjusted, isBatch: true };
+  }
+  if (rawId >= BOG_GEL_5_OFFSET) {
+    return { tableName: "GE91BG0000000611354670_BOG_GEL", recordId: rawId - BOG_GEL_5_OFFSET, isBatch: false };
   }
   if (rawId >= BOG_GEL_4_OFFSET) {
     return { tableName: "GE43BG0000000609494201_BOG_GEL", recordId: rawId - BOG_GEL_4_OFFSET, isBatch: false };
