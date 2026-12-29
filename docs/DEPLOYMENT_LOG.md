@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29 (5)
+- Summary: a split (batch) with parts distributed to jobs can be edited again; it failed with a foreign key error. A part moved to another income payment of the same project takes its job distributions along; changing the amount of, or removing, a distributed part is refused with a clear message.
+- Changes: lib/bank-transactions/batch-edit.ts (new, tested), app/api/bank-transaction-batches, batch-editor.tsx, the two pages that open it, five Georgian texts, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; the failing Nutsubidze change and four other edits run on the real split with rollback. The window itself was not clicked through.
+- Commit: a4c78011
+- Production: https://ice-erp.vercel.app (deployment ice-ju8zvq7ms-iceerp.vercel.app)
+
 ## 2026-12-29 (4)
 - Summary: new cash ledger (Cash Transactions page, form and Excel entry, cash held per employee, bank transactions linked as cash given to or returned by an employee), counted wherever bank transactions are. Handovers: income received after the lifts' certificate date and not distributed yet is taken off Debit Nominal; the GEL columns are unchanged.
 - Changes: migration 20261230120000_cash_transactions (applied to production before this deploy), lib/cash, components/cash, app/api/cash-transactions, app/api/handovers/undistributed, lib/handovers/late-payments.ts (tested), the routes that read bank tables, AGENTS.md and chat textbook.
