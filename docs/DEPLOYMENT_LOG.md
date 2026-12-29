@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29 (7)
+- Summary: on the Counteragent Statement and the Payment Statement the edit window opens the part of a split that was clicked; it always opened the first part. Saving a payment, project or code on one part now points to the split window.
+- Changes: counteragent-statement and payment-statement APIs (batchPartitionId) and pages, bank-transactions-table.tsx, two Georgian texts, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; 9 split rows compared on live data; after the deploy the reported row (5,668.17 GEL, 01.07.2026) opened correctly on the live site, nothing saved.
+- Commit: 67902f82
+- Production: https://ice-erp.vercel.app (deployment ice-9pajf4rxz-iceerp.vercel.app)
+
 ## 2026-12-29 (6)
 - Summary: saving a split from a page opened before deploy (5) no longer fails with "Part 1 is distributed to jobs and cannot be removed": parts sent without their uuid are recognised by payment and amount, then by amount.
 - Changes: lib/bank-transactions/batch-edit.ts (tested), AGENTS.md and chat textbook. No migration.
