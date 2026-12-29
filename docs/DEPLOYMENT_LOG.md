@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-30
+- Summary: Deassign batch explains why a split cannot be removed: it names the parts distributed to jobs, or in an emitted handover, and their project.
+- Changes: /api/bank-transaction-batches DELETE (409 with a code), lib/bank-transactions/batch-edit.ts with tests, bank-transactions-table.tsx, two Georgian texts, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; the refusal checked against two distributed splits, nothing deleted.
+- Commit: 79976839
+- Production: https://ice-erp.vercel.app (deployment ice-84yy9uv6f-iceerp.vercel.app)
+
 ## 2026-12-29 (9)
 - Summary: in the split window several parts can take the same payment (marked "also in another part"); deactivated payments are no longer offered.
 - Changes: components/batch-editor.tsx, one Georgian text, AGENTS.md and chat textbook. No migration.
