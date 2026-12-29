@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-29 (3)
+- Summary: the paperclip on payments (Payments, Payments Report, Handovers) counts only the payment's own files; the project's files stay listed in its window but can no longer be deleted there. The Services Report paperclip no longer counts project files twice.
+- Changes: lib/attachments.ts, payment-attachments.tsx, row-attachments.tsx, four Georgian texts, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; counts compared with the database for all 42 payments with own files (0 wrong). Pages not opened.
+- Commit: 1e6b0ffe
+- Production: https://ice-erp.vercel.app (deployment ice-27fogzhiv-iceerp.vercel.app)
+
 ## 2026-12-29 (2)
 - Summary: every table shows the insider of the row by its short name (ICE, ELEVATOR, MEP, ICE-SERVICE, HEAD); Payments, Payments Ledger, Conversions and Waybills used to show the user's primary insider on every row. Certificate auto-attach no longer saves a certificate twice.
 - Changes: payments, payments-ledger, payments-report, waybills and counteragents APIs, forecasts, the four tables, new POST /api/jobs/attachments/reuse with lib/handovers/existing-certificate.ts (tested), AGENTS.md and chat textbook. No migration.
