@@ -135,6 +135,17 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    // Names only, for dropdowns: without the balances, which read every bank transaction
+    if (searchParams.get('dropdown') === 'true') {
+      const options = await withRetry(() => prisma.$queryRawUnsafe(`
+        SELECT p.project_uuid, p.project_index, p.project_name
+        FROM projects p
+        WHERE p.insider_uuid IN (${insiderUuidListSql})
+        ORDER BY p.created_at DESC
+      `));
+      return NextResponse.json(options, { headers: { 'Cache-Control': 'no-store' } });
+    }
+
     // Query uses project_uuid (not project_id) to join with project_employees table
     const projects = await withRetry(() => prisma.$queryRawUnsafe(`
       SELECT 

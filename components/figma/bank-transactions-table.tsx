@@ -1,4 +1,5 @@
 ﻿/* eslint-disable react-hooks/exhaustive-deps */
+import { fetchDuePaymentIds } from '@/lib/payments/due-payment-ids';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   Search, 
@@ -654,30 +655,40 @@ export function BankTransactionsTable({
     if (data) setTransactions(data);
   }, [data]);
 
-  // Pre-fetch static reference data on mount so the edit dialog opens instantly
+  // Projects, financial codes and currencies: asked for once and shared by the prefetch and the edit window
+  const refDataRef = useRef<Promise<void> | null>(null);
+  const loadRefData = () => {
+    if (!refDataRef.current) {
+      const getJson = async (url: string) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+        return response.json();
+      };
+      refDataRef.current = Promise.all([
+        getJson('/api/projects?dropdown=true'),
+        getJson('/api/financial-codes'),
+        getJson('/api/currencies'),
+      ])
+        .then(([projectsRaw, codesRaw, currenciesRaw]) => {
+          setProjectOptions((Array.isArray(projectsRaw) ? projectsRaw : []).map((p: any) => ({
+            uuid: p.project_uuid,
+            projectIndex: p.project_index,
+            projectName: p.project_name,
+          })));
+          setFinancialCodeOptions(Array.isArray(codesRaw) ? codesRaw : (codesRaw?.codes || []));
+          setCurrencyOptions(Array.isArray(currenciesRaw) ? currenciesRaw : (currenciesRaw?.currencies || []));
+        })
+        .catch((error) => {
+          refDataRef.current = null; // the next edit asks again
+          console.error('[BankTransactionsTable] Error loading reference data:', error);
+        });
+    }
+    return refDataRef.current;
+  };
+
   useEffect(() => {
-    const prefetchRefData = async () => {
-      try {
-        const [projectsRaw, codesRaw, currenciesRaw] = await Promise.all([
-          fetch('/api/projects?dropdown=true').then(r => r.json()),
-          fetch('/api/financial-codes').then(r => r.json()),
-          fetch('/api/currencies').then(r => r.json()),
-        ]);
-        const projectsData = Array.isArray(projectsRaw) ? projectsRaw : [];
-        setProjectOptions(projectsData.map((p: any) => ({
-          uuid: p.project_uuid,
-          projectIndex: p.project_index,
-          projectName: p.project_name,
-        })));
-        const codesData = Array.isArray(codesRaw) ? codesRaw : (codesRaw?.codes || []);
-        setFinancialCodeOptions(codesData);
-        const currenciesData = Array.isArray(currenciesRaw) ? currenciesRaw : (currenciesRaw?.currencies || []);
-        setCurrencyOptions(currenciesData);
-      } catch (error) {
-        console.error('[BankTransactionsTable] Error pre-fetching reference data:', error);
-      }
-    };
-    prefetchRefData();
+    void loadRefData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Fetch all payments on mount
@@ -707,25 +718,20 @@ export function BankTransactionsTable({
     // fetchAllPayments();
   }, []);
 
-  // Fetch due payment IDs from payments report
+  // Payments with something due, for "Only due": asked for once the edit window shows its form, because
+  // it takes longest, and only for the counteragent whose payments are offered
+  const dueCounteragent = isEditDialogOpen && !loadingOptions && editingTransaction
+    ? editingTransaction.counteragentUuid || 'all'
+    : null;
   useEffect(() => {
-    const fetchDuePaymentIds = async () => {
-      try {
-        const response = await fetch('/api/payments-report');
-        if (!response.ok) return;
-        const reportData = await response.json();
-        const dueIds = new Set<string>(
-          (reportData as any[])
-            .filter((row: any) => row.due > 0 && row.paymentId)
-            .map((row: any) => row.paymentId)
-        );
-        setDuePaymentIds(dueIds);
-      } catch (error) {
-        console.error('[BankTransactionsTable] Error fetching due payment IDs:', error);
-      }
-    };
-    fetchDuePaymentIds();
-  }, []);
+    if (!dueCounteragent) return;
+    let current = true;
+    setDuePaymentIds(new Set());
+    fetchDuePaymentIds(dueCounteragent === 'all' ? null : dueCounteragent)
+      .then((ids) => { if (current) setDuePaymentIds(ids); })
+      .catch((error) => console.error('[BankTransactionsTable] Error fetching due payment IDs:', error));
+    return () => { current = false; };
+  }, [dueCounteragent]);
 
   // Measure scroll content width
   useEffect(() => {
@@ -1083,7 +1089,24 @@ export function BankTransactionsTable({
     }
   };
 
+  // The jobs of a project, for the Job list. Only the latest request fills it, so a slow answer never
+  // replaces the jobs of a project chosen after it.
+  const jobsRequestRef = useRef(0);
+  const loadJobOptions = async (projectUuid: string | null | undefined) => {
+    const request = ++jobsRequestRef.current;
+    setJobOptions([]);
+    if (!projectUuid) return;
+    try {
+      const response = await fetch(`/api/jobs?projectUuid=${projectUuid}`);
+      const jobs = await response.json();
+      if (request === jobsRequestRef.current) setJobOptions(Array.isArray(jobs) ? jobs : []);
+    } catch (error) {
+      console.error('Failed to load jobs:', error);
+    }
+  };
+
   const startEdit = async (transaction: BankTransaction) => {
+    void loadJobOptions(transaction.projectUuid); // not waited for: the form can be shown without it
     setEditingTransaction(transaction);
     setSaveNotice(null);
     // Clear payment options when starting a new edit to force re-filtering by the new transaction's counteragent
@@ -1127,18 +1150,15 @@ export function BankTransactionsTable({
     setCurrencySearch('');
     
     try {
-      const effectiveDate = initialFormData.correction_date || transactionDateInput;
-      const t0 = Date.now();
+      const effectiveDate = toInputDate(initialFormData.correction_date) || transactionDateInput;
+      // Set now, so the effect that follows the correction date does not ask for the same rates
+      setExchangeRateDate(effectiveDate);
 
       // Run all fetches in parallel. Exchange rates are cached by date.
       // Reduced projectionMonths to 12 (1 year) for dialog performance - full 36 months is expensive
       const needsRates = !exchangeRateCacheRef.current[effectiveDate];
-      const needsProjects = projectOptions.length === 0;
-      const needsCodes = financialCodeOptions.length === 0;
-      const needsCurrencies = currencyOptions.length === 0;
-      const needsJobs = Boolean(transaction.projectUuid);
 
-      const [ratesRaw, paymentsRaw, projectsRaw, codesRaw, currenciesRaw, jobsRaw] = await Promise.all([
+      const [ratesRaw, paymentsRaw] = await Promise.all([
         needsRates ? fetch(`/api/exchange-rates?date=${effectiveDate}`).then(r => r.json()).catch(e => { console.error('[startEdit] Exchange rates error:', e); return null; }) : null,
         fetch(
           `/api/payment-id-options?includeSalary=true&projectionMonths=0` +
@@ -1146,10 +1166,7 @@ export function BankTransactionsTable({
           `${transaction.accountUuid ? `&bankAccountUuid=${encodeURIComponent(transaction.accountUuid)}` : ''}` +
           `${transaction.paymentId ? `&currentPaymentId=${encodeURIComponent(transaction.paymentId)}` : ''}`
         ).then(r => r.ok ? r.json() : []).catch(e => { console.error('[startEdit] Payments error:', e); return []; }),
-        needsProjects ? fetch('/api/projects?dropdown=true').then(r => r.json()).catch(e => { console.error('[startEdit] Projects error:', e); return []; }) : null,
-        needsCodes ? fetch('/api/financial-codes').then(r => r.json()).catch(e => { console.error('[startEdit] Codes error:', e); return []; }) : null,
-        needsCurrencies ? fetch('/api/currencies').then(r => r.json()).catch(e => { console.error('[startEdit] Currencies error:', e); return []; }) : null,
-        needsJobs ? fetch(`/api/jobs?projectUuid=${transaction.projectUuid}`).then(r => r.json()).catch(e => { console.error('[startEdit] Jobs error:', e); return []; }) : null,
+        loadRefData(),
       ]);
 
       // Exchange rates
@@ -1160,7 +1177,7 @@ export function BankTransactionsTable({
       } else {
         setExchangeRates(exchangeRateCacheRef.current[effectiveDate]);
       }
-      setExchangeRateDate(effectiveDate);
+      if (!exchangeRateCacheRef.current[effectiveDate]) setExchangeRateDate(''); // the effect asks again
 
       // Payments
       let freshPayments = allPayments;
@@ -1179,35 +1196,6 @@ export function BankTransactionsTable({
         setAllPayments(freshPayments);
       }
       updatePaymentOptions(transaction, freshPayments);
-
-      // Projects
-      if (needsProjects) {
-        const projectsData = Array.isArray(projectsRaw) ? projectsRaw : [];
-        setProjectOptions(projectsData.map((p: any) => ({
-          uuid: p.project_uuid,
-          projectIndex: p.project_index,
-          projectName: p.project_name,
-        })));
-      }
-
-      // Financial codes
-      if (needsCodes) {
-        const codesData = codesRaw ?? [];
-        setFinancialCodeOptions(Array.isArray(codesData) ? codesData : (codesData.codes || []));
-      }
-
-      // Currencies
-      if (needsCurrencies) {
-        const currenciesData = currenciesRaw ?? [];
-        setCurrencyOptions(Array.isArray(currenciesData) ? currenciesData : (currenciesData.currencies || []));
-      }
-
-      // Jobs
-      if (needsJobs) {
-        setJobOptions(Array.isArray(jobsRaw) ? jobsRaw : []);
-      } else {
-        setJobOptions([]);
-      }
     } catch (error: any) {
       alert(lt('Failed to load options: {v0}', { v0: error.message }));
       setEditingTransaction(null);
@@ -1261,7 +1249,7 @@ export function BankTransactionsTable({
       comment: '',
     });
     setPaymentDisplayValues({ projectLabel: '', jobLabel: '', financialCodeLabel: '', currencyLabel: '', nominalAmountLabel: '' });
-    setJobOptions([]);
+    void loadJobOptions(null);
   };
 
   const openBatchEditor = async () => {
@@ -1463,12 +1451,7 @@ export function BankTransactionsTable({
         });
         
         // Load jobs for the selected payment's project
-        if (selectedPayment.projectUuid) {
-          fetch(`/api/jobs?projectUuid=${selectedPayment.projectUuid}`)
-            .then(res => res.json())
-            .then(data => setJobOptions(Array.isArray(data) ? data : []))
-            .catch(err => console.error('Failed to load jobs:', err));
-        }
+        if (selectedPayment.projectUuid) void loadJobOptions(selectedPayment.projectUuid);
       }
     } else {
       // Clear all fields when payment is cleared
@@ -1485,7 +1468,7 @@ export function BankTransactionsTable({
         nominalAmountLabel: '',
       });
       
-      setJobOptions([]);
+      void loadJobOptions(null);
     }
     
     setFormData(newFormData);
@@ -1628,18 +1611,7 @@ export function BankTransactionsTable({
     }
     setProjectSearch('');
     
-    if (!isClearing) {
-      try {
-        const jobsRes = await fetch(`/api/jobs?projectUuid=${projectUuid}`);
-        const jobsData = await jobsRes.json();
-        setJobOptions(Array.isArray(jobsData) ? jobsData : []);
-      } catch (err) {
-        console.error('Failed to load jobs:', err);
-        setJobOptions([]);
-      }
-    } else {
-      setJobOptions([]);
-    }
+    await loadJobOptions(isClearing ? null : projectUuid);
     
     // Check if manual combination matches a payment
     checkAndAutoSelectPayment(newFormData);

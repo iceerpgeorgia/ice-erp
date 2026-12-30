@@ -30,6 +30,11 @@ export async function GET(request: NextRequest) {
     const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const safeProjectUuid = projectUuidParam && UUID_REGEX.test(projectUuidParam) ? projectUuidParam : null;
 
+    const counteragentUuidParam = searchParams.get('counteragentUuid');
+    const counteragentFilter = counteragentUuidParam && UUID_REGEX.test(counteragentUuidParam)
+      ? `AND p.counteragent_uuid = '${counteragentUuidParam}'::uuid`
+      : '';
+
     // Load ALL source tables regardless of insider selection — the payments report is a
     // global cross-entity report. Filtering by the user's current insider cookie caused
     // colleagues with a narrowed insider selection to see incomplete sums.
@@ -218,7 +223,7 @@ export async function GET(request: NextRequest) {
       ) bank_agg ON p.payment_id = bank_agg.payment_id
       WHERE p.is_active = true
       ${insiderWhereClause}
-      ${safeProjectUuid ? `AND p.project_uuid = '${safeProjectUuid}'::uuid` : ''}
+      ${safeProjectUuid ? `AND p.project_uuid = '${safeProjectUuid}'::uuid` : ''} ${counteragentFilter}
       ORDER BY p.payment_id DESC
     `;
 
@@ -307,7 +312,7 @@ export async function GET(request: NextRequest) {
           GROUP BY payment_id
         ) ledger_agg ON p.payment_id = ledger_agg.payment_id
         WHERE p.is_active = true
-        ${safeProjectUuid ? `AND p.project_uuid = '${safeProjectUuid}'::uuid` : ''}
+        ${safeProjectUuid ? `AND p.project_uuid = '${safeProjectUuid}'::uuid` : ''} ${counteragentFilter}
         ORDER BY p.payment_id DESC
       `;
 

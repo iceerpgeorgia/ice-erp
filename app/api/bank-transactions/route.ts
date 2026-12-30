@@ -386,6 +386,12 @@ export async function GET(req: NextRequest) {
       ? projectUuidParam
       : null;
 
+    // One transaction (with the parts of its split): only its rows are needed, not the account
+    // balances, whose calculation reads every other transaction.
+    const singleRecordUuid = rawRecordUuid || recordUuid;
+    if (singleRecordUuid && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(singleRecordUuid)) {
+      return NextResponse.json({ error: 'Invalid record UUID' }, { status: 400 });
+    }
     console.log('[API] Query params:', { fromDate, toDate, idsParam, rawRecordUuid, recordUuid, projectUuid: safeProjectUuid, limitParam, offsetParam, debugParam });
 
     const projectFilterSql = safeProjectUuid
@@ -485,7 +491,7 @@ export async function GET(req: NextRequest) {
          LEFT JOIN financial_codes fc ON COALESCE(cba.batch_financial_code_uuid, cba.financial_code_uuid) = fc.uuid
          LEFT JOIN currencies curr_acc ON cba.account_currency_uuid = curr_acc.uuid
          LEFT JOIN currencies curr_nom ON COALESCE(cba.batch_nominal_currency_uuid, cba.nominal_currency_uuid) = curr_nom.uuid
-         WHERE cba.raw_record_uuid::text = $1::text${projectFilterSql}
+         WHERE cba.raw_record_uuid = $1::uuid${projectFilterSql}
          ORDER BY cba.transaction_date DESC, cba.id DESC`,
         rawRecordUuid
       );
@@ -508,7 +514,7 @@ export async function GET(req: NextRequest) {
          LEFT JOIN financial_codes fc ON COALESCE(cba.batch_financial_code_uuid, cba.financial_code_uuid) = fc.uuid
          LEFT JOIN currencies curr_acc ON cba.account_currency_uuid = curr_acc.uuid
          LEFT JOIN currencies curr_nom ON COALESCE(cba.batch_nominal_currency_uuid, cba.nominal_currency_uuid) = curr_nom.uuid
-         WHERE cba.uuid::text = $1::text${projectFilterSql}
+         WHERE cba.uuid = $1::uuid${projectFilterSql}
          ORDER BY cba.transaction_date DESC, cba.id DESC`,
         recordUuid
       );
@@ -641,8 +647,11 @@ export async function GET(req: NextRequest) {
            ce.project_index,
            ce.source_table
         FROM conversion_entries ce
-        ${conversionProjectWhereSql}
-        ORDER BY ce.transaction_date DESC, ce.id DESC`
+        ${recordUuid
+          ? `WHERE (ce.conversion_uuid::text = $1 OR ce.raw_record_uuid::text = $1)`
+          : conversionProjectWhereSql}
+        ORDER BY ce.transaction_date DESC, ce.id DESC`,
+        ...(recordUuid ? [recordUuid.toLowerCase()] : [])
       );
 
       const fromComparable = toComparableDate(fromDate);
@@ -725,7 +734,7 @@ export async function GET(req: NextRequest) {
     const rawRecordUuids = [...new Set(filteredTransactions.map(t => t.raw_record_uuid).filter(Boolean))];
     console.log('[API] Step 4 complete: Will fetch applied_rule_id for', rawRecordUuids.length, 'raw records');
     
-    const includeBalances = !safeProjectUuid;
+    const includeBalances = !safeProjectUuid && !singleRecordUuid;
     console.log('[API] Step 5: Fetching balance records...');
     // Fetch balance records from bank_accounts table
     const balanceRecords = includeBalances
@@ -852,6 +861,10 @@ export async function GET(req: NextRequest) {
           hasMore: false,
         },
       });
+    }
+
+    if (singleRecordUuid) {
+      return jsonResponse({ data: resultWithConversions, currency_summaries: [] });
     }
 
     // Calculate opening balances per currency

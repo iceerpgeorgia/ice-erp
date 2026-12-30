@@ -54,6 +54,7 @@ export async function GET(req: NextRequest) {
          INNER JOIN projects p ON p.project_uuid = jp.project_uuid
          WHERE jp.project_uuid = $1::uuid
            AND jp.job_uuid = j.job_uuid
+           AND j.insider_uuid IS DISTINCT FROM p.insider_uuid
            AND NOT EXISTS (
              SELECT 1
              FROM job_projects jp_other

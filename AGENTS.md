@@ -447,6 +447,12 @@ Or equivalently: `is_processed=TRUE` (derived from all three flags)
 - Some newly created BOG raw tables may not have a physical `bank_account_uuid` column; statement/bank-transaction unions must derive it from `bank_accounts.raw_table_name` instead of selecting `table.bank_account_uuid` directly.
 - Do not run per-bank-account Prisma/DB queries in `Promise.all`; local PgBouncer-compatible pools may provide only one connection. Process account metadata/balance checks sequentially and load base account rows before optional balance enrichment.
 
+### Edit Window Loading
+- The transaction edit window (Bank Transactions, Cash Transactions, the statements, Handovers) opened in 11-17 seconds; made faster 2026-12-30 by loading only what it shows.
+- `GET /api/bank-transactions?recordUuid=` / `?rawRecordUuid=` returns only that transaction (the parts of its split, or its conversion entries), without balance records and currency summaries. Before, it read every other transaction for the account balances and returned all conversions.
+- `GET /api/projects?dropdown=true` returns only `project_uuid`, `project_index` and `project_name`, without balances. Projects, financial codes and currencies are asked for once per page, not again when the window opens.
+- "Only due" needs the Payments Report, the slowest part: it is loaded after the form is shown and only for the transaction's counteragent (`GET /api/payments-report?counteragentUuid=`, `lib/payments/due-payment-ids.ts`). Until it arrives, all payments are listed. The project's jobs are loaded in the background too.
+
 ### Salary Accrual Month Filtering
 - Normalize every loaded salary accrual `salary_month` to `YYYY-MM-01` before table filtering.
 - Rationale: API/projected rows can mix date-only and ISO timestamp formats, which otherwise makes facet equality drop valid records for the selected month.

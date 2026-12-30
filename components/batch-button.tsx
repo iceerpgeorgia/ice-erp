@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchDuePaymentIds } from '@/lib/payments/due-payment-ids';
 import { useState, type ComponentProps } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, Pencil, Split } from 'lucide-react';
@@ -65,13 +66,6 @@ async function loadBatch(batchId: string): Promise<OpenBatch> {
 // The same choice as in the bank transaction edit window
 const ONLY_DUE_KEY = 'bank-tx-only-due-payments';
 
-async function loadDuePaymentIds(): Promise<Set<string>> {
-  const response = await fetch('/api/payments-report');
-  if (!response.ok) return new Set();
-  const rows: any[] = await response.json();
-  return new Set(rows.filter((row) => row.due > 0 && row.paymentId).map((row) => row.paymentId as string));
-}
-
 /** Opens the Split into batches window: a pencil for a split transaction, Split into batches for the others. */
 export function BatchButton(props: Props) {
   const [loading, setLoading] = useState(false);
@@ -85,7 +79,7 @@ export function BatchButton(props: Props) {
     }
     setLoading(true);
     // Not waited for: until it arrives, "only due" shows all payments
-    loadDuePaymentIds()
+    fetchDuePaymentIds(props.counteragentUuid)
       .then(setDuePaymentIds)
       .catch((error) => console.error('Failed to load due payments:', error));
     try {
