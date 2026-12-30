@@ -1,3 +1,4 @@
+import { DISTRIBUTED_PAYMENT_MESSAGE, isDistributedToJobs } from '@/lib/bank-transactions/distributed';
 import { NextRequest, NextResponse } from "next/server";
 import { Decimal } from '@prisma/client/runtime/library';
 import { prisma } from "@/lib/prisma";
@@ -510,6 +511,12 @@ export async function PATCH(
         { error: "This cash entry mirrors a bank transaction: bind the bank transaction to a payment, not the cash entry." },
         { status: 409 }
       );
+    }
+    const paymentChanges =
+      (payment_uuid !== undefined && (payment_uuid || null) !== (current.payment_id || null)) ||
+      (counteragent_uuid === null && Boolean(current.payment_id));
+    if (paymentChanges && (await isDistributedToJobs([current.raw_record_uuid]))) {
+      return NextResponse.json({ error: DISTRIBUTED_PAYMENT_MESSAGE }, { status: 409 });
     }
     const transactionDateIso = normalizeDateToISO(current.transaction_date);
     const correctionDateIso = correction_date !== undefined ? normalizeDateToISO(correction_date) : null;

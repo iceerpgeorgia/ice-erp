@@ -1,3 +1,4 @@
+import { DISTRIBUTED_PAYMENT_MESSAGE, isDistributedToJobs } from '@/lib/bank-transactions/distributed';
 import { NextRequest, NextResponse } from "next/server";
 import { Decimal } from "@prisma/client/runtime/library";
 import { prisma } from "@/lib/prisma";
@@ -171,6 +172,19 @@ export async function PATCH(req: NextRequest) {
     }
 
     /* ── 4. Process each table ── */
+    // Checked for all tables first, so a refusal leaves nothing half done
+    for (const [tableName, entries] of byTable) {
+      const changing: any[] = await prisma.$queryRawUnsafe(
+        `SELECT raw_record_uuid::text AS raw_record_uuid FROM "${tableName}"
+          WHERE id = ANY($1::bigint[]) AND payment_id IS DISTINCT FROM $2`,
+        entries.map((e) => e.recordId),
+        normalizedPaymentId
+      );
+      if (await isDistributedToJobs(changing.map((r) => r.raw_record_uuid))) {
+        return NextResponse.json({ error: DISTRIBUTED_PAYMENT_MESSAGE }, { status: 409 });
+      }
+    }
+
     let totalUpdated = 0;
 
     for (const [tableName, entries] of byTable) {

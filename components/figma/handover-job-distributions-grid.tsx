@@ -28,7 +28,8 @@ import {
 } from '@/lib/handovers-job-distributions';
 import { ColumnName, T, useT, lt, plS } from '@/lib/i18n/client';
 import { appAlert, appConfirm } from '@/components/app-dialogs';
-import { BatchEditButton } from '@/components/batch-edit-button';
+import { TransactionEditButton } from '@/components/transaction-edit-button';
+import { BatchButton } from '@/components/batch-button';
 import type { EmailDistribution } from '@/lib/handovers/email-template';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -111,8 +112,11 @@ type ExportColumn = {
 
 // ── Column definitions ────────────────────────────────────────────────────────
 
+// Edit transaction and the job distribution button with its count
+const ACTIONS_WIDTH = 150;
+
 const defaultBankTxColumns: BankTxColumnConfig[] = [
-  { key: 'actions', label: 'Actions', width: 56, visible: true, sortable: false, filterable: false },
+  { key: 'actions', label: 'Actions', width: ACTIONS_WIDTH, visible: true, sortable: false, filterable: false },
   { key: 'date', label: 'Date', width: 110, visible: true, sortable: true, filterable: false, format: 'date' },
   { key: 'account', label: 'Account', width: 150, visible: true, sortable: true, filterable: true },
   { key: 'caAccount', label: 'CA Account', width: 150, visible: true, sortable: true, filterable: true },
@@ -163,12 +167,12 @@ function normalizeColumns(saved: unknown): BankTxColumnConfig[] {
 
   const actionsIndex = normalized.findIndex(col => col.key === 'actions');
   if (actionsIndex === -1) {
-    normalized.unshift({ ...defaultBankTxColumns[0], visible: true, width: 56 });
+    normalized.unshift({ ...defaultBankTxColumns[0], visible: true, width: ACTIONS_WIDTH });
   } else if (actionsIndex !== 0) {
     const [actionsCol] = normalized.splice(actionsIndex, 1);
-    normalized.unshift({ ...actionsCol, visible: true, width: 56 });
+    normalized.unshift({ ...actionsCol, visible: true, width: ACTIONS_WIDTH });
   } else {
-    normalized[0] = { ...normalized[0], visible: true, width: 56 };
+    normalized[0] = { ...normalized[0], visible: true, width: ACTIONS_WIDTH };
   }
 
   return normalized;
@@ -1139,6 +1143,15 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                       if (column.key === 'actions') {
                         return (
                           <td key={column.key} className="px-4 py-2 text-sm" style={{ width: column.width }}>
+                            <div className="flex items-center gap-1">
+                            {row.raw_record_uuid ? (
+                              <TransactionEditButton
+                                rawRecordUuid={row.raw_record_uuid}
+                                batchPartitionUuid={row.batch_partition_uuid}
+                                disabled={batchProgress != null}
+                                onClosed={() => void dataChanged()}
+                              />
+                            ) : null}
                             {paymentUuid && row.payment_id ? (
                               <JobDistributionGrid
                                 paymentUuid={paymentUuid}
@@ -1161,6 +1174,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                                 onSave={() => void dataChanged()}
                               />
                             ) : null}
+                            </div>
                           </td>
                         );
                       }
@@ -1173,16 +1187,23 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                         );
                       }
 
-                      // Batch ID: with the pencil that opens the split
+                      // Batch ID: a pencil to edit the split, or Split into batches
                       if (column.key === 'batchId') {
-                        const canEditBatch =
-                          row.batch_id && row.batch_partition_uuid && row.raw_record_uuid && row.bank_account_uuid;
+                        const canSplit =
+                          Boolean(row.batch_id) === Boolean(row.batch_partition_uuid) &&
+                          row.raw_record_uuid && row.bank_account_uuid && row.dockey && row.entriesid;
                         return (
                           <td key={column.key} className="px-4 py-2 text-sm" style={{ width: column.width }}>
                             <div className="flex items-center gap-1">
-                              {canEditBatch ? (
-                                <BatchEditButton
-                                  batchId={row.batch_id!}
+                              {canSplit ? (
+                                <BatchButton
+                                  batchId={row.batch_id}
+                                  current={{
+                                    paymentId: row.payment_id,
+                                    amount: accountAmount,
+                                    nominalAmount: hasNominal ? nominalAmount : null,
+                                  }}
+                                  distributed={distributionValue.length > 0}
                                   rawRecordUuid={row.raw_record_uuid!}
                                   rawRecordId1={row.dockey ?? ''}
                                   rawRecordId2={row.entriesid ?? ''}

@@ -403,6 +403,12 @@ export async function POST(request: Request) {
       }
     }
 
+    // Distributions of the whole transaction would belong to none of the parts
+    const distributed = await prisma.payments_jobs.count({
+      where: { raw_record_uuid: rawRecordUuid, batch_partition_uuid: null },
+    });
+    if (distributed > 0) throw new BatchEditError('transaction_distributed', null);
+
     // Generate batch UUID
     const batchUuidResult = await prisma.$queryRawUnsafe(`SELECT gen_random_uuid()::text as uuid`) as any[];
     const newBatchUuid = batchUuidResult[0].uuid;

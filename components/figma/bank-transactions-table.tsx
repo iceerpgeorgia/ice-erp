@@ -1372,7 +1372,7 @@ export function BankTransactionsTable({
       });
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(err?.error || 'Failed to deassign counteragent');
+        throw new Error(lt(err?.error || 'Failed to deassign counteragent'));
       }
       // Update editingTransaction to reflect cleared counteragent, then refresh payment options
       const clearedTransaction = { ...editingTransaction, counteragentUuid: null, counteragentName: null, paymentId: null };
@@ -1806,7 +1806,7 @@ export function BankTransactionsTable({
         // Close dialog and reset state
         cancelEdit();
       } else {
-        alert(lt('Error: {v0}', { v0: result.error }));
+        alert(lt('Error: {v0}', { v0: lt(result.error || '') }));
       }
     } catch (error: any) {
       alert(lt('Failed to save: {v0}', { v0: error.message }));

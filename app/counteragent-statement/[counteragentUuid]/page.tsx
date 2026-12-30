@@ -1172,7 +1172,7 @@ export default function CounteragentStatementPage() {
 
       if (!response.ok) {
         const errBody = await response.json().catch(() => ({}));
-        throw new Error(errBody.error || 'Failed to update transactions');
+        throw new Error(lt(errBody.error || 'Failed to update transactions'));
       }
 
       const result = await response.json();

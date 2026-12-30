@@ -26,7 +26,8 @@ export type BatchEditRefusal =
   | 'distributed_removed'
   | 'distributed_amount'
   | 'distributed_payment'
-  | 'emitted';
+  | 'emitted'
+  | 'transaction_distributed'; // a new split of a transaction whose distributions belong to the whole of it
 
 export class BatchEditError extends Error {
   constructor(readonly code: BatchEditRefusal, readonly part: number | null) {
@@ -44,6 +45,8 @@ export const BATCH_EDIT_MESSAGES: Record<BatchEditRefusal, string> = {
   distributed_payment:
     'Part {v0} is distributed to jobs and can only be moved to another income payment of the same project. Remove its job distributions on Handovers first.',
   emitted: 'Part {v0} belongs to an emitted handover, so its payment and amount cannot be changed.',
+  transaction_distributed:
+    'This transaction is distributed to jobs, so it cannot be split. Remove its job distributions on Handovers first, then split it and distribute the parts.',
 };
 
 // Choosing a payment converts the nominal amount again, which can differ from the stored one by cents.
