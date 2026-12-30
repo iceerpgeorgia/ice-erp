@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-31
+- Summary: The transaction edit window opens faster: about 5 s on Handovers instead of 11-17 s (9.6 s when opened while the tables are still refreshing).
+- Changes: bank-transactions GET returns one transaction without balances and summaries, projects GET dropdown=true returns names only, payments-report GET takes counteragentUuid, jobs GET no longer rewrites unchanged insiders, bank-transactions-table.tsx and batch-button.tsx load Only due (lib/payments/due-payment-ids.ts) and jobs after the form, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; new and old results compared on real data (whole transaction, 13-part split, project list, one counteragent's payments); timed on the live site after the deploy, nothing saved.
+- Commit: 5c15ab32
+- Production: https://ice-erp.vercel.app (deployment ice-5y4qkz01n-iceerp.vercel.app)
+
 ## 2026-12-30 (4)
 - Summary: Job Distributions on Handovers has Split into batches for payments without a batch and an Edit transaction pencil in the Actions column. A transaction distributed to jobs can no longer be split, or get another payment, until its distributions are removed.
 - Changes: components/batch-button.tsx (was batch-edit-button.tsx), components/transaction-edit-button.tsx, lib/bank-transactions/distributed.ts, handover-job-distributions-grid.tsx, bank-transaction-batches POST, bank-transactions PATCH and bulk-bind (409), Georgian texts, AGENTS.md and chat textbook. No migration.
