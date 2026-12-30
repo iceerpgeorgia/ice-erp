@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-30 (4)
+- Summary: Job Distributions on Handovers has Split into batches for payments without a batch and an Edit transaction pencil in the Actions column. A transaction distributed to jobs can no longer be split, or get another payment, until its distributions are removed.
+- Changes: components/batch-button.tsx (was batch-edit-button.tsx), components/transaction-edit-button.tsx, lib/bank-transactions/distributed.ts, handover-job-distributions-grid.tsx, bank-transaction-batches POST, bank-transactions PATCH and bulk-bind (409), Georgian texts, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; split and edit windows tested locally with saves intercepted, the payment refusal against the real route; both buttons seen on the live site after the deploy.
+- Commit: b6fc6655
+- Production: https://ice-erp.vercel.app (deployment ice-6xs9kq8x2-iceerp.vercel.app)
+
 ## 2026-12-30 (3)
 - Summary: Handovers has an edit pencil next to each Batch ID in Job Distributions; it opens the Split into batches window for that transaction, and all three tables refresh after Save.
 - Changes: components/batch-edit-button.tsx (new), handover-job-distributions-grid.tsx, two Georgian texts, AGENTS.md and chat textbook. No migration.
