@@ -28,6 +28,7 @@ import {
 } from '@/lib/handovers-job-distributions';
 import { ColumnName, T, useT, lt, plS } from '@/lib/i18n/client';
 import { appAlert, appConfirm } from '@/components/app-dialogs';
+import { BatchEditButton } from '@/components/batch-edit-button';
 import type { EmailDistribution } from '@/lib/handovers/email-template';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -77,6 +78,10 @@ type BankTransactionRow = {
   is_balance_record?: boolean | null;
   raw_record_uuid?: string | null;
   batch_partition_uuid?: string | null;
+  bank_account_uuid?: string | null;
+  account_currency_uuid?: string | null;
+  account_currency_code?: string | null;
+  correction_date?: string | null;
 };
 
 type PaymentMapEntry = PaymentLookupEntry;
@@ -1164,6 +1169,35 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                         return (
                           <td key={column.key} className="px-4 py-2 text-sm" style={{ width: column.width }}>
                             {row.payment_id || ''}
+                          </td>
+                        );
+                      }
+
+                      // Batch ID: with the pencil that opens the split
+                      if (column.key === 'batchId') {
+                        const canEditBatch =
+                          row.batch_id && row.batch_partition_uuid && row.raw_record_uuid && row.bank_account_uuid;
+                        return (
+                          <td key={column.key} className="px-4 py-2 text-sm" style={{ width: column.width }}>
+                            <div className="flex items-center gap-1">
+                              {canEditBatch ? (
+                                <BatchEditButton
+                                  batchId={row.batch_id!}
+                                  rawRecordUuid={row.raw_record_uuid!}
+                                  rawRecordId1={row.dockey ?? ''}
+                                  rawRecordId2={row.entriesid ?? ''}
+                                  bankAccountUuid={row.bank_account_uuid!}
+                                  counteragentUuid={row.counteragent_uuid}
+                                  accountCurrencyUuid={row.account_currency_uuid}
+                                  accountCurrencyCode={row.account_currency_code}
+                                  rateDate={row.correction_date || row.transaction_date}
+                                  description={row.description}
+                                  disabled={batchProgress != null}
+                                  onSaved={() => void dataChanged()}
+                                />
+                              ) : null}
+                              <span>{formatted}</span>
+                            </div>
                           </td>
                         );
                       }
