@@ -1,5 +1,12 @@
 # Deployment Log
 
+## 2026-12-30 (3)
+- Summary: Handovers has an edit pencil next to each Batch ID in Job Distributions; it opens the Split into batches window for that transaction, and all three tables refresh after Save.
+- Changes: components/batch-edit-button.tsx (new), handover-job-distributions-grid.tsx, two Georgian texts, AGENTS.md and chat textbook. No migration.
+- Checks: tsc, next lint, next build, jest; saving tested locally with the request intercepted; the window opened on the live site after the deploy.
+- Commit: 8c59d2b0
+- Production: https://ice-erp.vercel.app (deployment ice-cm4yqwsha-iceerp.vercel.app)
+
 ## 2026-12-30 (2)
 - Summary: Handovers has a Copy email template button: it copies a ready email for the customer (greeting, lifts, payments, payments split by lift in the project currency and GEL) to paste into Outlook.
 - Changes: lib/handovers/email-template.ts with tests, handovers-table.tsx, handover-job-distributions-grid.tsx, Georgian texts, AGENTS.md and chat textbook. No migration.
