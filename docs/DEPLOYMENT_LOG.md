@@ -1,5 +1,13 @@
 # Deployment Log
 
+## 2026-12-31 (2)
+- Summary: Bundle payments without a value are inactive (hidden from the Payments Report and Handovers) until the project gives them a value; Shift+click ticks a range of rows; closing the transaction edit window refreshes the tables only after a save.
+- Changes: lib/projects/bundle-activity.ts (called by projects POST / PATCH / PUT and the nightly BOG import), lib/use-shift-select.ts used by every table with row checkboxes and the column filter list, transaction-edit-button.tsx, bank-transactions-table.tsx, counteragent-statement, AGENTS.md and chat textbook. No migration.
+- Data: after the deploy 806 bundle payments without a value or money were made inactive on the user's request (AuditLog 12550 lists them; active payments 9,749 to 8,943). Two without a value but with money stay active (14ba2c_e9_3e4a75, f8fb70_b3_1f991c).
+- Checks: tsc, next lint, next build, jest (178); Shift and the refresh tried in the browser with nothing saved.
+- Commit: 8d123f6e
+- Production: https://ice-erp.vercel.app (deployment ice-2dv2k8jzu-iceerp.vercel.app)
+
 ## 2026-12-31
 - Summary: The transaction edit window opens faster: about 5 s on Handovers instead of 11-17 s (9.6 s when opened while the tables are still refreshing).
 - Changes: bank-transactions GET returns one transaction without balances and summaries, projects GET dropdown=true returns names only, payments-report GET takes counteragentUuid, jobs GET no longer rewrites unchanged insiders, bank-transactions-table.tsx and batch-button.tsx load Only due (lib/payments/due-payment-ids.ts) and jobs after the form, AGENTS.md and chat textbook. No migration.
