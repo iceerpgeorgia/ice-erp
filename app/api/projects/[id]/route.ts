@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { reparseByPaymentId } from '@/lib/bank-import/reparse';
+import { syncBundlePaymentActivity } from '@/lib/projects/bundle-activity';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
 import { getInsiderOptions, resolveInsiderSelection } from '@/lib/insider-selection';
 
@@ -251,6 +252,13 @@ export async function PUT(
       }
     } catch (syncError: any) {
       console.warn('Project-derived payment sync error (PUT):', syncError?.message);
+    }
+
+    // Bundle payments without a value are inactive; one that got a value becomes active
+    try {
+      await syncBundlePaymentActivity(proj.project_uuid);
+    } catch (activityError: any) {
+      console.error('Bundle payment activity sync failed:', activityError?.message);
     }
 
     return NextResponse.json(updated[0]);

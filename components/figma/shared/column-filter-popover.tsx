@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Filter, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -456,6 +457,7 @@ export function ColumnFilterPopover({
     setTempSelected(new Set());
   };
 
+  const shiftSelect = useShiftSelect<any>();
   const handleToggle = (value: any) => {
     const nextSelected = new Set(tempSelected);
     if (nextSelected.has(value)) {
@@ -618,6 +620,7 @@ export function ColumnFilterPopover({
                               id={`${columnKey}-${valueKey}`}
                               className="shrink-0"
                               checked={tempSelected.has(value)}
+                              {...shiftSelect(value, () => sortedFilteredValues, tempSelected.has(value), applyToSet(setTempSelected))}
                               onCheckedChange={() => handleToggle(value)}
                             />
                             <label

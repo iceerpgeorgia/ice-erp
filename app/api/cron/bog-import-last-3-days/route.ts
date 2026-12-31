@@ -1,3 +1,4 @@
+import { syncBundlePaymentActivity } from '@/lib/projects/bundle-activity';
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import { bogApiRequest, getBogConfigStatus, hasBogCredentials } from '@/lib/integrations/bog/client';
@@ -369,6 +370,18 @@ export async function GET(req: NextRequest) {
       );
       for (const label of skipped) {
         failures.push({ accountUuid: '', accountNumber: label.split(' ')[0], reason: `Time limit: ${label} not imported` });
+      }
+    }
+
+    // Money imported to a bundle payment without a value must not stay hidden
+    if (totalInserted > 0) {
+      try {
+        const activity = await syncBundlePaymentActivity();
+        if (activity.activated || activity.deactivated) {
+          console.log(`[CRON] bundle payments: ${activity.activated} activated, ${activity.deactivated} deactivated`);
+        }
+      } catch (error: any) {
+        console.error(`[CRON] bundle payment activity failed: ${errText(error)}`);
       }
     }
 

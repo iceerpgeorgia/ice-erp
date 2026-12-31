@@ -1,5 +1,6 @@
 ﻿/* eslint-disable react-hooks/exhaustive-deps */
 import { fetchDuePaymentIds } from '@/lib/payments/due-payment-ids';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   Search, 
@@ -282,7 +283,8 @@ export function BankTransactionsTable({
   autoEditId?: number;
   renderMode?: 'full' | 'dialog-only';
   enableEditing?: boolean;
-  onDialogClose?: () => void;
+  /** `changed` is false when nothing was sent to be saved while the window was open. */
+  onDialogClose?: (changed: boolean) => void;
   onTransactionUpdated?: (transaction: BankTransaction) => void;
   filterStorageKey?: string;
   selectionEnabled?: boolean;
@@ -329,6 +331,8 @@ export function BankTransactionsTable({
   const [uploadLogOpen, setUploadLogOpen] = useState(false);
   const [uploadLogTitle, setUploadLogTitle] = useState('');
   const [uploadLogText, setUploadLogText] = useState('');
+  // Set before every request of the edit window that can change data, also when it then fails
+  const windowSavedRef = useRef(false);
   const [isBatchEditorOpen, setIsBatchEditorOpen] = useState(false);
   const [batchEditorLoading, setBatchEditorLoading] = useState(false);
   const [batchEditorUuid, setBatchEditorUuid] = useState<string | null>(null);
@@ -1230,7 +1234,9 @@ export function BankTransactionsTable({
       return;
     }
     if (wasDialogOpen && onDialogClose) {
-      onDialogClose();
+      const changed = windowSavedRef.current;
+      windowSavedRef.current = false;
+      onDialogClose(changed);
     }
   }, [renderMode, isEditDialogOpen, wasDialogOpen, onDialogClose]);
 
@@ -1338,6 +1344,7 @@ export function BankTransactionsTable({
   };
 
   const handleBatchEditorSaved = () => {
+    windowSavedRef.current = true;
     handleBatchEditorClose();
     if (editingTransaction?.recordUuid) {
       refreshTransactionsByRawRecordUuid(editingTransaction.recordUuid, editingTransaction);
@@ -1353,6 +1360,7 @@ export function BankTransactionsTable({
       const params = editingTransaction.sourceTable && editingTransaction.sourceId !== undefined
         ? `?sourceTable=${encodeURIComponent(editingTransaction.sourceTable)}&sourceId=${encodeURIComponent(String(editingTransaction.sourceId))}`
         : '';
+      windowSavedRef.current = true;
       const response = await fetch(`/api/bank-transactions/${editingTransaction.id}${params}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -1385,6 +1393,7 @@ export function BankTransactionsTable({
     if (!confirm(lt('Deassign this transaction from all batches?'))) return;
 
     try {
+      windowSavedRef.current = true;
       const response = await fetch(`/api/bank-transaction-batches?rawRecordUuid=${encodeURIComponent(rawRecordUuid)}`, {
         method: 'DELETE',
       });
@@ -1739,6 +1748,7 @@ export function BankTransactionsTable({
         const lockParams = editingTransaction.sourceTable && editingTransaction.sourceId !== undefined
           ? `?sourceTable=${encodeURIComponent(editingTransaction.sourceTable)}&sourceId=${encodeURIComponent(String(editingTransaction.sourceId))}`
           : '';
+        windowSavedRef.current = true;
         const lockResponse = await fetch(`${apiBasePath}/parsing-lock/${editingTransaction.id}${lockParams}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -1759,6 +1769,7 @@ export function BankTransactionsTable({
       const updateParams = editingTransaction.sourceTable && editingTransaction.sourceId !== undefined
         ? `?sourceTable=${encodeURIComponent(editingTransaction.sourceTable)}&sourceId=${encodeURIComponent(String(editingTransaction.sourceId))}`
         : '';
+      windowSavedRef.current = true;
       const response = await fetch(`${apiBasePath}/${editingTransaction.id}${updateParams}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -1796,6 +1807,7 @@ export function BankTransactionsTable({
 
     setIsReparseRunning(true);
     try {
+      windowSavedRef.current = true;
       const response = await fetch('/api/bank-transactions/reparse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1879,6 +1891,7 @@ export function BankTransactionsTable({
 
     setIsReparseRunning(true);
     try {
+      windowSavedRef.current = true;
       const response = await fetch('/api/bank-transactions/reparse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2143,6 +2156,8 @@ export function BankTransactionsTable({
     }
   };
 
+  const shiftSelectBackparse = useShiftSelect<number>();
+  const shiftSelectRow = useShiftSelect<string>();
   const toggleBackparseSelection = (id: number) => {
     setSelectedBackparseIds((prev) => {
       const next = new Set(prev);
@@ -2222,6 +2237,7 @@ export function BankTransactionsTable({
     if (!viewingRawRecord?.id) return;
     setIsRawLockUpdating(true);
     try {
+      windowSavedRef.current = true;
       const response = await fetch(`${apiBasePath}/parsing-lock/${viewingRawRecord.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -2514,13 +2530,18 @@ export function BankTransactionsTable({
                   <tr key={row.id} className={`border-b hover:bg-gray-50 ${selectionEnabled && selectedIds?.has(String(row.id)) ? 'bg-blue-50' : ''}`}>
                     {selectionEnabled && (
                       <td className="px-3 py-2" style={{ width: 40, minWidth: 40 }}>
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={selectedIds?.has(String(row.id)) ?? false}
-                          onChange={(e) => {
+                          {...shiftSelectRow(
+                            String(row.id),
+                            () => paginatedData.map((r) => String(r.id)),
+                            selectedIds?.has(String(row.id)) ?? false,
+                            applyToSet((update) => onSelectionChange?.(update(selectedIds ?? new Set()))),
+                          )}
+                          onCheckedChange={(checked) => {
                             if (!onSelectionChange) return;
                             const next = new Set(selectedIds ?? []);
-                            if (e.target.checked) next.add(String(row.id));
+                            if (checked === true) next.add(String(row.id));
                             else next.delete(String(row.id));
                             onSelectionChange(next);
                           }}
@@ -3376,6 +3397,7 @@ export function BankTransactionsTable({
                           <td className="p-2">
                             <Checkbox
                               checked={selectedBackparseIds.has(item.id)}
+                              {...shiftSelectBackparse(item.id, () => backparsePreview.map((i) => i.id), selectedBackparseIds.has(item.id), applyToSet(setSelectedBackparseIds))}
                               onCheckedChange={() => toggleBackparseSelection(item.id)}
                             />
                           </td>

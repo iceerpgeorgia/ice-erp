@@ -9,6 +9,9 @@ const bogApiRequest = jest.fn();
 const credentialInsiders = new Set(['ins']);
 const processBOGGELDeconsolidated = jest.fn();
 
+jest.mock('@/lib/projects/bundle-activity', () => ({
+  syncBundlePaymentActivity: async () => ({ activated: 0, deactivated: 0 }),
+}));
 jest.mock('uuid', () => ({ v4: () => 'batch-id' })); // uuid ships ESM only, which this Jest setup does not load
 jest.mock('@/lib/integrations/bog/client', () => ({
   bogApiRequest: (...args: unknown[]) => bogApiRequest(...args),

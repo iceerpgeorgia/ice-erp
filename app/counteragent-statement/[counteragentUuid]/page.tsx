@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import * as XLSX from 'xlsx';
 import { useParams } from 'next/navigation';
 import { Edit2, Eye, Filter, Plus, Search, Settings, Trash2, X } from 'lucide-react';
@@ -357,8 +358,9 @@ export default function CounteragentStatementPage() {
     [getPaymentInfo]
   );
 
-  const handleBankDialogClose = useCallback(async () => {
+  const handleBankDialogClose = useCallback(async (changed: boolean) => {
     setIsBankEditDialogOpen(false);
+    if (!changed) return;
     // Silently refresh the statement so the edited row reflects the latest data
     try {
       const response = await fetch(
@@ -1123,6 +1125,7 @@ export default function CounteragentStatementPage() {
     })];
   }, [counteragentPayments]);
 
+  const shiftSelectBank = useShiftSelect<number>();
   const toggleSelectBank = (bankId: number, checked: boolean) => {
     setSelectedBankIds((prev) => {
       const next = new Set(prev);
@@ -2081,6 +2084,12 @@ export default function CounteragentStatementPage() {
                         {row.type === 'bank' && row.bankId ? (
                           <Checkbox
                             checked={selectedBankIds.has(Number(row.bankId))}
+                            {...shiftSelectBank(
+                              Number(row.bankId),
+                              () => filteredRows.filter((r) => r.type === 'bank' && r.bankId && !r.batchId).map((r) => Number(r.bankId)),
+                              selectedBankIds.has(Number(row.bankId)),
+                              applyToSet(setSelectedBankIds),
+                            )}
                             onCheckedChange={(checked) => toggleSelectBank(Number(row.bankId), Boolean(checked))}
                             disabled={Boolean(row.batchId)}
                           />

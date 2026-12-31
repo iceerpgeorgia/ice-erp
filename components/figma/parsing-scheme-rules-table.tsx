@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { 
   Search, 
   Filter, 
@@ -120,6 +121,7 @@ export function ParsingSchemeRulesTable() {
   
   // Selection state
   const [selectedRules, setSelectedRules] = useState<Set<number>>(new Set());
+  const shiftSelect = useShiftSelect<number>();
   const [isRunningBatch, setIsRunningBatch] = useState(false);
 
   // Dialog states
@@ -1286,6 +1288,7 @@ export function ParsingSchemeRulesTable() {
                     <td className="px-4 py-2 text-center text-sm" style={{ width: 60, minWidth: 60, maxWidth: 60 }}>
                       <Checkbox
                         checked={selectedRules.has(row.id)}
+                        {...shiftSelect(row.id, () => paginatedRules.map((r) => r.id), selectedRules.has(row.id), applyToSet(setSelectedRules))}
                         onCheckedChange={() => handleToggleRule(row.id)}
                       />
                     </td>

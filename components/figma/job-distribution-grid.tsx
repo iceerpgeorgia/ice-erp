@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Button } from './ui/button';
@@ -86,6 +87,7 @@ export function JobDistributionGrid({
   const [otherAllocationsByJob, setOtherAllocationsByJob] = useState<Map<string, number>>(new Map());
   // jobs ticked to take part in the weighted distribution
   const [includedJobs, setIncludedJobs] = useState<Set<string>>(new Set());
+  const shiftSelect = useShiftSelect<string>();
   // per job: what other bank transactions of this project already distributed to it (nominal)
   const [distributedElsewhereByJob, setDistributedElsewhereByJob] = useState<Map<string, number>>(new Map());
 
@@ -672,6 +674,7 @@ export function JobDistributionGrid({
                           <Checkbox
                             aria-label={lt('Include job {v0}', { v0: row.jobName })}
                             checked={includedJobs.has(row.jobUuid)}
+                            {...shiftSelect(row.jobUuid, () => adjustedLocalValue.map((r) => r.jobUuid), includedJobs.has(row.jobUuid), applyToSet(setIncludedJobs))}
                             onCheckedChange={() =>
                               setIncludedJobs((prev) => {
                                 const next = new Set(prev);

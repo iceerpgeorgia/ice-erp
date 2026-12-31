@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useShiftSelect } from '@/lib/use-shift-select';
 import { FileUp, Sparkles, Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -218,6 +219,7 @@ export function ProjectDocumentQueue({
     }
   };
 
+  const shiftSelect = useShiftSelect<string>();
   const updateSuggestion = (id: string, index: number, patch: Partial<Suggestion>) =>
     setQueue((list) =>
       list.map((q) =>
@@ -358,7 +360,12 @@ export function ProjectDocumentQueue({
                           {q.suggestions.map((s, i) => (
                             <TableRow key={i} className={s.selected ? '' : 'opacity-50'}>
                               <TableCell>
-                                <Checkbox checked={s.selected} onCheckedChange={(v) => updateSuggestion(q.id, i, { selected: v === true })} />
+                                <Checkbox
+                                  checked={s.selected}
+                                  {...shiftSelect(`${q.id}|${i}`, () => q.suggestions.map((_, n) => `${q.id}|${n}`), Boolean(s.selected), (ids, selected) =>
+                                    ids.forEach((key) => updateSuggestion(q.id, Number(key.split('|').pop()), { selected })))}
+                                  onCheckedChange={(v) => updateSuggestion(q.id, i, { selected: v === true })}
+                                />
                               </TableCell>
                               <TableCell><Input className="h-7 w-28 text-xs" value={s.job_name} onChange={(e) => updateSuggestion(q.id, i, { job_name: e.target.value })} /></TableCell>
                               <TableCell><Input className="h-7 w-28 text-xs" value={s.factory_no ?? ''} onChange={(e) => updateSuggestion(q.id, i, { factory_no: e.target.value || null })} /></TableCell>

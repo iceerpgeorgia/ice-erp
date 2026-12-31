@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 
 const MAX_DIRECT_UPLOAD_BYTES = 4 * 1024 * 1024;
 
@@ -222,6 +223,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
   const [customDate, setCustomDate] = useState<string>('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedPaymentIds, setSelectedPaymentIds] = useState<Set<string>>(new Set());
+  const shiftSelect = useShiftSelect<string>();
   // "Send report" to mailing lists for the selected payments (logged; see lib/payment-report-send.ts).
   const [sendReportOpen, setSendReportOpen] = useState(false);
   // Natural-person counteragents without a phone, asked for before a bank file is made (AI chat request №9).
@@ -4283,6 +4285,7 @@ export function PaymentsReportTable({ preFilterPaymentIds, preFilterIsIncome }: 
                     <div className="flex items-center justify-center">
                       <Checkbox
                         checked={selectedPaymentIds.has(row.paymentId)}
+                        {...shiftSelect(row.paymentId, () => paginatedData.filter((r) => !r.isBundleAggregate).map((r) => r.paymentId), selectedPaymentIds.has(row.paymentId), applyToSet(setSelectedPaymentIds))}
                         onCheckedChange={() => handleToggleSelect(row.paymentId)}
                       />
                     </div>

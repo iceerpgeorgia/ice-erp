@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { 
   Plus, 
   Pencil, 
@@ -300,6 +301,7 @@ export function SalaryAccrualsTable() {
   const [uploadSummary, setUploadSummary] = useState<any | null>(null);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const shiftSelect = useShiftSelect<string>();
   const [isAssignInsiderOpen, setIsAssignInsiderOpen] = useState(false);
   const [isAssigningInsider, setIsAssigningInsider] = useState(false);
   const [assignInsiderError, setAssignInsiderError] = useState<string | null>(null);
@@ -2498,6 +2500,7 @@ export function SalaryAccrualsTable() {
                       <div className="flex items-center justify-center">
                         <Checkbox
                           checked={selectedIds.has(accrual.id)}
+                          {...shiftSelect(accrual.id, () => paginatedAccruals.map((a) => a.id), selectedIds.has(accrual.id), applyToSet(setSelectedIds))}
                           onCheckedChange={() => handleToggleSelect(accrual.id)}
                         />
                       </div>

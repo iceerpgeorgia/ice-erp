@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Columns3, Download, Edit2, FileText, Link2, Settings, User, X, Plus } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -705,6 +706,7 @@ export function ServicesReportTable() {
     );
   }, [sortedServices, codeLabelByUuid]);
 
+  const shiftSelect = useShiftSelect<string>();
   const toggleFinancialCode = (uuid: string) => {
     setSelectedFinancialCodeUuids((prev) => {
       const next = new Set(prev);
@@ -1897,6 +1899,16 @@ export function ServicesReportTable() {
                             <Checkbox
                               checked={rowAllSelected}
                               data-state={rowHasAnySelected && !rowAllSelected ? 'indeterminate' : undefined}
+                              {...shiftSelect(
+                                `${section.financialCodeUuid}|${index}`,
+                                () => section.rows.map((_, n) => `${section.financialCodeUuid}|${n}`),
+                                rowAllSelected,
+                                (keys, checked) =>
+                                  applyToSet(setSelectedPaymentIds)(
+                                    keys.flatMap((key) => section.rows[Number(key.split('|').pop())].paymentIds),
+                                    checked,
+                                  ),
+                              )}
                               onCheckedChange={() => {
                                 setSelectedPaymentIds((prev) => {
                                   const next = new Set(prev);

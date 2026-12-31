@@ -18,8 +18,8 @@ type Props = {
   /** The part of a split to open; empty for a transaction that is not split. */
   batchPartitionUuid?: string | null;
   disabled?: boolean;
-  /** The window was closed, saved or not. */
-  onClosed: () => void;
+  /** Called when the window closes after something was saved in it. */
+  onChanged: () => void;
 };
 
 const toTransaction = (row: any): BankTransaction => ({
@@ -66,7 +66,7 @@ const toTransaction = (row: any): BankTransaction => ({
 });
 
 /** Opens the edit window of a bank (or cash) transaction, the same one as on Bank Transactions. */
-export function TransactionEditButton({ rawRecordUuid, batchPartitionUuid, disabled, onClosed }: Props) {
+export function TransactionEditButton({ rawRecordUuid, batchPartitionUuid, disabled, onChanged }: Props) {
   const [loading, setLoading] = useState(false);
   const [transaction, setTransaction] = useState<BankTransaction | null>(null);
 
@@ -114,9 +114,9 @@ export function TransactionEditButton({ rawRecordUuid, batchPartitionUuid, disab
           data={[transaction]}
           renderMode="dialog-only"
           autoEditId={transaction.id}
-          onDialogClose={() => {
+          onDialogClose={(changed) => {
             setTransaction(null);
-            onClosed();
+            if (changed) onChanged();
           }}
         />
       )}

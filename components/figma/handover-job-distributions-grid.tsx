@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo, useRef, forwardRef, useImperativeHandle } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -548,6 +549,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
     setSelectedIds(new Set());
   }, [projectUuid]);
 
+  const shiftSelect = useShiftSelect<string>();
   const toggleSelected = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -1131,6 +1133,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                         <Checkbox
                           aria-label={lt('Select transaction')}
                           checked={selectedIds.has(String(row.id))}
+                          {...shiftSelect(String(row.id), () => selectableIds, selectedIds.has(String(row.id)), applyToSet(setSelectedIds))}
                           disabled={batchProgress != null}
                           onCheckedChange={() => toggleSelected(String(row.id))}
                         />
@@ -1149,7 +1152,7 @@ export const HandoverJobDistributionsGrid = forwardRef<HandoverJobDistributionsG
                                 rawRecordUuid={row.raw_record_uuid}
                                 batchPartitionUuid={row.batch_partition_uuid}
                                 disabled={batchProgress != null}
-                                onClosed={() => void dataChanged()}
+                                onChanged={() => void dataChanged()}
                               />
                             ) : null}
                             {paymentUuid && row.payment_id ? (

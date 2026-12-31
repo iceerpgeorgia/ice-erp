@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { 
   Search, 
   Plus, 
@@ -461,6 +462,7 @@ export function JobsTable() {
   };
 
   // Selection helpers
+  const shiftSelect = useShiftSelect<string>();
   const toggleSelectJob = (jobUuid: string) => {
     setSelectedJobUuids(prev => {
       const next = new Set(prev);
@@ -849,6 +851,7 @@ export function JobsTable() {
                   <TableCell className="w-10">
                     <Checkbox
                       checked={selectedJobUuids.has(job.jobUuid)}
+                      {...shiftSelect(job.jobUuid, () => paginatedJobs.map((j) => j.jobUuid), selectedJobUuids.has(job.jobUuid), applyToSet(setSelectedJobUuids))}
                       onCheckedChange={() => toggleSelectJob(job.jobUuid)}
                     />
                   </TableCell>

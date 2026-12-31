@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback, useRef, forwardRef, useImperativeHandle } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import {
   ArrowUpDown,
   ArrowUp,
@@ -187,6 +188,7 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
 
   // ── Row selection ─────────────────────────────────────────────────────────
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const shiftSelect = useShiftSelect<string>();
   const toggleRow = (id: string) =>
     setSelectedIds(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const toggleAll = () =>
@@ -1009,7 +1011,11 @@ export const HandoverPaymentsGrid = forwardRef<HandoverPaymentsGridHandle, Hando
                     >
                       <td className="px-3 py-2" style={{ width: 36, minWidth: 36 }}>
                         {!isBundleAgg && (
-                          <input type="checkbox" className="cursor-pointer" checked={isSelected} onChange={() => toggleRow(row.paymentId)} />
+                          <Checkbox
+                            checked={isSelected}
+                            {...shiftSelect(row.paymentId, () => paginatedData.map((r) => r.paymentId), isSelected, applyToSet(setSelectedIds))}
+                            onCheckedChange={() => toggleRow(row.paymentId)}
+                          />
                         )}
                       </td>
                       {visibleColumns.map(col => {

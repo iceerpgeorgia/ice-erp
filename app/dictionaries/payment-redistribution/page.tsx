@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import type { ChangeEvent } from "react";
 import { Button } from "../../../components/ui/button";
 import { Checkbox } from "../../../components/ui/checkbox";
@@ -437,6 +438,8 @@ export default function PaymentRedistributionPage() {
     [accrualTotal, paymentTotal]
   );
 
+  const shiftSelectPayment = useShiftSelect<string>();
+  const shiftSelectTransaction = useShiftSelect<string>();
   const togglePayment = (paymentId: string) => {
     setSelectedPayments((prev) => {
       const next = new Set(prev);
@@ -837,6 +840,7 @@ export default function PaymentRedistributionPage() {
                         <TableCell>
                           <Checkbox
                             checked={selectedPayments.has(row.payment_id)}
+                            {...shiftSelectPayment(row.payment_id, () => filteredAccruals.map((r) => r.payment_id), selectedPayments.has(row.payment_id), applyToSet(setSelectedPayments))}
                             onCheckedChange={() => togglePayment(row.payment_id)}
                           />
                         </TableCell>
@@ -1015,6 +1019,7 @@ export default function PaymentRedistributionPage() {
                           <TableCell>
                             <Checkbox
                               checked={selectedTransactions.has(key)}
+                              {...shiftSelectTransaction(key, () => filteredTransactions.map(transactionKey), selectedTransactions.has(key), applyToSet(setSelectedTransactions))}
                               onCheckedChange={() => toggleTransaction(key)}
                             />
                           </TableCell>

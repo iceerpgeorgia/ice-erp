@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 
 /** Raw bank account tables (one per account, e.g. GE78BG..._BOG_GEL) and the cash ledger: all that carry payment bindings. */
-async function rawBankTables(): Promise<string[]> {
+export async function rawBankTables(): Promise<string[]> {
   const rows = await prisma.$queryRawUnsafe<Array<{ table_name: string }>>(
     `SELECT t.table_name
        FROM information_schema.tables t

@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { getInsiderOptions, resolveInsiderSelection, sqlUuidInList } from '@/lib/insider-selection';
 import { requireAuth, isAuthError } from '@/lib/auth-guard';
 import { reparseByPaymentId } from '@/lib/bank-import/reparse';
+import { syncBundlePaymentActivity } from '@/lib/projects/bundle-activity';
 import { countTransactionsByPaymentIds, unbindTransactionsFromPaymentIds } from '@/lib/bank-transactions/unbind-payment-ids';
 
 const SOURCE_TABLES = [
@@ -587,6 +588,13 @@ export async function POST(req: NextRequest) {
       recordId: Number(project.id),
       action: 'create',
     });
+
+    // Bundle payments without a value are inactive; one that got a value becomes active
+    try {
+      await syncBundlePaymentActivity(project.project_uuid);
+    } catch (activityError: any) {
+      console.error('Bundle payment activity sync failed:', activityError?.message);
+    }
 
     // Serialize BigInt values for JSON response
     const serializedProject = {
@@ -1294,6 +1302,13 @@ export async function PATCH(req: NextRequest) {
       } catch (cleanupErr: any) {
         console.warn('Bundle cleanup error:', cleanupErr?.message);
       }
+    }
+
+    // Bundle payments without a value are inactive; one that got a value becomes active
+    try {
+      await syncBundlePaymentActivity(project.project_uuid);
+    } catch (activityError: any) {
+      console.error('Bundle payment activity sync failed:', activityError?.message);
     }
 
     // Serialize BigInt values for JSON response

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { computeHandoverGel, toGelDistribution, type HandoverGelDistribution } from '@/lib/handovers/job-gel';
 import { coverDebitNominal, type UndistributedPayment } from '@/lib/handovers/late-payments';
 import {
@@ -190,6 +191,7 @@ export function HandoversTable() {
   const [selectedPrintCertDate, setSelectedPrintCertDate] = useState<string>('');
   const [selectedPrintCertDates, setSelectedPrintCertDates] = useState<Set<string>>(new Set());
   const [selectedJobUuids, setSelectedJobUuids] = useState<Set<string>>(new Set());
+  const shiftSelectJob = useShiftSelect<string>();
   const [downloadingPrintableFormat, setDownloadingPrintableFormat] = useState<PrintDownloadFormat | null>(null);
   // Blank act fields reported by the print form; the dialog asks for them before downloading.
   const [actFieldsPrompt, setActFieldsPrompt] = useState<{
@@ -2074,6 +2076,7 @@ export function HandoversTable() {
                           >
                             <Checkbox
                               checked={selectedJobUuids.has(job.jobUuid)}
+                              {...shiftSelectJob(job.jobUuid, () => paginatedJobs.filter(isJobEmitSelectable).map((j) => j.jobUuid), selectedJobUuids.has(job.jobUuid), applyToSet(setSelectedJobUuids))}
                               disabled={!isJobEmitSelectable(job)}
                               onCheckedChange={(checked) => {
                                 setSelectedJobUuids((prev) => {

@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -867,6 +868,7 @@ export function WaybillItemsTable() {
     });
   };
 
+  const shiftSelect = useShiftSelect<number>();
   const toggleSelectRow = useCallback((id: number, checked: boolean) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -1184,6 +1186,7 @@ export function WaybillItemsTable() {
           <td className="px-3 py-2" style={{ width: 48, minWidth: 48, maxWidth: 48 }}>
             <Checkbox
               checked={selectedIds.has(row.id)}
+              {...shiftSelect(row.id, () => visibleIds, selectedIds.has(row.id), applyToSet(setSelectedIds))}
               onCheckedChange={(checked) => toggleSelectRow(row.id, Boolean(checked))}
             />
           </td>
@@ -1351,7 +1354,7 @@ export function WaybillItemsTable() {
         </tr>
       );
     });
-  }, [paginatedData, loading, selectedIds, setEditing, setSelected, toggleSelectRow, visibleColumns, getCellValue, virtualRows, rowVirtualizer, confirmingIds, confirmRows, declineRows, openNewInventory, inventoryOptionsByDimension, bindingIds, pickInventory]);
+  }, [paginatedData, loading, selectedIds, setEditing, setSelected, shiftSelect, visibleIds, toggleSelectRow, visibleColumns, getCellValue, virtualRows, rowVirtualizer, confirmingIds, confirmRows, declineRows, openNewInventory, inventoryOptionsByDimension, bindingIds, pickInventory]);
 
   const resetBulkEdit = () => {
     setBulkProjectUuid('');

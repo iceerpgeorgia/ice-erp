@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { applyToSet, useShiftSelect } from '@/lib/use-shift-select';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { Edit2, Plus, X, Eye, Info, Copy, Trash2 } from 'lucide-react';
@@ -687,6 +688,8 @@ export default function PaymentStatementPage() {
     setAddRows((prev) => (prev.length > 1 ? prev.filter((row) => row.key !== key) : prev));
   };
 
+  const shiftSelectAccrual = useShiftSelect<string>();
+  const shiftSelectOrder = useShiftSelect<string>();
   const toggleAccrualSelect = (rowId: string, checked: boolean) => {
     setSelectedAccrualIds((prev) => {
       const next = new Set(prev);
@@ -1775,6 +1778,7 @@ export default function PaymentStatementPage() {
                                   {canSelect ? (
                                     <Checkbox
                                       checked={selectedAccrualIds.has(row.id)}
+                                      {...shiftSelectAccrual(row.id, () => filteredTransactions.filter((r) => r.type === 'bank' && r.payment !== 0).map((r) => r.id), selectedAccrualIds.has(row.id), applyToSet(setSelectedAccrualIds))}
                                       disabled={isAoSubmitting}
                                       onCheckedChange={(checked) => toggleAccrualSelect(row.id, Boolean(checked))}
                                     />
@@ -1789,6 +1793,7 @@ export default function PaymentStatementPage() {
                                   {canSelect ? (
                                     <Checkbox
                                       checked={selectedOrderIds.has(row.id)}
+                                      {...shiftSelectOrder(row.id, () => filteredTransactions.filter((r) => r.type === 'bank' && r.payment !== 0).map((r) => r.id), selectedOrderIds.has(row.id), applyToSet(setSelectedOrderIds))}
                                       disabled={isAoSubmitting}
                                       onCheckedChange={(checked) => toggleOrderSelect(row.id, Boolean(checked))}
                                     />
